@@ -70,6 +70,10 @@ export ANDROID_HOME=~/Android/Sdk      # where your SDK lives
 adb install app/build/outputs/apk/debug/app-debug.apk
 ```
 
+New Compose test? Create the rule with `effectRule` (`createAndroidComposeRule<X>(effectRule)`). The library default runs
+effects unconfined, so a `withContext(Dispatchers.Default)` inside the UI resumes on a worker thread and crashes the
+test at random (`EffectThreadTest` shows it).
+
 Your build is signed with your own key, so it installs as its own app next to the official one. Comments and
 reading circles need a server token that isn't in the repo; everything else works the same.
 

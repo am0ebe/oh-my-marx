@@ -1,6 +1,12 @@
 # eos omm — resume log · newest on TOP
 _1 block per /eos · written by /eos § 3 · todo keeps 1 line: `▶ resume ➡ eos.md`_
 
+## 261128 02:1x · #390 #400 (M8, 🦠 otg): CI race fixes + 😇 live + icon variants
+- **at** · CI 1246 green · DEV 0.15.0-dev.1128.0204 (📖 ⬄ 📜 local state 1st) · stable page + `/k/` = 😇 live (ship -p) · compose tsts all on `effectRule` (StandardTestDispatcher)
+- **▶ NEXT** · 🦠's picks 1st (below) ➡ icon pick = new `ic_marx_fg.png` + `bin/favicon.png` fr `priv/icon_polish/mk.sh` (copy th v's fg) ➡ DEV build · else v1 sesh steps (prev block)
+- **👤 🦠** · icon v0-v3 (`priv/icon_polish/icons.html`) · ❓ 9 share txts ☭ ➡ 😇 (6 spots i todo 🔵) · 🦠🧪 DEV mode flip · older: ❓ 1 upload · D-092 ❓ 6 7
+- **⚠️** · 👀 7 > 5 · 🚫 stable release tonight (M8) · sketches A/B/C ❌ = dead (`priv/marks/` kept as history) · ☭ rule: app ok · public web ❌ · share txts grey
+
 ## 261127 21:2x · #381 #378 #386 (M8, 🦠 otg): page emoji 😇 + CI green
 - **at** · CI green 1232 + 1235 (reader tsts wait 4 stored DataStore value) · stable page tpl ☭ ➡ `$EMO` (dflt 😇, D-093 💬) · preview `priv/img/page_emoji_1127.png` · nothing shipped
 - **▶ NEXT** · 🦠 back ➡ v1 sesh steps 3-6 1st (Matrix 2 words · 4 PNGs · 3 reads · ❓ 2 4 5 8 9) · voice step 1 waits on audio's poly clips (#382)
