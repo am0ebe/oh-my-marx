@@ -2,7 +2,7 @@
 _🦠's pick fr [audiobook_1129.md](audiobook_1129.md) § ⚖️ = 🅱️ · replaces th 11-lang quote plan · Ds ➡ [adr.md](adr.md) D-096 (scope) · D-097 (pack + DL)_
 
 - 🎯 **wh**: whole Kapital Bd. 1 i 1 voice (**scholar-lite**, voxr, 🦠 v1 ok) · DE only · **opt-in DL** (read-only users = slim app) · oth langs only on request
-- ⏳ **now**: ① jobs ✔️ (audio renders, M8 relays) · ② kbps page · ③ D-097 pack + DL · ④ Fable brief (UX = Fable's job, no build here)
+- ⏳ **now**: ① jobs ✔️ (audio renders, M8 relays) · ② kbps page ✔️ (🦠 listens) · ③ D-097 💬 (🦠 ❓) · ④ Fable brief ✔️ (UX = Fable's job, no build here)
 - 🦠 = ② listen + pick bitrate · ③ ❓ · ④ nothing til Fable's design
 
 ---

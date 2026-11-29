@@ -31,7 +31,7 @@ _Template v2.1 since 20 Nov (converted via `pr/vibe++/adr_convert.md`). Field na
 - **Open:** a/b/c (rec b) ❓ · `scagent.de/oh-my-marx/voice/book/` = newly public ❓ · Wi-Fi-only dflt ❓ · request path v1 mail (rec) o counter now ❓
 - **Ck:** fresh install = 0 audio bytes (APK size unchanged) · "laden" ➡ Kap 1 plays ≤ 1 min on Wi-Fi · kill mid-DL ➡ resumes at th next chapter · sha mismatch ➡ chapter refused + retried · non-DE ➡ wish row present, no DL btn.
 
-### D-096 @1129 · 🎧 Whole book in th AI voice (audiobook), not only quotes · 💬 open (🦠 @1129 22:3x, M8 #448: "we are TTS only quotes!! This misses listening to the whole book, like audio book")
+### D-096 @1129 · 🎧 Whole book in th AI voice (audiobook), not only quotes · Accepted = 🅱️ 1 voice, DE only (🦠 @1129 22:5x, M8 #450: "Lez do German language pack … Only if demand we wd do it for other languages") · ship options below = superseded by D-097 (opt-in DL per chapter; stream-only dropped: 🦠 wants a DL) (🦠 @1129 22:3x, M8 #448: "we are TTS only quotes!! This misses listening to the whole book, like audio book")
 - **Ctx:** AI clips cover ~1500 quotes + Andachten (D-085/087) · evy oth verse = phone TTS · DE book = 1.48 M chars = 28.6 h audio (14.4 chars/s measured) · 220 MB Opus 16 k · 17.7 GPU h (voxr scholar-lite RTF 0.62) · 11 voxr langs ≈ 195 GPU h · scope + table ➡ [audiobook_1129.md](audiobook_1129.md).
 - **Options (ship):** a) **stream per verse** (static .opus + manifest) + "⬇️ chapter offline" = cache pin (rec: 1st sound < 1 s, fix 1 verse = 1 file) · b) zip per chapter (Kap 13 = 39 MB b4 ▶) · c) 1 zip per lang (220 MB b4 ▶).
 - **Options (order):** pilot DE Kap 1 (1.2 GPU h) ➡ 🦠 ear ➡ DE whole ➡ EN ➡ rest on demand (rec) · o all langs at once (~25 nights on a shared line).
