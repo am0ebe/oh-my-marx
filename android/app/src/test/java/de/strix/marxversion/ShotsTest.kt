@@ -147,6 +147,7 @@ class ShotsTest {
     @Test fun zEgg() {
         rule.waitUntil(30_000) { rule.onAllNodesWithText("Today").fetchSemanticsNodes().isNotEmpty() }
         val vm = androidx.lifecycle.ViewModelProvider(rule.activity)[de.strix.marxversion.ui.AppVm::class.java]
+        kotlinx.coroutines.runBlocking { (rule.activity.application as MarxApp).prefs.setDevPreview(true) }   // D-095: preview only counts w th switch
         listOf(de.strix.marxversion.logic.Feast.FRAUENTAG, de.strix.marxversion.logic.Feast.HALLOWEEN,
             de.strix.marxversion.logic.Feast.TODESTAG).forEach { f ->
             rule.runOnUiThread { vm.feastPreview.value = f }
@@ -154,6 +155,7 @@ class ShotsTest {
             shot("egg_today_${f.name.lowercase()}")
         }
         rule.runOnUiThread { vm.feastPreview.value = null }
+        kotlinx.coroutines.runBlocking { (rule.activity.application as MarxApp).prefs.setDevPreview(false) }
     }
 
     @Test fun zFeed() {

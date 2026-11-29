@@ -272,7 +272,7 @@ class AppVm(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    /** 🪝 preview a feast / time o day (null = real calendar + clock) */
+    /** 🪝 preview a feast / time o day (null = real calendar + clock) · only counts while [previewOn] (D-095) */
     val feastPreview = MutableStateFlow<Feast?>(null)
     val timePreview = MutableStateFlow<DayTime?>(null)
 
@@ -416,6 +416,11 @@ class AppVm(app: Application) : AndroidViewModel(app) {
     fun setLang(l: Lang) = viewModelScope.launch { loadFull(l); marx.prefs.setLang(l); widgets() }
     fun setTestMode(on: Boolean) = viewModelScope.launch { marx.prefs.setTestMode(on) }
     fun setDevUnlock(on: Boolean) = viewModelScope.launch { marx.prefs.setDevUnlock(on) }
+    /** 🎉 #438 · D-095: off ➡ previews dropped too (so turning it back on starts fr th real day) */
+    fun setDevPreview(on: Boolean) = viewModelScope.launch {
+        if (!on) { feastPreview.value = null; timePreview.value = null }
+        marx.prefs.setDevPreview(on)
+    }
     fun setAutoUpdate(on: Boolean) = viewModelScope.launch { marx.prefs.setAutoUpdate(on) }
     fun setPersona(p: Persona) = viewModelScope.launch { marx.prefs.setPersona(p.name) }
 
@@ -464,4 +469,12 @@ class AppVm(app: Application) : AndroidViewModel(app) {
     /** cycle: real ➡ each feast ➡ real */
     fun testNextFeast() { feastPreview.value = Feast.entries.getOrNull((feastPreview.value?.ordinal ?: -1) + 1) }
     fun testNextTime() { timePreview.value = DayTime.entries.getOrNull((timePreview.value?.ordinal ?: -1) + 1) }
+
+    companion object {
+        /** 🎉 #438 · D-095: workbench + feast / time preview show only w 🧪 Testmodus o th DEV switch · both off = th normal app */
+        fun previewOn(s: Settings, dev: Boolean = IS_DEV) = s.testMode || (dev && s.devPreview)
+        /** th feast th app shows: preview (if [previewOn]) ➡ else th real calendar */
+        fun feastShown(preview: Feast?, s: Settings, day: java.time.LocalDate, dev: Boolean = IS_DEV): Feast? =
+            preview?.takeIf { previewOn(s, dev) } ?: Feast.on(day)
+    }
 }

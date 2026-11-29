@@ -25,6 +25,10 @@ _✂️ rule (🦠 @1113): drop candidate ➡ flag `✂️` on its line, nvr rm 
   - [x] 🤖 66 py (`Fractions` 3, mutation red) + 163 unit + lint + check_langs green · asset counts b4 = aft · plans.json same · Literata covers evy glyph
   - [x] 🤖 CI 1278 ✅ (64c8936) ➡ DEV 0.15.0-dev.1129.2032 live (deploylog ✔️)
   - [ ] 🦠 ½ min, DEV: 📖 Kap 5 S. 205 "In ihnen sind **2½** Arbeitstage…" + 1 built-up one (Kap 3 S. 114 "an ¹⁄₁₅ usw. Pfund Gold") ➡ read as fractions? · same ¶ i 中文 (RTL ar = bonus) ❓
+- 🎉 **DEV: Holiday preview switch, dflt off** (#438 · [D-095](adr.md)) · ⚙️ DEV row ➡ off = normal app bar blue icon · Unlock-all no longer drags th workbench in
+  - [x] 🤖 `DevPreviewTest` 2 + 165 unit + lint + check_langs green
+  - [ ] 🤖 CI green ➡ DEV deploy (deploylog)
+  - [ ] 🦠 ½ min, DEV: ⚙️ ➡ "🎉 Holiday preview (DEV)" off ➡ Today = normal app (no workbench, real day) · on ➡ workbench back ❓
 - 🦠🧪 **Matrix chat tst 1st** (🦠 @1129 #424 "test th chat first") ➡ ~10 min, 2 sides · recipe [dc_1129.md](dc_1129.md) § 2 ➡ then ❓ 5 6 7 (D-092)
 - 🩹 **📖 ⬄ 📜 = local state 1st** (#400, was 🔵 aftr #386) · ReadScreen `modeTap` (null = stored, set once = local wins, no flicker on 2 fast taps) ➡ chip + list flip at once, DataStore persists aftr · tst `modeFlipsBeforeStored` holds th DataStore write ➡ red wo fix ("chip flipped … b4 th write"), green w · local 163 ✔️ + lint
   - [x] 🤖 CI green: run 1246 ✅ · DEV 0.15.0-dev.1128.0204 live (deploylog)

@@ -28,6 +28,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.background
@@ -293,6 +294,16 @@ fun SettingsScreen(vm: AppVm, askNotifPermission: () -> Unit) {
                         style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 de.strix.marxversion.ui.ds.DsSwitch(s.devUnlock, { vm.setDevUnlock(it) })
+            }
+            // 🎉 #438 · D-095 (🦠 @1129 "toggle them off … looks just like normal app, except for blue icon") · dflt off
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 8.dp)) {
+                Column(Modifier.weight(1f)) {
+                    Text(tr("🎉 Feiertags-Vorschau (DEV)", "🎉 Holiday preview (DEV)"))
+                    Text(tr("Werkbank auf Heute: Feiertage, Tageszeit, Momente durchprobieren. Aus = sieht aus wie die normale App.",
+                        "Workbench on Today: try holidays, time of day, moments. Off = looks like the normal app."),
+                        style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                de.strix.marxversion.ui.ds.DsSwitch(s.devPreview, { vm.setDevPreview(it) }, Modifier.testTag("devPreview"))
             }
             HorizontalDivider()
         }

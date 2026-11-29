@@ -132,9 +132,10 @@ private fun teaseOf(d: de.strix.marxversion.data.PlanDay?, lang: Lang): String? 
 private fun teaser(s: String, lang: Lang, words: Int = 8) =
     if (lang == Lang.ZH) s.take(words * 2) + "…" else s.split(" ").let { w -> w.take(words).joinToString(" ") + if (w.size > words) " …" else "" }
 
-/** 🎉 / 🌅 — real calendar + clock, or th 🪝 preview */
+/** 🎉 / 🌅 — real calendar + clock, or th 🪝 preview (only w Testmodus o th DEV switch, D-095) */
 @Composable
-private fun feastNow(vm: AppVm): Feast? = vm.feastPreview.collectAsStateWithLifecycle().value ?: Feast.on(LocalDate.now())
+private fun feastNow(vm: AppVm): Feast? = AppVm.feastShown(vm.feastPreview.collectAsStateWithLifecycle().value,
+    vm.settings.collectAsStateWithLifecycle().value, LocalDate.now())
 
 private const val DEFAULT_PLAN = "30tage"
 private const val LUDDITES = "ludditen"   // data/plans_extra.json
@@ -148,7 +149,7 @@ fun TodayScreen(vm: AppVm, askNotif: () -> Unit, openChapter: (String, String) -
     val reroll by vm.reroll.collectAsStateWithLifecycle()
     val timePrev by vm.timePreview.collectAsStateWithLifecycle()
     val feast = feastNow(vm)
-    val dt = timePrev ?: DayTime.at(LocalTime.now().hour)
+    val dt = timePrev?.takeIf { AppVm.previewOn(s) } ?: DayTime.at(LocalTime.now().hour)
     val speaker = rememberSpeaker()
     val ctx = LocalContext.current
     val lang = LocalLang.current
@@ -243,8 +244,9 @@ fun TodayScreen(vm: AppVm, askNotif: () -> Unit, openChapter: (String, String) -
         Gap(16)
     Column(Modifier.padding(horizontal = 16.dp)) {
         // ── 🪝 Hooked mode panel: explainer + test buttons ──
-        // 🐛 qa_1120: DEV "unlock all" didn't reach th moments ➡ th workbench shows w Testmodus OR DEV unlock
-        if (s.testMode || (IS_DEV && s.devUnlock)) {
+        // 🐛 qa_1120: DEV "unlock all" didn't reach th moments ➡ th workbench showed w Testmodus OR DEV unlock
+        // #438 · D-095: own DEV switch now (🎉 Vorschau, dflt off) ➡ unlock-all no longer drags th workbench + feast look in
+        if (AppVm.previewOn(s)) {
             val soon = tr("🔔 kommt in ein paar Sekunden", "🔔 arriving in a few seconds")
             Card(colors = CardDefaults.cardColors(containerColor = Ds.hook), modifier = Modifier.padding(bottom = 12.dp)) {
                 Column(Modifier.padding(10.dp)) {

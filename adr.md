@@ -20,6 +20,13 @@ _SDD: code says **wh** · th file says **y** · drift = a bug · fmt ➡ `pr/vib
 ## 🧾 decisions (newest on top)
 _Template v2.1 since 20 Nov (converted via `pr/vibe++/adr_convert.md`). Field names: Y = why · Ctx = what forced it · Scope = what it covers · Ck = how to check._
 
+### D-095 @1129 · 🎉 DEV app gets its own "Holiday preview" switch (dflt off) ➡ off = looks like th normal app, bar th blue icon · Accepted (🦠 @1129 20:4x, M8 #438: "dev build cdnt deact the dev-view of holiday specials. i want to toggle them off in preferences so app looks just like normal app (except for blue icon)")
+- **Ctx:** th 🪝 workbench on Today (🎉 holiday cycle · 🌅 time o day · moments) showed w Testmodus OR DEV "Unlock everything" (qa_1120) · th 🎉 chip cycles 30 feasts ➡ back 2 real only aftr th 31st tap · Testmodus off left th preview i place (in-memory `feastPreview`, until app restart).
+- **Dc:** DEV-only ⚙️ row "🎉 Holiday preview (DEV)" (`devPreview`, dflt false) · `AppVm.previewOn` = Testmodus ‖ (DEV && devPreview) gates th workbench + feast + time preview (Today · top-bar head) · switch off drops both previews · "Unlock everything" = unlocks only (plans · badges · Hooked), no longer th workbench.
+- **Y:** 1 switch = 1 job · a stale preview can't outlive its switch · stable unchanged (Testmodus = its way in).
+- **Alt:** a "reset" chip i th workbench (still on screen = not th normal app) · reuse "Unlock everything" (he may want unlocks w/o th feast look).
+- **Ck:** `DevPreviewTest` (gate table + live: unlock on, preview off ➡ workbench gone, preview null, pref false; red w/o th gate) · ShotsTest zEgg flips th switch · 165 unit + lint + check_langs green · 🦠 👀 todo box.
+
 ### D-094 @1129 · 🔢 The book shows MEW's fractions as real fractions (2½, 13⅓), fixed at the split and carried into every file that keys on the German text · Proposed (crew @1129, #424; 🦠 ✔️ "tell omm about the 21/2 scan errors")
 - **Ctx:** audio's voice rejects (#1128) found "21/2" = 2½ · "131/3" = 13⅓ · th MEW html writes `2<SUP>1</SUP>/<FONT>2</FONT>`, `split.py` stripped th tags ➡ 88 Verse + 35 footnotes (197 + 51 fractions) read like 21 halves · readers saw them, LLM translations copied them.
 - **Dc:** `bin/frac.py fix_html` runs inside `split.clean` · ½ ⅓ ⅔ ¼ ¾ ⅛ ⅜ ⅝ ⅞ = 1 glyph, rest = `¹⁄₇` (super ⁄ sub; Literata lacks ⅕ ⅙ ⅐ ⅑ ⅒) · letter ratios (`m/v`) stay plain · 1-time `--migrate` moves th new DE txt into verses · v0 scores join · scores `quote_de` · tags `de_sha` · i18n `src` · i18n_full `src` sha, and swaps th same tokens inside translations (722 full-book + 69 quote rows) · font subset + U+2070-209F + U+2150-215F (+~2 KB per style).
