@@ -236,7 +236,7 @@ _per concept 2-3 lines_
   - most warns = fn markers moved/dropped (cosmetic) · **severe ~1 %** (ratio <0.3 o >2.5, ~130 items all langs) = 2 bugs:
   - 🐛 ratio ⇧ (eg 2,5 = 4×, 3,54 = 6×, same i all langs): DE⬄EN misaligned (EN para = several DE paras: 2004 vs 488 chars) ➡ M translates th EN extra ➡ dup txt i neighbour paras · fix: redo DE-only (no EN ref) wh EN ≫ DE
   - 🐛 ratio ⇩ (eg V6,16 zh 0.01): stops at th 1st quote mark (`"Was äußerst sonderbar erscheint", sagt …`) ➡ fix: redo singly
-- tst: `--stats` (coverage + warns) · `--show 5 --langs it` (random DE | EN | IT) · severe list = 🤖 `--bad` (todo)
+- tst: `--stats` (coverage + warns) · `--show 5 --langs it` (random DE | EN | IT) · severe list = `--bad --langs zh` (✔️ built, `bin/translate_full.py -h`)
 
 ## 🔑 keystore = th app's identity (@1105)
 - Android installs an update only if signed w th SAME key · ours = debug key, symlinked `~/.android/debug.keystore` ➡ `~/dotfiles/secrets/android/omm.keystore` (ST ➡ p15 + lap, git-ignored) · lose it = friends can't update (uninstall = data gone)
