@@ -20,6 +20,14 @@ _SDD: code says **wh** · th file says **y** · drift = a bug · fmt ➡ `pr/vib
 ## 🧾 decisions (newest on top)
 _Template v2.1 since 20 Nov (converted via `pr/vibe++/adr_convert.md`). Field names: Y = why · Ctx = what forced it · Scope = what it covers · Ck = how to check._
 
+### D-096 @1129 · 🎧 Whole book in th AI voice (audiobook), not only quotes · 💬 open (🦠 @1129 22:3x, M8 #448: "we are TTS only quotes!! This misses listening to the whole book, like audio book")
+- **Ctx:** AI clips cover ~1500 quotes + Andachten (D-085/087) · evy oth verse = phone TTS · DE book = 1.48 M chars = 28.6 h audio (14.4 chars/s measured) · 220 MB Opus 16 k · 17.7 GPU h (voxr scholar-lite RTF 0.62) · 11 voxr langs ≈ 195 GPU h · scope + table ➡ [audiobook_1129.md](audiobook_1129.md).
+- **Options (ship):** a) **stream per verse** (static .opus + manifest) + "⬇️ chapter offline" = cache pin (rec: 1st sound < 1 s, fix 1 verse = 1 file) · b) zip per chapter (Kap 13 = 39 MB b4 ▶) · c) 1 zip per lang (220 MB b4 ▶).
+- **Options (order):** pilot DE Kap 1 (1.2 GPU h) ➡ 🦠 ear ➡ DE whole ➡ EN ➡ rest on demand (rec) · o all langs at once (~25 nights on a shared line).
+- **Rec:** a + pilot 1st · app = Media3 + MediaSessionService (bg · lock screen) + ▶▶ "Kapitel hören" · txt lexicon b4 render (873 abbrevs · 268 money · 57 formulas i DE).
+- **Open:** 5 ❓ i audiobook_1129.md § ❓ (voice · newly public dir · ship · gap rule · pilot timing).
+- **Ck:** aftr dc ➡ pilot Kap 1 plays on fon (stream, lock screen, page follows) · whisper ck flags < 2 % · `voice/book/` manifest sha = files.
+
 ### D-095 @1129 · 🎉 DEV app gets its own "Holiday preview" switch (dflt off) ➡ off = looks like th normal app, bar th blue icon · Accepted (🦠 @1129 20:4x, M8 #438: "dev build cdnt deact the dev-view of holiday specials. i want to toggle them off in preferences so app looks just like normal app (except for blue icon)")
 - **Ctx:** th 🪝 workbench on Today (🎉 holiday cycle · 🌅 time o day · moments) showed w Testmodus OR DEV "Unlock everything" (qa_1120) · th 🎉 chip cycles 30 feasts ➡ back 2 real only aftr th 31st tap · Testmodus off left th preview i place (in-memory `feastPreview`, until app restart).
 - **Dc:** DEV-only ⚙️ row "🎉 Holiday preview (DEV)" (`devPreview`, dflt false) · `AppVm.previewOn` = Testmodus ‖ (DEV && devPreview) gates th workbench + feast + time preview (Today · top-bar head) · switch off drops both previews · "Unlock everything" = unlocks only (plans · badges · Hooked), no longer th workbench.
