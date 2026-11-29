@@ -1,6 +1,8 @@
 # eos omm — resume log · newest on TOP
 _1 block per /eos · written by /eos § 3 · todo keeps 1 line: `▶ resume ➡ eos.md`_
 
+## 261129 20:3x · #435 (M8): push ✔️ · CI 1278 ✅ · DEV 0.15.0-dev.1129.2032 (fractions + icon v1, deploylog ✔️) · ▶ NEXT = 🦠 only (block below § 👤)
+
 ## 261129 17:xx · #420 #423 #424 (M8, 🦠 answered dc_1129): own BL + fractions 2½
 - **at** · 11 local commits `ab359d9..6aabbd1` (+ eos) · NOT pushed (M8 hold: push = ssh key popup on 🦠 desktop) · 66 py + 163 unit + lint + check_langs green locally · last DEV = 0.15.0-dev.1128.0204 (no icon v1, no fractions yet)
 - **▶ NEXT** · M8 says push ok ➡ `git push` ➡ CI green (wait on th LAST run) ➡ DEV deploy + `deploylog` ➡ tick 👀 fractions 🤖 box
