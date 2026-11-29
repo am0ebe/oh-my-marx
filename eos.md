@@ -1,9 +1,11 @@
 # eos omm — resume log · newest on TOP
 _1 block per /eos · written by /eos § 3 · todo keeps 1 line: `▶ resume ➡ eos.md`_
 
-## 261129 22:3x · #444 (M8 BL chew): 🔊 D-035 sounds built · local commits b35e570 + 1 (NOT pushed: CI langs wd go red til th 2 UI strings r translated)
-- **▶ NEXT** · `2m q` #100 (omm-translate, behind audio's voice-batch) done ➡ `python3 bin/check_langs.py` green ➡ commit i18n ➡ push ➡ CI green (`cilog`) ➡ `bin/deploy.sh` + deploylog ➡ tick todo 🔊 🤖 box · #100 lost/failed ➡ re-queue: `2m q add --need 20 --tool omm-translate --ollama --prio 2 -- bash -c 'cd ~/gopro/go/pr/omm && python3 bin/translate.py --only ui'`
-- **⚠️** · 🔵 🤖 left aftr this = Feast frames (🎨 taste, design § 14.2.1) · 🔊-hide waits on audio · rest 🦠 ➡ dry
+## 261129 23:0x · #444 ✔️ + #448 + #450 (M8): sounds live on DEV · DE audiobook planned
+- **at** · #444 🔊 D-035 = CI 1297 ✅ · DEV 0.15.0-dev.1129.2258 (deploylog) · #450 ① jobs `data/book_jobs/de` (24.6 h · 16 GPU h) · ② ear page https://claude.ai/artifact/6N6uYJvjqCAFNMgpdANa5b · ③ D-097 💬 · ④ [fable_audiobook_brief.md](fable_audiobook_brief.md) · all pushed
+- **▶ NEXT** · audio renders pilot Kap 1 (`07_1.jsonl`, M8 relays) ➡ pack it at 🦠's bitrate ➡ then build waits on ③ ❓ + ④ Fable · todo 🏔️ 🎧 = th list
+- **👤 🦠** · ② 1 bitrate · ③ 4 ❓ (D-097) · 🔊 sounds ear (todo 👀) · 🎉 holiday-preview box
+- **⚠️** · quote pack = 16 k ➡ if 🦠 picks 12, re-encode (CPU) · 🔵 🤖 left = Feast frames (🎨 taste) · 🔊-hide (#424) now moot? DE-only audio ➡ ck w 🦠
 
 ## 261129 20:3x · #435 (M8): push ✔️ · CI 1278 ✅ · DEV 0.15.0-dev.1129.2032 (fractions + icon v1, deploylog ✔️) · ▶ NEXT = 🦠 only (block below § 👤)
 

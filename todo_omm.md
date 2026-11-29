@@ -31,7 +31,7 @@ _✂️ rule (🦠 @1113): drop candidate ➡ flag `✂️` on its line, nvr rm 
   - [ ] 🦠 ½ min, DEV: ⚙️ ➡ "🎉 Holiday preview (DEV)" off ➡ Today = normal app (no workbench, real day) · on ➡ workbench back ❓
 - 🔊 **3 tiny sounds, ⚙️ switch dflt off** (#444 · [D-035](adr.md)) · `bin/sounds.py` synth ➡ 12 KB · rustle (📖 turn) · thud (Amen) · chime (big + badge) · ringer normal only, no audio focus
   - [x] 🤖 `SoundTest` 4 + `SoundHostTest` 2 (map: Amen = thud · big + badge = chime · krise quiet) + `test_bin Sounds` 2 + full unit + lint green
-  - [ ] 🤖 UI strings (2m q #100) ➡ CI green ➡ DEV deploy (deploylog)
+  - [x] 🤖 UI strings (2m q #100 ✔️) ➡ CI 1297 ✅ ➡ DEV 0.15.0-dev.1129.2258 live (deploylog ✔️)
   - [ ] 🦠 1 min, DEV: ⚙️ "🔊 Sounds" on ➡ turn 2 pages i 📖 + Amen (+ a badge if 1 comes: big + badge = 2 chimes ~1 s apart) ➡ sound ok o too loud / cheap? (o `bin/sounds.py -w -p` on tow) ❓
 - 🦠🧪 **Matrix chat tst 1st** (🦠 @1129 #424 "test th chat first") ➡ ~10 min, 2 sides · recipe [dc_1129.md](dc_1129.md) § 2 ➡ then ❓ 5 6 7 (D-092)
 - 🩹 **📖 ⬄ 📜 = local state 1st** (#400, was 🔵 aftr #386) · ReadScreen `modeTap` (null = stored, set once = local wins, no flicker on 2 fast taps) ➡ chip + list flip at once, DataStore persists aftr · tst `modeFlipsBeforeStored` holds th DataStore write ➡ red wo fix ("chip flipped … b4 th write"), green w · local 163 ✔️ + lint
