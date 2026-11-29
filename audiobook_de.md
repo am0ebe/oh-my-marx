@@ -40,3 +40,7 @@ _🦠's pick fr [audiobook_1129.md](audiobook_1129.md) § ⚖️ = 🅱️ · re
 - ⬇️ WorkManager per chapter · Wi-Fi only dflt · sha256 ck · resume = skip done chapters · per-chapter + "alles löschen"
 - 🌍 **request ur lang**: non-DE reader ➡ "Hörbuch bisher nur Deutsch · auf <Sprache> wünschen" ➡ v1 = feedback mail w subject "Hörbuch-Wunsch: <lang>" (0 server) + web line ➡ GH issue form · v2 = anonymous counter on omm-api if wishes pile up
 - ❓ 4 🦠 i D-097 § Open (unit · newly public dir · Wi-Fi-only · request path)
+
+## ④ UX = Fable job (brief ✔️, no build)
+- 📝 [fable_audiobook_brief.md](fable_audiobook_brief.md): whole-book play · stop / continue / remember · page sync (both reader modes) · lock screen + BT · speed + sleep · load states · request-ur-lang · gap rule · 4 ❓
+- ⏭️ Fable sesh ➡ 🦠 picks ➡ crew builds (Media3 + MediaSession · D-097 DL) · build waits on ② bitrate + D-097 ❓

@@ -91,7 +91,13 @@ _✂️ rule (🦠 @1113): drop candidate ➡ flag `✂️` on its line, nvr rm 
 - 🛍️ Fr 11/27 Black Friday: home-screen widget shows th 🛍️ egg left o "Marx verse" · only if it looks off ➡ screenshot (no box · render = `EggResTest`)
 
 ## 🔵
-- 🦠 ‼️ 🎧 **audiobook = whole book i th AI voice** (#448 · 🦠 @1129 "every art has listen button") · scope ✔️ [audiobook_1129.md](audiobook_1129.md) · [D-096](adr.md) 💬 · 🦠 22:4x: A drop · B DE only · C DE + EN (§ ⚖️) · rec **B @12 kbps** = 165 MB · 18 GPU h · pilot Kap 1 (11 MB) ➡ stream + chapter offline ➡ 7 ❓ 4 🦠 1st · 🆕 feature ➡ UX design pass (🧠) b4 build
+- 🏔️ ‼️ 🎧 **DE audiobook = whole book, 1 voice, opt-in DL** (#448 → #450 · 🦠 @1129 22:5x picked B) · plan [audiobook_de.md](audiobook_de.md) · Ds [D-096 D-097](adr.md) 💬 · done line: Kap 1 plays fr a DL'd pack on th fon, page follows
+  - [x] 🤖 ① jobs `data/book_jobs/de` (31 files · 24.6 h · 16 GPU h · ids `b:<verse>`)
+  - [ ] 👤 audio: render pilot `07_1.jsonl` (Kap 1, 1.1 GPU h) via `2m q` (M8 relays) ➡ then book order
+  - [ ] 🦠 ② bitrate by ear: https://claude.ai/artifact/6N6uYJvjqCAFNMgpdANa5b ➡ 1 number ❓
+  - [ ] 🦠 ③ D-097 ❓ (chapter zips · newly public `voice/book/` · Wi-Fi-only · request path)
+  - [ ] 🎨 ④ Fable sesh w [fable_audiobook_brief.md](fable_audiobook_brief.md) ➡ 🦠 picks
+  - [ ] 🤖 build (Media3 + MediaSession + D-097 DL) aftr ② ③ ④
 - 🤖 ‼️ **v1 this w** (🦠 @1123) = audio (TTS/STT packs fr audio crew) + Matrix chat ➡ then only feedback
   - ✔️ audio app side = D-085 (pack client, DEV) · 👤 audio: real packs (🦠 persona pick 1st) · 🦠 ❓ newly public `scagent.de/oh-my-marx/voice/` · STT = 0 need i v1 · Ogg-Opus = Android 10+ only (8-9 = phone voice, ok?)
   - ✔️ Andacht 🔊 btn (plays `a:<plan>:<day>` clips) = D-087 @1126 #349 · ✔️ Matrix "Melden" on a comment = D-088 @1126 #349 (gate b4 strangers, D-073)
