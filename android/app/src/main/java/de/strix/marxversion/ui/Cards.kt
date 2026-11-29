@@ -119,8 +119,10 @@ fun CardCarousel(
             value = withContext(Dispatchers.Default) { cardBitmap(ctx, q, r, lang, it.feast, it.kind == CardItem.Kind.KRISE, arch).asImageBitmap() }
         }
         // neighbours shrink + fade a bit = "deck o cards" feel
-        val off = abs((pager.currentPage - i) + pager.currentPageOffsetFraction).coerceIn(0f, 1f)
-        Column(Modifier.graphicsLayer { scaleX = lerp(1f, 0.9f, off); scaleY = scaleX; alpha = lerp(1f, 0.6f, off) },
+        //   offset read INSIDE graphicsLayer = layer phase only (was: read i composition ➡ evy card recomposed evy swipe frame, lint FrequentlyChangingValue)
+        Column(Modifier.graphicsLayer {
+                val off = abs((pager.currentPage - i) + pager.currentPageOffsetFraction).coerceIn(0f, 1f)
+                scaleX = lerp(1f, 0.9f, off); scaleY = scaleX; alpha = lerp(1f, 0.6f, off) },
             horizontalAlignment = Alignment.CenterHorizontally) {
             // today: th title lives i th card's arch (QA r3) ➡ no line above · oth cards keep their label
             if (arch == null) Text(label(it), fontSize = 13.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
