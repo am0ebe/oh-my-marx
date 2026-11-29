@@ -25,6 +25,8 @@ if __name__ == "__main__" and {"-h", "--help"} & set(sys.argv[1:]):
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 RAW = ROOT / "data" / "raw" / "de"
+sys.path.insert(0, str(ROOT / "bin"))
+from frac import fix_html   # noqa: E402
 
 PREFACES = {"011": "V1", "018": "V2", "031": "V3", "033": "V4", "036": "V5", "041": "V6"}
 ORDINALS = ["ERSTES", "ZWEITES", "DRITTES", "VIERTES", "FÜNFTES", "SECHSTES", "SIEBENTES", "ACHTES",
@@ -38,6 +40,7 @@ PAGE = re.compile(r"<(\d{1,3})>")
 ABSCHNITT = re.compile(r"^(Erster|Zweiter|Dritter|Vierter|Fünfter|Sechster|Siebenter) Abschnitt\b")   # Part heads, any length
 
 def clean(frag):
+    frag = fix_html(frag)   # 2<SUP>1</SUP>/2 ➡ 2½ (b4 th tag strip made it "21/2", #424)
     frag = re.sub(r'<A [^>]*HREF="#[MZ](\d+[a-z]?)"[^>]*>(?:(?!&lt;=).)*?</A>', r" [\1] ", frag, flags=re.S | re.I)  # fn refs
     frag = re.sub(r"<BR\s*/?>", " ", frag, flags=re.I)
     frag = re.sub(r"<[^>]+>", "", frag)

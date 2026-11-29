@@ -631,5 +631,25 @@ class VoiceUp(unittest.TestCase):
         self.assertEqual(sorted(p.name for p in web.iterdir()), ["manifest.json", "omm_de.zip"])
 
 
+class Fractions(unittest.TestCase):
+    """#424: MEW `2<SUP>1</SUP>/2` = 2½ · th old tag strip wrote "21/2" (audio found it i th voice rejects)"""
+    def test_self_check(self):
+        with contextlib.redirect_stdout(io.StringIO()): load("frac").test()
+
+    def test_split_clean_keeps_the_fraction(self):
+        split = load("split")
+        raw = 'In ihnen sind 2<FONT SIZE="-1"><SUP>1</FONT></SUP>/<FONT SIZE=2>2</FONT> Arbeitstage, 13<SUP>1</SUP>/3 Stunden'
+        self.assertEqual(split.clean(raw), "In ihnen sind 2½ Arbeitstage, 13⅓ Stunden")
+
+    def test_data_has_no_ocr_fractions_left(self):
+        """evy <SUP>n</SUP>/d i th raw html shows as a glyph i de.jsonl (none fell back 2 "21/2")"""
+        frac = load("frac")
+        raw = sum(len(frac.RAW.findall(p.read_text(encoding="utf-8"))) for p in (ROOT / "data" / "raw" / "de").glob("me23_*.htm"))
+        if not raw: self.skipTest("no raw html")
+        de = (ROOT / "data" / "de.jsonl").read_text(encoding="utf-8") + (ROOT / "data" / "notes_de.jsonl").read_text(encoding="utf-8")
+        self.assertGreater(len(frac.TOKEN.findall(de)), 200)
+        self.assertNotIn("21/2 Arbeitstage", de)
+
+
 if __name__ == "__main__":
     unittest.main()

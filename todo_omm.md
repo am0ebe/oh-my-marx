@@ -21,6 +21,10 @@ _✂️ rule (🦠 @1113): drop candidate ➡ flag `✂️` on its line, nvr rm 
 
 ## 👀
 - 🦠 **all open picks + boxes = 1 page** ➡ [dc_1129.md](dc_1129.md) (7 items · ~22 min · ranked by unblocks most · #420) · @1129 #424: 3 ✔️ · rest open
+- 🔢 **MEW fractions = 2½ not "21/2"** (#424 · [D-094](adr.md) · audio found it) · `split.py` + `bin/frac.py` · 88 Verse (86 i th app) + 35 notes · lockstep migrate (0 stale caches, 0 GPU) · translations' copied tokens fixed too · font subset + ⅓ ⅔ ¹⁄₇ glyphs · local commit, not pushed
+  - [x] 🤖 66 py (`Fractions` 3, mutation red) + 163 unit + lint + check_langs green · asset counts b4 = aft · plans.json same · Literata covers evy glyph
+  - [ ] 🤖 aftr M8's push ok: CI green ➡ DEV deploy (deploylog)
+  - [ ] 🦠 ½ min, DEV: 📖 Kap 5 S. 205 "In ihnen sind **2½** Arbeitstage…" + 1 built-up one (Kap 3 S. 114 "an ¹⁄₁₅ usw. Pfund Gold") ➡ read as fractions? · same ¶ i 中文 (RTL ar = bonus) ❓
 - 🦠🧪 **Matrix chat tst 1st** (🦠 @1129 #424 "test th chat first") ➡ ~10 min, 2 sides · recipe [dc_1129.md](dc_1129.md) § 2 ➡ then ❓ 5 6 7 (D-092)
 - 🩹 **📖 ⬄ 📜 = local state 1st** (#400, was 🔵 aftr #386) · ReadScreen `modeTap` (null = stored, set once = local wins, no flicker on 2 fast taps) ➡ chip + list flip at once, DataStore persists aftr · tst `modeFlipsBeforeStored` holds th DataStore write ➡ red wo fix ("chip flipped … b4 th write"), green w · local 163 ✔️ + lint
   - [x] 🤖 CI green: run 1246 ✅ · DEV 0.15.0-dev.1128.0204 live (deploylog)

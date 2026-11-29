@@ -19,8 +19,8 @@ case "${1:-}" in -c|--check) set -- --check ;; esac   # -c = short o --check (vi
 
 SRC_REV=e813452
 FONT_DIR=android/app/src/main/res/font
-# Latin (incl. extended + Vietnamese) · combining marks · Greek · Cyrillic · punctuation · currency · letterlike · arrows · ligatures
-UNICODES="U+0000-024F,U+0259,U+02B0-02FF,U+0300-036F,U+0370-03FF,U+0400-04FF,U+1E00-1EFF,U+2000-206F,U+20A0-20CF,U+2100-214F,U+2190-21FF,U+2212,U+FB00-FB06"
+# Latin (incl. extended + Vietnamese) · combining marks · Greek · Cyrillic · punctuation · super/subscripts + ⅓ ⅔ ⅛ (MEW fractions, bin/frac.py) · currency · letterlike · arrows · ligatures
+UNICODES="U+0000-024F,U+0259,U+02B0-02FF,U+0300-036F,U+0370-03FF,U+0400-04FF,U+1E00-1EFF,U+2000-206F,U+2070-209F,U+20A0-20CF,U+2100-215F,U+2190-21FF,U+2212,U+FB00-FB06"
 ft() { uvx --quiet --from fonttools fonttools "$@"; }
 tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
 git show "$SRC_REV:$FONT_DIR/literata.ttf" > "$tmp/roman.ttf"
