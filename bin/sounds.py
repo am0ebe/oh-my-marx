@@ -6,11 +6,11 @@ y: D-035 b (🦠 @1114 "sure lez try") = 3 sounds ≤ 300 ms, 1 ⚙️ switch df
 wh: numpy ➡ 22.05 kHz mono wav (temp) ➡ ffmpeg libvorbis ➡ android/app/src/main/res/raw/ · tweak a knob ➡ rerun
     ➡ hear it (`-p`) ➡ commit th .ogg
 
-usage: sounds.py [-o DIR] [-p] [-n] [-V]
+usage: sounds.py (-w | -n) [-o DIR] [-p] [-V]   · bare run = this help (writes ➡ vibe++ D-031 A)
 examples:
-  bin/sounds.py              # write th 3 .ogg into res/raw (overwrites)
-  bin/sounds.py -n           # dry: print name · ms · peak · KB, write nothing
-  bin/sounds.py -p           # write + play each (ffplay) 2 judge th sound
+  bin/sounds.py -w           # write th 3 .ogg into res/raw (overwrites)
+  bin/sounds.py -n           # dry: print name · ms · peak, write nothing
+  bin/sounds.py -w -p        # write + play each (ffplay) 2 judge th sound
 """
 import argparse, pathlib, subprocess, sys, tempfile, wave
 
@@ -84,12 +84,19 @@ def write_ogg(pcm, out: pathlib.Path):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("-o", "--out", type=pathlib.Path, default=RAW, help="target dir (dflt: res/raw)")
-    ap.add_argument("-p", "--play", action="store_true", help="play each aftr writing (ffplay)")
+    ap.add_argument("-w", "--write", action="store_true", help="write th .ogg files (overwrites)")
     ap.add_argument("-n", "--dry-run", action="store_true", help="print stats only, write nothing")
+    ap.add_argument("-o", "--out", type=pathlib.Path, default=RAW, help="target dir (dflt: res/raw)")
+    ap.add_argument("-p", "--play", action="store_true", help="w -w: play each aftr writing (ffplay)")
     ap.add_argument("-V", "--version", action="version", version=VERSION)
+    argv = sys.argv[1:] if argv is None else argv
+    if not argv:
+        ap.print_help(); return 0
     a = ap.parse_args(argv)
-    a.out.mkdir(parents=True, exist_ok=True)
+    if a.write == a.dry_run:
+        ap.error("pick 1: -w (write) o -n (dry run)")
+    if a.write:
+        a.out.mkdir(parents=True, exist_ok=True)
     for name in SOUNDS:
         pcm = render(name)
         ms = len(pcm) * 1000 // SR
