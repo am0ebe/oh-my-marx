@@ -20,7 +20,8 @@ _✂️ rule (🦠 @1113): drop candidate ➡ flag `✂️` on its line, nvr rm 
     - 0.9.0 ➡ 0.10.0 APK users: banner ➡ page ➡ install by hand 1× (then 1-tap / silent fr there)
 
 ## 👀
-- 🦠 **all open picks + boxes = 1 page** ➡ [dc_1129.md](dc_1129.md) (7 items · ~22 min · ranked by unblocks most · #420)
+- 🦠 **all open picks + boxes = 1 page** ➡ [dc_1129.md](dc_1129.md) (7 items · ~22 min · ranked by unblocks most · #420) · @1129 #424: 3 ✔️ · rest open
+- 🦠🧪 **Matrix chat tst 1st** (🦠 @1129 #424 "test th chat first") ➡ ~10 min, 2 sides · recipe [dc_1129.md](dc_1129.md) § 2 ➡ then ❓ 5 6 7 (D-092)
 - 🩹 **📖 ⬄ 📜 = local state 1st** (#400, was 🔵 aftr #386) · ReadScreen `modeTap` (null = stored, set once = local wins, no flicker on 2 fast taps) ➡ chip + list flip at once, DataStore persists aftr · tst `modeFlipsBeforeStored` holds th DataStore write ➡ red wo fix ("chip flipped … b4 th write"), green w · local 163 ✔️ + lint
   - [x] 🤖 CI green: run 1246 ✅ · DEV 0.15.0-dev.1128.0204 live (deploylog)
   - [ ] 🦠🧪 DEV: chip tap = instant flip, mode kept aftr leaving + reopening th reader
