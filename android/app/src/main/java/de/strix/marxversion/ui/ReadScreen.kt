@@ -242,6 +242,10 @@ fun ChapterScreen(vm: AppVm, kap: String, focus: String?, @Suppress("UNUSED_PARA
     val speaker = rememberSpeaker()
     val density = LocalDensity.current
     LaunchedEffect(index) { vm.read(pages[index].verses.map { it.id }); vm.pageSeen(pages[index].page) }  // page seen = read (+ 👥 count)
+    // 🔊 D-035: 📄 rustle on a real turn (not on open, not i 📜 scroll) · Sounds = no-op while th ⚙️ switch is off
+    val sndCtx = androidx.compose.ui.platform.LocalContext.current
+    val turnedFrom = remember { mutableIntStateOf(index) }
+    LaunchedEffect(index) { if (index != turnedFrom.intValue) { turnedFrom.intValue = index; if (!scrollMode) Sounds.play(sndCtx, Snd.RUSTLE) } }
     LaunchedEffect(index, scrollMode) { if (!scrollMode) vm.setReadPos(pages[index].verses.first().id) }   // 📍 📖 position
     // ⏱️ D-062 reading time: 15 s ticks while th app is resumed AND u touched th reader ≤ 90 s ago (no input = nothing counts)
     //   1 sitting ≥ 60 active min ➡ "longshift" (Überstunden badge) · session = this screen visit

@@ -112,6 +112,8 @@ fun OrdenSection(earned: Set<Orden>, hooked: Boolean) {
 @Composable
 fun NewOrdenDialog(new: List<Orden>, onDone: () -> Unit) {
     Confetti {}   // 1st = behind th dialog (removes itself aft 1.8 s)
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    androidx.compose.runtime.LaunchedEffect(Unit) { Sounds.play(ctx, Snd.CHIME) }   // 🔊 D-035 (no-op while ⚙️ off)
     MarxDialog(onDone,
         title = if (new.size == 1) tr("🏅 Neues Abzeichen!", "🏅 New badge!") else tr("🏅 %d neue Abzeichen!", "🏅 %d new badges!").f(new.size),
         actions = { androidx.compose.material3.Button(onClick = onDone, modifier = Modifier.fillMaxWidth()) { Text(tr("Weiter so!", "Keep going!"), fontSize = 16.sp) } },

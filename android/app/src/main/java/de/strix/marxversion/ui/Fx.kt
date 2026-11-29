@@ -158,7 +158,12 @@ val LocalCelebrations = compositionLocalOf<CelebrationQueue?> { null }
 @Composable
 fun CelebrationHost(q: CelebrationQueue) {
     val c = q.current
-    if (c is Celebration.Effect) key(c) { FxOverlay(c.fx, q.gold) { q.done(c) } }
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    if (c is Celebration.Effect) key(c) {
+        // 🔊 D-035: daily stamp = thud · rare big = chime (Sounds = no-op while th ⚙️ switch is off)
+        LaunchedEffect(Unit) { when (c.fx) { Fx.Check -> Snd.THUD; Fx.Big -> Snd.CHIME; else -> null }?.let { Sounds.play(ctx, it) } }
+        FxOverlay(c.fx, q.gold) { q.done(c) }
+    }
 }
 
 /** renders `content` only wh reward `key` is th queue's current · `done` = nxt i line */

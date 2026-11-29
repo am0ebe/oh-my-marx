@@ -176,6 +176,9 @@ private fun App(vm: AppVm) {
     val chrome = chromeFor(route)
     // 🎉 1 celebration at a ti (D-034): fx + reward dialogs queue here, screens play into it via LocalCelebrations
     val fx = remember { CelebrationQueue() }
+    // 🔊 D-035: mirror th ⚙️ switch into ui/Sound.kt · on ➡ load th 3 clips now (ready b4 th 1st tap)
+    val sndCtx = androidx.compose.ui.platform.LocalContext.current
+    LaunchedEffect(s.sounds) { de.strix.marxversion.ui.Sounds.on = s.sounds; if (s.sounds) de.strix.marxversion.ui.Sounds.warm(sndCtx) }
 
     // Android 13+ runtime permission 4 notifications
     val notifPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}

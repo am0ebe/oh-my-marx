@@ -500,7 +500,7 @@ _Template v2.1 since 20 Nov (converted via `pr/vibe++/adr_convert.md`). Field na
 - **Ck:** `ShotsTest.hero` (hero_a + hero_b, removed after the pick) · Prefs key `hero_ab` (old abc picks don't leak)
 - **Note:** D-029 to D-036 (@1113) are the design system (you decide, crew pick = first option). Spec: [design_system.md](design_system.md) § 0 has the same list as a table. @1114: D-029 + D-030 accepted, so L0 was built (`ui/ds/`) · D-031 to D-035 accepted by you @1114 · D-036 = A by you @1116.
 
-### D-035 @1113 · 🔊 Three tiny sounds exist, off by default · Accepted (🦠 @1114, b, "sure lez try", lane L6) · not built yet (L6, no `res/raw` @1122)
+### D-035 @1113 · 🔊 Three tiny sounds exist, off by default · Accepted (🦠 @1114, b, "sure lez try", lane L6) · built @1129 (#444, crew BL)
 - **Y:** Haptics come first: 90 % of the feel for zero assets. Sound is opt-in (reading in bed or on a train); a surprise noise means an uninstall.
 - **Ctx:** qa R1: "Duolingo-satisfying".
 - **Options:**
@@ -508,6 +508,7 @@ _Template v2.1 since 20 Nov (converted via `pr/vibe++/adr_convert.md`). Field na
   - **b) page rustle · stamp thud · badge chime (≤ 300 ms), 1 Settings switch, default off, follows the ringer** (picked, later lane L6)
   - c) on by default (rejected: surprise noise)
 - **Ck:** Settings switch · no audio focus taken · APK grows < 100 KB
+- **Built @1129 (#444):** `bin/sounds.py` synthesizes all 3 (numpy noise + sines, seed 1867 ➡ same bytes; no sample library = no licence Q) ➡ `res/raw/snd_{rustle,thud,chime}.ogg` (Vorbis 22 kHz mono, ~4 KB each, 12 KB total) · `ui/Sound.kt` = SoundPool (sonification, no focus) · plays only w ⚙️ "🔊 Sounds" on (`Settings.sounds`, dflt false) AND ringer normal · map: 📖 page turn (not open, not 📜) = rustle · daily Amen `Fx.Check` = thud · `Fx.Big` + new badge dialog = chime · Ck: `SoundTest` 4 (gate table · off = silent · vibrate = silent · pref mirror · real turn = rustle, open = none) + `test_bin Sounds` (3 files · < 100 KB · ≤ 300 ms · stable bytes) · 🦠 ear = todo 👀.
 
 ### D-034 @1113 · The daily Amen gets a ✓ pop; the sickle swoosh is rare · Accepted (🦠 @1114, b)
 - **Y:** A variable reward (Hooked) needs rare to differ from daily. D-004 calm. Your QA: you want it satisfying, not slow.

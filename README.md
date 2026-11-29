@@ -161,6 +161,7 @@ Every script answers `--help` (why · what · examples) and does nothing else wh
 | `fetch.py` | downloads the raw Kapital html (MEW 23 German, Moore/Aveling English) into `data/raw/` |
 | `split.py` | MEW html ➡ one numbered paragraph ("verse") per line in `data/de.jsonl` |
 | `frac.py` | MEW fractions (`2<SUP>1</SUP>/2`) ➡ "2½" for `split.py` · `--migrate` carries a text fix into every file keyed on the German text |
+| `sounds.py` | synthesizes the app's 3 tiny sounds (page rustle · stamp thud · badge chime) into `res/raw/` · fixed seed, same bytes every run |
 | `align.py` | pairs each German paragraph with its English one(s) ➡ `data/verses.jsonl` |
 | `score.py` · `rank.py` | local LLM rates every verse, then picks the best quotes per section |
 | `retag.py` | second, narrow LLM pass: the 0-2 topics a verse is really about (weighted) ➡ the "What bugs you?" chips · `--stats` · `--peek N` (N quotes per chip: do they fit?) |

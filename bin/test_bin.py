@@ -651,5 +651,26 @@ class Fractions(unittest.TestCase):
         self.assertNotIn("21/2 Arbeitstage", de)
 
 
+class Sounds(unittest.TestCase):
+    """D-035: 3 tiny sounds · ≤ 300 ms · APK + < 100 KB · same bytes evy run (fixed seed)"""
+    RAW = ROOT / "android/app/src/main/res/raw"
+
+    def test_files_small(self):
+        files = sorted(self.RAW.glob("snd_*.ogg"))
+        self.assertEqual([f.stem for f in files], ["snd_chime", "snd_rustle", "snd_thud"])
+        self.assertLess(sum(f.stat().st_size for f in files), 100 * 1024)
+        for f in files: self.assertEqual(f.read_bytes()[:4], b"OggS", f.name)
+
+    def test_render_short_and_stable(self):
+        try: import numpy  # noqa: F401  (CI = stdlib only ➡ skip)
+        except ImportError: self.skipTest("no numpy")
+        snd = load("sounds")
+        for name in snd.SOUNDS:
+            a, b = snd.render(name), snd.render(name)
+            self.assertLessEqual(len(a) * 1000 // snd.SR, snd.MAX_MS, name)
+            self.assertEqual(a.tobytes(), b.tobytes(), f"{name}: seed must fix th bytes")
+            self.assertLess(abs(a).max(), 32767 * 0.9, f"{name}: headroom")
+
+
 if __name__ == "__main__":
     unittest.main()

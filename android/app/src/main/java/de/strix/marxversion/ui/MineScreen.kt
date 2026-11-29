@@ -166,6 +166,18 @@ fun SettingsScreen(vm: AppVm, askNotifPermission: () -> Unit) {
         HookNote(Hook.TRIGGER, s.testMode)
         HorizontalDivider()
 
+        // ── 🔊 D-035: 3 tiny sounds, dflt off · follows th ringer ──
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 8.dp)) {
+            Column(Modifier.weight(1f)) {
+                Text(tr("🔊 Klänge", "🔊 Sounds"))
+                Text(tr("Blättern, Stempel, Abzeichen — ganz kurz. Still, wenn das Handy stumm ist.",
+                    "Page turn, stamp, badge — very short. Silent when your phone is on mute."),
+                    style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            de.strix.marxversion.ui.ds.DsSwitch(s.sounds, { vm.setSounds(it) }, Modifier.testTag("sounds"))
+        }
+        HorizontalDivider()
+
         // ── 🔊 AI voice pack (D-085) · only when th manifest offers one 4 this lang ──
         run {
             val lang = LocalLang.current

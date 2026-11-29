@@ -29,6 +29,10 @@ _✂️ rule (🦠 @1113): drop candidate ➡ flag `✂️` on its line, nvr rm 
   - [x] 🤖 `DevPreviewTest` 2 + 165 unit + lint + check_langs green
   - [x] 🤖 CI 1284 ✅ (0f69a54) ➡ DEV 0.15.0-dev.1129.2052 live (deploylog ✔️)
   - [ ] 🦠 ½ min, DEV: ⚙️ ➡ "🎉 Holiday preview (DEV)" off ➡ Today = normal app (no workbench, real day) · on ➡ workbench back ❓
+- 🔊 **3 tiny sounds, ⚙️ switch dflt off** (#444 · [D-035](adr.md)) · `bin/sounds.py` synth ➡ 12 KB · rustle (📖 turn) · thud (Amen) · chime (big + badge) · ringer normal only, no audio focus
+  - [x] 🤖 `SoundTest` 4 + `test_bin Sounds` 2 + full unit + lint green
+  - [ ] 🤖 UI strings (2m q #100) ➡ CI green ➡ DEV deploy (deploylog)
+  - [ ] 🦠 1 min, DEV: ⚙️ "🔊 Sounds" on ➡ turn 2 pages i 📖 + Amen ➡ sound ok o too loud / cheap? (o `bin/sounds.py -p` on tow) ❓
 - 🦠🧪 **Matrix chat tst 1st** (🦠 @1129 #424 "test th chat first") ➡ ~10 min, 2 sides · recipe [dc_1129.md](dc_1129.md) § 2 ➡ then ❓ 5 6 7 (D-092)
 - 🩹 **📖 ⬄ 📜 = local state 1st** (#400, was 🔵 aftr #386) · ReadScreen `modeTap` (null = stored, set once = local wins, no flicker on 2 fast taps) ➡ chip + list flip at once, DataStore persists aftr · tst `modeFlipsBeforeStored` holds th DataStore write ➡ red wo fix ("chip flipped … b4 th write"), green w · local 163 ✔️ + lint
   - [x] 🤖 CI green: run 1246 ✅ · DEV 0.15.0-dev.1128.0204 live (deploylog)
@@ -96,7 +100,7 @@ _✂️ rule (🦠 @1113): drop candidate ➡ flag `✂️` on its line, nvr rm 
 - 📆 **@1127 v1 sesh = 1 page** ➡ [v1_sesh_1127.md](v1_sesh_1127.md) (order · wh audio needs · ❓ w rec) · #351
 - 🤖🔍 CI 1145 + 1163 + 1171: `tapTurnsDoubleTapOpensMenu` ➡ right-tap aftr menu open + close doesn't turn, all 3 retries (1171) = **stuck state, not a dropped tap** · local green on 1 core + TZ=UTC · #350: failure now dumps page-1 node bounds + menu + tree, gradle log FULL ➡ nxt red: `cilog <run> | grep -A40 "3 right-taps"` = th cause · 🔴 CI 1220 (#366, @1127, aftr #352 leak fix): **oth tst** `holdOpensMenuInBothModes` "📜 hold = menu" (L125) = same class, 1st red since #352 ➡ not th scroll-pref leak alone · suspect: "hold again = menu closes" not settled b4 `tap("Scroll")` ➡ ✔️ #420: tst waits ≤ 3 s 4 th menu 2 close + `why()` dump on both asserts (mutation "no 2nd hold" = red w dump · 5/5 green) · since #386 + #400 CI green (1246-1268) ➡ nxt red = read th dump · 🦠 if a fon ever ignores a tap aftr closing a passage menu ➡ tell
 - 🤖🎨 **C-lane gaps** (done @1120: rank perks, feast emblems, 11 heads, initials, ¶, rtl / zh shots, gold swoosh · @1120 #229: 🥚 eggs replace heads in top bar, hero, quote card, D-066 · launcher egg dropped #241 · `launcherReset` rm @1122 #335, D-066 amended):
-  - 🖼️ Feast frames (design § 14.2.1) · 🔊 stamp thud sound (D-035).
+  - 🖼️ Feast frames (design § 14.2.1) · ✔️ 🔊 sounds (D-035) built @1129 #444 ➡ 👀
 - 🦠 ‼️ ⭐🧪 **QA @1116** ➡ [qa_1116.md](qa_1116.md) — 14 ⚡ i 6 lanes (L3 share 1st) · 3 🎨 (➡ Fable spec aftr) · 2 🔍 · 💬 Qs ✔️ answered @1116 ➡ lanes built (D-039 · D-040) · Q8 revised = no Werkbank (D-041) · left: D3 joker · fon items (#13 cold-start ms · ✔️ #14 lib baseline profiles alr ship i th APK, #299)
 - 🦠 ‼️ ⭐🧪 **QA sprint 0.9.x** — r1-r3 ✔️ · left ➡ [qa_1112.md](qa_1112.md) (🎨 10 design · ✔️ 🔍 5 research closed @1121 #299 · 💬 Qs) · ✔️ streak widget "shd show 2 at start" = superseded by D-045 (hero = streak only, stamps ➡ Stempeluhr) #290
   - later (needs design): 📖 real book look · ⏰ daily verse off-switch · name entry · 🔮 Marxoskop tiles · 🔓 Lesekreis unlock · 🏷️ quotes off-topic ➡ [notes.md § 🗃️](notes.md)

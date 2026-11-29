@@ -416,6 +416,7 @@ class AppVm(app: Application) : AndroidViewModel(app) {
     fun setLang(l: Lang) = viewModelScope.launch { loadFull(l); marx.prefs.setLang(l); widgets() }
     fun setTestMode(on: Boolean) = viewModelScope.launch { marx.prefs.setTestMode(on) }
     fun setDevUnlock(on: Boolean) = viewModelScope.launch { marx.prefs.setDevUnlock(on) }
+    fun setSounds(on: Boolean) = viewModelScope.launch { marx.prefs.setSounds(on) }
     /** 🎉 #438 · D-095: off ➡ previews dropped too (so turning it back on starts fr th real day) */
     fun setDevPreview(on: Boolean) = viewModelScope.launch {
         if (!on) { feastPreview.value = null; timePreview.value = null }
