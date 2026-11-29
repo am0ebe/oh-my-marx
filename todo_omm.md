@@ -24,8 +24,8 @@ _✂️ rule (🦠 @1113): drop candidate ➡ flag `✂️` on its line, nvr rm 
 - 🩹 **📖 ⬄ 📜 = local state 1st** (#400, was 🔵 aftr #386) · ReadScreen `modeTap` (null = stored, set once = local wins, no flicker on 2 fast taps) ➡ chip + list flip at once, DataStore persists aftr · tst `modeFlipsBeforeStored` holds th DataStore write ➡ red wo fix ("chip flipped … b4 th write"), green w · local 163 ✔️ + lint
   - [x] 🤖 CI green: run 1246 ✅ · DEV 0.15.0-dev.1128.0204 live (deploylog)
   - [ ] 🦠🧪 DEV: chip tap = instant flip, mode kept aftr leaving + reopening th reader
-- 🎨 **icon polish** (#390 ③ ➡ #400 · 🦠 @1128: keep th b/w photo + halo) · v1 closer (tight crop, ring 5) · v2 warm sepia + glowing halo · v3 no ring, halo on th crown · built fr th Mayall src by `priv/icon_polish/mk.sh` (priv til picked) · nothing swapped
-  - [ ] 🦠 pick v0 (keep) / v1 / v2 / v3 / mix · look: `priv/icon_polish/icons.html` (fon: `priv/img/icon_polish_1128.png`) ❓
+- 🎨 **icon v1** (#390 ➡ #400 ➡ #424 · 🦠 @1129 a_1129: "evaluated them already ➡ keep v1") · closer crop, ring 5 · swapped: `res/mipmap-xxxhdpi/ic_marx_fg.png` + `bin/favicon.png` = `priv/icon_polish/v1_*` · monochrome (themed) icon unchanged · 163 unit + lint + assembleDebug green · local commit, not pushed
+  - [ ] 🤖 aftr M8's push ok: CI green ➡ DEV deploy (deploylog) · page favicon goes live w th nxt `ship -p`
 ### 🌙 night run (#248 · 🦠 ✔️ @1121)
 - **🏷️ tags retag scheduled** (M8 @1121 · D-071) `at` job 63 · Sun 11/22 03:00 · `bin/gpu_night.sh bin/retag.py` (1867 Verse, ~1 h) ➡ log `data/retag_night_1122.log` ➡ `data/tags.jsonl`
   - built: `bin/retag.py` (0-2 topics ABOUT, weight 1-3) ➡ build.py `tw` ➡ Marxoskop chip pool = weight ≥ 2 · < 30 ➡ ≥ 1 · no data ➡ old `t` (= today) · `t` + plans untouched (D-042) · tsts: `Retag` 3 py · `marxoskopPoolPrefersAboutTopicsWithGuard`
