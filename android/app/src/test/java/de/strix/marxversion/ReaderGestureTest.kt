@@ -152,9 +152,12 @@ class ReaderGestureTest {
         assertTrue("📖 hold = menu", has("Note", true))
         assertTrue("📖 hold doesn't turn", has(first))
         passage().performTouchInput { longClick(center) }; settle()   // hold again = menu closes
+        // 🔍 CI 1220: "📜 hold = menu" red ➡ suspect: menu not closed b4 th mode flip ➡ wait 4 it, say why if not
+        if (runCatching { rule.waitUntil(3_000) { !has("Note", true) } }.isFailure)
+            throw AssertionError("📖 2nd hold, menu stays · ${why()}")
         mode("Scroll", true)
         passage().performTouchInput { longClick(center) }; settle()
-        assertTrue("📜 hold = menu", has("Note", true))
+        if (!has("Note", true)) throw AssertionError("📜 hold = menu · ${why()}")
         mode("Pages", false)
     }
 }
