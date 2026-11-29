@@ -3,7 +3,28 @@ _🦠: "we are TTS only quotes!! This misses listening to the whole book, like a
 
 - 🎯 **wh**: DE book = **29 h audio** (39 w notes) · 1 voice · **~220 MB** Opus · **~18 GPU h** (2-3 nights on th line) · all 11 voxr langs ≈ 200 GPU h ≈ 25 nights
 - 🔑 **rec**: pilot DE Kap 1 (~2 h audio, ~1.2 GPU h) ➡ 🦠 ear ➡ DE whole ➡ EN ➡ rest on demand · **stream per verse + "⬇️ chapter offline"** · Media3 player = lock screen + bg play
-- 🦠 picks = 5 ❓ at th bottom
+- 🦠 picks = 5 ❓ at th bottom · **🆕 @1129 22:4x: 🦠's 3 options side by side ⬇️** (12 langs × book = out, his words)
+
+## ⚖️ A · B · C (🦠 add-on #448: "drop all audio … its a reading app! Or add 1 lang voice … then wed need the whole book")
+_MB = book verses only (no notes) · Opus mono speech, overhead measured at 16 k (7.7 MB/h) · GPU h = voxr scholar-lite RTF 0.62 (audio) · DE 28.6 h audio · EN 29.1 h_
+
+| | 🅰️ drop audio | 🅱️ 1 voice · DE whole book | 🅲 1 voice · DE + EN whole book |
+|--|--|--|--|
+| **24 kbps** whole · per chapter (med · max) | — | 331 MB · 5.1 · 59 MB | 667 MB (1 lang on th fon = 331) |
+| **16 kbps** | — | 220 MB · 3.4 · 39 MB | 445 MB (1 lang = 224) |
+| **12 kbps** (rec) | — | **165 MB · 2.5 · 29 MB** | 333 MB (1 lang = 168) |
+| 8 kbps (floor: phone-call sound) | — | 110 MB · 1.7 · 20 MB | 222 MB |
+| 🧪 pilot Kap 1 | — | 11 MB @12k · 1.2 GPU h | same + EN Kap 1 |
+| **GPU h** | 0 | **~18** (2-3 nights) | ~39 (DE 18 + EN 18 + EN quotes 3) |
+| 🎙️ quote packs alr rendered (DE 1514 q scholar-lite ✔️ 🦠 ok · 93 Andachten = `2m q` #99 running) | **shelved** on tow (0 upload) · app's pack client stays hidden (no manifest = no AI btn, D-085) · audio's "1 lang per night" plan stops | **kept**: same voice as th book ➡ bundled i th DE pack (+~5 h ≈ +32 MB @12k) · quote card ▶ = quote clip · reader ▶▶ = verse clips | DE as 🅱️ · EN quotes not rendered yet (+3 GPU h) |
+| 📱 phone TTS "Vorlesen" (exists, free) | stays (0 cost) o rm ❓ | stays as fallback (other 9 langs) | same |
+| 🛠️ app work | 0 · maybe rm voice code later | 🆕 feature: player + MediaSession + stream/cache + "⬇️ Kapitel" + UX design pass (🧠 plan sesh) | same as 🅱️ + 1 lang switch |
+| 👍 | 0 cost, focus = reading | Marx's own words (no LLM translation read aloud) · 1 voice 🦠 alr ok'd · friends = DE | EN = app's dflt lang · bigger audience |
+| 👎 | "every art hs listen btn" gap stays | EN users get phone voice | 2× GPU · EN txt = Moore/Aveling (fine) but 2× ear QA |
+
+- 🤏 **how small**: Opus 12 k mono = clear speech (voip mode) · 8 k = still clear words, "phone line" sound · below = 🚫 · pick by ear i th pilot: same Kap 1 at 16 + 12 + 8 ➡ 🦠 hears 3, 1 min each ❓
+- 📦 **ship** (both 🅱️ 🅲): stream per verse + "⬇️ Kapitel offline" (med chapter 2.5 MB @12k = instant) · whole-book DL = optional btn (165 MB) · fon gets only its lang
+- 🔑 **rec = 🅱️ @12 kbps**, pilot Kap 1 1st (1.2 GPU h, 11 MB) · EN (🅲) = revisit w users (o in 6 mo w better Ms, ur words) · 🅰️ only if th UX design pass says "too much 4 v1"
 
 ---
 
@@ -66,6 +87,8 @@ _TTS reads wh's written · counted i DE verses:_
 5. later: notes · chapter offline btn polish · listened = read Hooked tie-in
 
 ## ❓ 4 🦠
+- ❓ **🅰️ drop · 🅱️ DE (rec) · 🅲 DE + EN** ❓
+- ❓ bitrate by ear: pilot Kap 1 at 16 / 12 / 8 kbps ➡ pick (rec 12) ❓
 - ❓ 1 voice 4 th book: **scholar-lite** (m, 18 GPU h DE, rec) o erzaehlerin-fein (f, 31 h) ❓
 - ❓ `scagent.de/oh-my-marx/voice/book/` newly public ok ❓
 - ❓ ship = stream + "chapter offline" (rec) o chapter zips ❓

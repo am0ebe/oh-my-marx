@@ -25,7 +25,8 @@ _Template v2.1 since 20 Nov (converted via `pr/vibe++/adr_convert.md`). Field na
 - **Options (ship):** a) **stream per verse** (static .opus + manifest) + "⬇️ chapter offline" = cache pin (rec: 1st sound < 1 s, fix 1 verse = 1 file) · b) zip per chapter (Kap 13 = 39 MB b4 ▶) · c) 1 zip per lang (220 MB b4 ▶).
 - **Options (order):** pilot DE Kap 1 (1.2 GPU h) ➡ 🦠 ear ➡ DE whole ➡ EN ➡ rest on demand (rec) · o all langs at once (~25 nights on a shared line).
 - **Rec:** a + pilot 1st · app = Media3 + MediaSessionService (bg · lock screen) + ▶▶ "Kapitel hören" · txt lexicon b4 render (873 abbrevs · 268 money · 57 formulas i DE).
-- **Open:** 5 ❓ i audiobook_1129.md § ❓ (voice · newly public dir · ship · gap rule · pilot timing).
+- **🦠 @1129 22:4x (#448 add-on):** "we can't have 12 languages with 2 voices for the whole book … either drop all audio fr omm. its a reading app! Or add 1 lang voice (& DL lang pack) > then wed need the whole book" ➡ options narrowed: **A** drop audio (0 GPU, quote packs shelved) · **B** 1 voice DE whole book (165 MB @12k, 18 GPU h, DE quote clips kept + bundled) · **C** DE + EN (333 MB, 39 GPU h) · rec **B @12 kbps**, pilot Kap 1 1st · table ➡ audiobook_1129.md § ⚖️.
+- **Open:** 7 ❓ i audiobook_1129.md § ❓ (A/B/C · bitrate by ear · voice · newly public dir · ship · gap rule · pilot timing).
 - **Ck:** aftr dc ➡ pilot Kap 1 plays on fon (stream, lock screen, page follows) · whisper ck flags < 2 % · `voice/book/` manifest sha = files.
 
 ### D-095 @1129 · 🎉 DEV app gets its own "Holiday preview" switch (dflt off) ➡ off = looks like th normal app, bar th blue icon · Accepted (🦠 @1129 20:4x, M8 #438: "dev build cdnt deact the dev-view of holiday specials. i want to toggle them off in preferences so app looks just like normal app (except for blue icon)")
