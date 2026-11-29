@@ -1,6 +1,12 @@
 # eos omm — resume log · newest on TOP
 _1 block per /eos · written by /eos § 3 · todo keeps 1 line: `▶ resume ➡ eos.md`_
 
+## 261129 17:xx · #420 #423 #424 (M8, 🦠 answered dc_1129): own BL + fractions 2½
+- **at** · 11 local commits `ab359d9..6aabbd1` (+ eos) · NOT pushed (M8 hold: push = ssh key popup on 🦠 desktop) · 66 py + 163 unit + lint + check_langs green locally · last DEV = 0.15.0-dev.1128.0204 (no icon v1, no fractions yet)
+- **▶ NEXT** · M8 says push ok ➡ `git push` ➡ CI green (wait on th LAST run) ➡ DEV deploy + `deploylog` ➡ tick 👀 fractions 🤖 box
+- **👤 🦠** · [dc_1129.md](dc_1129.md) items 4-7 · 🦠🧪 Matrix chat tst (recipe § 2) ➡ then D-092 ❓ 5 6 7 · fractions look box (Kap 5 S. 205) · audio's voice pick ➡ 🔵 🔊 hide
+- **⚠️** · fractions changed DE txt ➡ data/ + assets regenerated i lockstep (`bin/frac.py --migrate` = 1-time, alr run · rerun only aftr a fresh split.py) · audio: 86 verses' old voice clip shas no longer match ➡ re-render fr new txt · 👀 11 > 5 (pre-existing)
+
 ## 261128 02:1x · #390 #400 (M8, 🦠 otg): CI race fixes + 😇 live + icon variants
 - **at** · CI 1246 green · DEV 0.15.0-dev.1128.0204 (📖 ⬄ 📜 local state 1st) · stable page + `/k/` = 😇 live (ship -p) · compose tsts all on `effectRule` (StandardTestDispatcher)
 - **▶ NEXT** · 🦠's picks 1st (below) ➡ icon pick = new `ic_marx_fg.png` + `bin/favicon.png` fr `priv/icon_polish/mk.sh` (copy th v's fg) ➡ DEV build · else v1 sesh steps (prev block)
