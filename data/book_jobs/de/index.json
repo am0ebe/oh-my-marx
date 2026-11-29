@@ -1,0 +1,320 @@
+{
+ "v": 1,
+ "lang": "de",
+ "voice": "scholar-lite",
+ "engine": "voxr",
+ "cps": 14.4,
+ "rtf": 0.62,
+ "chapters": [
+  {
+   "n": 1,
+   "kap": "V1",
+   "title": "Vorwort zur ersten Auflage",
+   "file": "01_V1.jsonl",
+   "items": 15,
+   "chars": 9556,
+   "h": 0.18,
+   "gpu_h": 0.11
+  },
+  {
+   "n": 2,
+   "kap": "V2",
+   "title": "Nachwort zur zweiten Auflage",
+   "file": "02_V2.jsonl",
+   "items": 32,
+   "chars": 20854,
+   "h": 0.4,
+   "gpu_h": 0.25
+  },
+  {
+   "n": 3,
+   "kap": "V3",
+   "title": "Vorwort und Nachwort zur französischen Ausgabe",
+   "file": "03_V3.jsonl",
+   "items": 8,
+   "chars": 2395,
+   "h": 0.05,
+   "gpu_h": 0.03
+  },
+  {
+   "n": 4,
+   "kap": "V4",
+   "title": "Zur dritten Auflage (Engels)",
+   "file": "04_V4.jsonl",
+   "items": 10,
+   "chars": 5701,
+   "h": 0.11,
+   "gpu_h": 0.07
+  },
+  {
+   "n": 5,
+   "kap": "V5",
+   "title": "Vorwort zur englischen Ausgabe (Engels)",
+   "file": "05_V5.jsonl",
+   "items": 9,
+   "chars": 10443,
+   "h": 0.2,
+   "gpu_h": 0.12
+  },
+  {
+   "n": 6,
+   "kap": "V6",
+   "title": "Zur vierten Auflage (Engels)",
+   "file": "06_V6.jsonl",
+   "items": 23,
+   "chars": 14322,
+   "h": 0.28,
+   "gpu_h": 0.17
+  },
+  {
+   "n": 7,
+   "kap": "1",
+   "title": "1. Die Ware",
+   "file": "07_1.jsonl",
+   "items": 144,
+   "chars": 99935,
+   "h": 1.93,
+   "gpu_h": 1.2
+  },
+  {
+   "n": 8,
+   "kap": "2",
+   "title": "2. Der Austauschprozeß",
+   "file": "08_2.jsonl",
+   "items": 18,
+   "chars": 16013,
+   "h": 0.31,
+   "gpu_h": 0.19
+  },
+  {
+   "n": 9,
+   "kap": "3",
+   "title": "3. Das Geld oder die Warenzirkulation",
+   "file": "09_3.jsonl",
+   "items": 101,
+   "chars": 92315,
+   "h": 1.78,
+   "gpu_h": 1.1
+  },
+  {
+   "n": 10,
+   "kap": "4",
+   "title": "4. Verwandlung von Geld in Kapital",
+   "file": "10_4.jsonl",
+   "items": 80,
+   "chars": 59457,
+   "h": 1.15,
+   "gpu_h": 0.71
+  },
+  {
+   "n": 11,
+   "kap": "5",
+   "title": "5. Arbeitsprozeß und Verwertungsprozeß",
+   "file": "11_5.jsonl",
+   "items": 59,
+   "chars": 45695,
+   "h": 0.88,
+   "gpu_h": 0.55
+  },
+  {
+   "n": 12,
+   "kap": "6",
+   "title": "6. Konstantes Kapital und variables Kapital",
+   "file": "12_6.jsonl",
+   "items": 27,
+   "chars": 24617,
+   "h": 0.47,
+   "gpu_h": 0.29
+  },
+  {
+   "n": 13,
+   "kap": "7",
+   "title": "7. Die Rate des Mehrwerts",
+   "file": "13_7.jsonl",
+   "items": 42,
+   "chars": 35104,
+   "h": 0.68,
+   "gpu_h": 0.42
+  },
+  {
+   "n": 14,
+   "kap": "8",
+   "title": "8. Der Arbeitstag",
+   "file": "14_8.jsonl",
+   "items": 200,
+   "chars": 134539,
+   "h": 2.6,
+   "gpu_h": 1.61
+  },
+  {
+   "n": 15,
+   "kap": "9",
+   "title": "9. Rate und Masse des Mehrwerts",
+   "file": "15_9.jsonl",
+   "items": 23,
+   "chars": 20488,
+   "h": 0.4,
+   "gpu_h": 0.25
+  },
+  {
+   "n": 16,
+   "kap": "10",
+   "title": "10. Begriff des relativen Mehrwerts",
+   "file": "16_10.jsonl",
+   "items": 15,
+   "chars": 20654,
+   "h": 0.4,
+   "gpu_h": 0.25
+  },
+  {
+   "n": 17,
+   "kap": "11",
+   "title": "11. Kooperation",
+   "file": "17_11.jsonl",
+   "items": 30,
+   "chars": 29454,
+   "h": 0.57,
+   "gpu_h": 0.35
+  },
+  {
+   "n": 18,
+   "kap": "12",
+   "title": "12. Teilung der Arbeit und Manufaktur",
+   "file": "18_12.jsonl",
+   "items": 61,
+   "chars": 64105,
+   "h": 1.24,
+   "gpu_h": 0.77
+  },
+  {
+   "n": 19,
+   "kap": "13",
+   "title": "13. Maschinerie und große Industrie",
+   "file": "19_13.jsonl",
+   "items": 309,
+   "chars": 264488,
+   "h": 5.1,
+   "gpu_h": 3.16
+  },
+  {
+   "n": 20,
+   "kap": "14",
+   "title": "14. Absoluter und relativer Mehrwert",
+   "file": "20_14.jsonl",
+   "items": 36,
+   "chars": 23466,
+   "h": 0.45,
+   "gpu_h": 0.28
+  },
+  {
+   "n": 21,
+   "kap": "15",
+   "title": "15. Größenwechsel von Preis der Arbeitskraft und Mehrwert",
+   "file": "21_15.jsonl",
+   "items": 31,
+   "chars": 23231,
+   "h": 0.45,
+   "gpu_h": 0.28
+  },
+  {
+   "n": 22,
+   "kap": "16",
+   "title": "16. Verschiedene Formeln für die Rate des Mehrwerts",
+   "file": "22_16.jsonl",
+   "items": 18,
+   "chars": 6493,
+   "h": 0.13,
+   "gpu_h": 0.08
+  },
+  {
+   "n": 23,
+   "kap": "17",
+   "title": "17. Verwandlung von Wert resp. Preis der Arbeitskraft in Arbeitslohn",
+   "file": "23_17.jsonl",
+   "items": 21,
+   "chars": 15545,
+   "h": 0.3,
+   "gpu_h": 0.19
+  },
+  {
+   "n": 24,
+   "kap": "18",
+   "title": "18. Der Zeitlohn",
+   "file": "24_18.jsonl",
+   "items": 19,
+   "chars": 14617,
+   "h": 0.28,
+   "gpu_h": 0.17
+  },
+  {
+   "n": 25,
+   "kap": "19",
+   "title": "19. Der Stücklohn",
+   "file": "25_19.jsonl",
+   "items": 24,
+   "chars": 13925,
+   "h": 0.27,
+   "gpu_h": 0.17
+  },
+  {
+   "n": 26,
+   "kap": "20",
+   "title": "20. Nationale Verschiedenheit der Arbeitslöhne",
+   "file": "26_20.jsonl",
+   "items": 17,
+   "chars": 13691,
+   "h": 0.26,
+   "gpu_h": 0.16
+  },
+  {
+   "n": 27,
+   "kap": "21",
+   "title": "21. Einfache Reproduktion",
+   "file": "27_21.jsonl",
+   "items": 29,
+   "chars": 27856,
+   "h": 0.54,
+   "gpu_h": 0.33
+  },
+  {
+   "n": 28,
+   "kap": "22",
+   "title": "22. Verwandlung von Mehrwert in Kapital",
+   "file": "28_22.jsonl",
+   "items": 95,
+   "chars": 67110,
+   "h": 1.29,
+   "gpu_h": 0.8
+  },
+  {
+   "n": 29,
+   "kap": "23",
+   "title": "23. Das allgemeine Gesetz der kapitalistischen Akkumulation",
+   "file": "29_23.jsonl",
+   "items": 253,
+   "chars": 201077,
+   "h": 3.88,
+   "gpu_h": 2.4
+  },
+  {
+   "n": 30,
+   "kap": "24",
+   "title": "24. Die sogenannte ursprüngliche Akkumulation",
+   "file": "30_24.jsonl",
+   "items": 114,
+   "chars": 94890,
+   "h": 1.83,
+   "gpu_h": 1.13
+  },
+  {
+   "n": 31,
+   "kap": "25",
+   "title": "25. Die moderne Kolonisationstheorie",
+   "file": "31_25.jsonl",
+   "items": 35,
+   "chars": 20649,
+   "h": 0.4,
+   "gpu_h": 0.25
+  }
+ ]
+}

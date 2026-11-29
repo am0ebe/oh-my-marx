@@ -1,5 +1,6 @@
 """python3 -m unittest bin/test_bin.py · tsts 4 th bin/ scripts (no android, no LLM, no network: urlopen is mocked)"""
 import contextlib
+import hashlib
 import importlib.util
 import io
 import json
@@ -649,6 +650,34 @@ class Fractions(unittest.TestCase):
         de = (ROOT / "data" / "de.jsonl").read_text(encoding="utf-8") + (ROOT / "data" / "notes_de.jsonl").read_text(encoding="utf-8")
         self.assertGreater(len(frac.TOKEN.findall(de)), 200)
         self.assertNotIn("21/2 Arbeitstage", de)
+
+
+class BookJobs(unittest.TestCase):
+    """#450 · D-097: whole-book DE jobs 4 audio · read-aloud lexicon · ids = reader verse ids · sha = quote-clip rule"""
+    def test_read_aloud(self):
+        b = load("book_jobs")
+        for raw, want in [
+            ("gleich 3 Pfd.St. 17 sh. 10½ d. Die Waren", "gleich 3 Pfund Sterling 17 Schilling 10 einhalb Pence. Die Waren"),
+            ("an ¹⁄₁₅ usw. Pfund Gold", "an 1 Fünfzehntel und so weiter Pfund Gold"),
+            ("d.h. die Ware [12] ist z. B. 2⅔ Ellen", "das heißt die Ware ist zum Beispiel 2 zwei Drittel Ellen"),
+            ("W - G - W. G - W - G' ist", "W, G, W. G, W, G' ist"),
+            ("narratur! ⟨Über dich⟩ (Buch II)", "narratur! (Über dich) (Buch 2)"),
+            ("Text ⟨siehe Band 13, S. 8-10⟩, weiter", "Text, weiter"),
+        ]:
+            self.assertEqual(b.read_aloud(raw), want)
+
+    def test_jobs_cover_the_book(self):
+        b = load("book_jobs")
+        chs = b.build()
+        verses = json.loads((ROOT / "android/app/src/main/assets/content/verses.json").read_text(encoding="utf-8"))
+        ids = [r["id"] for c in chs for r in c["rows"] if not r["id"].endswith(":t")]
+        self.assertEqual(ids, [f"b:{v['id']}" for v in verses], "1 job per reader verse, book order")
+        self.assertEqual(len(chs), 31)
+        first = next(r for r in chs[0]["rows"] if r["id"] == f"b:{verses[0]['id']}")
+        self.assertEqual(first["sha"], hashlib.sha1(verses[0]["de"].encode()).hexdigest()[:12])
+        txt = "".join(r["text"] for c in chs for r in c["rows"])
+        for bad in ("[1]", "⟨", "Pfd.St.", " sh.", "d.h.", "z.B.", "usw.", "½", "⁄"):
+            self.assertNotIn(bad, txt, bad)
 
 
 class Sounds(unittest.TestCase):
