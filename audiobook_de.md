@@ -33,3 +33,10 @@ _🦠's pick fr [audiobook_1129.md](audiobook_1129.md) § ⚖️ = 🅱️ · re
 
 - 🔑 rec **12 k** = size; ⚠️ I can't hear ➡ 🦠's ear sets th line · quote pack today = 16 k (D-028) ➡ if 12 wins, re-encode th quotes too (CPU only, fr th wavs)
 - ❓ 🦠: lowest bitrate u'd listen to 4 1 h = th pack's bitrate ❓
+
+## ③ pack + DL (💬 [adr.md D-097](adr.md))
+- 🔒 **slim by dflt** (🦠): APK = 0 audio · 1 entry "🎧 Hörbuch laden (Deutsch · 138 MB)" · nothing loads by itself
+- 📦 rec **1 zip per chapter** (median 2 MB · max 24 MB @12 k) + "alle laden" · same fmt as th quote packs (D-085) ➡ code reused · 1st chapter plays aftr ~2 MB
+- ⬇️ WorkManager per chapter · Wi-Fi only dflt · sha256 ck · resume = skip done chapters · per-chapter + "alles löschen"
+- 🌍 **request ur lang**: non-DE reader ➡ "Hörbuch bisher nur Deutsch · auf <Sprache> wünschen" ➡ v1 = feedback mail w subject "Hörbuch-Wunsch: <lang>" (0 server) + web line ➡ GH issue form · v2 = anonymous counter on omm-api if wishes pile up
+- ❓ 4 🦠 i D-097 § Open (unit · newly public dir · Wi-Fi-only · request path)

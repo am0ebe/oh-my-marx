@@ -20,6 +20,17 @@ _SDD: code says **wh** · th file says **y** · drift = a bug · fmt ➡ `pr/vib
 ## 🧾 decisions (newest on top)
 _Template v2.1 since 20 Nov (converted via `pr/vibe++/adr_convert.md`). Field names: Y = why · Ctx = what forced it · Scope = what it covers · Ck = how to check._
 
+### D-097 @1129 · 📦 DE audiobook = opt-in download, 1 file per chapter, oth langs only on request · 💬 open (🦠 @1129 22:5x, M8 #450: "Lez do German language pack … DL only if user wants to use it so read-only users get slim app … user who wishes for specific language cd request it! I'll note on web and in app. Only if demand we wd do it for other languages")
+- **Ctx:** 🅱️ picked (D-096) · book = 24.6 h · 138 MB @12 k (193 @16 k) · 31 chapters, median 2 MB, Kap 13 24 MB · quote packs (D-085) = 1 zip/lang + manifest, app ckd sha256 + sha12 · jobs ✔️ (`bin/book_jobs.py`, ids `b:<verse id>`).
+- **Opt-in (fixed by 🦠):** APK ships 0 audio · nothing loads by itself · 1 entry: "🎧 Hörbuch laden (Deutsch · 138 MB)" ➡ only then.
+- **Options (unit):** a) 1 zip (138 MB) · b) **1 zip per chapter (rec)** + "alle laden" = queue all 31 · c) stream only, no files.
+  - 👍 b: 1st chapter plays aftr ~2 MB · a cut = re-load 1 chapter, not 138 MB · fix 1 chapter = 1 upload · per-chapter delete (storage) · same zip + index fmt as D-085 (`b:` ids) ➡ VoicePack code reused · 👎 31 files + 1 manifest 2 keep i sync (sha256 per entry)
+  - a: simplest code, 👎 all-or-nothing on a flaky fon link · c: 👎 no offline (bed · train = th use case) + traffic per listen
+- **Rec DL mechanism:** `voice/book/de/manifest.json` (per chapter: file · bytes · sha256 · items · sec) ➡ WorkManager job per chapter (Wi-Fi only dflt, ⚙️ "auch mobil" opt) ➡ sha256 ck ➡ unzip i `files/book/de/<kap>/` · progress + free-space ck b4 start · resume = skip chapters alr ✔️ · "Hörbuch löschen" frees all · reading never waits on it.
+- **Request ur language (🦠's note in app + web):** reader / ⚙️ row in a non-DE lang ➡ "🎧 Hörbuch gibt es bisher nur auf Deutsch · auf <Sprache> wünschen" ➡ **v1 = existing feedback mail** (omm@scagent.de, subject prefilled "Hörbuch-Wunsch: <lang>", 0 server code) + web page line ➡ GH issue form `audiobook.yml` (labels ready) · v2 if mail piles up = anonymous count on omm-api (`POST /wish {lang}`, no id) ❓
+- **Open:** a/b/c (rec b) ❓ · `scagent.de/oh-my-marx/voice/book/` = newly public ❓ · Wi-Fi-only dflt ❓ · request path v1 mail (rec) o counter now ❓
+- **Ck:** fresh install = 0 audio bytes (APK size unchanged) · "laden" ➡ Kap 1 plays ≤ 1 min on Wi-Fi · kill mid-DL ➡ resumes at th next chapter · sha mismatch ➡ chapter refused + retried · non-DE ➡ wish row present, no DL btn.
+
 ### D-096 @1129 · 🎧 Whole book in th AI voice (audiobook), not only quotes · 💬 open (🦠 @1129 22:3x, M8 #448: "we are TTS only quotes!! This misses listening to the whole book, like audio book")
 - **Ctx:** AI clips cover ~1500 quotes + Andachten (D-085/087) · evy oth verse = phone TTS · DE book = 1.48 M chars = 28.6 h audio (14.4 chars/s measured) · 220 MB Opus 16 k · 17.7 GPU h (voxr scholar-lite RTF 0.62) · 11 voxr langs ≈ 195 GPU h · scope + table ➡ [audiobook_1129.md](audiobook_1129.md).
 - **Options (ship):** a) **stream per verse** (static .opus + manifest) + "⬇️ chapter offline" = cache pin (rec: 1st sound < 1 s, fix 1 verse = 1 file) · b) zip per chapter (Kap 13 = 39 MB b4 ▶) · c) 1 zip per lang (220 MB b4 ▶).
