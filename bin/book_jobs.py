@@ -21,7 +21,7 @@ VERSION = "0.1.0"
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 CONTENT = ROOT / "android/app/src/main/assets/content"
 OUT = ROOT / "data/book_jobs/de"
-CPS, RTF = 14.4, 0.62   # measured: DE quote pack chars/s (1509 clips) · voxr scholar-lite + whisper ck (audio poly_pick)
+CPS, RTF = 16.9, 0.65   # measured @1129 over 1471 voxr scholar-lite DE quote clips (audio scores.jsonl: chars/sec · gen/sec)
 
 DEN = {2: "halb", 3: "Drittel", 4: "Viertel", 5: "Fünftel", 6: "Sechstel", 7: "Siebtel", 8: "Achtel", 9: "Neuntel",
        10: "Zehntel", 11: "Elftel", 12: "Zwölftel", 13: "Dreizehntel", 14: "Vierzehntel", 15: "Fünfzehntel",
