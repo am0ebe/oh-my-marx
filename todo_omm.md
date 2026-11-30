@@ -16,7 +16,7 @@ _✂️ rule (🦠 @1113): drop candidate ➡ flag `✂️` on its line, nvr rm 
     - [ ] 👤 audio: EN quote render (~1 night GPU) + pack · 28 MB
     - [ ] 🤖 `bin/voice_up.py <dir> -u -y` 1st real upload (DE, then EN) ➡ manifest live ➡ DEV sees it ≤ 10 min
     - [ ] 🦠🧪 fon: Today 🔊 ➡ "laden? 33 MB" ➡ plays + AI label · plan Andacht 🔊 (👀 § 🏔️ v1 box)
-    - [ ] 🦠 D-098 ❓: bundle DE/EN i th APK? (33 / 28 MB vs APK 22.6 MB) rec = keep DL
+    - ✔️ DE + EN packs = DL, not bundled i th APK (D-098)
   - **audiobook (D-097)**
     - [x] 🤖 jobs `data/book_jobs/de` (31 files · 24.6 h · 16 GPU h · ids `b:<verse>`) · ✔️ pilot Kap 1 (audio: 144 verses, 1.6 h, 3 flagged)
     - [ ] 👤 audio: chapter-title 🩹 ("Kapitel 1." misread) ➡ queue `01_V1 … 31_25` (~15 GPU h ≈ 2 nights) · 🦠's "book go" relayed
@@ -25,7 +25,7 @@ _✂️ rule (🦠 @1113): drop candidate ➡ flag `✂️` on its line, nvr rm 
     - [ ] 👤 audio: pack per chapter at 🦠's bitrate ➡ `voice/book/de/` + manifest ➡ 🤖 upload
     - [ ] 🦠🧪 fon: Kap 1 ▶ ➡ "laden?" ➡ plays · lock screen · page follows · stop/continue
     - 🔵 Fable UX pass ([fable_audiobook_brief.md](fable_audiobook_brief.md)) = aftr v1 polish, not a v1 gate
-  - ⚠️ Th = tight: audiobook = render 2 nights + build 1-2 sesh, both start only aftr 🦠 "go" ➡ if late: v1 = Matrix + quote packs, audiobook = v1.1 ❓
+  - ⚠️ Th = tight: audiobook = render 2 nights + build 1-2 sesh, both start only aftr 🦠 "go" · 🚫 no fallback cut: v1 = Matrix + voice, late = ok · voice fails ➡ 🦠 dc's drop then ([D-098](adr.md) § v1 scope)
 
 ## 🎯 sprint goal
 - 🧪 **QA + iterate 0.9.x b4 anything new** (was 0.7.0, bumped @1112) (🦠 @1106: "test existing feats + iterate a couple o times, else slop") ➡ friends' feedback in ➡ fix ➡ only then 0.8.0
