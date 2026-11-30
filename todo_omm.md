@@ -21,18 +21,10 @@ _✂️ rule (🦠 @1113): drop candidate ➡ flag `✂️` on its line, nvr rm 
 
 ## 👀
 - 🦠 **all open picks + boxes = 1 page** ➡ [dc_1129.md](dc_1129.md) (7 items · ~22 min · ranked by unblocks most · #420) · @1129 #424: 3 ✔️ · rest open
-- 🔢 **MEW fractions = 2½ not "21/2"** (#424 · [D-094](adr.md) · audio found it) · `split.py` + `bin/frac.py` · 88 Verse (86 i th app) + 35 notes · lockstep migrate (0 stale caches, 0 GPU) · translations' copied tokens fixed too · font subset + ⅓ ⅔ ¹⁄₇ glyphs · pushed @1129 (#435)
-  - [x] 🤖 66 py (`Fractions` 3, mutation red) + 163 unit + lint + check_langs green · asset counts b4 = aft · plans.json same · Literata covers evy glyph
-  - [x] 🤖 CI 1278 ✅ (64c8936) ➡ DEV 0.15.0-dev.1129.2032 live (deploylog ✔️)
-  - [ ] 🦠 ½ min, DEV: 📖 Kap 5 S. 205 "In ihnen sind **2½** Arbeitstage…" + 1 built-up one (Kap 3 S. 114 "an ¹⁄₁₅ usw. Pfund Gold") ➡ read as fractions? · same ¶ i 中文 (RTL ar = bonus) ❓
-- 🎉 **DEV: Holiday preview switch, dflt off** (#438 · [D-095](adr.md)) · ⚙️ DEV row ➡ off = normal app bar blue icon · Unlock-all no longer drags th workbench in
-  - [x] 🤖 `DevPreviewTest` 2 + 165 unit + lint + check_langs green
-  - [x] 🤖 CI 1284 ✅ (0f69a54) ➡ DEV 0.15.0-dev.1129.2052 live (deploylog ✔️)
-  - [ ] 🦠 ½ min, DEV: ⚙️ ➡ "🎉 Holiday preview (DEV)" off ➡ Today = normal app (no workbench, real day) · on ➡ workbench back ❓
-- 🔊 **3 tiny sounds, ⚙️ switch dflt off** (#444 · [D-035](adr.md)) · `bin/sounds.py` synth ➡ 12 KB · rustle (📖 turn) · thud (Amen) · chime (big + badge) · ringer normal only, no audio focus
-  - [x] 🤖 `SoundTest` 4 + `SoundHostTest` 2 (map: Amen = thud · big + badge = chime · krise quiet) + `test_bin Sounds` 2 + full unit + lint green
-  - [x] 🤖 UI strings (2m q #100 ✔️) ➡ CI 1297 ✅ ➡ DEV 0.15.0-dev.1129.2258 live (deploylog ✔️)
-  - [ ] 🦠 1 min, DEV: ⚙️ "🔊 Sounds" on ➡ turn 2 pages i 📖 + Amen (+ a badge if 1 comes: big + badge = 2 chimes ~1 s apart) ➡ sound ok o too loud / cheap? (o `bin/sounds.py -w -p` on tow) ❓
+- 📱 **DEV 0.15.0-dev.1129.2258 = 3 checks, ~2 min** (batched @1130: 🔢 fractions [D-094](adr.md) · 🎉 holiday preview [D-095](adr.md) · 🔊 sounds [D-035](adr.md)) · all 🤖 boxes ✔️ (tsts + CI 1278 · 1284 · 1297 + deploylog) · built details ➡ git `64c8936` `0f69a54` `bc4b4c6`
+  - [ ] 🦠 🔢 📖 Kap 5 S. 205 "**2½** Arbeitstage" + Kap 3 S. 114 "¹⁄₁₅ usw. Pfund Gold" ➡ read as fractions? (中文 · ar = bonus) ❓
+  - [ ] 🦠 🎉 ⚙️ "Holiday preview (DEV)" off ➡ Today = normal app (no workbench, real day) · on ➡ back · ⚠️ Unlock-all no longer shows th workbench ❓
+  - [ ] 🦠 🔊 ⚙️ "Sounds" on ➡ 2 📖 page turns + Amen (+ badge = 2 chimes) ➡ ok o too loud / cheap? ❓
 - 🦠🧪 **Matrix chat tst 1st** (🦠 @1129 #424 "test th chat first") ➡ ~10 min, 2 sides · recipe [dc_1129.md](dc_1129.md) § 2 ➡ then ❓ 5 6 7 (D-092)
 - 🩹 **📖 ⬄ 📜 = local state 1st** (#400, was 🔵 aftr #386) · ReadScreen `modeTap` (null = stored, set once = local wins, no flicker on 2 fast taps) ➡ chip + list flip at once, DataStore persists aftr · tst `modeFlipsBeforeStored` holds th DataStore write ➡ red wo fix ("chip flipped … b4 th write"), green w · local 163 ✔️ + lint
   - [x] 🤖 CI green: run 1246 ✅ · DEV 0.15.0-dev.1128.0204 live (deploylog)
@@ -91,6 +83,8 @@ _✂️ rule (🦠 @1113): drop candidate ➡ flag `✂️` on its line, nvr rm 
 - 🛍️ Fr 11/27 Black Friday: home-screen widget shows th 🛍️ egg left o "Marx verse" · only if it looks off ➡ screenshot (no box · render = `EggResTest`)
 
 ## 🔵
+- 🤖🏗️ CI: doc-only pushes cancel th running code run (1 runner, newest wins) ➡ #450 = 4 cancels i a row · `paths-ignore: ['**.md']` i `.forgejo/workflows/ci.yml` (keep langs job on i18n) · y: refl 261130
+- 🤖🔧 2 new UI strings = 1 h wait on th GPU line (#444, `2m q` #100 behind voice) ➡ `translate.py --only ui` small-batch path (CPU M o ollama small) when ≤ 5 strings · y: refl 261130
 - 🏔️ ‼️ 🎧 **DE audiobook = whole book, 1 voice, opt-in DL** (#448 → #450 · 🦠 @1129 22:5x picked B) · plan [audiobook_de.md](audiobook_de.md) · Ds [D-096 D-097](adr.md) 💬 · done line: Kap 1 plays fr a DL'd pack on th fon, page follows
   - [x] 🤖 ① jobs `data/book_jobs/de` (31 files · 24.6 h · 16 GPU h · ids `b:<verse>`)
   - [ ] 👤 audio: render pilot `07_1.jsonl` (Kap 1, 1.1 GPU h) via `2m q` (M8 relays) ➡ then book order
