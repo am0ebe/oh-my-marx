@@ -136,7 +136,7 @@ _✂️ rule (🦠 @1113): drop candidate ➡ flag `✂️` on its line, nvr rm 
 
 ## ✔️
 - ✔️ @1130 #454 🏗️ **CI `paths-ignore: ['**.md']`** (push + PR, f82ad67) · md-only push = no run ➡ stops doc pushes cancelling code runs · mixed push still runs · no md = build/tst input (ck_langs reads .kt/.json)
-  - [ ] 🤖 nxt md-only push ➡ `cilog` shows no new run
+  - [x] 🤖 md-only push 2a6c96e ➡ `cilog`: no new run, code run 1310 not cancelled
 - ✔️ @1130 #454 🔧 **translate.py CPU path** (24dd004): ≤ 5 new strings/lang ➡ CPU auto (ollama `num_gpu 0`, same 30b-a3b M = same qy, `keep_alive 1m` frees 22 GB RAM) · `-c`/`-g` force · measured bn 1 string: 50 s load + 12 s · more ➡ GPU inside `2m q`
   - [x] 🤖 74 py tsts green (+2: device pick · CPU request) · check_langs ok
 - ✔️ @1129 #424 🦠 (a_1129): **share txts keep ☭** (not 😇, in-app ☭ ok) ➡ [D-093](adr.md) ❓ 9 closed, 0 code · 6 spots stay as is
