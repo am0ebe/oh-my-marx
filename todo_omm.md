@@ -83,8 +83,6 @@ _✂️ rule (🦠 @1113): drop candidate ➡ flag `✂️` on its line, nvr rm 
 - 🛍️ Fr 11/27 Black Friday: home-screen widget shows th 🛍️ egg left o "Marx verse" · only if it looks off ➡ screenshot (no box · render = `EggResTest`)
 
 ## 🔵
-- 🤖🏗️ CI: doc-only pushes cancel th running code run (1 runner, newest wins) ➡ #450 = 4 cancels i a row · `paths-ignore: ['**.md']` i `.forgejo/workflows/ci.yml` (keep langs job on i18n) · y: refl 261130
-- 🤖🔧 2 new UI strings = 1 h wait on th GPU line (#444, `2m q` #100 behind voice) ➡ `translate.py --only ui` small-batch path (CPU M o ollama small) when ≤ 5 strings · y: refl 261130
 - 🏔️ ‼️ 🎧 **DE audiobook = whole book, 1 voice, opt-in DL** (#448 → #450 · 🦠 @1129 22:5x picked B) · plan [audiobook_de.md](audiobook_de.md) · Ds [D-096 D-097](adr.md) 💬 · done line: Kap 1 plays fr a DL'd pack on th fon, page follows
   - [x] 🤖 ① jobs `data/book_jobs/de` (31 files · 24.6 h · 16 GPU h · ids `b:<verse>`)
   - [ ] 👤 audio: render pilot `07_1.jsonl` (Kap 1, 1.1 GPU h) via `2m q` (M8 relays) ➡ then book order
@@ -137,6 +135,10 @@ _✂️ rule (🦠 @1113): drop candidate ➡ flag `✂️` on its line, nvr rm 
 - 🤖 aft QA: rm page fotos (boox proc step 8)
 
 ## ✔️
+- ✔️ @1130 #454 🏗️ **CI `paths-ignore: ['**.md']`** (push + PR, f82ad67) · md-only push = no run ➡ stops doc pushes cancelling code runs · mixed push still runs · no md = build/tst input (ck_langs reads .kt/.json)
+  - [ ] 🤖 nxt md-only push ➡ `cilog` shows no new run
+- ✔️ @1130 #454 🔧 **translate.py CPU path** (24dd004): ≤ 5 new strings/lang ➡ CPU auto (ollama `num_gpu 0`, same 30b-a3b M = same qy, `keep_alive 1m` frees 22 GB RAM) · `-c`/`-g` force · measured bn 1 string: 50 s load + 12 s · more ➡ GPU inside `2m q`
+  - [x] 🤖 74 py tsts green (+2: device pick · CPU request) · check_langs ok
 - ✔️ @1129 #424 🦠 (a_1129): **share txts keep ☭** (not 😇, in-app ☭ ok) ➡ [D-093](adr.md) ❓ 9 closed, 0 code · 6 spots stay as is
 - ✔️ @1129 #423 own BL (lint baseline 26 ➡ 24: −3 fixed, +1 new appkit AGP-version note): ⚡ Today card deck reads th pager offset i `graphicsLayer` (was composition ➡ evy card recomposed evy swipe frame) · shots b4 ⬄ aft `01-03_today` = 0 px dif (rest frame, neighbours peek at 0.9 / 0.6) · mid-swipe = same math, no tst drives it · 🧹 `mipmap-anydpi-v26` ➡ `mipmap-anydpi` (minSdk 26) · 📝 notes `--bad` stale · 163 unit + lint green · local commits, not pushed (M8 hold)
 - @1127 🟢 **CI red 1237 = tst-env bug, not app** (#390) · AndachtVoiceTest crash "multithreaded access to SnapshotStateObserver" · compose-ui-test 1.10 runs composition effects on `UnconfinedTestDispatcher` ➡ Cards.kt `produceState { withContext(Default) }` (card bitmap) resumes ON th worker ➡ recomposer frame there (prod: AndroidUiDispatcher = alw main) · 2nd signal = `EffectThreadTest` deterministic red (resumed on DefaultDispatcher-worker-1) · fix = `effectRule` (StandardTestDispatcher) i all 15 compose rules ➡ guard green · local 162 ✔️

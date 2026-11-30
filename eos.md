@@ -1,6 +1,11 @@
 # eos omm — resume log · newest on TOP
 _1 block per /eos · written by /eos § 3 · todo keeps 1 line: `▶ resume ➡ eos.md`_
 
+## 261130 10:0x · #454 (M8 nudge): 2 🤖 🔵 ✔️
+- **at** · CI `paths-ignore **.md` (f82ad67) · translate.py ≤ 5 strings/lang = CPU auto (24dd004) · audio pilot Kap 1 = queued `2m q` #103 (audio's lane) · rest 🔵 = 🦠 / 👤 / 🎨 gated
+- **▶ NEXT** · pilot wavs ➡ pack at 🦠's bitrate · ck CI 1310 green
+- **👤 🦠** · same as block below (② bitrate · ③ D-097 ❓ · 👀 DEV 3 checks)
+
 ## 261129 23:0x · #444 ✔️ + #448 + #450 (M8): sounds live on DEV · DE audiobook planned
 - **at** · #444 🔊 D-035 = CI 1297 ✅ · DEV 0.15.0-dev.1129.2258 (deploylog) · #450 ① jobs `data/book_jobs/de` (24.6 h · 16 GPU h) · ② ear page https://claude.ai/artifact/6N6uYJvjqCAFNMgpdANa5b · ③ D-097 💬 · ④ [fable_audiobook_brief.md](fable_audiobook_brief.md) · all pushed
 - **▶ NEXT** · audio renders pilot Kap 1 (`07_1.jsonl`, M8 relays) ➡ pack it at 🦠's bitrate ➡ then build waits on ③ ❓ + ④ Fable · todo 🏔️ 🎧 = th list
