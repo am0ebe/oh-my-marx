@@ -1,6 +1,12 @@
 # eos omm — resume log · newest on TOP
 _1 block per /eos · written by /eos § 3 · todo keeps 1 line: `▶ resume ➡ eos.md`_
 
+## 261130 15:1x · #455 ⏸️ HOLD til 🦠 "go" (tok low til Th 14:00) · docs only
+- **at** · D-097 Accepted (per-chapter zips + manifest, ask at 1st ▶) · D-098 1 voice, DE + EN dflt, no female · todo 🏔️ = 💬 Matrix v1 + 🎧 audio packs, done line Th 12/03, each w left list · `matrix_e2e.py --buddy CODE` built (bea2251) = side 2 4 🦠's chat tst
+- **▶ NEXT** · 🦠 "go" ➡ his chat tst w `--buddy` ➡ audiobook build (plain player 1st) · NO dev b4 "go"
+- **👤 🦠** · chat tst · bass A/B/C · bitrate · D-092 3 ❓ · D-098 bundle ❓ · "look ok" = 3 DEV boxes? (unticked til he says)
+- **⚠️** · f2b ban: 15 signups/10 min ➡ tow + home IP, all ports (git push too) 1 h · hit @1130 14:48 · `reg_budget` guard now · 1 e2e run / 10 min
+
 ## 261130 10:0x · #454 (M8 nudge): 2 🤖 🔵 ✔️
 - **at** · CI `paths-ignore **.md` (f82ad67) · translate.py ≤ 5 strings/lang = CPU auto (24dd004) · audio pilot Kap 1 = queued `2m q` #103 (audio's lane) · rest 🔵 = 🦠 / 👤 / 🎨 gated
 - **▶ NEXT** · pilot wavs ➡ pack at 🦠's bitrate · ck CI 1310 green

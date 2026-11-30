@@ -3,6 +3,29 @@ _✂️ rule (🦠 @1113): drop candidate ➡ flag `✂️` on its line, nvr rm 
 
 ## 🏔️
 - ☭ **v1** (roadmap 1/3 now · 🦠 @1120 ➡ [compass § 🗺️](../../dash/compass.md)) — design § 14 C-lanes + **Matrix chat** + **audio** (many langs · how deployed) + feedback loop · v1 = **QY bar**: UX + func + purpose feel ~80-90 % aftr thorough eval/tst (🦠) · done = stable release at th bar ➡ then analytics/Hooked · spin-off: Matrix 4 ourselves (ops)
+- 💬 ‼️ **Matrix v1** · done line Th 12/03: chat tst green on 🦠's fon + D-092 Accepted + stable release · app side = alr built (Kreis · comments · delete account · grey id · report)
+  - [ ] 🦠🧪 **chat tst ~10 min** (blocks evy line below): fon DEV ➡ 👥 Kreis ➡ Gründen ➡ Einladen ➡ code 2 omm ➡ `bin/matrix_e2e.py --buddy CODE` = bot = side 2 (joins · hi + Amen · answers evy msg) ➡ tap „Aktualisieren" ➡ write · Amen · 📖 Note w „👥 auch im Lesesaal" ➡ bot prints it live · recipe [dc_1129.md](dc_1129.md) § 2
+  - [ ] 🦠 D-092 3 ❓ aftr th tst: in-app chat = Kreis as is (rec) · per-install signup token = aftr v1, b4 strangers (rec) · v1 audience = friends only, D-073 gate stays (rec)
+  - [ ] 🦠 ½ min × 3 reads (👀 § 💬 Matrix): delete-account dialog txt · grey id PNG · report PNGs ➡ D-072 · D-076 · D-077 · D-088 Accepted
+  - [ ] 🤖 fix wh th tst breaks ➡ DEV ➡ 🦠 re-tst only th broken step
+  - [ ] 👤 ops: 1 real `/report` lands i th continuwuity admin room + who reads it · signup rate limit / captcha only if audience > friends (D-073)
+  - [ ] 👤 ops: 2 orphan test accts `e2e-1130-1446-a/-b` + Kreis `#omm-kreis-7ymqtu` (state lost, needs admin deactivate) · low prio
+- 🎧 ‼️ **audio packs** ([D-085](adr.md) quotes · [D-096 D-097](adr.md) audiobook · [D-098](adr.md) 1 voice) · done line Th 12/03: DE + EN quote packs live + 🔊 plays on th fon · audiobook Kap 1 plays fr a DL'd chapter, page follows (rest o th book = as th render lands)
+  - **quotes (D-085 client = alr built, hidden til a pack exists)**
+    - [ ] 🦠 bass A / B / C (1 letter, audio's `bass_1130.md`) ➡ audio packs DE v1 (1514 q)
+    - [ ] 👤 audio: EN quote render (~1 night GPU) + pack · 28 MB
+    - [ ] 🤖 `bin/voice_up.py <dir> -u -y` 1st real upload (DE, then EN) ➡ manifest live ➡ DEV sees it ≤ 10 min
+    - [ ] 🦠🧪 fon: Today 🔊 ➡ "laden? 33 MB" ➡ plays + AI label · plan Andacht 🔊 (👀 § 🏔️ v1 box)
+    - [ ] 🦠 D-098 ❓: bundle DE/EN i th APK? (33 / 28 MB vs APK 22.6 MB) rec = keep DL
+  - **audiobook (D-097)**
+    - [x] 🤖 jobs `data/book_jobs/de` (31 files · 24.6 h · 16 GPU h · ids `b:<verse>`) · ✔️ pilot Kap 1 (audio: 144 verses, 1.6 h, 3 flagged)
+    - [ ] 👤 audio: chapter-title 🩹 ("Kapitel 1." misread) ➡ queue `01_V1 … 31_25` (~15 GPU h ≈ 2 nights) · 🦠's "book go" relayed
+    - [ ] 🦠 bitrate by ear, 1 number: https://claude.ai/artifact/6N6uYJvjqCAFNMgpdANa5b (12 k = 138 MB · 16 k = 193 MB) ❓
+    - [ ] 🤖 build aftr 🦠 "go": plain player 1st (Media3 + MediaSession · lock screen) + 1st-▶ dialog + per-chapter DL (manifest · sha256 · Wi-Fi dflt · resume) + ⚙️ "Hörbuch löschen" + non-DE wish row (mail) + tsts ➡ DEV · ~1-2 sesh
+    - [ ] 👤 audio: pack per chapter at 🦠's bitrate ➡ `voice/book/de/` + manifest ➡ 🤖 upload
+    - [ ] 🦠🧪 fon: Kap 1 ▶ ➡ "laden?" ➡ plays · lock screen · page follows · stop/continue
+    - 🔵 Fable UX pass ([fable_audiobook_brief.md](fable_audiobook_brief.md)) = aftr v1 polish, not a v1 gate
+  - ⚠️ Th = tight: audiobook = render 2 nights + build 1-2 sesh, both start only aftr 🦠 "go" ➡ if late: v1 = Matrix + quote packs, audiobook = v1.1 ❓
 
 ## 🎯 sprint goal
 - 🧪 **QA + iterate 0.9.x b4 anything new** (was 0.7.0, bumped @1112) (🦠 @1106: "test existing feats + iterate a couple o times, else slop") ➡ friends' feedback in ➡ fix ➡ only then 0.8.0
@@ -83,18 +106,7 @@ _✂️ rule (🦠 @1113): drop candidate ➡ flag `✂️` on its line, nvr rm 
 - 🛍️ Fr 11/27 Black Friday: home-screen widget shows th 🛍️ egg left o "Marx verse" · only if it looks off ➡ screenshot (no box · render = `EggResTest`)
 
 ## 🔵
-- 🏔️ ‼️ 🎧 **DE audiobook = whole book, 1 voice, opt-in DL** (#448 → #450 · 🦠 @1129 22:5x picked B) · plan [audiobook_de.md](audiobook_de.md) · Ds [D-096 D-097](adr.md) 💬 · done line: Kap 1 plays fr a DL'd pack on th fon, page follows
-  - [x] 🤖 ① jobs `data/book_jobs/de` (31 files · 24.6 h · 16 GPU h · ids `b:<verse>`)
-  - [ ] 👤 audio: render pilot `07_1.jsonl` (Kap 1, 1.1 GPU h) via `2m q` (M8 relays) ➡ then book order
-  - [ ] 🦠 ② bitrate by ear: https://claude.ai/artifact/6N6uYJvjqCAFNMgpdANa5b ➡ 1 number ❓
-  - [ ] 🦠 ③ D-097 ❓ (chapter zips · newly public `voice/book/` · Wi-Fi-only · request path)
-  - [ ] 🎨 ④ Fable sesh w [fable_audiobook_brief.md](fable_audiobook_brief.md) ➡ 🦠 picks
-  - [ ] 🤖 build (Media3 + MediaSession + D-097 DL) aftr ② ③ ④
-- 🤖 ‼️ **v1 this w** (🦠 @1123) = audio (TTS/STT packs fr audio crew) + Matrix chat ➡ then only feedback
-  - ✔️ audio app side = D-085 (pack client, DEV) · 👤 audio: real packs (🦠 persona pick 1st) · 🦠 ❓ newly public `scagent.de/oh-my-marx/voice/` · STT = 0 need i v1 · Ogg-Opus = Android 10+ only (8-9 = phone voice, ok?)
-  - ✔️ Andacht 🔊 btn (plays `a:<plan>:<day>` clips) = D-087 @1126 #349 · ✔️ Matrix "Melden" on a comment = D-088 @1126 #349 (gate b4 strangers, D-073)
 - 🤖 **🔊 hidden i a lang wo a good voice** (🦠 @1129 a_1129: "a language without a good voice ➡ drop it or hide the speak button for it") · waits on audio's pick (which langs get a pack) · plan: manifest live ➡ lang wo a pack = no 🔊 (card · verse menu · Andacht · ⚙️ row) · no manifest / offline = phone voice as today (no regress b4 packs) · bn + ur = 1st candidates (no voxr) · Android 8-9 = ❓ still open
-- 🦠🎧 **voice = poly, not DE-only** (🦠 @1127 eval: DE pack "meh", blander than cloned cards · wants 1 voice 4 all langs) ➡ hear th candidate across langs (audio poly lab) ➡ pick ➡ audio renders (~75 min/voice/lang, ~2 nights 4 12) ➡ `voice_up` ➡ ❓ 1 upload · DE pack `packs_1127/both` = fallback only
 - 📆 **@1127 v1 sesh = 1 page** ➡ [v1_sesh_1127.md](v1_sesh_1127.md) (order · wh audio needs · ❓ w rec) · #351
 - 🤖🔍 CI 1145 + 1163 + 1171: `tapTurnsDoubleTapOpensMenu` ➡ right-tap aftr menu open + close doesn't turn, all 3 retries (1171) = **stuck state, not a dropped tap** · local green on 1 core + TZ=UTC · #350: failure now dumps page-1 node bounds + menu + tree, gradle log FULL ➡ nxt red: `cilog <run> | grep -A40 "3 right-taps"` = th cause · 🔴 CI 1220 (#366, @1127, aftr #352 leak fix): **oth tst** `holdOpensMenuInBothModes` "📜 hold = menu" (L125) = same class, 1st red since #352 ➡ not th scroll-pref leak alone · suspect: "hold again = menu closes" not settled b4 `tap("Scroll")` ➡ ✔️ #420: tst waits ≤ 3 s 4 th menu 2 close + `why()` dump on both asserts (mutation "no 2nd hold" = red w dump · 5/5 green) · since #386 + #400 CI green (1246-1268) ➡ nxt red = read th dump · 🦠 if a fon ever ignores a tap aftr closing a passage menu ➡ tell
 - 🤖🎨 **C-lane gaps** (done @1120: rank perks, feast emblems, 11 heads, initials, ¶, rtl / zh shots, gold swoosh · @1120 #229: 🥚 eggs replace heads in top bar, hero, quote card, D-066 · launcher egg dropped #241 · `launcherReset` rm @1122 #335, D-066 amended):
@@ -135,6 +147,8 @@ _✂️ rule (🦠 @1113): drop candidate ➡ flag `✂️` on its line, nvr rm 
 - 🤖 aft QA: rm page fotos (boox proc step 8)
 
 ## ✔️
+- ✔️ @1130 🎙️ **voice pick** = scholar-lite, 1 voice 4 evy lang, no female ([D-098](adr.md)) · supersedes "voice = poly" (1 voice 4 all langs = done) · DE v1 quotes rendered (audio, 1514 q) · `packs_1127/both` = old, not shipped
+- ✔️ @1130 📦 **D-097 Accepted**: audiobook = 1 zip per chapter + manifest, asked at 1st ▶ · `voice/` public URL = part o th yes · Wi-Fi-only dflt + request-by-mail = recs adopted
 - ✔️ @1130 #454 🏗️ **CI `paths-ignore: ['**.md']`** (push + PR, f82ad67) · md-only push = no run ➡ stops doc pushes cancelling code runs · mixed push still runs · no md = build/tst input (ck_langs reads .kt/.json)
   - [x] 🤖 md-only push 2a6c96e ➡ `cilog`: no new run, code run 1310 not cancelled
 - ✔️ @1130 #454 🔧 **translate.py CPU path** (24dd004): ≤ 5 new strings/lang ➡ CPU auto (ollama `num_gpu 0`, same 30b-a3b M = same qy, `keep_alive 1m` frees 22 GB RAM) · `-c`/`-g` force · measured bn 1 string: 50 s load + 12 s · more ➡ GPU inside `2m q`
