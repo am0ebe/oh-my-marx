@@ -16,6 +16,7 @@ wh: makes 2 REAL test accounts `e2e-<MMDD-hhmm>-a/-b` + 1 Lesekreis room "e2e Kr
 examples:
   bin/matrix_e2e.py                # API-lvl: run all steps ➡ table + how 2 see it i Element
   bin/matrix_e2e.py --app          # UI-lvl: th app's own taps vs live Synapse (~2 min) ➡ table
+  bin/matrix_e2e.py --buddy K7XQ2M # 🦠's fon tst, side 2 = a bot on tow: joins his Kreis, prints + answers live (20 min)
   bin/matrix_e2e.py --login        # print evy test login (user + pw) 2 sign in i Element
   bin/matrix_e2e.py --cleanup      # aftr looking: redact leftovers + leave + drop aliases + deactivate ALL test accounts
   bin/matrix_e2e.py --cleanup 1425 # only th run(s) whose state file name hs "1425"
@@ -30,14 +31,33 @@ HS = f"https://{SERVER}/_matrix/client/v3"
 CODE_ABC = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"   # = Matrix.newCode (no look-alikes)
 
 
-def call(method, path, body=None, token=None, base=HS):
+REG_LOG = ROOT / "priv" / "matrix_register.log"   # 1 line (epoch s) per POST /register fr this box
+REG_MAX, REG_WIN = 14, 600   # vps f2b `matrix-register` (ops CLAUDE.md): 15 POST /register / 10 min ➡ ban ALL ports 1 h
+RUN_REGS, BUDDY_REGS = 11, 3   # ≈ POSTs per API run (guards + 2 signups × UIA) · per --buddy (1 signup)
+
+
+def reg_budget(need, now=None):
+    """would `need` more signups trip f2b? ➡ exit w th wait · #454 @1130: 2 runs + 1 buddy i 2 min = tow + 🦠's home IP banned 1 h"""
+    now = now or time.time()
+    recent = [float(x) for x in (REG_LOG.read_text().split() if REG_LOG.exists() else []) if now - float(x) < REG_WIN]
+    if len(recent) + need > REG_MAX:
+        wait = int(min(recent) + REG_WIN - now) // 60 + 1
+        sys.exit(f"🚫 {len(recent)} signups i th last 10 min + {need} = f2b ban (15/10 min ➡ tow + home IP, all ports, 1 h)"
+                 f" ➡ wait {wait} min")
+
+
+def call(method, path, body=None, token=None, base=HS, wait=15):
     """1 HTTP call ➡ (status, json) · never raises on 4xx/5xx (like Matrix.kt's call)"""
+    if method == "POST" and path == "/register":
+        REG_LOG.parent.mkdir(exist_ok=True)
+        with open(REG_LOG, "a") as f:
+            f.write(f"{time.time():.0f}\n")
     req = urllib.request.Request(base + path, method=method, data=None if body is None else json.dumps(body).encode(),
                                  headers={"Content-Type": "application/json", "User-Agent": "omm-matrix-e2e"})
     if token:
         req.add_header("Authorization", f"Bearer {token}")
     try:
-        with urllib.request.urlopen(req, timeout=15) as r:
+        with urllib.request.urlopen(req, timeout=wait) as r:
             return r.status, json.loads(r.read() or b"{}")
     except urllib.error.HTTPError as e:
         try:
@@ -106,6 +126,7 @@ class Run:
 
 def run(kap):
     token = reg_token()
+    reg_budget(RUN_REGS)
     t = Run()
     stamp = datetime.datetime.now().strftime("%m%d-%H%M")
     code, v = call("GET", "/versions", base=f"https://{SERVER}/_matrix/client")
@@ -262,6 +283,74 @@ def cleanup(only=""):
     return bad
 
 
+KAPS = [f"v{i}" for i in range(1, 7)] + [str(i) for i in range(1, 26)]   # = data/book_jobs/de: 6 Vorworte + 25 Kapitel
+
+
+def buddy(code, minutes):
+    """🦠's chat tst wo a 2nd fon: 1 test account = side 2 · joins his Kreis by code + evy chapter room tht exists
+    ➡ prints wh he writes (Kreis msg · Amen · chapter comment) live + answers each Kreis msg ➡ he taps „Aktualisieren"
+    ➡ th account stays 4 --cleanup (same as a normal run)"""
+    token = reg_token()
+    reg_budget(BUDDY_REGS)
+    stamp = datetime.datetime.now().strftime("%m%d-%H%M") + "-buddy"   # own state file, nvr a same-minute run's
+    uid, pw = f"e2e-{stamp}", secrets.token_hex(16)
+    c, r = register(uid, pw, token, "Genosse Testbot")
+    if c != 200:
+        sys.exit(f"❌ register HTTP {c} {r.get('errcode', '')}")
+    me = {"user_id": r["user_id"], "pw": pw, "token": r["access_token"], "name": "Genosse Testbot"}
+    st = {"stamp": stamp, "users": {"buddy": me}, "rooms": {}}
+    save(st)
+    T = me["token"]
+    c, r = call("POST", f"/join/{enc(f'#omm-kreis-{code.lower()}:{SERVER}')}", {}, T)
+    if c != 200:
+        sys.exit(f"❌ Kreis code {code}: HTTP {c} {r.get('errcode', '')} ➡ typo? (6 chars, fr Einladen) · account stays ➡ --cleanup")
+    kroom = st["rooms"]["kreis"] = r["room_id"]
+    names = {v.get("display_name") for v in call("GET", f"/rooms/{enc(kroom)}/joined_members", None, T)[1].get("joined", {}).values()}
+    print(f"✔️ joined Kreis {code} · members: {' · '.join(sorted(n for n in names if n))}")
+    for k in KAPS:   # only rooms someone alr commented i exist ➡ rest = 404, skipped
+        c, r = call("POST", f"/join/{enc(f'#omm-kap-{k}:{SERVER}')}", {}, T)
+        if c == 200:
+            st["rooms"][f"kap{k}"] = r["room_id"]
+    save(st)
+    kap_of = {v: k[3:] for k, v in st["rooms"].items() if k.startswith("kap")}
+    print(f"👀 watching {len(kap_of)} chapter rooms: {' '.join(sorted(kap_of.values()))} (a new one = not seen, tell me the chapter)")
+    send(T, kroom, {"msgtype": "m.text", "body": f"🤖 Testbot ist da ({stamp}) · schreib was, ich antworte",
+                    "de.ohmymarx.name": "Genosse Testbot"})
+    send(T, kroom, {"day": datetime.date.today().isoformat(), "de.ohmymarx.name": "Genosse Testbot"}, "de.ohmymarx.amen")
+    print("➡ fon: 👥 Kreis ➡ „Aktualisieren“ ➡ my hello + Amen shd show · then write · Amen · chapter Note w 👥\n", flush=True)
+
+    c, r = call("GET", "/sync?timeout=0&filter=" + enc(json.dumps({"room": {"timeline": {"limit": 0}}})), None, T)
+    since, end = r.get("next_batch"), time.time() + minutes * 60
+    while time.time() < end and since:
+        try:
+            c, r = call("GET", f"/sync?timeout=20000&since={enc(since)}", None, T, wait=40)   # long poll, real-ti
+        except OSError as ex:   # net hiccup / proxy cut ➡ same `since` again, nothing lost
+            c, r = 0, {"err": str(ex)}
+        if c != 200:
+            time.sleep(5)
+            continue
+        since = r.get("next_batch", since)
+        for room, data in r.get("rooms", {}).get("join", {}).items():
+            for e in data.get("timeline", {}).get("events", []):
+                if e.get("sender") == me["user_id"] or e.get("type") not in ("m.room.message", "de.ohmymarx.amen"):
+                    continue
+                who = e.get("content", {}).get("de.ohmymarx.name") or e.get("sender")
+                at = datetime.datetime.now().strftime("%H:%M:%S")
+                if e["type"] == "de.ohmymarx.amen":
+                    print(f"{at} 🙏 Amen fr {who} · day {e['content'].get('day')}", flush=True)
+                elif room == kroom:
+                    body = e["content"].get("body", "")
+                    print(f"{at} 💬 Kreis · {who}: {body}", flush=True)
+                    send(T, kroom, {"msgtype": "m.text", "body": f"🤖 angekommen ({at}): „{body[:80]}\"",
+                                    "de.ohmymarx.name": "Genosse Testbot"})
+                else:
+                    p = e["content"].get("de.ohmymarx.page")
+                    print(f"{at} 📖 Kap {kap_of.get(room, '?')}" + (f" S. {p}" if p else "") +
+                          f" · {who}: {e['content'].get('body', '')}", flush=True)
+    print(f"\n⏱️ {minutes} min up · account {me['user_id']} stays ➡ bin/matrix_e2e.py --cleanup {stamp}")
+    return 0
+
+
 def app_run():
     """MatrixLiveTest = th real app UI (Robolectric) vs live Synapse ➡ gradle -Plive ➡ its rows as a table"""
     import os, subprocess
@@ -293,7 +382,11 @@ def main():
     ap.add_argument("-a", "--app", action="store_true", help="th REAL app UI (MatrixLiveTest, Robolectric) vs live Synapse")
     ap.add_argument("-c", "--cleanup", nargs="?", const="", metavar="MATCH",
                     help="redact leftovers · leave · drop aliases · deactivate test accounts (all, o only state files whose name hs MATCH)")
+    ap.add_argument("-b", "--buddy", metavar="CODE", help="side 2 4 🦠's fon tst: join his Kreis (6-char code) + answer live")
+    ap.add_argument("-t", "--time", type=int, default=20, metavar="MIN", help="--buddy: how long it listens (dflt 20 min)")
     a = ap.parse_args()
+    if a.buddy:
+        return buddy(a.buddy.strip(), a.time)
     if a.login:
         for f, st in load_state():
             for who, u in st["users"].items():

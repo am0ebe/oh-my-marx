@@ -11,6 +11,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import urllib.parse
 from unittest import mock
 
 BIN = pathlib.Path(__file__).resolve().parent
@@ -578,6 +579,77 @@ class MatrixCleanup(unittest.TestCase):
         self.mx.save({"stamp": "1121-1400", "users": {}, "rooms": {}})
         names = [f.name for f in self.mx.state_files()]
         self.assertEqual(names, ["matrix_e2e.json", "matrix_e2e_1121-1300.json", "matrix_e2e_1121-1400.json", "matrix_e2e_app_1121-1427.json"])
+
+
+class MatrixBuddy(unittest.TestCase):
+    """matrix_e2e --buddy = side 2 o 🦠's fon chat tst (#454) · fake server · + f2b signup budget (tow banned 1 h @1130)"""
+    def setUp(self):
+        self.mx = load("matrix_e2e")
+        self.d = tempfile.TemporaryDirectory(); self.addCleanup(self.d.cleanup)
+        self.mx.STATE = pathlib.Path(self.d.name) / "matrix_e2e.json"
+        self.mx.REG_LOG = pathlib.Path(self.d.name) / "reg.log"
+        self.mx.reg_token = lambda: "tok"
+        self.sent, self.syncs = [], 0
+        ev = lambda room, typ, content, sender="@am0:scagent.de": (room, {"type": typ, "sender": sender, "content": content})
+        self.batch = [ev("!kreis", "m.room.message", {"body": "Hallo Bot", "de.ohmymarx.name": "am0"}),
+                      ev("!kreis", "de.ohmymarx.amen", {"day": "2026-11-30", "de.ohmymarx.name": "am0"}),
+                      ev("!kap5", "m.room.message", {"body": "Mehrwert!", "de.ohmymarx.page": 205}),
+                      ev("!kreis", "m.room.message", {"body": "my own echo"}, "@bot:scagent.de")]
+
+        def call(method, path, body=None, token=None, base=None, wait=15):
+            if path == "/register":
+                return 200, {"user_id": "@bot:scagent.de", "access_token": "bt"}
+            if path.startswith("/join/"):
+                alias = urllib.parse.unquote(path[6:])
+                if "kreis" in alias:
+                    return 200, {"room_id": "!kreis"}
+                return (200, {"room_id": "!kap5"}) if alias.startswith("#omm-kap-5:") else (404, {})
+            if path.startswith("/sync"):
+                self.syncs += 1
+                if self.syncs == 1:
+                    return 200, {"next_batch": "s1"}
+                evs = self.batch if self.syncs == 2 else []
+                rooms = {}
+                for room, e in evs:
+                    rooms.setdefault(room, {"timeline": {"events": []}})["timeline"]["events"].append(e)
+                return 200, {"next_batch": f"s{self.syncs}", "rooms": {"join": rooms}}
+            if "/send/" in path:
+                self.sent.append(body)
+            return 200, {}
+        self.mx.call = call
+
+    def test_buddy_joins_prints_and_answers_only_others(self):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            self.assertEqual(0, self.mx.buddy("abc123", 0.01))
+        s = out.getvalue()
+        self.assertIn("watching 1 chapter rooms: 5", s)
+        self.assertIn("💬 Kreis · am0: Hallo Bot", s)
+        self.assertIn("🙏 Amen fr am0 · day 2026-11-30", s)
+        self.assertIn("📖 Kap 5 S. 205 · @am0:scagent.de: Mehrwert!", s)
+        self.assertNotIn("my own echo", s, "own msgs ignored ➡ no reply loop")
+        replies = [b["body"] for b in self.sent if "angekommen" in b.get("body", "")]
+        self.assertEqual(1, len(replies), "1 answer per Kreis msg, none 4 Amen / chapter")
+        st = json.loads(next(self.mx.STATE.parent.glob("matrix_e2e_*-buddy.json")).read_text())
+        self.assertEqual({"kreis": "!kreis", "kap5": "!kap5"}, st["rooms"], "--cleanup can leave both")
+
+    def test_signup_budget_refuses_b4_f2b_ban(self):
+        now = 10_000.0
+        self.mx.REG_LOG.write_text(f"{now - 60}\n" * 3 + f"{now - 900}\n" * 20)   # 20 old = outside th 10 min
+        self.mx.reg_budget(self.mx.RUN_REGS, now)                                  # 3 + 11 = 14 ➡ ok
+        self.mx.REG_LOG.write_text(f"{now - 60}\n" * 4)
+        with self.assertRaises(SystemExit) as e:                                    # 4 + 11 = 15 = ban
+            self.mx.reg_budget(self.mx.RUN_REGS, now)
+        self.assertIn("wait 10 min", str(e.exception))
+        self.mx.reg_budget(self.mx.BUDDY_REGS, now)                                 # buddy (3) still fits
+
+    def test_register_calls_are_logged(self):
+        mx = load("matrix_e2e")
+        mx.REG_LOG = self.mx.REG_LOG
+        with mock.patch.object(mx.urllib.request, "urlopen", side_effect=OSError("offline")):
+            with self.assertRaises(OSError):
+                mx.call("POST", "/register", {})
+        self.assertEqual(1, len(mx.REG_LOG.read_text().split()), "logged b4 th request, even if it fails")
 
 
 class GpuNight(unittest.TestCase):
