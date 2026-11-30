@@ -139,6 +139,36 @@ class Placeholders(unittest.TestCase):
         self.assertIsNone(tr.fix_ph("(full text only)", "Capítulo %d"))
 
 
+class TranslateDevice(unittest.TestCase):
+    """#444: 2 new UI strings waited 1 h on th GPU line ➡ ≤ SMALL/lang = CPU, more = GPU (2m q)"""
+    def test_few_strings_go_cpu_many_go_gpu(self):
+        tr = load("translate")
+        self.assertTrue(tr.pick_cpu([2, 2, 1]))
+        self.assertTrue(tr.pick_cpu([tr.SMALL] * 11))
+        self.assertFalse(tr.pick_cpu([1, tr.SMALL + 1]))       # 1 big lang (new lang) ➡ GPU
+        self.assertFalse(tr.pick_cpu([0, 0]))                  # nothing 2 do ➡ no CPU load either
+        self.assertTrue(tr.pick_cpu([300], force_cpu=True))
+        self.assertFalse(tr.pick_cpu([1], force_gpu=True))
+
+    def test_cpu_request_has_no_gpu_layers(self):
+        tr = load("translate")
+        sent = []
+
+        def fake(req, timeout):
+            sent.append(json.loads(req.data))
+            return io.BytesIO(json.dumps({"response": json.dumps({"k0": "Ciao"})}).encode())
+        orig = tr.urllib.request.urlopen
+        tr.urllib.request.urlopen = fake
+        try:
+            for cpu in (True, False):
+                tr.CPU = cpu
+                self.assertEqual({"Hi": "Ciao"}, tr.ask("m", "http://x/api", "ui", "it", {"Hi": ("Hallo", "Hi")}))
+        finally:
+            tr.urllib.request.urlopen, tr.CPU = orig, False
+        self.assertEqual(0, sent[0]["options"]["num_gpu"])
+        self.assertNotIn("num_gpu", sent[1]["options"])
+
+
 class Reply(io.BytesIO):
     """urlopen() result: json.load() reads it"""
     def __enter__(self): return self

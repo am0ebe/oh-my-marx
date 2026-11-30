@@ -12,9 +12,13 @@ NOT translated: full verse text + footnotes (app falls back 2 EN) — 1.3 M char
 
 cache: data/i18n/<lang>.jsonl · entry reused while its source txt is unchanged
 
-usage: translate.py [--langs it es] [--only q a plan chap ui] [--export-only] [-m MODEL]
+device: ≤ SMALL (5) new UI strings per lang ➡ CPU auto (same M, ~1 min load + ~15 s/lang, no GPU line) · else GPU = 2m q
+  (#444: 2 strings waited 1 h behind voice on th GPU line)
+
+usage: translate.py [--langs it es] [--only q a plan chap ui] [--export-only] [-m MODEL] [-c | -g]
 examples:
-  bin/translate.py --only ui           # new tr() strings ➡ all 11 langs (ollama on tow = GPU, ~18 min / 100 strings)
+  bin/translate.py --only ui           # new tr() strings ➡ 11 langs · ≤ 5/lang = CPU now · more ➡ wrap i `2m q` (GPU)
+  bin/translate.py --only ui -g        # force GPU even 4 a few strings (inside `2m q`)
   bin/translate.py --export-only       # no LLM: cache + data/i18n/hand_fix.json ➡ assets i18n_*.json (aftr a hand fix)
   bin/translate.py --langs ar --only q # 1 lang, quotes only
 """
@@ -108,6 +112,19 @@ def ui_strings():
 
 # ── LLM ──────────────────────────────────────────────────────────────────────
 
+SMALL = 5   # new strings per lang ≤ this ➡ CPU (GPU line = rule fr ops gpu_sched D-057, 1 h queue 4 2 strings = waste)
+
+
+def pick_cpu(todo_per_lang, force_cpu=False, force_gpu=False):
+    """CPU iff forced, o (not forced GPU and) evy lang's todo ≤ SMALL and th run hs any work at all"""
+    if force_cpu or force_gpu:
+        return force_cpu
+    return 0 < max(todo_per_lang, default=0) <= SMALL
+
+
+CPU = False   # main() sets it · ask() then runs ollama wo GPU layers + unloads soon (22 GB RAM 4 th 30b on CPU)
+
+
 def ask(model, url, kind, lang, batch):
     """batch: {key: (de, en)} ➡ {key: translation}"""
     keys = list(batch)
@@ -118,6 +135,9 @@ def ask(model, url, kind, lang, batch):
               f"translation only.\n\n{json.dumps(items, ensure_ascii=False, indent=1)}")
     body = {"model": model, "prompt": prompt, "format": schema, "stream": False,
             "options": {"temperature": 0.3, "num_ctx": 16384}}
+    if CPU:
+        body["options"]["num_gpu"] = 0
+        body["keep_alive"] = "1m"   # held betw langs, freed soon aftr
     req = urllib.request.Request(url, data=json.dumps(body).encode(), headers={"Content-Type": "application/json"})
     out = json.loads(json.load(urllib.request.urlopen(req, timeout=900))["response"])
     return {ids[i]: out[i].strip() for i in ids if out.get(i, "").strip()}
@@ -192,15 +212,27 @@ def main():
     ap.add_argument("--export-only", action="store_true")
     ap.add_argument("-m", "--model", default="qwen3:30b-a3b-instruct-2507-q4_K_M")
     ap.add_argument("--url", default="http://localhost:11434/api/generate")
+    dev = ap.add_mutually_exclusive_group()
+    dev.add_argument("-c", "--cpu", action="store_true", help=f"force CPU (dflt: auto, ≤ {SMALL} new strings/lang)")
+    dev.add_argument("-g", "--gpu", action="store_true", help="force GPU (run it inside `2m q`)")
     a = ap.parse_args()
     CACHE.mkdir(parents=True, exist_ok=True)
     items = list(src_items(set(a.only)))
+
+    def todo_of(kind, cache):
+        return [(k, de, en) for kd, k, de, en in items if kd == kind
+                and cache.get((kind, k), {}).get("src") != de + "\x00" + en]
+
+    global CPU
+    if not a.export_only:
+        n = [sum(len(todo_of(kind, c)) for kind in a.only) for c in map(load_cache, a.langs)]
+        CPU = pick_cpu(n, a.cpu, a.gpu)
+        print(f"── {sum(n)} new (max {max(n, default=0)}/lang) ➡ {'CPU' if CPU else 'GPU'}", file=sys.stderr)
     for lang in a.langs:
         cache = load_cache(lang)
         if not a.export_only:
             for kind in a.only:  # cheap kinds 1st ➡ a half-done run is already useful
-                todo = [(k, de, en) for kd, k, de, en in items if kd == kind
-                        and cache.get((kind, k), {}).get("src") != de + "\x00" + en]
+                todo = todo_of(kind, cache)
                 if not todo:
                     continue
                 print(f"── {lang} {kind}: {len(todo)} to translate", file=sys.stderr)
