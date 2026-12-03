@@ -12,6 +12,7 @@ import sys
 import tempfile
 import unittest
 import urllib.parse
+import zipfile
 from unittest import mock
 
 BIN = pathlib.Path(__file__).resolve().parent
@@ -773,13 +774,47 @@ class BookJobs(unittest.TestCase):
         chs = b.build()
         verses = json.loads((ROOT / "android/app/src/main/assets/content/verses.json").read_text(encoding="utf-8"))
         ids = [r["id"] for c in chs for r in c["rows"] if not r["id"].endswith(":t")]
-        self.assertEqual(ids, [f"b:{v['id']}" for v in verses], "1 job per reader verse, book order")
+        spoken = [v for v in verses if b.read_aloud(v["de"])]
+        self.assertEqual(ids, [f"b:{v['id']}" for v in spoken], "1 job per reader verse, book order")
+        self.assertEqual(len(verses) - len(spoken), 5, "footnote-only ¶ (13,214 '[256]' …) = no job (audio #473)")
+        self.assertNotIn("", [r["text"] for c in chs for r in c["rows"]])
         self.assertEqual(len(chs), 31)
         first = next(r for r in chs[0]["rows"] if r["id"] == f"b:{verses[0]['id']}")
         self.assertEqual(first["sha"], hashlib.sha1(verses[0]["de"].encode()).hexdigest()[:12])
         txt = "".join(r["text"] for c in chs for r in c["rows"])
         for bad in ("[1]", "⟨", "Pfd.St.", " sh.", "d.h.", "z.B.", "usw.", "½", "⁄"):
             self.assertNotIn(bad, txt, bad)
+
+
+class BookPack(unittest.TestCase):
+    """D-097: rendered wavs ➡ 1 zip per chapter (quote-pack fmt) + manifest · flagged / stale / missing = gap, nvr a wrong clip"""
+    def test_chapter_zip_and_manifest(self):
+        bp = load("book_pack")
+        with tempfile.TemporaryDirectory() as d:
+            d = pathlib.Path(d); sd = d / "state"; (sd / "wav").mkdir(parents=True); out = d / "out"; out.mkdir()
+            rows = [dict(id=f"b:1,{i}", sha=f"sha{i}") for i in range(1, 5)] + [dict(id="b:1:t", sha="t")]
+            ids = {"b:1,1": dict(key="k1", sha="sha1"), "b:1,2": dict(key="k2", sha="sha2"),
+                   "b:1,3": dict(key="k3", sha="OLD"), "b:1:t": dict(key="kt", sha="t")}   # 1,3 stale · 1,4 not rendered
+            for k in ("k1", "k2", "k3", "kt"):
+                (sd / "wav" / f"{k}.wav").write_bytes(b"w")
+            scores = {"k1": dict(bad=False), "k2": dict(bad=True), "k3": dict(bad=False), "kt": dict(bad=False)}
+
+            def enc(wav, dst, kbps):
+                dst.write_bytes(b"opus" + wav.stem.encode()); return 2.5
+            ch = dict(n=7, kap="1", title="Die Ware", file="07_1.jsonl")
+            r = bp.pack_chapter(ch, rows, ids, scores, sd, out, 12, False, enc, workers=2)
+            self.assertEqual(r["missing"], ["b:1,2", "b:1,3", "b:1,4"], "flagged · stale · not rendered")
+            self.assertEqual(r["items"], 2)
+            with zipfile.ZipFile(out / "07_1.zip") as z:
+                ix = json.loads(z.read("index.json"))
+                self.assertEqual(sorted(z.namelist()), ["index.json", "k1.opus", "kt.opus"])
+            self.assertEqual(ix["order"], [x["id"] for x in rows], "order = book order, gaps incl.")
+            self.assertEqual(ix["kap"], "1")
+            self.assertEqual(r["sha256"], hashlib.sha256((out / "07_1.zip").read_bytes()).hexdigest())
+            r2 = bp.pack_chapter(ch, rows, ids, scores, sd, out, 12, True, enc, workers=2)
+            self.assertEqual(r2["items"], 3, "--keep-bad fills th flagged one, nvr th stale one")
+            m = bp.manifest([r], 12)
+            self.assertEqual((m["v"], m["lang"], m["bytes"]), (1, "de", r["bytes"]))
 
 
 class Sounds(unittest.TestCase):

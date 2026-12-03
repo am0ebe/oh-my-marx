@@ -1,0 +1,122 @@
+#!/usr/bin/env python3
+"""book_pack — 🎧 rendered audiobook wavs (audio's `voice batch` state) ➡ 1 zip per chapter + manifest.json 4 th app (D-097).
+
+y: th audiobook = opt-in DL, 1 chapter at a ti (D-097 b) ➡ 1st chapter plays aftr ~2 MB, a cut re-loads 1 chapter, not 138 MB.
+wh: per chapter i data/book_jobs/de/index.json ➡ `NN_<kap>.zip` (STORED: index.json + <key>.opus, = quote pack fmt D-085,
+    ids `b:<verse>` + `b:<kap>:t` title) ➡ `manifest.json` (per chapter: file · bytes · sha256 · items · sec · missing)
+    flagged takes (still bad aftr 3 rolls) + not-yet-rendered verses = left out ➡ app skips them (gap, plain player v1)
+    opus cache = audio's state dir `opus<k>/` (same as omm_pack pack) ➡ a rerun only encodes new / re-rolled wavs
+
+examples:
+  bin/book_pack.py                       # all 31 chapters @12 kbps ➡ priv/book/de/ + manifest.json
+  bin/book_pack.py -k 16                 # 🦠 picked 16 k ➡ re-encode (own cache dir, 12 k cache kept)
+  bin/book_pack.py --only 1 V1 -o /tmp/b # just Kap 1 + Vorwort 1 (quick tst)
+upload = bin/voice_up.py style, public ➡ ask 🦠 1st (D-097 "voice/book/ public URL ok")
+"""
+from __future__ import annotations
+
+import argparse
+import concurrent.futures as cf
+import datetime as dt
+import hashlib
+import importlib.util
+import json
+import sys
+import zipfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+JOBS = ROOT / "data" / "book_jobs" / "de"
+AUDIO = ROOT.parent / "audio" / "voice"
+STATE = AUDIO / "out" / "batch" / "book-scholar-lite_de"
+BASE = "https://scagent.de/oh-my-marx/voice/book/de/"
+FORMAT = 1
+
+
+def _omm_pack():
+    """audio's omm_pack.opus (ffmpeg libopus voip, = th quote packs' sound) · read-only import, nvr a copy"""
+    spec = importlib.util.spec_from_file_location("omm_pack", AUDIO / "omm_pack.py")
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
+
+
+def state(sd: Path) -> tuple[dict, dict]:
+    """ids.json + scores (LAST row per key wins = th kept take aftr rerolls)"""
+    scores = {}
+    for line in (sd / "scores.jsonl").read_text().splitlines():
+        if line.strip():
+            r = json.loads(line)
+            scores[r["key"]] = r
+    return json.loads((sd / "ids.json").read_text()), scores
+
+
+def pack_chapter(ch: dict, rows: list[dict], ids: dict, scores: dict, sd: Path, out: Path, kbps: int,
+                 keep_bad: bool, enc, workers: int = 8) -> dict:
+    """1 chapter ➡ out/<NN_kap>.zip ➡ its manifest row"""
+    cache = sd / f"opus{kbps}"
+    cache.mkdir(exist_ok=True)
+    todo, missing = [], []
+    for r in rows:
+        m = ids.get(r["id"])
+        s = scores.get(m["key"]) if m else None
+        wav = sd / "wav" / f"{m['key']}.wav" if m else None
+        if not m or m.get("sha") != r["sha"] or not s or not wav.is_file() or (s.get("bad") and not keep_bad):
+            missing.append(r["id"])
+            continue
+        todo.append((r, m["key"], wav))
+    with cf.ThreadPoolExecutor(workers) as ex:   # ffmpeg per clip = CPU-bound child procs ➡ threads r enough
+        secs = list(ex.map(lambda t: enc(t[2], cache / f"{t[1]}.opus", kbps), todo))
+    items = {r["id"]: dict(f=f"{k}.opus", sec=round(sec, 2), sha=r["sha"]) for (r, k, _), sec in zip(todo, secs)}
+    created = f"{dt.datetime.now():%Y-%m-%d}"
+    index = dict(v=FORMAT, persona="scholar-lite", lang="de", kap=ch["kap"], kbps=kbps, created=created,
+                 label="KI-Stimme · scholar-lite", order=[r["id"] for r in rows], items=items)
+    z = out / ch["file"].replace(".jsonl", ".zip")
+    tmp = z.with_suffix(".tmp")
+    with zipfile.ZipFile(tmp, "w", zipfile.ZIP_STORED) as zf:   # opus = alr compressed
+        zf.writestr("index.json", json.dumps(index, ensure_ascii=False))
+        for f in sorted({i["f"] for i in items.values()}):
+            zf.write(cache / f, f)
+    tmp.replace(z)
+    return dict(n=ch["n"], kap=ch["kap"], title=ch["title"], file=z.name, created=created, bytes=z.stat().st_size,
+                sha256=hashlib.sha256(z.read_bytes()).hexdigest(), items=len(items),
+                sec=round(sum(i["sec"] for i in items.values())), missing=missing)
+
+
+def manifest(rows: list[dict], kbps: int) -> dict:
+    return dict(v=FORMAT, lang="de", persona="scholar-lite", label="KI-Stimme · scholar-lite", kbps=kbps, base=BASE,
+                created=f"{dt.datetime.now():%Y-%m-%d}", bytes=sum(r["bytes"] for r in rows),
+                sec=sum(r["sec"] for r in rows), chapters=rows)
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(prog="book_pack", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("-k", "--kbps", type=int, default=12, help="opus bitrate (dflt 12 = D-097 rec, 🦠's ear may say 16)")
+    ap.add_argument("-s", "--state", type=Path, default=STATE, help="audio's batch state dir (ids.json · scores.jsonl · wav/)")
+    ap.add_argument("-o", "--out", type=Path, default=ROOT / "priv" / "book" / "de", help="out dir (dflt priv/book/de, git-ignored)")
+    ap.add_argument("--only", nargs="+", metavar="KAP", help="only these chapters (kap names: 1 · 13 · V1) · manifest = only them")
+    ap.add_argument("-b", "--keep-bad", action="store_true", help="keep flagged takes (best roll) instead o a gap")
+    ap.add_argument("-V", "--version", action="version", version="book_pack 1")
+    a = ap.parse_args(argv)
+    idx = json.loads((JOBS / "index.json").read_text())
+    chs = [c for c in idx["chapters"] if not a.only or c["kap"] in a.only]
+    ids, scores = state(a.state)
+    enc = _omm_pack().opus
+    a.out.mkdir(parents=True, exist_ok=True)
+    rows = []
+    for c in chs:
+        jl = [json.loads(x) for x in (JOBS / c["file"]).read_text().splitlines() if x.strip()]
+        r = pack_chapter(c, jl, ids, scores, a.state, a.out, a.kbps, a.keep_bad, enc)
+        rows.append(r)
+        print(f"📦 {r['file']:<12} {r['items']:>4} items · {r['sec']/60:6.1f} min · {r['bytes']/1e6:5.1f} MB"
+              + (f" · ⚠️ {len(r['missing'])} gap" if r["missing"] else ""), file=sys.stderr, flush=True)
+    m = manifest(rows, a.kbps)
+    (a.out / "manifest.json").write_text(json.dumps(m, ensure_ascii=False, indent=1))
+    gaps = sum(len(r["missing"]) for r in rows)
+    print(f"🧾 {a.out / 'manifest.json'} · {len(rows)} chapters · {m['sec']/3600:.1f} h · {m['bytes']/1e6:.0f} MB · "
+          f"{gaps} verses left out (flagged o not rendered)", file=sys.stderr)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

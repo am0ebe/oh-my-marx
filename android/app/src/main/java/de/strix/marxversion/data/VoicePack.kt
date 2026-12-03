@@ -116,35 +116,45 @@ class VoicePacks(
 
     /** download ➡ sha256 ➡ unzip (only index.json + <hex>.opus, no paths) ➡ swap in · any failure = old pack stays, nothing half-written */
     fun install(p: PackInfo, base: String = BASE, progress: (Float) -> Unit = {}): Boolean = synchronized(busy) {
-        root.mkdirs()
-        val zip = File(root, "dl.zip"); val tmp = File(root, "${p.lang}.new")
-        try {
-            tmp.deleteRecursively(); tmp.mkdirs()
-            fetchTo((base.ifBlank { BASE }).trimEnd('/') + "/" + p.file, zip, progress)
-            if (sha256(zip) != p.sha256.lowercase()) return false
-            ZipInputStream(zip.inputStream().buffered()).use { z ->
-                while (true) {
-                    val e = z.nextEntry ?: break
-                    if (e.isDirectory || !(e.name == "index.json" || CLIP.matches(e.name))) continue   // no "../", no subdirs
-                    File(tmp, e.name).outputStream().use { z.copyTo(it) }
-                }
-            }
-            val idx = json.decodeFromString<PackIndex>(File(tmp, "index.json").readText())
-            if (idx.v != FORMAT || idx.lang != p.lang) return false
-            synchronized(swap) {   // 🔊 lookups wait only 4 these 2 renames
-                val old = dir(p.lang); val bak = File(root, "${p.lang}.old")
-                bak.deleteRecursively()
-                if (old.exists() && !old.renameTo(bak)) return false
-                if (!tmp.renameTo(old)) { bak.renameTo(old); return false }
-                cache.remove(p.lang)
-                bak.deleteRecursively()
-            }
-            return true
-        } catch (e: Exception) {
-            return false
-        } finally { zip.delete(); tmp.deleteRecursively() }
+        installZip(root, p.lang, (base.ifBlank { BASE }).trimEnd('/') + "/" + p.file, p.sha256, fetchTo, progress, swap,
+            ok = { runCatching { json.decodeFromString<PackIndex>(File(it, "index.json").readText()) }.getOrNull()?.let { i -> i.v == FORMAT && i.lang == p.lang } == true },
+            swapped = { cache.remove(p.lang) })
     }
 
     fun delete(lang: String) = synchronized(swap) { dir(lang).deleteRecursively(); cache.remove(lang); Unit }
     fun bytes(lang: String): Long = dir(lang).listFiles()?.sumOf { it.length() } ?: 0L
+}
+
+private val CLIP_FILE = Regex("[0-9a-f]{8,40}\\.opus")
+
+/** 1 zip (quote pack · 🎧 book chapter) ➡ root/<name>/ · download ➡ sha256 ➡ unzip (only index.json + <hex>.opus, no paths)
+ *  ➡ ok(dir) ➡ swap in under `swap` · any failure = old dir stays, nothing half-written */
+internal fun installZip(root: File, name: String, url: String, sha256: String, fetchTo: (String, File, (Float) -> Unit) -> Unit,
+                        progress: (Float) -> Unit, swap: Any, ok: (File) -> Boolean, swapped: () -> Unit): Boolean {
+    root.mkdirs()
+    val zip = File(root, "$name.dl"); val tmp = File(root, "$name.new")
+    try {
+        tmp.deleteRecursively(); tmp.mkdirs()
+        fetchTo(url, zip, progress)
+        if (VoicePacks.sha256(zip) != sha256.lowercase()) return false
+        ZipInputStream(zip.inputStream().buffered()).use { z ->
+            while (true) {
+                val e = z.nextEntry ?: break
+                if (e.isDirectory || !(e.name == "index.json" || CLIP_FILE.matches(e.name))) continue   // no "../", no subdirs
+                File(tmp, e.name).outputStream().use { z.copyTo(it) }
+            }
+        }
+        if (!ok(tmp)) return false
+        synchronized(swap) {   // 🔊 lookups wait only 4 these 2 renames
+            val old = File(root, name); val bak = File(root, "$name.old")
+            bak.deleteRecursively()
+            if (old.exists() && !old.renameTo(bak)) return false
+            if (!tmp.renameTo(old)) { bak.renameTo(old); return false }
+            swapped()
+            bak.deleteRecursively()
+        }
+        return true
+    } catch (e: Exception) {
+        return false
+    } finally { zip.delete(); tmp.deleteRecursively() }
 }

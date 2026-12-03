@@ -111,8 +111,8 @@ def build(hits=None):
         title = titles.get(kap, "")
         spoken = (f"Kapitel {kap}. " if kap[0].isdigit() else "") + re.sub(r"^\d+\.\s*", "", title)   # "1. Die Ware" ➡ "Kapitel 1. Die Ware"
         rows = [dict(id=f"b:{kap}:t", text=spoken, lang="de", sha=sha(title), kind="b", kap=kap)]
-        rows += [dict(id=f"b:{v['id']}", text=read_aloud(v["de"], hits), lang="de", sha=sha(v["de"]), kind="b", kap=kap)
-                 for v in vs]
+        rows += [dict(id=f"b:{v['id']}", text=t, lang="de", sha=sha(v["de"]), kind="b", kap=kap)
+                 for v in vs if (t := read_aloud(v["de"], hits))]   # footnote-only ¶ ("[256]") = nothing 2 say ➡ no job (audio #473: 5 empty)
         chars = sum(len(r["text"]) for r in rows)
         out.append(dict(n=i + 1, kap=kap, title=title, file=f"{i + 1:02d}_{kap}.jsonl", items=len(rows), chars=chars,
                         h=round(chars / CPS / 3600, 2), gpu_h=round(chars / CPS / 3600 * RTF, 2), rows=rows))

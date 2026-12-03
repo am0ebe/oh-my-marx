@@ -162,6 +162,7 @@ Every script answers `--help` (why · what · examples) and does nothing else wh
 | `split.py` | MEW html ➡ one numbered paragraph ("verse") per line in `data/de.jsonl` |
 | `frac.py` | MEW fractions (`2<SUP>1</SUP>/2`) ➡ "2½" for `split.py` · `--migrate` carries a text fix into every file keyed on the German text |
 | `book_jobs.py` | whole-book German audio jobs (one file per chapter, verse ids, read-aloud text) for the voice renderer |
+| `book_pack.py` | rendered audiobook → one zip per chapter + `manifest.json` for the in-app download (`-k` bitrate, dflt 12) |
 | `sounds.py` | synthesizes the app's 3 tiny sounds (page rustle · stamp thud · badge chime) into `res/raw/` · fixed seed, same bytes every run |
 | `align.py` | pairs each German paragraph with its English one(s) ➡ `data/verses.jsonl` |
 | `score.py` · `rank.py` | local LLM rates every verse, then picks the best quotes per section |
