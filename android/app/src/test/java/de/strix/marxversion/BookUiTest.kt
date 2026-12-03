@@ -8,6 +8,7 @@ import androidx.compose.ui.test.performClick
 import androidx.activity.compose.setContent
 import de.strix.marxversion.ui.AppVm
 import de.strix.marxversion.ui.BookAskDialog
+import de.strix.marxversion.ui.BookMobileDialog
 import de.strix.marxversion.ui.BookTap
 import de.strix.marxversion.ui.MarxTheme
 import de.strix.marxversion.ui.bookTap
@@ -85,6 +86,18 @@ class BookUiTest {
         tap("Später", true); settle()
         assertEquals(1 to 0, later to load)
         assertFalse("0 audio bytes on th fon", dir.walkTopDown().any { it.extension == "opus" })
+    }
+
+    /** 📶 🦠 #481: not on Wi-Fi ➡ "sure?" w MB · "nicht mehr fragen" ➡ onLoad(remember = true) · "Später" = nothing */
+    @Test fun mobileData_asksAndCanRemember() {
+        var got: Boolean? = null; var later = 0
+        rule.activity.setContent { MarxTheme(Lang.DE, null) { BookMobileDialog(139, { got = it }) { later++ } } }
+        rule.waitUntil(10_000) { has("Über mobile Daten?") }
+        assert(has("139 MB"))
+        rule.onAllNodesWithTag("bookMobileRemember").onFirst().performClick(); settle()
+        tap("Ja, laden"); settle()
+        assertEquals(true, got)
+        assertEquals(0, later)
     }
 
     @Test fun otherLanguage_wishInsteadOfDownload() {

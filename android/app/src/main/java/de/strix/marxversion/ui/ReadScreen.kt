@@ -269,7 +269,7 @@ fun ChapterScreen(vm: AppVm, kap: String, focus: String?, @Suppress("UNUSED_PARA
     talk?.let { p -> CommentsSheet(vm, p.kap, p.page) { talk = null } }
 
     // 🎧 audiobook (D-097 plain player): chip ➡ loaded = play fr this page's 1st ¶ · not loaded = ask 1× ➡ load all (this chapter 1st)
-    //   ➡ plays by itself once its chapter lands · non-DE = wish dialog · page follows th voice (📖 only, 📜 = later)
+    //   ➡ plays by itself once its chapter lands · non-DE = wish dialog · page follows th voice (📖 = page turn · 📜 = ScrollBook `follow`)
     val bk by vm.book.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) { vm.refreshBook() }
     val lang = LocalLang.current
@@ -293,7 +293,8 @@ fun ChapterScreen(vm: AppVm, kap: String, focus: String?, @Suppress("UNUSED_PARA
         val i = pages.indexOfFirst { p -> p.verses.any { it.id == v } }
         if (!scrollMode && i >= 0 && i != index && !turn.isRunning) index = i
     }
-    bk.manifest?.let { m -> if (bookAsk) BookAskDialog(m, { bookAsk = false; bookWait = pages[index].kap; vm.loadBook(pages[index].kap) }) { bookAsk = false } }
+    val bookLoad = rememberBookLoad(vm) { k -> bookWait = k }   // 📶 not on Wi-Fi ➡ "sure?" 1st (🦠 #481)
+    bk.manifest?.let { m -> if (bookAsk) BookAskDialog(m, { bookAsk = false; bookLoad(pages[index].kap) }) { bookAsk = false } }
     if (bookWish) BookWishDialog(lang) { bookWish = false }
 
     // 👉 turn by code (double-tap · dog-ear · hint) = same animation as a finished drag · ignored mid-turn
@@ -357,7 +358,8 @@ fun ChapterScreen(vm: AppVm, kap: String, focus: String?, @Suppress("UNUSED_PARA
         if (scrollMode) {
             // 📜 = whole book, lazy, both ways (qa_1120 🐛 stuck + no way back) · top passage ➡ index = th 📖 page u land on
             var listAt by remember { mutableStateOf(Offset.Zero) }
-            ScrollBook(vm, scrollFrom, speaker, Modifier.weight(1f).fillMaxWidth()
+            ScrollBook(vm, scrollFrom, speaker, follow = playingId?.let { de.strix.marxversion.playback.BookPlayer.verseOf(it) },
+                modifier = Modifier.weight(1f).fillMaxWidth()
                 .onGloballyPositioned { listAt = it.positionInWindow() }
                 .then(pinch)
                 // D-065: same as 📖 — hold o double-tap a passage = menu · tap = nothing (no page 2 turn i a scroll)

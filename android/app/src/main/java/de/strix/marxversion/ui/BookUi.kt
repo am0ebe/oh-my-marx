@@ -11,6 +11,11 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -50,6 +55,37 @@ fun BookAskDialog(m: BookManifest, onLoad: () -> Unit, onLater: () -> Unit) =
         Text(aiVoice(m.label.substringAfterLast('·').trim().ifBlank { m.persona }), style = MaterialTheme.typography.bodySmall,
             color = Ds.inkMuted, modifier = Modifier.padding(top = 6.dp))
     }
+
+/** 📶 D-097 (🦠 #481 "ASK if sure + remember"): not on Wi-Fi ➡ "sure?" · "nicht mehr fragen" = pref bookMobile (⚙️ Mine flips it back) */
+@Composable
+fun BookMobileDialog(mb: Int, onLoad: (remember: Boolean) -> Unit, onLater: () -> Unit) {
+    var remember by remember { mutableStateOf(false) }
+    MarxDialog(onLater, title = tr("📶 Über mobile Daten?", "📶 Over mobile data?"),
+        primary = DialogAction(tr("Ja, laden · %d MB", "Yes, load · %d MB").f(mb)) { onLoad(remember) },
+        defer = DialogAction(tr("Später im WLAN", "Later on Wi-Fi"), onLater)) {
+        Text(tr("Du bist gerade nicht im WLAN. Das Hörbuch braucht %d MB von deinem Datenvolumen.",
+            "You're not on Wi-Fi right now. The audiobook needs %d MB of your data plan.").f(mb),
+            style = MaterialTheme.typography.bodyMedium, color = Ds.ink)
+        Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(tr("Nicht mehr fragen", "Don't ask again"), style = MaterialTheme.typography.bodyMedium, color = Ds.ink,
+                modifier = Modifier.weight(1f))
+            de.strix.marxversion.ui.ds.DsSwitch(remember, { remember = it }, Modifier.testTag("bookMobileRemember"))
+        }
+    }
+}
+
+/** 1 door 4 evy audiobook load (1st ▶ · ⚙️ Rest laden): metered + not allowed ➡ [BookMobileDialog] 1st, else load now */
+@Composable
+fun rememberBookLoad(vm: AppVm, onStarted: (String) -> Unit = {}): (String) -> Unit {
+    val s by vm.settings.collectAsStateWithLifecycle()
+    val b by vm.book.collectAsStateWithLifecycle()
+    var ask by remember { mutableStateOf<String?>(null) }
+    ask?.let { kap ->
+        val left = b.manifest?.chapters.orEmpty().filter { it.kap !in b.loaded }.sumOf { it.bytes }
+        BookMobileDialog(mb(left), { keep -> if (keep) vm.setBookMobile(true); ask = null; vm.loadBook(kap); onStarted(kap) }) { ask = null }
+    }
+    return { kap -> if (!s.bookMobile && vm.metered()) ask = kap else { vm.loadBook(kap); onStarted(kap) } }
+}
 
 /** 🎧 i a non-DE reader: German only so far ➡ wish = prefilled mail (D-097 v1, 0 server code) */
 @Composable
@@ -114,8 +150,15 @@ fun BookRow(vm: AppVm, b: AppVm.BookUi) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(tr("%d von %d Kapiteln · %d MB", "%d of %d chapters · %d MB").f(b.loaded.size, m.chapters.size, mb(b.bytes)),
                 style = MaterialTheme.typography.bodySmall, color = Ds.inkMuted, modifier = Modifier.weight(1f))
-            if (b.loading == null && b.loaded.size < m.chapters.size) TextBtn(tr("Rest laden", "Load the rest"), { vm.loadBook(m.chapters.first().kap) })
+            val load = rememberBookLoad(vm)
+            if (b.loading == null && b.loaded.size < m.chapters.size) TextBtn(tr("Rest laden", "Load the rest"), { load(m.chapters.first().kap) })
             TextBtn(tr("Löschen", "Delete"), { vm.deleteBook() }, danger = true)
+        }
+        val s by vm.settings.collectAsStateWithLifecycle()
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(tr("Auch über mobile Daten laden", "Also load over mobile data"), style = MaterialTheme.typography.bodySmall,
+                color = Ds.inkMuted, modifier = Modifier.weight(1f))
+            de.strix.marxversion.ui.ds.DsSwitch(s.bookMobile, { vm.setBookMobile(it) })
         }
     }
 }

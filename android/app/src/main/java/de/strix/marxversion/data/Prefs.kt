@@ -26,6 +26,7 @@ data class Settings(
     val testMode: Boolean = false,      // 🧪 Testmodus: shows th app's own Hooked tricks + test buttons
     val devUnlock: Boolean = false,     // 🔓 DEV app only (qa_1116 Q6 a): 1 master switch ➡ evy progressive-disclosure gate open
     val sounds: Boolean = false,        // 🔊 D-035: rustle · thud · chime, dflt off (a surprise noise = an uninstall)
+    val bookMobile: Boolean = false,    // 🎧 D-097 (🦠 #481): audiobook DL over mobile data w/o asking "sure?" (set fr th ask dialog, ⚙️ Mine flips it back)
     val devPreview: Boolean = false,    // 🎉 DEV app only (#438 · D-095): workbench + feast / time preview · off = looks like th normal app
     val persona: String = "GOTTVATER",  // TTS voice preset (ui/Share.kt Persona)
     val popupSeen: String? = null,      // date th Losung popup was last shown ("2026-10-31")
@@ -52,6 +53,7 @@ class Prefs(private val context: Context) {
         val testMode = booleanPreferencesKey("test_mode")
         val devUnlock = booleanPreferencesKey("dev_unlock")
         val devPreview = booleanPreferencesKey("dev_preview")
+        val bookMobile = booleanPreferencesKey("book_mobile")
         val sounds = booleanPreferencesKey("sounds")
         val persona = stringPreferencesKey("persona")
         val popupSeen = stringPreferencesKey("popup_seen")
@@ -132,6 +134,7 @@ class Prefs(private val context: Context) {
             testMode = p[K.testMode] ?: false,
             devUnlock = p[K.devUnlock] ?: false,
             devPreview = p[K.devPreview] ?: false,
+            bookMobile = p[K.bookMobile] ?: false,
             sounds = p[K.sounds] ?: false,
             persona = p[K.persona] ?: "GOTTVATER",
             popupSeen = p[K.popupSeen],
@@ -153,7 +156,8 @@ class Prefs(private val context: Context) {
     suspend fun setLang(l: Lang) = context.store.edit { it[K.lang] = l.name }
     suspend fun setTestMode(on: Boolean) = context.store.edit { it[K.testMode] = on }
     suspend fun setDevUnlock(on: Boolean) = context.store.edit { it[K.devUnlock] = on }
-    suspend fun setDevPreview(on: Boolean) = context.store.edit { it[K.devPreview] = on }
+    suspend fun setBookMobile(on: Boolean) = context.store.edit { it[K.bookMobile] = on }
+    suspend fun setDevPreview(on: Boolean) =context.store.edit { it[K.devPreview] = on }
     suspend fun setSounds(on: Boolean) = context.store.edit { it[K.sounds] = on }
     suspend fun setPersona(p: String) = context.store.edit { it[K.persona] = p }
     suspend fun setReadScale(s: Float) = context.store.edit { it[K.readScale] = s }

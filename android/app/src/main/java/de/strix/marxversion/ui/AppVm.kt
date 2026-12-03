@@ -488,6 +488,11 @@ class AppVm(app: Application) : AndroidViewModel(app) {
             }
         } finally { bookLoading.set(false); book.update { it.copy(loading = null) } }
     }
+    fun setBookMobile(on: Boolean) = viewModelScope.launch { marx.prefs.setBookMobile(on) }
+    /** on mobile data / a metered hotspot ➡ th audiobook asks "sure?" 1st (🦠 #481: ask, no hard gate) */
+    fun metered(): Boolean = runCatching {
+        getApplication<Application>().getSystemService(android.net.ConnectivityManager::class.java).isActiveNetworkMetered
+    }.getOrDefault(false)
     /** ▶ fr a verse (th page's 1st) · null = chapter start (title 1st) */
     fun playBook(kap: String, from: String?) = viewModelScope.launch(Dispatchers.IO) {
         val q = bookQueue(kap, from)

@@ -47,9 +47,16 @@ import de.strix.marxversion.logic.chapterPercent
  * [onTop] = id o th top visible passage (➡ 📖 page index + saved reading position) · scrolled past = read
  */
 @Composable
-fun ScrollBook(vm: AppVm, start: Int, speaker: Speaker, modifier: Modifier = Modifier, onTop: (String) -> Unit) {
+fun ScrollBook(vm: AppVm, start: Int, speaker: Speaker, modifier: Modifier = Modifier, follow: String? = null, onTop: (String) -> Unit) {
     val verses = vm.content.verses
     val state = androidx.compose.foundation.lazy.rememberLazyListState(initialFirstVisibleItemIndex = start.coerceIn(0, (verses.size - 1).coerceAtLeast(0)))
+    // 🎧 D-097 (🦠 #481 "scroll mode shd follow audio"): th ¶ being read aloud scrolls 2 th top, only once it's off screen
+    //   (still visible = leave th list alone, th reader may be scrolling a bit ahead o behind)
+    LaunchedEffect(follow) {
+        val i = follow?.let { id -> verses.indexOfFirst { it.id == id } }?.takeIf { it >= 0 } ?: return@LaunchedEffect
+        val seen = state.layoutInfo.visibleItemsInfo.map { it.index }
+        if (i !in seen) state.animateScrollToItem(i)
+    }
     LaunchedEffect(state) {
         var prev = state.firstVisibleItemIndex
         snapshotFlow { state.firstVisibleItemIndex }.collect { top ->

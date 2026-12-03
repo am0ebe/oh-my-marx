@@ -2601,3 +2601,9 @@
 {"kind": "ui", "k": "🎧 Audiobook (German)", "src": "🎧 Hörbuch (Deutsch)\u0000🎧 Audiobook (German)", "t": "🎧 ऑडियोबुक (जर्मन)"}
 {"kind": "ui", "k": "%d of %d chapters · %d MB", "src": "%d von %d Kapiteln · %d MB\u0000%d of %d chapters · %d MB", "t": "%d अध्यायों में से %d · %d मेगाबाइट"}
 {"kind": "ui", "k": "Load the rest", "src": "Rest laden\u0000Load the rest", "t": "बाकी लोड करें"}
+{"kind": "ui", "k": "📶 Over mobile data?", "src": "📶 Über mobile Daten?\u0000📶 Over mobile data?", "t": "📶 मोबाइल डेटा के बारे में?"}
+{"kind": "ui", "k": "Yes, load · %d MB", "src": "Ja, laden · %d MB\u0000Yes, load · %d MB", "t": "हाँ, लोड करें · %d MB"}
+{"kind": "ui", "k": "Later on Wi-Fi", "src": "Später im WLAN\u0000Later on Wi-Fi", "t": "बाद में वाई-फाई पर"}
+{"kind": "ui", "k": "You're not on Wi-Fi right now. The audiobook needs %d MB of your data plan.", "src": "Du bist gerade nicht im WLAN. Das Hörbuch braucht %d MB von deinem Datenvolumen.\u0000You're not on Wi-Fi right now. The audiobook needs %d MB of your data plan.", "t": "आप वर्तमान में वाई-फाई पर नहीं हैं। ऑडियोबुक को आपके डेटा के %d MB की आवश्यकता है।"}
+{"kind": "ui", "k": "Don't ask again", "src": "Nicht mehr fragen\u0000Don't ask again", "t": "फिर से नहीं पूछना"}
+{"kind": "ui", "k": "Also load over mobile data", "src": "Auch über mobile Daten laden\u0000Also load over mobile data", "t": "मोबाइल डेटा के ऊपर भी लोड करें"}
