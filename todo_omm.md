@@ -25,7 +25,7 @@ _✂️ rule (🦠 @1113): drop candidate ➡ flag `✂️` on its line, nvr rm 
     - [ ] 🦠 bitrate by ear, 1 number: https://claude.ai/artifact/6N6uYJvjqCAFNMgpdANa5b (12 k = 138 MB · 16 k = 193 MB) ❓
     - [x] 🤖 #472 plain player built (local, VPS hold): Media3 BookService + reader 🎧 + 1st-▶ dialog + per-chapter DL (sha256 · resume) + ⚙️ Löschen + non-DE wish mail · `AudioBookTest` 5 · `BookUiTest` 4 · `BookPack` py · deviations (no WorkManager · no Wi-Fi gate · 📜 no follow) ➡ [D-097](adr.md) § Built
     - [x] 🤖 pack per chapter = omm's (`bin/book_pack.py`, audio #473 data) · `priv/book/de/` 31 zips · 138 MB @12 k · 25 flagged = gaps
-    - [ ] 🤖 aftr VPS hold lifted: push ➡ CI ➡ 🦠 ❓ upload `priv/book/de/` ➡ `voice/book/de/` (newly public dir, D-097 "public URL ok") ➡ DEV build (deploylog)
+    - [x] 🤖 @1204: pushed ➡ book live `voice/book/de/` (139 MB, best takes) ➡ CI 1338 ✅ ➡ DEV `0.15.0-dev.1204.0043` (deploylog ×2) · ⚠️ CI 1335 hung 3 h i testDebugUnitTest (prob. live manifest fetch, fixed `312a67d`) ➡ 👤 ops: job timeout i am0/ci
     - [ ] 🦠🧪 fon (DEV, app lang Deutsch): 📖 Kap 1 ➡ 🎧 (head) ➡ "Hörbuch laden? 138 MB" ➡ Laden ➡ bar "lädt Kapitel 1" ➡ plays by itself · screen off = lock-screen ⏸ · page turns w th voice · ⏭ · ✕
     - [x] 🦠 2 ❓ answered @1203 (#481): mobile = ask + remember (built) · no gaps = best takes (live) · 📜 follows (built)
     - [ ] 🦠 bitrate by ear 12 ⬄ 16 (norms + sizes ➡ [audiobook_de.md](audiobook_de.md) § ②) ❓
