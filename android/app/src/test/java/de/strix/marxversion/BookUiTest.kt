@@ -59,6 +59,12 @@ class BookUiTest {
     }
 
     @After fun reset() { dir.deleteRecursively(); runBlocking { app.prefs.setLang(Lang.EN) } }
+    /** 🐛 CI 1331: a leftover dir fr an earlier tst (shared VM app) o a LIVE fetch (th book is online since @1203) showed th chip
+     *  ➡ evy tst starts empty + "just tried" ➡ 0 network GETs i this class */
+    @org.junit.Before fun clean() {
+        dir.deleteRecursively(); dir.mkdirs()
+        File(dir, "manifest.tried").apply { writeText(""); setLastModified(System.currentTimeMillis()) }
+    }
 
     @Test fun noManifest_noChip() {
         tap("Read", true); tap("p. 49"); settle()

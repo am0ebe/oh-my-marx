@@ -40,6 +40,9 @@ class ShotsApp : MarxApp() {
     /** 🔊 D-085: UI tsts nvr hit scagent.de 4 voice packs (no manifest = old behaviour, no dialog) */
     override val voice by lazy { de.strix.marxversion.data.VoicePacks(java.io.File(filesDir, "voice"),
         fetchText = { throw java.io.IOException("offline (tst)") }, fetchTo = { _, _, _ -> throw java.io.IOException("offline (tst)") }) }
+    /** 🎧 D-097: same 4 th audiobook (live since @1203 ➡ CI 1331: th 🎧 chip showed up i a "no manifest" tst) */
+    override val book by lazy { de.strix.marxversion.data.AudioBook(java.io.File(filesDir, "book/de"),
+        fetchText = { throw java.io.IOException("offline (tst)") }, fetchTo = { _, _, _ -> throw java.io.IOException("offline (tst)") }) }
     override fun onCreate() {
         // 2nd test i th same JVM: WorkManager's static instance is still there ➡ "already initialized" = fine
         runCatching { androidx.work.WorkManager.initialize(this, androidx.work.Configuration.Builder().build()) }
