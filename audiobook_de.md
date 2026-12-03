@@ -31,6 +31,8 @@ _🦠's pick fr [audiobook_1129.md](audiobook_1129.md) § ⚖️ = 🅱️ · re
 | **12 k** (rec) | **5.6** | **138 MB** | 9.2 | 24 | 2.1 |
 | 8 k | 3.8 | 93 MB | 6.2 | 16 | 1.4 |
 
+- 🏭 **wh's normal 4 speech** (🦠 @1203 ❓): Opus's own guide (opus-codec.org / Wikipedia "Opus" § bitrates): narrowband speech 8-12 k · **wideband speech 16-20 k** · fullband speech 28-40 k · phone call ≈ 12 k Opus · podcasts / Audible = 64 k MP3 / AAC (older codecs need ~3× th bits 4 th same ear) ➡ **12 k = "good phone call"** · **16 k = "clear voice, th usual pick 4 speech"** · 24 k+ = music-grade, no gain 4 1 voice
+  - ⚖️ size: 12 k = 139 MB · 16 k = 193 MB (+54 MB, ≈ 1 app + ½) · battery + CPU = same · 16 k re-encode = ~10 min CPU, 0 GPU · ear page (same 3 passages, 12 vs 16 switch, blind mode) = th link above
 - 🔑 rec **12 k** = size; ⚠️ I can't hear ➡ 🦠's ear sets th line · quote pack today = 16 k (D-028) ➡ if 12 wins, re-encode th quotes too (CPU only, fr th wavs)
 - ❓ 🦠: lowest bitrate u'd listen to 4 1 h = th pack's bitrate ❓
 

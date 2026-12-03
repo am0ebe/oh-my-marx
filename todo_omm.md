@@ -25,7 +25,9 @@ _✂️ rule (🦠 @1113): drop candidate ➡ flag `✂️` on its line, nvr rm 
     - [x] 🤖 pack per chapter = omm's (`bin/book_pack.py`, audio #473 data) · `priv/book/de/` 31 zips · 138 MB @12 k · 25 flagged = gaps
     - [ ] 🤖 aftr VPS hold lifted: push ➡ CI ➡ 🦠 ❓ upload `priv/book/de/` ➡ `voice/book/de/` (newly public dir, D-097 "public URL ok") ➡ DEV build (deploylog)
     - [ ] 🦠🧪 fon (DEV, app lang Deutsch): 📖 Kap 1 ➡ 🎧 (head) ➡ "Hörbuch laden? 138 MB" ➡ Laden ➡ bar "lädt Kapitel 1" ➡ plays by itself · screen off = lock-screen ⏸ · page turns w th voice · ⏭ · ✕
-    - [ ] 🦠 2 ❓ i [D-097](adr.md) § Built: Wi-Fi gate now o plain 4 v1 · 25 flagged = gap o best take
+    - [x] 🦠 2 ❓ answered @1203 (#481): mobile = ask + remember (built) · no gaps = best takes (live) · 📜 follows (built)
+    - [ ] 🦠 bitrate by ear 12 ⬄ 16 (norms + sizes ➡ [audiobook_de.md](audiobook_de.md) § ②) ❓
+  - [ ] 🦠 💬 [D-099](adr.md) open + private reading circles: A / B now / C aftr v1 (rec C) ❓
     - 🔵 Fable UX pass ([fable_audiobook_brief.md](fable_audiobook_brief.md)) = aftr v1 polish, not a v1 gate
   - ⚠️ Th = tight: audiobook = render 2 nights + build 1-2 sesh, both start only aftr 🦠 "go" · 🚫 no fallback cut: v1 = Matrix + voice, late = ok · voice fails ➡ 🦠 dc's drop then ([D-098](adr.md) § v1 scope)
 

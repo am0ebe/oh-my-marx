@@ -20,6 +20,16 @@ _SDD: code says **wh** · th file says **y** · drift = a bug · fmt ➡ `pr/vib
 ## 🧾 decisions (newest on top)
 _Template v2.1 since 20 Nov (converted via `pr/vibe++/adr_convert.md`). Field names: Y = why · Ctx = what forced it · Scope = what it covers · Ck = how to check._
 
+### D-099 @1203 · 👥 Reading circles: private (invite code) AND open (any app user can find + join) · 💬 Open (🦠 @1203, M8 #481 scrap_1203b: "are all the LK private and only work with invite? Or can they b open so any user of app can join? I WD like both.")
+- **Ctx:** today evy Lesekreis = private: Matrix room `#omm-kreis-<code>`, join = 6-char code (Einladen) · th OPEN layer alr exists = chapter rooms `#omm-kap-N` ("👥 auch im Lesesaal", any app usr reads + writes) · v1 audience = friends (D-073 gate · D-092 ❓ 3) · no per-install signup token yet (D-092 ❓ 2) ➡ anyone w th APK can sign up.
+- **Options:**
+  - **A** keep private only + point "open" at th Lesesaal (0 code) · 👎 no "find a group 2 read with"
+  - **B** "🌍 Offen" switch at Gründen ➡ room joinable by all + listed i a new "Offene Lesekreise" list (Matrix public room directory, server-side search by `omm-kreis-` prefix) · private = as now · ~1 sesh app + ops: directory on, rate limit · 👎 strangers ➡ spam + moderation (report flow D-088 covers msgs, not rooms: owner kick/ban needed) · 👍 = wh 🦠 asked
+  - **C** B but only aftr th per-install token (D-092 ❓ 2) + owner kick ➡ v1.1, not v1
+- **Rec:** **C** = build B right aftr v1 · v1 keeps private + Lesesaal (open per chapter today) · y: open rooms = th 1st place strangers meet ➡ D-073 says report + moderation gate any wider sharing · owner kick + token r small, but not today's done line
+- **Open:** A / B now / C ❓ · open circle = owner can kick/ban (rec yes) ❓ · list sorted by members o by last activity (rec activity) ❓
+- **Ck (aftr dc):** 2nd fon: ⚙️ Kreis ➡ "Offene Lesekreise" shows th open one ➡ join wo code · private one nvr listed · kicked usr can't rejoin
+
 ### D-098 @1130 · 🎙️ 1 voice (scholar-lite) 4 evy lang, no 2nd (female) voice · DE + EN = th default voice, any oth lang = a DL lang pack · Accepted (🦠 @1130 15:0x, M8 #455: "not worth 2 avatars × 12 languages, overkill")
 - **Ctx:** audio rendered 2 voices (scholar-lite ✔️ DE v1 · erzaehlerin-fein on hold since #449) · 2 × 12 langs = 24 renders (~75 min GPU each) + 2× th QA by ear · D-096 alr = 1 voice 4 th audiobook.
 - **Dc:** 1 avatar = scholar-lite (voxr) · erzaehlerin-fein dropped (72 wavs stay i audio's out/, no re-queue) · DE + EN = th 2 default packs (rendered + hosted by us) · oth langs = same voice, own DL pack (D-085 flow: 1st 🔊 ➡ "laden?") · lang wo a pack = phone voice (🔊-hide item = still open).
