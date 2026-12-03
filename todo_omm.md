@@ -21,9 +21,11 @@ _✂️ rule (🦠 @1113): drop candidate ➡ flag `✂️` on its line, nvr rm 
     - [x] 🤖 jobs `data/book_jobs/de` (31 files · 24.6 h · 16 GPU h · ids `b:<verse>`) · ✔️ pilot Kap 1 (audio: 144 verses, 1.6 h, 3 flagged)
     - [ ] 👤 audio: chapter-title 🩹 ("Kapitel 1." misread) ➡ queue `01_V1 … 31_25` (~15 GPU h ≈ 2 nights) · 🦠's "book go" relayed
     - [ ] 🦠 bitrate by ear, 1 number: https://claude.ai/artifact/6N6uYJvjqCAFNMgpdANa5b (12 k = 138 MB · 16 k = 193 MB) ❓
-    - [ ] 🤖 build aftr 🦠 "go": plain player 1st (Media3 + MediaSession · lock screen) + 1st-▶ dialog + per-chapter DL (manifest · sha256 · Wi-Fi dflt · resume) + ⚙️ "Hörbuch löschen" + non-DE wish row (mail) + tsts ➡ DEV · ~1-2 sesh
-    - [ ] 👤 audio: pack per chapter at 🦠's bitrate ➡ `voice/book/de/` + manifest ➡ 🤖 upload
-    - [ ] 🦠🧪 fon: Kap 1 ▶ ➡ "laden?" ➡ plays · lock screen · page follows · stop/continue
+    - [x] 🤖 #472 plain player built (local, VPS hold): Media3 BookService + reader 🎧 + 1st-▶ dialog + per-chapter DL (sha256 · resume) + ⚙️ Löschen + non-DE wish mail · `AudioBookTest` 5 · `BookUiTest` 4 · `BookPack` py · deviations (no WorkManager · no Wi-Fi gate · 📜 no follow) ➡ [D-097](adr.md) § Built
+    - [x] 🤖 pack per chapter = omm's (`bin/book_pack.py`, audio #473 data) · `priv/book/de/` 31 zips · 138 MB @12 k · 25 flagged = gaps
+    - [ ] 🤖 aftr VPS hold lifted: push ➡ CI ➡ 🦠 ❓ upload `priv/book/de/` ➡ `voice/book/de/` (newly public dir, D-097 "public URL ok") ➡ DEV build (deploylog)
+    - [ ] 🦠🧪 fon (DEV, app lang Deutsch): 📖 Kap 1 ➡ 🎧 (head) ➡ "Hörbuch laden? 138 MB" ➡ Laden ➡ bar "lädt Kapitel 1" ➡ plays by itself · screen off = lock-screen ⏸ · page turns w th voice · ⏭ · ✕
+    - [ ] 🦠 2 ❓ i [D-097](adr.md) § Built: Wi-Fi gate now o plain 4 v1 · 25 flagged = gap o best take
     - 🔵 Fable UX pass ([fable_audiobook_brief.md](fable_audiobook_brief.md)) = aftr v1 polish, not a v1 gate
   - ⚠️ Th = tight: audiobook = render 2 nights + build 1-2 sesh, both start only aftr 🦠 "go" · 🚫 no fallback cut: v1 = Matrix + voice, late = ok · voice fails ➡ 🦠 dc's drop then ([D-098](adr.md) § v1 scope)
 

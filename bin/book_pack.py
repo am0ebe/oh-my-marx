@@ -11,7 +11,7 @@ examples:
   bin/book_pack.py                       # all 31 chapters @12 kbps ➡ priv/book/de/ + manifest.json
   bin/book_pack.py -k 16                 # 🦠 picked 16 k ➡ re-encode (own cache dir, 12 k cache kept)
   bin/book_pack.py --only 1 V1 -o /tmp/b # just Kap 1 + Vorwort 1 (quick tst)
-upload = bin/voice_up.py style, public ➡ ask 🦠 1st (D-097 "voice/book/ public URL ok")
+upload = rsync priv/book/de/ ➡ vps /srv/www/oh-my-marx/voice/book/de/ (public URL ok'd by 🦠 i D-097 @1130) ➡ deploylog · manifest LAST (app sees no half set)
 """
 from __future__ import annotations
 

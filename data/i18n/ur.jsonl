@@ -2587,3 +2587,16 @@
 {"kind": "ui", "k": "Workbench on Today: try holidays, time of day, moments. Off = looks like the normal app.", "src": "Werkbank auf Heute: Feiertage, Tageszeit, Momente durchprobieren. Aus = sieht aus wie die normale App.\u0000Workbench on Today: try holidays, time of day, moments. Off = looks like the normal app.", "t": "کام کی میز آج: دنیا، وقت، لمحات کو آزمانا۔ آف = عام ایپ کی طرح دکھائی دیتا ہے۔"}
 {"kind": "ui", "k": "🔊 Sounds", "src": "🔊 Klänge\u0000🔊 Sounds", "t": "🔊 آوازیں"}
 {"kind": "ui", "k": "Page turn, stamp, badge — very short. Silent when your phone is on mute.", "src": "Blättern, Stempel, Abzeichen — ganz kurz. Still, wenn das Handy stumm ist.\u0000Page turn, stamp, badge — very short. Silent when your phone is on mute.", "t": "صفحہ گھماؤ، سٹمپ، بیڈج — بہت مختصر۔ جب فون خاموش ہو تو خاموش"}
+{"kind": "ui", "k": "🎧 Load the audiobook?", "src": "🎧 Hörbuch laden?\u0000🎧 Load the audiobook?", "t": "🎧 آڈیوبک لوڈ کریں؟"}
+{"kind": "ui", "k": "All of Capital Volume 1 in German, %d hours: load it once, then it works offline. Your chapter comes first. Best on Wi-Fi.", "src": "Das ganze Kapital Band 1 auf Deutsch, %d Stunden, einmal laden, dann offline. Dein Kapitel kommt zuerst. Am besten im WLAN.\u0000All of Capital Volume 1 in German, %d hours: load it once, then it works offline. Your chapter comes first. Best on Wi-Fi.", "t": "تمام کیپیٹل جلد 1 جرمن میں، %d گھنٹے، ایک بار لوڈ کریں، پھر آف لائن۔ آپ کا فصل پہلے آتا ہے۔ بہترین وائی فائی پر۔"}
+{"kind": "ui", "k": "🎧 Audiobook", "src": "🎧 Hörbuch\u0000🎧 Audiobook", "t": "🎧 آڈیوبک"}
+{"kind": "ui", "k": "Ask for it in %s", "src": "Auf %s wünschen\u0000Ask for it in %s", "t": "%s میں مانگیں"}
+{"kind": "ui", "k": "Ok", "src": "Ok\u0000Ok", "t": "ٹھیک ہے"}
+{"kind": "ui", "k": "The audiobook is only in German so far. If enough people ask, we'll make it in your language.", "src": "Das Hörbuch gibt es bisher nur auf Deutsch. Wenn viele es wollen, machen wir es in deiner Sprache.\u0000The audiobook is only in German so far. If enough people ask, we'll make it in your language.", "t": "آڈیوبک اب تک صرف جرمن میں ہے۔ اگر بہت سارے چاہیں، تو ہم اسے آپ کی زبان میں بنا دیں گے۔"}
+{"kind": "ui", "k": "Audiobook: read this page aloud", "src": "Hörbuch: diese Seite vorlesen\u0000Audiobook: read this page aloud", "t": "آڈیوبک: اس صفحے کو پڑھیں"}
+{"kind": "ui", "k": "Chapter %s", "src": "Kapitel %s\u0000Chapter %s", "t": "فصل %s"}
+{"kind": "ui", "k": "⚠️ Loading didn't work — internet?", "src": "⚠️ Laden ging nicht — Internet?\u0000⚠️ Loading didn't work — internet?", "t": "⚠️ لوڈ نہیں ہوا — انٹرنیٹ؟"}
+{"kind": "ui", "k": "🎧 loading chapter %s · %d %%", "src": "🎧 lädt Kapitel %s · %d %%\u0000🎧 loading chapter %s · %d %%", "t": "🎧 فصل %s لوڈ ہو رہی ہے · %d %%"}
+{"kind": "ui", "k": "🎧 Audiobook (German)", "src": "🎧 Hörbuch (Deutsch)\u0000🎧 Audiobook (German)", "t": "🎧 آڈیوبک (جرمن)"}
+{"kind": "ui", "k": "%d of %d chapters · %d MB", "src": "%d von %d Kapiteln · %d MB\u0000%d of %d chapters · %d MB", "t": "%d سے %d فصول · %d MB"}
+{"kind": "ui", "k": "Load the rest", "src": "Rest laden\u0000Load the rest", "t": "باقی لوڈ کریں"}

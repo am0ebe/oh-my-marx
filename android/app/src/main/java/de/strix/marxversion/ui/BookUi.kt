@@ -1,0 +1,121 @@
+package de.strix.marxversion.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.core.net.toUri
+import de.strix.marxversion.data.BookManifest
+import de.strix.marxversion.data.Lang
+import de.strix.marxversion.data.f
+import de.strix.marxversion.playback.BookPlayer
+import de.strix.marxversion.ui.ds.Ds
+import de.strix.marxversion.ui.ds.HeadChip
+import de.strix.marxversion.ui.ds.Space
+import de.strix.marxversion.ui.ds.TextBtn
+
+// ── 🎧 DE audiobook UI (D-097 plain player v1 · Fable's UX pass = later, fable_audiobook_brief.md) ──
+
+enum class BookTap { WISH, PLAY, WAIT, ASK }
+/** wh a 🎧 tap does: non-DE = wish (mail) · chapter on th fon = play · a load is running = wait 4 it · else ask 1st (D-097) */
+fun bookTap(lang: Lang, kap: String, b: AppVm.BookUi): BookTap = when {
+    lang != Lang.DE -> BookTap.WISH
+    kap in b.loaded -> BookTap.PLAY
+    b.loading != null -> BookTap.WAIT
+    else -> BookTap.ASK
+}
+
+/** 1st 🎧 ▶ wo a loaded chapter ➡ ask (size fr th manifest · once per tap, nothing loads by itself) */
+@Composable
+fun BookAskDialog(m: BookManifest, onLoad: () -> Unit, onLater: () -> Unit) =
+    MarxDialog(onLater, title = tr("🎧 Hörbuch laden?", "🎧 Load the audiobook?"),
+        primary = DialogAction(tr("Laden · %d MB", "Load · %d MB").f(mb(m.bytes)), onLoad),
+        defer = DialogAction(tr("Später", "Later"), onLater)) {
+        Text(tr("Das ganze Kapital Band 1 auf Deutsch, %d Stunden, einmal laden, dann offline. Dein Kapitel kommt zuerst. Am besten im WLAN.",
+            "All of Capital Volume 1 in German, %d hours: load it once, then it works offline. Your chapter comes first. Best on Wi-Fi.").f(((m.sec + 1800) / 3600).toInt()),
+            style = MaterialTheme.typography.bodyMedium, color = Ds.ink)
+        Text(aiVoice(m.label.substringAfterLast('·').trim().ifBlank { m.persona }), style = MaterialTheme.typography.bodySmall,
+            color = Ds.inkMuted, modifier = Modifier.padding(top = 6.dp))
+    }
+
+/** 🎧 i a non-DE reader: German only so far ➡ wish = prefilled mail (D-097 v1, 0 server code) */
+@Composable
+fun BookWishDialog(lang: Lang, onDone: () -> Unit) {
+    val ctx = LocalContext.current
+    MarxDialog(onDone, title = tr("🎧 Hörbuch", "🎧 Audiobook"),
+        primary = DialogAction(tr("Auf %s wünschen", "Ask for it in %s").f(lang.native)) {
+            runCatching { ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_SENDTO, "mailto:".toUri()).apply {
+                putExtra(android.content.Intent.EXTRA_EMAIL, arrayOf("omm@scagent.de"))
+                putExtra(android.content.Intent.EXTRA_SUBJECT, "Hörbuch-Wunsch: ${lang.native} (${lang.code})")
+            }) }
+            onDone()
+        },
+        defer = DialogAction(tr("Ok", "Ok"), onDone)) {
+        Text(tr("Das Hörbuch gibt es bisher nur auf Deutsch. Wenn viele es wollen, machen wir es in deiner Sprache.",
+            "The audiobook is only in German so far. If enough people ask, we'll make it in your language."),
+            style = MaterialTheme.typography.bodyMedium, color = Ds.ink)
+    }
+}
+
+/** 🎧 chip i th reader's head · only when a book manifest exists (+ Android 10+) */
+@Composable
+fun BookChip(onClick: () -> Unit, modifier: Modifier = Modifier) =
+    HeadChip("🎧", onClick, tr("Hörbuch: diese Seite vorlesen", "Audiobook: read this page aloud"), modifier.testTag("bookChip"))
+
+/** bottom bar while th book plays o th wanted chapter loads: ▶/⏸ · where · ⏭ · ✕ */
+@Composable
+fun BookBar(now: String?, playing: Boolean, b: AppVm.BookUi, waitingFor: String?, onToggle: () -> Unit, onSkip: () -> Unit, onStop: () -> Unit) {
+    if (now == null && waitingFor == null && !b.failed) return
+    Column(Modifier.fillMaxWidth().background(Ds.paperDeep).testTag("bookBar")) {
+        HorizontalDivider(color = Ds.line)
+        val l = b.loading
+        if (now == null && l != null) LinearProgressIndicator(progress = { b.progress.coerceIn(0f, 1f) }, color = Ds.gold, trackColor = Ds.page,
+            modifier = Modifier.fillMaxWidth())
+        Row(Modifier.fillMaxWidth().height(Space.tap).padding(horizontal = Space.s), verticalAlignment = Alignment.CenterVertically) {
+            val where = when {
+                now != null -> BookPlayer.verseOf(now)?.let { "🎧 ¶ $it" } ?: ("🎧 " + tr("Kapitel %s", "Chapter %s").f(BookPlayer.kapOf(now)))
+                b.failed -> tr("⚠️ Laden ging nicht — Internet?", "⚠️ Loading didn't work — internet?")
+                l != null -> tr("🎧 lädt Kapitel %s · %d %%", "🎧 loading chapter %s · %d %%").f(l, (b.progress * 100).toInt())
+                else -> "🎧 …"
+            }
+            Text(where, style = MaterialTheme.typography.bodyMedium, color = Ds.ink, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f))
+            if (now != null) {
+                TextBtn(if (playing) "⏸" else "▶", onToggle)
+                TextBtn("⏭", onSkip)
+            }
+            TextBtn("✕", onStop)
+        }
+    }
+}
+
+/** ⚙️ Mine: loaded chapters · MB · Löschen · loading bar · nothing when no manifest */
+@Composable
+fun BookRow(vm: AppVm, b: AppVm.BookUi) {
+    val m = b.manifest ?: return
+    if (b.loaded.isEmpty() && b.loading == null) return   // nothing on th fon ➡ th reader's 🎧 is th only door (ask at 1st ▶)
+    Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
+        Text(tr("🎧 Hörbuch (Deutsch)", "🎧 Audiobook (German)"))
+        if (b.loading != null) LinearProgressIndicator(progress = { b.progress.coerceIn(0f, 1f) }, color = Ds.gold, trackColor = Ds.paperDeep,
+            modifier = Modifier.fillMaxWidth().padding(top = 8.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(tr("%d von %d Kapiteln · %d MB", "%d of %d chapters · %d MB").f(b.loaded.size, m.chapters.size, mb(b.bytes)),
+                style = MaterialTheme.typography.bodySmall, color = Ds.inkMuted, modifier = Modifier.weight(1f))
+            if (b.loading == null && b.loaded.size < m.chapters.size) TextBtn(tr("Rest laden", "Load the rest"), { vm.loadBook(m.chapters.first().kap) })
+            TextBtn(tr("Löschen", "Delete"), { vm.deleteBook() }, danger = true)
+        }
+    }
+}

@@ -184,6 +184,10 @@ fun SettingsScreen(vm: AppVm, askNotifPermission: () -> Unit) {
             val vu by vm.voice.collectAsStateWithLifecycle()
             androidx.compose.runtime.LaunchedEffect(lang) { vm.refreshVoice(lang) }
             VoicePackRow(vm, lang, vu)
+            // 🎧 audiobook (D-097): only once sth is on th fon ➡ Löschen · Rest laden
+            val bk by vm.book.collectAsStateWithLifecycle()
+            androidx.compose.runtime.LaunchedEffect(Unit) { vm.refreshBook() }
+            BookRow(vm, bk)
         }
 
         // ── voice persona ──

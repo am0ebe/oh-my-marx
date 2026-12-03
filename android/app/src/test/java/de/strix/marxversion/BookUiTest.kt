@@ -1,0 +1,99 @@
+package de.strix.marxversion
+
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.performClick
+import androidx.activity.compose.setContent
+import de.strix.marxversion.ui.AppVm
+import de.strix.marxversion.ui.BookAskDialog
+import de.strix.marxversion.ui.BookTap
+import de.strix.marxversion.ui.MarxTheme
+import de.strix.marxversion.ui.bookTap
+import de.strix.marxversion.data.Lang
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import java.io.File
+
+/**
+ * 🎧 D-097 plain player, reader side (real app, Robolectric): no manifest = no 🎧 · DE ➡ 1st 🎧 asks (MB fr th manifest),
+ * "Später" loads nothing · non-DE ➡ wish dialog (mail) · playback itself = MediaSessionService ➡ fon tst (🦠🧪)
+ */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [35], qualifiers = "w411dp-h891dp-xxhdpi", application = ShotsApp::class)
+class BookUiTest {
+    @get:Rule val rule = createAndroidComposeRule<MainActivity>(effectRule)
+    /** 🐛 th VM's app, not th activity's: AndroidViewModelFactory keeps th 1st tst's Application static ➡ i a class run
+     *  th VM reads ANOTHER filesDir than `rule.activity.application` (2nd reader tst saw no manifest) · 1 app on a fon */
+    private val app get() = androidx.lifecycle.ViewModelProvider(rule.activity)[AppVm::class.java].getApplication<MarxApp>()
+    private val dir get() = File(app.filesDir, "book/de")
+
+    private fun has(t: String) = rule.onAllNodesWithText(t, substring = true).fetchSemanticsNodes().isNotEmpty()
+    private fun tap(t: String, exact: Boolean = false) {
+        rule.waitUntil(30_000) { rule.onAllNodesWithText(t, substring = !exact).fetchSemanticsNodes().isNotEmpty() }
+        rule.onAllNodesWithText(t, substring = !exact).onFirst().performClick()
+    }
+    private fun chip() = rule.onAllNodesWithTag("bookChip").fetchSemanticsNodes().isNotEmpty()
+    private fun settle() { rule.mainClock.advanceTimeBy(1500); rule.waitForIdle() }
+
+    /** a cached manifest (as if fetched) · `tried` = now ➡ no network GET i th tst */
+    private fun manifest() {
+        dir.mkdirs()
+        File(dir, "manifest.json").writeText("""{"v":1,"lang":"de","persona":"scholar-lite","label":"KI-Stimme · scholar-lite","kbps":12,
+            "base":"https://scagent.de/oh-my-marx/voice/book/de/","bytes":138000000,"sec":88900,"chapters":[
+            {"n":7,"kap":"1","title":"Die Ware","file":"07_1.zip","bytes":9100000,"sha256":"${"a".repeat(64)}","items":142,"sec":5844}]}""")
+        File(dir, "manifest.tried").apply { writeText(""); setLastModified(System.currentTimeMillis()) }
+    }
+
+    @After fun reset() { dir.deleteRecursively(); runBlocking { app.prefs.setLang(Lang.EN) } }
+
+    @Test fun noManifest_noChip() {
+        tap("Read", true); tap("p. 49"); settle()
+        rule.waitUntil(10_000) { has("wealth of those societies") }
+        assertFalse("no book online ➡ reader looks as b4", chip())
+    }
+
+    /** a lang flip mid-tst = Robolectric race (prefs DE, screen still EN) ➡ th tap rule = pure fn, th DE dialog = own composition */
+    @Test fun tapRule() {
+        val none = AppVm.BookUi()
+        assertEquals(BookTap.WISH, bookTap(Lang.EN, "1", none.copy(loaded = setOf("1"))))
+        assertEquals(BookTap.ASK, bookTap(Lang.DE, "1", none))
+        assertEquals(BookTap.WAIT, bookTap(Lang.DE, "1", none.copy(loading = "V1")))
+        assertEquals(BookTap.PLAY, bookTap(Lang.DE, "1", none.copy(loaded = setOf("1"), loading = "2")))
+    }
+
+    @Test fun german_askDialog_sizeFromManifest_laterLoadsNothing() {
+        manifest()
+        val m = app.book.manifest(System.currentTimeMillis())!!
+        var later = 0; var load = 0
+        rule.activity.setContent { MarxTheme(Lang.DE, null) { BookAskDialog(m, { load++ }) { later++ } } }
+        rule.waitUntil(10_000) { has("Hörbuch laden?") }
+        assert(has("Laden · 138 MB")) { "size = manifest bytes" }
+        assert(has("25 Stunden"))
+        tap("Später", true); settle()
+        assertEquals(1 to 0, later to load)
+        assertFalse("0 audio bytes on th fon", dir.walkTopDown().any { it.extension == "opus" })
+    }
+
+    @Test fun otherLanguage_wishInsteadOfDownload() {
+        manifest()
+        tap("Read", true); tap("p. 49"); settle()
+        rule.waitUntil(10_000) { chip() }
+        rule.onAllNodesWithTag("bookChip").onFirst().performClick(); settle()
+        rule.waitUntil(10_000) { has("only in German so far") }
+        assert(has("Ask for it in English"))
+        assertFalse("no download offer i EN", has("Load the audiobook"))
+    }
+}

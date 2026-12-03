@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <!-- Android 13+: must ask at runtime b4 showing th daily Marx-Losung -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
@@ -7,6 +8,9 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- 📳 Krise! buzz pattern (ui/Fx.kt) · normal permission, no prompt -->
     <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- 🎧 audiobook keeps playing w th screen off (playback/BookService.kt, D-097) · normal perms, no prompt -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
     <!-- 🆕 self-update perms (REQUEST_INSTALL_PACKAGES · UPDATE_PACKAGES_WITHOUT_USER_ACTION) + receivers come merged fr appkit :selfupdate -->
 
     <!-- 🐛 Android 11+ package visibility: wo this th app can't see th TTS engine ➡ 🔊 silently did nothing -->
@@ -44,6 +48,18 @@
             <!-- 🚀 long-press icon: Losung · Orakel · Krise -->
             <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
         </activity>
+
+        <!-- 🎧 audiobook (D-097, playback/BookService.kt): plays w screen off · lock screen + BT keys via MediaSession
+             exported w/o permission = Media3's required setup (System UI · BT · Android Auto connect as controllers) -->
+        <service
+            android:name=".playback.BookService"
+            android:exported="true"
+            android:foregroundServiceType="mediaPlayback"
+            tools:ignore="ExportedService">
+            <intent-filter>
+                <action android:name="androidx.media3.session.MediaSessionService" />
+            </intent-filter>
+        </service>
 
         <!-- ⚙️ Quick-Settings tile ➡ full-screen Losung (notify/LosungTile.kt) -->
         <service

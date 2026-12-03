@@ -2624,3 +2624,16 @@
 {"kind": "ui", "k": "Workbench on Today: try holidays, time of day, moments. Off = looks like the normal app.", "src": "Werkbank auf Heute: Feiertage, Tageszeit, Momente durchprobieren. Aus = sieht aus wie die normale App.\u0000Workbench on Today: try holidays, time of day, moments. Off = looks like the normal app.", "t": "Banco di lavoro su Oggi: prova festività, ora del giorno, momenti. Spento = sembra l'app normale."}
 {"kind": "ui", "k": "🔊 Sounds", "src": "🔊 Klänge\u0000🔊 Sounds", "t": "🔊 Suoni"}
 {"kind": "ui", "k": "Page turn, stamp, badge — very short. Silent when your phone is on mute.", "src": "Blättern, Stempel, Abzeichen — ganz kurz. Still, wenn das Handy stumm ist.\u0000Page turn, stamp, badge — very short. Silent when your phone is on mute.", "t": "Scorri, timbra, conquista — tutto in un attimo. Silenzioso se il telefono è in modalità silenziosa."}
+{"kind": "ui", "k": "🎧 Load the audiobook?", "src": "🎧 Hörbuch laden?\u0000🎧 Load the audiobook?", "t": "🎧 Scarica l'audiolibro?"}
+{"kind": "ui", "k": "All of Capital Volume 1 in German, %d hours: load it once, then it works offline. Your chapter comes first. Best on Wi-Fi.", "src": "Das ganze Kapital Band 1 auf Deutsch, %d Stunden, einmal laden, dann offline. Dein Kapitel kommt zuerst. Am besten im WLAN.\u0000All of Capital Volume 1 in German, %d hours: load it once, then it works offline. Your chapter comes first. Best on Wi-Fi.", "t": "Tutto il Capitale Volume 1 in tedesco, %d ore: caricalo una volta, poi funziona offline. Il tuo capitolo arriva per primo. Meglio in Wi-Fi."}
+{"kind": "ui", "k": "🎧 Audiobook", "src": "🎧 Hörbuch\u0000🎧 Audiobook", "t": "🎧 Audiolibro"}
+{"kind": "ui", "k": "Ask for it in %s", "src": "Auf %s wünschen\u0000Ask for it in %s", "t": "Chiedilo in %s"}
+{"kind": "ui", "k": "Ok", "src": "Ok\u0000Ok", "t": "Ok"}
+{"kind": "ui", "k": "The audiobook is only in German so far. If enough people ask, we'll make it in your language.", "src": "Das Hörbuch gibt es bisher nur auf Deutsch. Wenn viele es wollen, machen wir es in deiner Sprache.\u0000The audiobook is only in German so far. If enough people ask, we'll make it in your language.", "t": "L'audiolibro è disponibile solo in tedesco per ora. Se tanti lo vogliono, lo faremo anche nella tua lingua."}
+{"kind": "ui", "k": "Audiobook: read this page aloud", "src": "Hörbuch: diese Seite vorlesen\u0000Audiobook: read this page aloud", "t": "Audiolibro: leggi ad alta voce questa pagina"}
+{"kind": "ui", "k": "Chapter %s", "src": "Kapitel %s\u0000Chapter %s", "t": "Capitolo %s"}
+{"kind": "ui", "k": "⚠️ Loading didn't work — internet?", "src": "⚠️ Laden ging nicht — Internet?\u0000⚠️ Loading didn't work — internet?", "t": "⚠️ Caricamento fallito — internet?"}
+{"kind": "ui", "k": "🎧 loading chapter %s · %d %%", "src": "🎧 lädt Kapitel %s · %d %%\u0000🎧 loading chapter %s · %d %%", "t": "🎧 sta caricando il capitolo %s · %d %%"}
+{"kind": "ui", "k": "🎧 Audiobook (German)", "src": "🎧 Hörbuch (Deutsch)\u0000🎧 Audiobook (German)", "t": "🎧 Audiolibro (tedesco)"}
+{"kind": "ui", "k": "%d of %d chapters · %d MB", "src": "%d von %d Kapiteln · %d MB\u0000%d of %d chapters · %d MB", "t": "%d su %d capitoli · %d MB"}
+{"kind": "ui", "k": "Load the rest", "src": "Rest laden\u0000Load the rest", "t": "Carica il resto"}

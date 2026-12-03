@@ -454,7 +454,51 @@ class AppVm(app: Application) : AndroidViewModel(app) {
         } finally { voiceLoading.set(false) }
         Lang.entries.firstOrNull { it.code == pack.lang }?.let { refreshVoice(it).join() }
     }
-    fun deleteVoice(lang: Lang) = viewModelScope.launch(Dispatchers.IO) { marx.voice.delete(lang.code); refreshVoice(lang).join() }
+    // ── 🎧 DE audiobook (D-097 · plain player v1) · no manifest = no 🎧 anywhere · Android < 10 = no Ogg-Opus ➡ hidden too ──
+    data class BookUi(val manifest: de.strix.marxversion.data.BookManifest? = null, val loaded: Set<String> = emptySet(),
+        val bytes: Long = 0, val loading: String? = null, val progress: Float = 0f, val failed: Boolean = false)
+    val book = MutableStateFlow(BookUi())
+    private val bookLoading = java.util.concurrent.atomic.AtomicBoolean(false)
+    /** chapters i book order (V1 … V6, 1 … 25) ➡ "nxt chapter" 4 th player */
+    private fun kapAfter(kap: String) = content.chapters.map { it.kap }.let { ks -> ks.getOrNull(ks.indexOf(kap) + 1) }
+    private fun bookQueue(kap: String, from: String?) = marx.book.queue(kap, from) { content.verse(it)?.de }
+    val bookPlayer by lazy {
+        de.strix.marxversion.playback.BookPlayer(getApplication(),
+            title = { k -> content.chapters.firstOrNull { it.kap == k }?.de ?: k },
+            next = { k -> kapAfter(k)?.let { bookQueue(it, null) }.orEmpty() })
+    }
+    fun refreshBook(force: Boolean = false) = viewModelScope.launch(Dispatchers.IO) {
+        val m = marx.book.manifest(System.currentTimeMillis(), force)?.takeIf { android.os.Build.VERSION.SDK_INT >= 29 }
+        val loaded = m?.chapters.orEmpty().filter { marx.book.installed(it.kap) != null }.map { it.kap }.toSet()
+        book.update { it.copy(manifest = m, loaded = loaded, bytes = marx.book.bytes()) }
+    }
+    /** "Laden" = all chapters, `first` 1st (th one u wanted 2 hear) · app scope: leaving th reader doesn't stop it ·
+     *  killed mid-way ➡ nxt "Laden" skips th done ones (resume per chapter) · 1 failure = stop + "nochmal" */
+    fun loadBook(first: String) = marx.scope.launch {
+        if (!bookLoading.compareAndSet(false, true)) return@launch
+        try {
+            val m = book.value.manifest ?: return@launch
+            book.update { it.copy(failed = false) }
+            for (c in marx.book.todo(m, first)) {
+                book.update { it.copy(loading = c.kap, progress = 0f) }
+                val ok = marx.book.install(c, m.base.takeIf { b -> b.startsWith("https://") } ?: de.strix.marxversion.data.AudioBook.BASE) { f ->
+                    book.update { it.copy(progress = f) } }
+                if (!ok) { book.update { it.copy(failed = true) }; break }
+                book.update { it.copy(loaded = it.loaded + c.kap, bytes = marx.book.bytes()) }
+            }
+        } finally { bookLoading.set(false); book.update { it.copy(loading = null) } }
+    }
+    /** ▶ fr a verse (th page's 1st) · null = chapter start (title 1st) */
+    fun playBook(kap: String, from: String?) = viewModelScope.launch(Dispatchers.IO) {
+        val q = bookQueue(kap, from)
+        kotlinx.coroutines.withContext(Dispatchers.Main) { bookPlayer.play(q) }
+    }
+    fun deleteBook() = viewModelScope.launch(Dispatchers.IO) {
+        kotlinx.coroutines.withContext(Dispatchers.Main) { bookPlayer.stop() }
+        marx.book.delete(); refreshBook().join()
+    }
+    override fun onCleared() { if (book.value.manifest != null) bookPlayer.release(); super.onCleared() }
+    fun deleteVoice(lang: Lang) =viewModelScope.launch(Dispatchers.IO) { marx.voice.delete(lang.code); refreshVoice(lang).join() }
     fun setReadScale(s: Float) = viewModelScope.launch { marx.prefs.setReadScale(s.coerceIn(0.7f, 2f)) }
     fun setReadScroll(on: Boolean) = viewModelScope.launch { marx.prefs.setReadScroll(on) }
     fun setReadPos(id: String) = viewModelScope.launch { marx.prefs.setReadPos(id) }

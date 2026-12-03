@@ -268,6 +268,34 @@ fun ChapterScreen(vm: AppVm, kap: String, focus: String?, @Suppress("UNUSED_PARA
     var talk by remember { mutableStateOf<BookPage?>(null) }
     talk?.let { p -> CommentsSheet(vm, p.kap, p.page) { talk = null } }
 
+    // 🎧 audiobook (D-097 plain player): chip ➡ loaded = play fr this page's 1st ¶ · not loaded = ask 1× ➡ load all (this chapter 1st)
+    //   ➡ plays by itself once its chapter lands · non-DE = wish dialog · page follows th voice (📖 only, 📜 = later)
+    val bk by vm.book.collectAsStateWithLifecycle()
+    LaunchedEffect(Unit) { vm.refreshBook() }
+    val lang = LocalLang.current
+    var bookAsk by remember { mutableStateOf(false) }
+    var bookWish by remember { mutableStateOf(false) }
+    var bookWait by remember { mutableStateOf<String?>(null) }   // chapter th user wants, still loading
+    val playingId by vm.bookPlayer.now.collectAsStateWithLifecycle()
+    val playing by vm.bookPlayer.playing.collectAsStateWithLifecycle()
+    val playBook: () -> Unit = {
+        val p = pages[index]
+        when (bookTap(lang, p.kap, bk)) {
+            BookTap.WISH -> bookWish = true
+            BookTap.PLAY -> vm.playBook(p.kap, p.verses.first().id)
+            BookTap.WAIT -> bookWait = p.kap
+            BookTap.ASK -> bookAsk = true
+        }
+    }
+    LaunchedEffect(bookWait, bk.loaded) { bookWait?.let { k -> if (k in bk.loaded) { bookWait = null; vm.playBook(k, null) } } }
+    LaunchedEffect(playingId) {
+        val v = playingId?.let { de.strix.marxversion.playback.BookPlayer.verseOf(it) } ?: return@LaunchedEffect
+        val i = pages.indexOfFirst { p -> p.verses.any { it.id == v } }
+        if (!scrollMode && i >= 0 && i != index && !turn.isRunning) index = i
+    }
+    bk.manifest?.let { m -> if (bookAsk) BookAskDialog(m, { bookAsk = false; bookWait = pages[index].kap; vm.loadBook(pages[index].kap) }) { bookAsk = false } }
+    if (bookWish) BookWishDialog(lang) { bookWish = false }
+
     // 👉 turn by code (double-tap · dog-ear · hint) = same animation as a finished drag · ignored mid-turn
     val fwd: () -> Unit = {
         if (index < pages.lastIndex && !turn.isRunning && turn.value == 0f) scope.launch {
@@ -324,7 +352,8 @@ fun ChapterScreen(vm: AppVm, kap: String, focus: String?, @Suppress("UNUSED_PARA
       Column(Modifier.fillMaxSize().background(Ds.page).imePadding()
           // ⏱️ D-062: any touch on th reader = "still reading" (Initial pass, consumes nothing)
           .pointerInput(Unit) { awaitPointerEventScope { while (true) { awaitPointerEvent(PointerEventPass.Initial); lastInput = System.currentTimeMillis() } } }) {
-        SlimHead(vm, pages[index], scrollMode, { (!scrollMode).let { modeTap = it; vm.setReadScroll(it) }; hintKey++ }) { talk = pages[index] }
+        SlimHead(vm, pages[index], scrollMode, { (!scrollMode).let { modeTap = it; vm.setReadScroll(it) }; hintKey++ },
+            onBook = playBook.takeIf { bk.manifest != null }) { talk = pages[index] }
         if (scrollMode) {
             // 📜 = whole book, lazy, both ways (qa_1120 🐛 stuck + no way back) · top passage ➡ index = th 📖 page u land on
             var listAt by remember { mutableStateOf(Offset.Zero) }
@@ -396,6 +425,7 @@ fun ChapterScreen(vm: AppVm, kap: String, focus: String?, @Suppress("UNUSED_PARA
             //   left (back) one rm'd qa_1117 r3 · going back = tap th left quarter o swipe ➡ still works
             if (index < pages.lastIndex && t == 0f) DogEar(Modifier.align(Alignment.BottomEnd), fwd)
         }
+        BookBar(playingId, playing, bk, bookWait, vm.bookPlayer::toggle, vm.bookPlayer::skip) { bookWait = null; vm.bookPlayer.stop() }
       }
       if (hintKey > 0) key(hintKey) { ModeHint(scrollMode, Modifier.align(Alignment.BottomCenter).padding(bottom = Space.xl)) }
      }
@@ -425,7 +455,7 @@ private fun ModeHint(scrollMode: Boolean, modifier: Modifier) {
  * page colour, 1dp line under it · th app's top bar + bottom nav r hidden on this route (MainActivity, L5)
  */
 @Composable
-private fun SlimHead(vm: AppVm, p: BookPage, scrollMode: Boolean, onMode: () -> Unit, onTalk: () -> Unit) {
+private fun SlimHead(vm: AppVm, p: BookPage, scrollMode: Boolean, onMode: () -> Unit, onBook: (() -> Unit)? = null, onTalk: () -> Unit) {
     val chapter = vm.content.chapters.firstOrNull { it.kap == p.kap }
     val s by vm.settings.collectAsStateWithLifecycle()
     val all by vm.comments.collectAsStateWithLifecycle()
@@ -438,6 +468,7 @@ private fun SlimHead(vm: AppVm, p: BookPage, scrollMode: Boolean, onMode: () -> 
             Text(chapter?.let { chapterTitle(it) } ?: p.kap, style = OmmType.bookHead, color = Ds.ink,
                 maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).padding(end = Space.s))
             if (talkOn && talkCount > 0) CountChip(talkCount, onTalk, tr("%d Kommentare zu dieser Seite", "%d comments on this page").f(talkCount))
+            onBook?.let { BookChip(it, Modifier.padding(start = Space.xs)) }
             // 📖 ⬄ 📜: chip shows th mode u switch TO · + 1 word (qa_1117 r3: emoji alone = "wh does it do?")
             de.strix.marxversion.ui.ds.HeadChip(if (scrollMode) "📖 " + tr("Seiten", "Pages") else "📜 " + tr("Scrollen", "Scroll"), onMode,
                 if (scrollMode) tr("Als Buch mit Seiten lesen", "Read as a book with pages") else tr("Endlos scrollen", "Endless scroll"),
