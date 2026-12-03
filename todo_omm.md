@@ -4,7 +4,9 @@ _✂️ rule (🦠 @1113): drop candidate ➡ flag `✂️` on its line, nvr rm 
 ## 🏔️
 - ☭ **v1** (roadmap 1/3 now · 🦠 @1120 ➡ [compass § 🗺️](../../dash/compass.md)) — design § 14 C-lanes + **Matrix chat** + **audio** (many langs · how deployed) + feedback loop · v1 = **QY bar**: UX + func + purpose feel ~80-90 % aftr thorough eval/tst (🦠) · done = stable release at th bar ➡ then analytics/Hooked · spin-off: Matrix 4 ourselves (ops)
 - 💬 ‼️ **Matrix v1** · done line Th 12/03: chat tst green on 🦠's fon + D-092 Accepted + stable release · app side = alr built (Kreis · comments · delete account · grey id · report)
-  - [ ] 🦠🧪 **chat tst ~10 min** (blocks evy line below): fon DEV ➡ 👥 Kreis ➡ Gründen ➡ Einladen ➡ code 2 omm ➡ `bin/matrix_e2e.py --buddy CODE` = bot = side 2 (joins · hi + Amen · answers evy msg) ➡ tap „Aktualisieren" ➡ write · Amen · 📖 Note w „👥 auch im Lesesaal" ➡ bot prints it live · recipe [dc_1129.md](dc_1129.md) § 2
+  - [x] 🦠🧪 @1203 19:55 Kreis EAWDK5 ⬄ bot: 🦠 wrote „Hey testbot, was geht?" ➡ bot got it live + answered ➡ 🦠 saw th reply (🦠: "wrote in kreis. and bot replied") · Amen + 📖 Note w 👥 = not sent (bot saw none) ➡ fold into th friend tst
+  - [ ] 🦠🧪 **friend tst** (🦠 @1203 "still need to try chat with friend"): 2 real fons · Kreis code ➡ chat both ways · Amen · 📖 Note w 👥 ➡ friend sees it i th Lesesaal
+  - [ ] ~~🦠🧪 chat tst~~ (old recipe kept 4 ref): fon DEV ➡ 👥 Kreis ➡ Gründen ➡ Einladen ➡ code 2 omm ➡ `bin/matrix_e2e.py --buddy CODE` = bot = side 2 (joins · hi + Amen · answers evy msg) ➡ tap „Aktualisieren" ➡ write · Amen · 📖 Note w „👥 auch im Lesesaal" ➡ bot prints it live · recipe [dc_1129.md](dc_1129.md) § 2
   - [ ] 🦠 D-092 3 ❓ aftr th tst: in-app chat = Kreis as is (rec) · per-install signup token = aftr v1, b4 strangers (rec) · v1 audience = friends only, D-073 gate stays (rec)
   - [ ] 🦠 ½ min × 3 reads (👀 § 💬 Matrix): delete-account dialog txt · grey id PNG · report PNGs ➡ D-072 · D-076 · D-077 · D-088 Accepted
   - [ ] 🤖 fix wh th tst breaks ➡ DEV ➡ 🦠 re-tst only th broken step

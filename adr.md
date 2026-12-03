@@ -27,7 +27,8 @@ _Template v2.1 since 20 Nov (converted via `pr/vibe++/adr_convert.md`). Field na
   - **B** "🌍 Offen" switch at Gründen ➡ room joinable by all + listed i a new "Offene Lesekreise" list (Matrix public room directory, server-side search by `omm-kreis-` prefix) · private = as now · ~1 sesh app + ops: directory on, rate limit · 👎 strangers ➡ spam + moderation (report flow D-088 covers msgs, not rooms: owner kick/ban needed) · 👍 = wh 🦠 asked
   - **C** B but only aftr th per-install token (D-092 ❓ 2) + owner kick ➡ v1.1, not v1
 - **Rec:** **C** = build B right aftr v1 · v1 keeps private + Lesesaal (open per chapter today) · y: open rooms = th 1st place strangers meet ➡ D-073 says report + moderation gate any wider sharing · owner kick + token r small, but not today's done line
-- **Open:** A / B now / C ❓ · open circle = owner can kick/ban (rec yes) ❓ · list sorted by members o by last activity (rec activity) ❓
+- **🦠 @1204 (M8 goon):** "still need to try chat with friend. and add public chats" ➡ A ❌ (he wants open circles) · B now ⬄ C aftr v1 = still ❓
+- **Open:** B now / C ❓ · open circle = owner can kick/ban (rec yes) ❓ · list sorted by members o by last activity (rec activity) ❓
 - **Ck (aftr dc):** 2nd fon: ⚙️ Kreis ➡ "Offene Lesekreise" shows th open one ➡ join wo code · private one nvr listed · kicked usr can't rejoin
 
 ### D-098 @1130 · 🎙️ 1 voice (scholar-lite) 4 evy lang, no 2nd (female) voice · DE + EN = th default voice, any oth lang = a DL lang pack · Accepted (🦠 @1130 15:0x, M8 #455: "not worth 2 avatars × 12 languages, overkill")
