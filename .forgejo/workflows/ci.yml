@@ -12,6 +12,8 @@ on:
     paths-ignore: ['**.md']
   pull_request:
     paths-ignore: ['**.md']
+  # 🔁 re-run a cancelled run wo a fake code push (#481: run 1335 cancelled, nothing 2 push) · Forgejo UI "Run workflow"
+  workflow_dispatch:
 
 jobs:
   ci:
