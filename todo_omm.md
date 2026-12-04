@@ -30,6 +30,7 @@ _✂️ rule (🦠 @1113): drop candidate ➡ flag `✂️` on its line, nvr rm 
     - [x] 🦠 2 ❓ answered @1203 (#481): mobile = ask + remember (built) · no gaps = best takes (live) · 📜 follows (built)
     - [ ] 🦠 bitrate by ear 12 ⬄ 16 (norms + sizes ➡ [audiobook_de.md](audiobook_de.md) § ②) ❓
   - [ ] 🦠 💬 [D-099](adr.md) open + private reading circles: A / B now / C aftr v1 (rec C) ❓
+    - 🔵 🤖 UX round 1 = 🦠's fon notes 1st (🦠 @1204 "audio cd still tk some iter-rounds") · candidates held til then: tint th ¶ being read · resume where u stopped (per chapter) · speed 1.0/1.25/1.5 · sleep timer · DL survives app kill (WorkManager, D-097 deviation)
     - 🔵 Fable UX pass ([fable_audiobook_brief.md](fable_audiobook_brief.md)) = aftr v1 polish, not a v1 gate
   - ⚠️ Th = tight: audiobook = render 2 nights + build 1-2 sesh, both start only aftr 🦠 "go" · 🚫 no fallback cut: v1 = Matrix + voice, late = ok · voice fails ➡ 🦠 dc's drop then ([D-098](adr.md) § v1 scope)
 
