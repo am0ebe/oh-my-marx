@@ -59,8 +59,6 @@ _✂️ rule (🦠 @1113): drop candidate ➡ flag `✂️` on its line, nvr rm 
 - 🩹 **📖 ⬄ 📜 = local state 1st** (#400, was 🔵 aftr #386) · ReadScreen `modeTap` (null = stored, set once = local wins, no flicker on 2 fast taps) ➡ chip + list flip at once, DataStore persists aftr · tst `modeFlipsBeforeStored` holds th DataStore write ➡ red wo fix ("chip flipped … b4 th write"), green w · local 163 ✔️ + lint
   - [x] 🤖 CI green: run 1246 ✅ · DEV 0.15.0-dev.1128.0204 live (deploylog)
   - [ ] 🦠🧪 DEV: chip tap = instant flip, mode kept aftr leaving + reopening th reader
-- 🎨 **icon v1** (#390 ➡ #400 ➡ #424 · 🦠 @1129 a_1129: "evaluated them already ➡ keep v1") · closer crop, ring 5 · swapped: `res/mipmap-xxxhdpi/ic_marx_fg.png` + `bin/favicon.png` = `priv/icon_polish/v1_*` · monochrome (themed) icon unchanged · 163 unit + lint + assembleDebug green · local commit, not pushed
-  - [ ] 🤖 aftr M8's push ok: CI green ➡ DEV deploy (deploylog) · page favicon goes live w th nxt `ship -p`
 ### 🌙 night run (#248 · 🦠 ✔️ @1121)
 - **🏷️ tags retag scheduled** (M8 @1121 · D-071) `at` job 63 · Sun 11/22 03:00 · `bin/gpu_night.sh bin/retag.py` (1867 Verse, ~1 h) ➡ log `data/retag_night_1122.log` ➡ `data/tags.jsonl`
   - built: `bin/retag.py` (0-2 topics ABOUT, weight 1-3) ➡ build.py `tw` ➡ Marxoskop chip pool = weight ≥ 2 · < 30 ➡ ≥ 1 · no data ➡ old `t` (= today) · `t` + plans untouched (D-042) · tsts: `Retag` 3 py · `marxoskopPoolPrefersAboutTopicsWithGuard`
@@ -154,6 +152,8 @@ _✂️ rule (🦠 @1113): drop candidate ➡ flag `✂️` on its line, nvr rm 
 - 🤖 aft QA: rm page fotos (boox proc step 8)
 
 ## ✔️
+- @1204 🎨 **icon v1** (#390 ➡ #400 ➡ #424 · 🦠 @1129 a_1129: "evaluated them already ➡ keep v1") · closer crop, ring 5 · swapped: `res/mipmap-xxxhdpi/ic_marx_fg.png` + `bin/favicon.png` = `priv/icon_polish/v1_*` · monochrome (themed) icon unchanged · 163 unit + lint + assembleDebug green · local commit, not pushed
+  - [x] 🤖 aftr M8's push ok: CI green ➡ DEV deploy (deploylog) · ✔️ CI 1278 ➡ DEV 0.15.0-dev.1129.2032 (deploys.md @1129 20:32, #487 ck) · page favicon goes live w th nxt `ship -p`
 - ✔️ @1130 🎙️ **voice pick** = scholar-lite, 1 voice 4 evy lang, no female ([D-098](adr.md)) · supersedes "voice = poly" (1 voice 4 all langs = done) · DE v1 quotes rendered (audio, 1514 q) · `packs_1127/both` = old, not shipped
 - ✔️ @1130 📦 **D-097 Accepted**: audiobook = 1 zip per chapter + manifest, asked at 1st ▶ · `voice/` public URL = part o th yes · Wi-Fi-only dflt + request-by-mail = recs adopted
 - ✔️ @1130 #454 🏗️ **CI `paths-ignore: ['**.md']`** (push + PR, f82ad67) · md-only push = no run ➡ stops doc pushes cancelling code runs · mixed push still runs · no md = build/tst input (ck_langs reads .kt/.json)
