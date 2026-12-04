@@ -61,7 +61,7 @@ android {
     testOptions {
         unitTests.isIncludeAndroidResources = true
         unitTests.all { t ->
-            t.maxHeapSize = "512m"   // D-030: Robolectric fork · CI 3g cap = gradle 1280m + this
+            t.maxHeapSize = "512m"   // D-030: Robolectric fork · CI cap 3584m = gradle 1024m (ci.yml, #496) + this
             t.maxParallelForks = 1
             // 🧪 #496 CI 3.5 G cap: smaller fork RSS (C1 JIT only · 64m code cache · serial GC) ➡ -PleanTest
             if (project.hasProperty("leanTest")) t.jvmArgs("-XX:TieredStopAtLevel=1", "-XX:ReservedCodeCacheSize=64m", "-XX:+UseSerialGC")
