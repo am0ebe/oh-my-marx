@@ -7,6 +7,10 @@ import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performClick
 import androidx.activity.compose.setContent
 import de.strix.marxversion.ui.AppVm
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.unit.dp
 import de.strix.marxversion.playback.BookPlayer
 import de.strix.marxversion.ui.BookAskDialog
 import de.strix.marxversion.ui.BookBar
@@ -141,6 +145,28 @@ class BookUiTest {
         rule.waitUntil(10_000) { rule.onAllNodes(m).fetchSemanticsNodes().isNotEmpty() }
         on.value = false; settle()
         assertEquals(0, rule.onAllNodes(m).fetchSemanticsNodes().size)
+    }
+
+    /** 📸 4 🦠 (DEV blocked by CI): 3 ¶ (2nd = being read) + bar w 1,25× + 🌙 30 ➡ build/shots/book_tint_bar_de.png · `-Pshots` only */
+    @Test fun shot_tintAndBar() {
+        org.junit.Assume.assumeTrue(System.getProperty("shots") == "1")
+        val vm = androidx.lifecycle.ViewModelProvider(rule.activity)[AppVm::class.java]
+        val vs = vm.content.chapter("1").drop(1).take(3)
+        rule.activity.setContent { MarxTheme(Lang.DE, null) {
+            androidx.compose.foundation.layout.Column(androidx.compose.ui.Modifier.fillMaxSize().background(de.strix.marxversion.ui.ds.Ds.page)) {
+                androidx.compose.foundation.layout.Column(androidx.compose.ui.Modifier.weight(1f).padding(horizontal = 20.dp, vertical = 16.dp)) {
+                    vs.forEachIndexed { i, v -> de.strix.marxversion.ui.VerseView(vm, v, showRef = false, voiced = i == 1) }
+                }
+                BookBar("b:${vs[1].id}", true, AppVm.BookUi(), null, {}, {}, 1.25f, {}, 30, {}) {}
+            }
+        } }
+        rule.waitUntil(10_000) { has("1,25×") }
+        settle()
+        val view = rule.activity.window.decorView
+        val b = android.graphics.Bitmap.createBitmap(view.width, view.height, android.graphics.Bitmap.Config.ARGB_8888)
+        rule.runOnUiThread { view.draw(android.graphics.Canvas(b)) }
+        val d = File(System.getProperty("shotsDir") ?: "build/shots").apply { mkdirs() }
+        File(d, "book_tint_bar_de.png").outputStream().use { b.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
     }
 
     /** dflt bar = 1× + 🌙 off (plays as b4) · taps reach th VM callbacks · set values show */
