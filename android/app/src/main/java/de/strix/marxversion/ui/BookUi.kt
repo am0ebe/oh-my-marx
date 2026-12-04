@@ -20,6 +20,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
@@ -142,8 +145,13 @@ fun BookBar(now: String?, playing: Boolean, b: AppVm.BookUi, waitingFor: String?
             if (now != null) {
                 TextBtn(if (playing) "⏸" else "▶", onToggle)
                 TextBtn("⏭", onSkip)
-                TextBtn(speedLabel(speed, LocalLang.current), onSpeed, Modifier.testTag("bookSpeed"))
-                TextBtn(sleep?.let { "🌙 $it" } ?: "🌙", onSleep, Modifier.testTag("bookSleep"))
+                // TalkBack: say wh th btn does, not "crescent moon" (stateDescription = th current value)
+                val sp = speedLabel(speed, LocalLang.current)
+                val spCd = tr("Tempo", "Speed")
+                TextBtn(sp, onSpeed, Modifier.testTag("bookSpeed").semantics { contentDescription = spCd; stateDescription = sp })
+                val slCd = tr("Schlaf-Timer", "Sleep timer")
+                val slSt = sleep?.let { tr("%d Min", "%d min").f(it) } ?: tr("aus", "off")
+                TextBtn(sleep?.let { "🌙 $it" } ?: "🌙", onSleep, Modifier.testTag("bookSleep").semantics { contentDescription = slCd; stateDescription = slSt })
             }
             TextBtn("✕", onStop)
         }

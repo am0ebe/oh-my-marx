@@ -178,6 +178,9 @@ class BookUiTest {
         } }
         rule.waitUntil(10_000) { has("¶ 1,3") }
         assert(has("1×")) { "dflt speed shown" }
+        assert(rule.onAllNodes(androidx.compose.ui.test.hasContentDescription("Schlaf-Timer")
+            and androidx.compose.ui.test.SemanticsMatcher.expectValue(androidx.compose.ui.semantics.SemanticsProperties.StateDescription, "aus"))
+            .fetchSemanticsNodes().size == 1) { "TalkBack: 🌙 = 'Schlaf-Timer, aus', not 'crescent moon'" }
         rule.onAllNodesWithTag("bookSpeed").onFirst().performClick(); settle()
         rule.onAllNodesWithTag("bookSleep").onFirst().performClick(); settle()
         assertEquals(1 to 1, sp to sl)
