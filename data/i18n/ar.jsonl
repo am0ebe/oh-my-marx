@@ -2640,3 +2640,8 @@
 {"kind": "ui", "k": "You're not on Wi-Fi right now. The audiobook needs %d MB of your data plan.", "src": "Du bist gerade nicht im WLAN. Das Hörbuch braucht %d MB von deinem Datenvolumen.\u0000You're not on Wi-Fi right now. The audiobook needs %d MB of your data plan.", "t": "أنت غير متصل بالواي فاي حاليًا. يحتاج الكتاب الصوتي إلى %d ميغابايت من بياناتك."}
 {"kind": "ui", "k": "Don't ask again", "src": "Nicht mehr fragen\u0000Don't ask again", "t": "لا تُكرر السؤال"}
 {"kind": "ui", "k": "Also load over mobile data", "src": "Auch über mobile Daten laden\u0000Also load over mobile data", "t": "تحميل أيضًا عبر بيانات الجوال"}
+{"kind": "ui", "k": "Speed", "src": "Tempo\u0000Speed", "t": "السرعة"}
+{"kind": "ui", "k": "Sleep timer", "src": "Schlaf-Timer\u0000Sleep timer", "t": "مؤقت النوم"}
+{"kind": "ui", "k": "%d min", "src": "%d Min\u0000%d min", "t": "%d دقيقة"}
+{"kind": "ui", "k": "off", "src": "aus\u0000off", "t": "إيقاف"}
+{"kind": "ui", "k": "being read aloud", "src": "wird gerade vorgelesen\u0000being read aloud", "t": "يُقرأ الآن"}
