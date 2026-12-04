@@ -58,7 +58,8 @@ class BookUiTest {
         File(dir, "manifest.tried").apply { writeText(""); setLastModified(System.currentTimeMillis()) }
     }
 
-    @After fun reset() { dir.deleteRecursively(); runBlocking { app.prefs.setLang(Lang.EN) } }
+    /** files only: `runBlocking { prefs.setX() }` i @After = known test-JVM hang (mem robolectric_state_leak · prob. CI 1335's 3 h) */
+    @After fun reset() { dir.deleteRecursively() }
     /** 🐛 CI 1331: a leftover dir fr an earlier tst (shared VM app) o a LIVE fetch (th book is online since @1203) showed th chip
      *  ➡ evy tst starts empty + "just tried" ➡ 0 network GETs i this class */
     @org.junit.Before fun clean() {
