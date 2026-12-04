@@ -75,15 +75,16 @@ class SoundTest {
 
     @Test fun pageTurnRustles_openDoesNot() {
         soundsOnViaPref()
-        val tap = { t: String -> rule.waitUntil(30_000) { rule.onAllNodesWithText(t, substring = true).fetchSemanticsNodes().isNotEmpty() }
-            rule.onAllNodesWithText(t, substring = true).onFirst() }
-        tap("Read").performClick(); tap("p. 49").performClick()
+        // sub = false 4 th tab: aftr midnight Today's greeting = "Midnight 🕯️ … Read fast." ➡ substring "Read" hit th greeting (#496 @1205 00:xx)
+        val tap = { t: String, sub: Boolean -> rule.waitUntil(30_000) { rule.onAllNodesWithText(t, substring = sub).fetchSemanticsNodes().isNotEmpty() }
+            rule.onAllNodesWithText(t, substring = sub).onFirst() }
+        tap("Read", false).performClick(); tap("p. 49", true).performClick()
         rule.mainClock.advanceTimeBy(1500); rule.waitForIdle()
         assertFalse("opening a chapter = no rustle", played(Snd.RUSTLE))
         val first = "wealth of those societies"
         repeat(3) {
             if (played(Snd.RUSTLE)) return@repeat
-            tap(first).performTouchInput { click(centerRight - Offset(24f, 0f)) }
+            tap(first, true).performTouchInput { click(centerRight - Offset(24f, 0f)) }
             rule.mainClock.advanceTimeBy(1500); rule.waitForIdle()
         }
         assertTrue("right tap = turn = rustle", played(Snd.RUSTLE))
