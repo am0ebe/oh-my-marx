@@ -539,6 +539,8 @@ private fun Page(vm: AppVm, p: BookPage, speaker: Speaker, i: Int, n: Int, modif
     val lastOfChapter = next == null || next.kap != p.kap
     val marks by vm.marks.collectAsStateWithLifecycle()
     val readIds by vm.readIds.collectAsStateWithLifecycle()
+    val voiceNow by vm.bookPlayer.now.collectAsStateWithLifecycle()
+    val voiced = if (BOOK_TINT) voiceNow?.let { de.strix.marxversion.playback.BookPlayer.verseOf(it) } else null
     val bookmarked = remember(marks, p) { p.verses.any { v -> marks.any { it.verseId == v.id && it.bookmark } } }
     val sealed = lastOfChapter && remember(readIds, p.kap) { vm.content.chapter(p.kap).let { vs -> vs.isNotEmpty() && vs.count { it.id in readIds } >= vs.size * 0.9 } }
     Box(modifier.background(Ds.page).background(
@@ -573,7 +575,7 @@ private fun Page(vm: AppVm, p: BookPage, speaker: Speaker, i: Int, n: Int, modif
                     SectionTitle(secTitle(v))
                 }
                 VerseView(vm, v, speaker, flash = v.id == flashId, dropCap = firstOfChapter && k == 0, showRef = false,
-                    sectionCap = v.secTitle.isNotBlank() && v.sec != prev?.sec)
+                    sectionCap = v.secTitle.isNotBlank() && v.sec != prev?.sec, voiced = v.id == voiced)
                 Gap(4)
             }
             // QA r4: no share pills (r3) + no "Mitreden" btn down here = pure Marx page · writing = tap a passage ➡ ✍️ Notiz

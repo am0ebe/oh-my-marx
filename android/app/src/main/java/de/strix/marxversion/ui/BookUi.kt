@@ -111,6 +111,10 @@ fun BookWishDialog(lang: Lang, onDone: () -> Unit) {
 fun BookChip(onClick: () -> Unit, modifier: Modifier = Modifier) =
     HeadChip("🎧", onClick, tr("Hörbuch: diese Seite vorlesen", "Audiobook: read this page aloud"), modifier.testTag("bookChip"))
 
+/** 🎧 UX r1 (#490, fable brief § 3 rec): tint th ¶ being read (📖 + 📜) · DEV only til 🦠 picks (order: dflt unchanged)
+ *  ➡ ✔️ = `true` · ❌ = rm th `voiced` param */
+val BOOK_TINT = IS_DEV
+
 /** ⏩ "1×" · "1,25×" (th reader's lang decides . o ,) */
 fun speedLabel(s: Float, lang: Lang): String =
     java.text.DecimalFormat("0.##", java.text.DecimalFormatSymbols(lang.locale)).format(s.toDouble()) + "×"

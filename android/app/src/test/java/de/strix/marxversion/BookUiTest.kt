@@ -131,6 +131,18 @@ class BookUiTest {
         assertEquals("1×", speedLabel(1f, Lang.DE))
     }
 
+    /** 🎧 tint (BOOK_TINT): th ¶ being read says so (TalkBack state) · off ➡ plain ¶ as b4 */
+    @Test fun voicedParagraph_isMarked() {
+        val vm = androidx.lifecycle.ViewModelProvider(rule.activity)[AppVm::class.java]
+        val v = vm.content.chapter("1").first()
+        val on = androidx.compose.runtime.mutableStateOf(true)
+        val m = androidx.compose.ui.test.SemanticsMatcher.expectValue(androidx.compose.ui.semantics.SemanticsProperties.StateDescription, "being read aloud")
+        rule.activity.setContent { MarxTheme(Lang.EN, null) { de.strix.marxversion.ui.VerseView(vm, v, showRef = false, voiced = on.value) } }
+        rule.waitUntil(10_000) { rule.onAllNodes(m).fetchSemanticsNodes().isNotEmpty() }
+        on.value = false; settle()
+        assertEquals(0, rule.onAllNodes(m).fetchSemanticsNodes().size)
+    }
+
     /** dflt bar = 1× + 🌙 off (plays as b4) · taps reach th VM callbacks · set values show */
     @Test fun bar_speedAndSleepButtons() {
         var speed = 1f; var sleep: Int? = null; var sp = 0; var sl = 0

@@ -12,6 +12,9 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.focus.FocusManager
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.input.pointer.PointerEventPass
@@ -331,6 +334,7 @@ fun VerseView(
     vm: AppVm, v: Verse, speaker: Speaker? = null, showActions: Boolean = true, flash: Boolean = false, preview: Boolean = false,
     dropCap: Boolean = false, showRef: Boolean = true,
     sectionCap: Boolean = false,   // C4: section's 1st passage = 2-line red initial
+    voiced: Boolean = false,       // 🎧 UX r1 #490: th audiobook reads THIS ¶ now ➡ deeper paper + blue rule left ([BOOK_TINT])
 
 ) {
     val mark by vm.mark(v.id).collectAsStateWithLifecycle(null)
@@ -392,9 +396,13 @@ fun VerseView(
         DisposableEffect(book, v.id) { onDispose { book.boxes.remove(v.id) } }
     }
     val menuLabel = tr("Absatz-Menü", "Passage menu")
+    val voicedLabel = tr("wird gerade vorgelesen", "being read aloud")
+    val rule = Ds.blue
     Box {
     Column(
         Modifier.fillMaxWidth().bringIntoViewRequester(into).clip(r6).background(bg)
+            .then(if (voiced) Modifier.background(Ds.paperDeep).drawBehind { drawRect(rule, size = Size(3.dp.toPx(), size.height)) }
+                .semantics { stateDescription = voicedLabel } else Modifier)
             .background(Ds.gold.copy(alpha = 0.45f * glow.value)).then(frame)
             .then(if (showActions && book != null) Modifier
                 .onGloballyPositioned { book.boxes[v.id] = it.boundsInWindow() }
