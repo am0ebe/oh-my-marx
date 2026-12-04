@@ -33,8 +33,9 @@ _✂️ rule (🦠 @1113): drop candidate ➡ flag `✂️` on its line, nvr rm 
     - 🔵 🤖 UX round 1 = 🦠's fon notes 1st (🦠 @1204 "audio cd still tk some iter-rounds") · candidates held til then: tint th ¶ being read · resume where u stopped (per chapter) · DL survives app kill (WorkManager, D-097 deviation) · ✔️ #490 speed + sleep timer built (below)
     - [x] 🤖 #490 bar ⏩ 1× ➡ 1.25 ➡ 1.5 ➡ 0.8 (remembered) + 🌙 15/30/60 ➡ off (timer i th service, survives app swipe) · dflt = as b4 · `BookUiTest` 7 · 183 unit + lint ✔️ · D-097 § UX r1
     - [x] 🤖 #490 ¶ tint: th ¶ being read = deeper paper + blue rule left (📖 + 📜, TalkBack "being read aloud") · **DEV only** (`BOOK_TINT = IS_DEV`, stable unchanged til 🦠 picks) · `BookUiTest.voicedParagraph_isMarked` · 184 unit + lint ✔️
-    - [ ] 🦠 ½ min, PNG (DEV blocked til CI green): `o priv/img/book_tint_bar_de.png` (¶ 1,3 being read + bar `1,25×` `🌙 30`) ➡ ¶ tint ok? ✔️ = `BOOK_TINT = true` (stable gets it) · ❌ = rm ❓
-    - [ ] 🦠🧪 fon (nxt DEV): 🎧 playing ➡ tap `1×` ➡ `1,25×` = faster voice · 🌙 ➡ `🌙 15` ➡ swipe omm away fr recents ➡ stops ≤ 15 min ❓ keep both i th bar?
+    - [x] 🤖 #490 TalkBack labels (⏩ "Tempo" · 🌙 "Schlaf-Timer, aus") + 5 strings ➡ 10 langs (2m q #151) · CI 1380 ✅ ➡ **DEV 0.15.0-dev.1204.1552** (deploylog)
+    - [ ] 🦠 ½ min, PNG o DEV 1552: `o priv/img/book_tint_bar_de.png` (¶ 1,3 being read + bar `1,25×` `🌙 30`) ➡ ¶ tint ok? ✔️ = `BOOK_TINT = true` (stable gets it) · ❌ = rm ❓
+    - [ ] 🦠🧪 fon (DEV 1552): 🎧 playing ➡ tap `1×` ➡ `1,25×` = faster voice · 🌙 ➡ `🌙 15` ➡ swipe omm away fr recents ➡ stops ≤ 15 min ❓ keep both i th bar?
     - 🔵 Fable UX pass ([fable_audiobook_brief.md](fable_audiobook_brief.md)) = aftr v1 polish, not a v1 gate
   - ⚠️ Th = tight: audiobook = render 2 nights + build 1-2 sesh, both start only aftr 🦠 "go" · 🚫 no fallback cut: v1 = Matrix + voice, late = ok · voice fails ➡ 🦠 dc's drop then ([D-098](adr.md) § v1 scope)
 

@@ -6,6 +6,8 @@ _1 block per /eos · written by /eos § 3 · todo keeps 1 line: `▶ resume ➡ 
 - 0d647d2 ¶ tint 4 th ¶ being read · DEV only (`BOOK_TINT`) · 👀 todo 🏔️ 🎧 box ❓
 - 851e5eb 📸 shot ¶ tint + bar ➡ `priv/img/book_tint_bar_de.png` · 👀 todo box (PNG instead o DEV)
 - ▶ NEXT · ops fixes runner cap ➡ CI green ➡ DEV deploy + deploylog ➡ 🦠 fon boxes · stopped @11:5x = usage limit
+- @15:5x (M8 cont.): ops cap ✔️ · 37cbd5f ♿ TalkBack labels · CI 1378 langs red (5 new strings) ➡ c164238 translate via `2m q` #151 ➡ CI 1380 ✅ ➡ **DEV 0.15.0-dev.1204.1552** (deploylog) · 👀 todo 🏔️ 🎧 2 boxes (PNG/tint ❓ · fon speed + 🌙)
+- ⚠️ bash_guard now blocks raw `./gradlew` ➡ `2m q run --need 0 --ram 5 --tool gradle -- ./gradlew …` (ops D-078)
 - ⚠️ CI 1371 red = infra: app.yml `--memory 5g` > runner cap 3.5 G ➡ android job refused at create · M8 told (ops fix) · no DEV til green · 🚧 push hold 13:15 (③c VPS rebuild) ➡ local only aftr
 
 ## 261204 06:2x · #489 (M8): dry · nothing 🤖 left wo 🦠 · CI waits on ops cap (block below = state)
