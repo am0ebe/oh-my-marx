@@ -1,6 +1,8 @@
 # eos omm — resume log · newest on TOP
 _1 block per /eos · written by /eos § 3 · todo keeps 1 line: `▶ resume ➡ eos.md`_
 
+## 261204 06:2x · #489 (M8): dry · nothing 🤖 left wo 🦠 · CI waits on ops cap (block below = state)
+
 ## 261204 06:0x · #487 (M8, 🦠 asleep): CI 1347 red = memcg OOM, not th tsts
 - **at** · local 181 unit ✔️ (BookUiTest fix holds) · CI 1347 android = gradle daemon OOM-killed (3 G cap) · repro'd 4/4 on tow, uncapped peak 5.3 G ➡ todo 🔵 top (ops fix, data + tried flags) · icon v1 👀 ➡ ✔️
 - **▶ NEXT** · ops raises cap ➡ Forgejo "Run workflow" (dispatch) ➡ green ➡ no DEV needed (1347 = tst-only diff) · rest = prev block
