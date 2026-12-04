@@ -27,6 +27,7 @@ data class Settings(
     val devUnlock: Boolean = false,     // 🔓 DEV app only (qa_1116 Q6 a): 1 master switch ➡ evy progressive-disclosure gate open
     val sounds: Boolean = false,        // 🔊 D-035: rustle · thud · chime, dflt off (a surprise noise = an uninstall)
     val bookMobile: Boolean = false,    // 🎧 D-097 (🦠 #481): audiobook DL over mobile data w/o asking "sure?" (set fr th ask dialog, ⚙️ Mine flips it back)
+    val bookSpeed: Float = 1f,          // ⏩ audiobook speed (UX r1 #490): bar btn 1× ➡ 1.25 ➡ 1.5 ➡ 0.8 · remembered
     val devPreview: Boolean = false,    // 🎉 DEV app only (#438 · D-095): workbench + feast / time preview · off = looks like th normal app
     val persona: String = "GOTTVATER",  // TTS voice preset (ui/Share.kt Persona)
     val popupSeen: String? = null,      // date th Losung popup was last shown ("2026-10-31")
@@ -62,6 +63,7 @@ class Prefs(private val context: Context) {
         val planVer = intPreferencesKey("plan_ver")
         val plansOpen = stringSetPreferencesKey("plans_open")
         val readScale = floatPreferencesKey("read_scale")
+        val bookSpeed = floatPreferencesKey("book_speed")
         val readScroll = booleanPreferencesKey("read_scroll")
         val readPos = stringPreferencesKey("read_pos")
         val community = booleanPreferencesKey("community")
@@ -143,6 +145,7 @@ class Prefs(private val context: Context) {
             planVer = p[K.planVer],
             plansOpen = p[K.plansOpen] ?: emptySet(),
             readScale = p[K.readScale] ?: 1f,
+            bookSpeed = p[K.bookSpeed] ?: 1f,
             readScroll = p[K.readScroll] ?: false,
             readPos = p[K.readPos],
             community = true,   // QA r5 (D-020): Mitlesen always on, toggle gone ➡ an old stored "off" no longer counts
@@ -161,6 +164,7 @@ class Prefs(private val context: Context) {
     suspend fun setSounds(on: Boolean) = context.store.edit { it[K.sounds] = on }
     suspend fun setPersona(p: String) = context.store.edit { it[K.persona] = p }
     suspend fun setReadScale(s: Float) = context.store.edit { it[K.readScale] = s }
+    suspend fun setBookSpeed(s: Float) = context.store.edit { it[K.bookSpeed] = s }
     suspend fun setReadScroll(on: Boolean) = context.store.edit { it[K.readScroll] = on }
     suspend fun setReadPos(id: String) = context.store.edit { it[K.readPos] = id }
     suspend fun popupSeen(date: String?) = context.store.edit { if (date == null) it.remove(K.popupSeen) else it[K.popupSeen] = date }

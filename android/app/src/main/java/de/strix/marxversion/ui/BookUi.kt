@@ -111,9 +111,15 @@ fun BookWishDialog(lang: Lang, onDone: () -> Unit) {
 fun BookChip(onClick: () -> Unit, modifier: Modifier = Modifier) =
     HeadChip("🎧", onClick, tr("Hörbuch: diese Seite vorlesen", "Audiobook: read this page aloud"), modifier.testTag("bookChip"))
 
-/** bottom bar while th book plays o th wanted chapter loads: ▶/⏸ · where · ⏭ · ✕ */
+/** ⏩ "1×" · "1,25×" (th reader's lang decides . o ,) */
+fun speedLabel(s: Float, lang: Lang): String =
+    java.text.DecimalFormat("0.##", java.text.DecimalFormatSymbols(lang.locale)).format(s.toDouble()) + "×"
+
+/** bottom bar while th book plays o th wanted chapter loads: ▶/⏸ · where · ⏭ · ⏩ speed · 🌙 sleep timer · ✕
+ *  ⏩ + 🌙 = UX r1 (#490, ahead o 🦠's fon notes): dflt 1× + timer off = th bar plays exactly as b4 */
 @Composable
-fun BookBar(now: String?, playing: Boolean, b: AppVm.BookUi, waitingFor: String?, onToggle: () -> Unit, onSkip: () -> Unit, onStop: () -> Unit) {
+fun BookBar(now: String?, playing: Boolean, b: AppVm.BookUi, waitingFor: String?, onToggle: () -> Unit, onSkip: () -> Unit,
+            speed: Float = 1f, onSpeed: () -> Unit = {}, sleep: Int? = null, onSleep: () -> Unit = {}, onStop: () -> Unit) {
     if (now == null && waitingFor == null && !b.failed) return
     Column(Modifier.fillMaxWidth().background(Ds.paperDeep).testTag("bookBar")) {
         HorizontalDivider(color = Ds.line)
@@ -132,6 +138,8 @@ fun BookBar(now: String?, playing: Boolean, b: AppVm.BookUi, waitingFor: String?
             if (now != null) {
                 TextBtn(if (playing) "⏸" else "▶", onToggle)
                 TextBtn("⏭", onSkip)
+                TextBtn(speedLabel(speed, LocalLang.current), onSpeed, Modifier.testTag("bookSpeed"))
+                TextBtn(sleep?.let { "🌙 $it" } ?: "🌙", onSleep, Modifier.testTag("bookSleep"))
             }
             TextBtn("✕", onStop)
         }

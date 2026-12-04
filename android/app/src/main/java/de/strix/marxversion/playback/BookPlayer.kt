@@ -3,11 +3,13 @@ package de.strix.marxversion.playback
 import android.content.ComponentName
 import android.content.Context
 import android.net.Uri
+import android.os.Bundle
 import androidx.core.content.ContextCompat
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.Player
 import androidx.media3.session.MediaController
+import androidx.media3.session.SessionCommand
 import androidx.media3.session.SessionToken
 import com.google.common.util.concurrent.ListenableFuture
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -31,7 +33,20 @@ class BookPlayer(
     private var c: MediaController? = null
     private var fut: ListenableFuture<MediaController>? = null
 
+    private val _sleep = MutableStateFlow<Int?>(null)
+    /** 🌙 minutes th timer was set 2 (null = off) · ends on any pause */
+    val sleep: StateFlow<Int?> = _sleep
+    /** ⏩ th speed th nxt [play] uses (th app passes th pref) */
+    var speed = 1f
+        private set
+
     companion object {
+        /** ⏩ bar btn cycle (UX r1 #490 · dflt 1×) */
+        val SPEEDS = listOf(1f, 1.25f, 1.5f, 0.8f)
+        fun nextSpeed(cur: Float) = SPEEDS.getOrElse(SPEEDS.indexOfFirst { kotlin.math.abs(it - cur) < 0.01f } + 1) { SPEEDS[0] }
+        /** 🌙 bar btn cycle: off ➡ 15 ➡ 30 ➡ 60 ➡ off */
+        val SLEEPS = listOf(15, 30, 60)
+        fun nextSleep(cur: Int?) = if (cur == null) SLEEPS[0] else SLEEPS.getOrNull(SLEEPS.indexOf(cur) + 1)
         /** `b:13,5` · `b:13:t` ➡ "13" */
         fun kapOf(id: String) = id.removePrefix("b:").substringBefore(',').substringBefore(':')
         /** `b:13,5` ➡ "13,5" (reader verse id) · title clip ➡ null */
@@ -40,6 +55,7 @@ class BookPlayer(
 
     private val listener = object : Player.Listener {
         override fun onIsPlayingChanged(isPlaying: Boolean) { _playing.value = isPlaying }
+        override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) { if (!playWhenReady) _sleep.value = null }   // = service's rule
         override fun onMediaItemTransition(item: MediaItem?, reason: Int) {
             _now.value = item?.mediaId
             c?.let { mc -> if (mc.currentMediaItemIndex == mc.mediaItemCount - 1) item?.mediaId?.let { append(mc, kapOf(it)) } }
@@ -73,10 +89,18 @@ class BookPlayer(
     /** play these clips (1 chapter, fr a verse on) · replaces wh was playing */
     fun play(items: List<Pair<String, File>>) {
         if (items.isEmpty()) return
-        with { mc -> mc.setMediaItems(items.map { item(it) }); mc.prepare(); mc.play() }
+        with { mc -> mc.setMediaItems(items.map { item(it) }); mc.setPlaybackSpeed(speed); mc.prepare(); mc.play() }
     }
     fun toggle() = with { if (it.isPlaying) it.pause() else it.play() }
     fun skip() = with { if (it.hasNextMediaItem()) it.seekToNextMediaItem() }
-    fun stop() { c?.run { stop(); clearMediaItems() }; _now.value = null; _playing.value = false }
+    /** ⏩ now (if connected) + 4 th nxt [play] */
+    fun speed(f: Float) { speed = f; c?.setPlaybackSpeed(f) }
+    /** 🌙 pause i `min` minutes (null = cancel) · th timer runs i [BookService] ➡ survives th app being swiped away */
+    fun sleep(min: Int?) {
+        val mc = c ?: return
+        _sleep.value = min
+        mc.sendCustomCommand(SessionCommand(BookService.SLEEP, Bundle.EMPTY), Bundle().apply { putInt(BookService.MIN, min ?: 0) })
+    }
+    fun stop() { c?.run { stop(); clearMediaItems() }; _now.value = null; _playing.value = false; _sleep.value = null }
     fun release() { c?.release(); c = null; fut?.let { MediaController.releaseFuture(it) }; fut = null }
 }

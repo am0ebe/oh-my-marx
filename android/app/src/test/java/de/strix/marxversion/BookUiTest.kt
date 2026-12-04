@@ -7,7 +7,10 @@ import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performClick
 import androidx.activity.compose.setContent
 import de.strix.marxversion.ui.AppVm
+import de.strix.marxversion.playback.BookPlayer
 import de.strix.marxversion.ui.BookAskDialog
+import de.strix.marxversion.ui.BookBar
+import de.strix.marxversion.ui.speedLabel
 import de.strix.marxversion.ui.BookMobileDialog
 import de.strix.marxversion.ui.BookTap
 import de.strix.marxversion.ui.MarxTheme
@@ -115,5 +118,31 @@ class BookUiTest {
         rule.waitUntil(10_000) { has("only in German so far") }
         assert(has("Ask for it in English"))
         assertFalse("no download offer i EN", has("Load the audiobook"))
+    }
+
+    /** ⏩ 🌙 UX r1 (#490): cycles wrap · unknown stored speed ➡ back 2 1× */
+    @Test fun speedAndSleepCycles() {
+        val sp = generateSequence(1f) { BookPlayer.nextSpeed(it) }.take(5).toList()
+        assertEquals(listOf(1f, 1.25f, 1.5f, 0.8f, 1f), sp)
+        assertEquals(1f, BookPlayer.nextSpeed(3f))
+        assertEquals(listOf(15, 30, 60, null), listOf(null, 15, 30, 60).map { BookPlayer.nextSleep(it) })
+        assertEquals("1,25×", speedLabel(1.25f, Lang.DE))
+        assertEquals("1.5×", speedLabel(1.5f, Lang.EN))
+        assertEquals("1×", speedLabel(1f, Lang.DE))
+    }
+
+    /** dflt bar = 1× + 🌙 off (plays as b4) · taps reach th VM callbacks · set values show */
+    @Test fun bar_speedAndSleepButtons() {
+        var speed = 1f; var sleep: Int? = null; var sp = 0; var sl = 0
+        rule.activity.setContent { MarxTheme(Lang.DE, null) {
+            BookBar("b:1,3", true, AppVm.BookUi(), null, {}, {}, speed, { sp++; speed = BookPlayer.nextSpeed(speed) },
+                sleep, { sl++; sleep = BookPlayer.nextSleep(sleep) }) {}
+        } }
+        rule.waitUntil(10_000) { has("¶ 1,3") }
+        assert(has("1×")) { "dflt speed shown" }
+        rule.onAllNodesWithTag("bookSpeed").onFirst().performClick(); settle()
+        rule.onAllNodesWithTag("bookSleep").onFirst().performClick(); settle()
+        assertEquals(1 to 1, sp to sl)
+        assertEquals(1.25f to 15, speed to sleep)
     }
 }

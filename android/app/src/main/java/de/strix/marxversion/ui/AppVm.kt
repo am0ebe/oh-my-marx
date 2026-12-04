@@ -496,8 +496,15 @@ class AppVm(app: Application) : AndroidViewModel(app) {
     /** ▶ fr a verse (th page's 1st) · null = chapter start (title 1st) */
     fun playBook(kap: String, from: String?) = viewModelScope.launch(Dispatchers.IO) {
         val q = bookQueue(kap, from)
-        kotlinx.coroutines.withContext(Dispatchers.Main) { bookPlayer.play(q) }
+        kotlinx.coroutines.withContext(Dispatchers.Main) { bookPlayer.speed(settings.value.bookSpeed); bookPlayer.play(q) }
     }
+    /** ⏩ bar btn: nxt speed, now + remembered (dflt 1× = as b4) */
+    fun bookSpeedNext() = viewModelScope.launch {
+        val s = de.strix.marxversion.playback.BookPlayer.nextSpeed(settings.value.bookSpeed)
+        bookPlayer.speed(s); marx.prefs.setBookSpeed(s)
+    }
+    /** 🌙 bar btn: off ➡ 15 ➡ 30 ➡ 60 ➡ off */
+    fun bookSleepNext() = bookPlayer.sleep(de.strix.marxversion.playback.BookPlayer.nextSleep(bookPlayer.sleep.value))
     fun deleteBook() = viewModelScope.launch(Dispatchers.IO) {
         kotlinx.coroutines.withContext(Dispatchers.Main) { bookPlayer.stop() }
         marx.book.delete(); refreshBook().join()

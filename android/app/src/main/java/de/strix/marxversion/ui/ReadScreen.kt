@@ -278,6 +278,8 @@ fun ChapterScreen(vm: AppVm, kap: String, focus: String?, @Suppress("UNUSED_PARA
     var bookWait by remember { mutableStateOf<String?>(null) }   // chapter th user wants, still loading
     val playingId by vm.bookPlayer.now.collectAsStateWithLifecycle()
     val playing by vm.bookPlayer.playing.collectAsStateWithLifecycle()
+    val bookSleep by vm.bookPlayer.sleep.collectAsStateWithLifecycle()
+    val bookSpeed = vm.settings.collectAsStateWithLifecycle().value.bookSpeed
     val playBook: () -> Unit = {
         val p = pages[index]
         when (bookTap(lang, p.kap, bk)) {
@@ -427,7 +429,8 @@ fun ChapterScreen(vm: AppVm, kap: String, focus: String?, @Suppress("UNUSED_PARA
             //   left (back) one rm'd qa_1117 r3 · going back = tap th left quarter o swipe ➡ still works
             if (index < pages.lastIndex && t == 0f) DogEar(Modifier.align(Alignment.BottomEnd), fwd)
         }
-        BookBar(playingId, playing, bk, bookWait, vm.bookPlayer::toggle, vm.bookPlayer::skip) { bookWait = null; vm.bookPlayer.stop() }
+        BookBar(playingId, playing, bk, bookWait, vm.bookPlayer::toggle, vm.bookPlayer::skip,
+            speed = bookSpeed, onSpeed = { vm.bookSpeedNext() }, sleep = bookSleep, onSleep = vm::bookSleepNext) { bookWait = null; vm.bookPlayer.stop() }
       }
       if (hintKey > 0) key(hintKey) { ModeHint(scrollMode, Modifier.align(Alignment.BottomCenter).padding(bottom = Space.xl)) }
      }
