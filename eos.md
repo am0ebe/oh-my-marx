@@ -1,6 +1,11 @@
 # eos omm — resume log · newest on TOP
 _1 block per /eos · written by /eos § 3 · todo keeps 1 line: `▶ resume ➡ eos.md`_
 
+## 261204 06:0x · #487 (M8, 🦠 asleep): CI 1347 red = memcg OOM, not th tsts
+- **at** · local 181 unit ✔️ (BookUiTest fix holds) · CI 1347 android = gradle daemon OOM-killed (3 G cap) · repro'd 4/4 on tow, uncapped peak 5.3 G ➡ todo 🔵 top (ops fix, data + tried flags) · icon v1 👀 ➡ ✔️
+- **▶ NEXT** · ops raises cap ➡ Forgejo "Run workflow" (dispatch) ➡ green ➡ no DEV needed (1347 = tst-only diff) · rest = prev block
+- **⚠️** · until cap fix: CI red on any churn-heavy push (cache miss) · local CI-cap repro = `systemd-run --user --scope -p MemoryMax=3G -p MemorySwapMax=0 ./gradlew --no-daemon <app.yml flags> --rerun-tasks`
+
 ## 261204 01:0x · #472 #481 (M8): 🎧 audiobook live on DEV · chat ✔️
 - **at** · `bin/book_pack.py` (31 zips + manifest) ➡ vps `voice/book/de/` 139 MB @12 k, best takes (deploylog) · app: `AudioBook.kt` · Media3 `playback/BookService` + `BookPlayer` · reader 🎧 ➡ ask 1st ▶ ➡ mobile = "sure?" + remember (pref `bookMobile`) ➡ load all, this chapter 1st ➡ plays · 📖 + 📜 follow th voice · ⚙️ Mine row · non-DE wish mail · CI 1338 ✅ · **DEV 0.15.0-dev.1204.0043** · chat: 🦠 ⬄ bot ✔️ (Kreis EAWDK5) · D-099 💬 open circles
 - **▶ NEXT** · 🦠's 🎧 fon notes ➡ UX round 1 (todo 🔵 candidates) · bitrate pick ➡ if 16: `bin/book_pack.py -b -k 16` + re-upload (manifest last) · D-099 B/C ➡ build open circles
