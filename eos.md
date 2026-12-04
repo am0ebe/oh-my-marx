@@ -1,6 +1,11 @@
 # eos omm — resume log · newest on TOP
 _1 block per /eos · written by /eos § 3 · todo keeps 1 line: `▶ resume ➡ eos.md`_
 
+## 261204 11:xx · #490 (M8, 🦠 away): 🎧 UX r1 pieces, behind dflts
+- 376cd5d ⏩ speed + 🌙 sleep timer (service-side) i th book bar · dflt 1× + off = as b4 · 👀 todo 🏔️ 🎧 box
+- 0d647d2 ¶ tint 4 th ¶ being read · DEV only (`BOOK_TINT`) · 👀 todo 🏔️ 🎧 box ❓
+- ⚠️ CI 1371 red = infra: app.yml `--memory 5g` > runner cap 3.5 G ➡ android job refused at create · M8 told (ops fix) · no DEV til green · 🚧 push hold 13:15 (③c VPS rebuild) ➡ local only aftr
+
 ## 261204 06:2x · #489 (M8): dry · nothing 🤖 left wo 🦠 · CI waits on ops cap (block below = state)
 
 ## 261204 06:0x · #487 (M8, 🦠 asleep): CI 1347 red = memcg OOM, not th tsts
