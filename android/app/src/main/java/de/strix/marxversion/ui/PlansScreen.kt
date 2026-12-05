@@ -49,7 +49,11 @@ private fun PlanHead(p: Plan, accent: androidx.compose.ui.graphics.Color, active
 fun PlansScreen(vm: AppVm, openPlan: (String) -> Unit) {
     val s by vm.settings.collectAsStateWithLifecycle()
     val open by vm.plansOpen.collectAsStateWithLifecycle()
+    val rw = androidx.compose.runtime.remember { RewardState() }
+    val voice = rememberPlanVoice()
     LazyColumn(Modifier.fillMaxWidth().padding(horizontal = Space.gutter), verticalArrangement = Arrangement.spacedBy(Space.betwPanels)) {
+        // 📚 today's plan day on top (🦠 @1205, was on Today) · th list below = pick / switch
+        item { Box(Modifier.padding(top = Space.l)) { PlanToday(vm, rw, voice) } }
         item {
             Column {
                 Text(tr("Lesepläne", "Reading plans"), style = MaterialTheme.typography.titleLarge, color = Ds.ink,
@@ -76,6 +80,7 @@ fun PlansScreen(vm: AppVm, openPlan: (String) -> Unit) {
         }
         item { Box(Modifier.padding(bottom = Space.l)) }
     }
+    RewardDialogs(vm, rw)
 }
 
 @Composable

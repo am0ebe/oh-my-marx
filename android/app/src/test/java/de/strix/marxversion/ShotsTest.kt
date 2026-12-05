@@ -163,12 +163,13 @@ class ShotsTest {
 
     @Test fun zFeed() {
         rule.waitUntil(30_000) { rule.onAllNodesWithText("Today").fetchSemanticsNodes().isNotEmpty() }
-        scroll(); scroll()
+        tap("Plans", true); rule.mainClock.advanceTimeBy(1500)   // 📚 plan day = Plans tab top since 🦠 @1205
         tap("Day complete!")
         rule.mainClock.advanceTimeBy(3000)
         rule.onAllNodesWithContentDescription("Close").onFirst().performClick()   // ★ celebrate dialog (own window: back press doesn't reach it) · ★ = drawn since @1114, no glyph
         rule.mainClock.advanceTimeBy(3000)     // 1st reading day ➡ "new badge" dialog, queued behind th CheckPop (ui/Fx.kt)
         if (rule.onAllNodesWithText("Keep going!").fetchSemanticsNodes().isNotEmpty()) { dialogShot("orden"); tap("Keep going!") }
+        tap("Today", true); rule.mainClock.advanceTimeBy(1500)
         repeat(4) { scroll() }
         shot("feed")   // = Home's end (Marxoskop), no feed tail
         // 📜 mode (runs last: th saved read_scroll can't leak into `screens`)

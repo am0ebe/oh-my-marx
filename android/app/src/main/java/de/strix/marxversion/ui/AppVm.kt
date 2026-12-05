@@ -512,6 +512,11 @@ class AppVm(app: Application) : AndroidViewModel(app) {
     /** chapters i book order (V1 … V6, 1 … 25) ➡ "nxt chapter" 4 th player */
     private fun kapAfter(kap: String) = content.chapters.map { it.kap }.let { ks -> ks.getOrNull(ks.indexOf(kap) + 1) }
     private fun bookQueue(kap: String, from: String?) = marx.book.queue(kap, from) { content.verse(it)?.de }
+    /** 🎧 Leseplan voice (🦠 @1205, ui/PlanToday.kt): th book clips 4 exactly these verses, i order · not on th fon / stale = left out */
+    fun planClips(ids: List<String>): List<Pair<String, java.io.File>> {
+        val byKap = ids.mapNotNull { content.verse(it)?.kap }.distinct().associateWith { k -> bookQueue(k, null).toMap() }
+        return ids.mapNotNull { id -> content.verse(id)?.kap?.let { k -> byKap[k]?.get("b:$id")?.let { "b:$id" to it } } }
+    }
     val bookPlayer by lazy {
         de.strix.marxversion.playback.BookPlayer(getApplication(),
             title = { k -> content.chapters.firstOrNull { it.kap == k }?.de ?: k },
