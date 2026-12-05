@@ -7,6 +7,21 @@ _v1 = stable **1.0.0** · DEV = 0.15.0-dev.1204.1552 · tick here · todo boxes 
 - ❓ done date = **Su 12/06** (rec) ❓
 - ❓ version = **1.0.0** (rec · v1 roadmap milestone = th number) ⬄ 0.15.0 ❓
 
+## ⓪ 🦠 @1205 fon notes ➡ v1 not ready · 🤖 builds, then 1 DEV ➡ 🦠 re-runs 8 + 9 · D-101
+- 🤖 rec split ✔️ v1 = player + voice qy · 🔵 1.1 = avatars · EN pack · same-voice re-render (all 3 = days, not hours) ❓
+- [ ] 🤖 🐛 screen off = slow + distorted: player had no wake lock (CPU naps) ➡ `WAKE_MODE_LOCAL` + perm
+- [ ] 🤖 ⏮ back 1 ¶ (bar + lock screen) · lock screen also ⏭ + ⏩ speed
+- [ ] 🤖 🌙 tap ➡ short float "Schlaf-Timer: 15 Min"
+- [ ] 🤖 🎧 bar stays at th bottom on evy tab while audio plays (was: reader only)
+- [ ] 🤖 ¶ being read = tinted + 🎧 icon, 📖 + 📜 (7 ✔️ ➡ `BOOK_TINT = true`)
+- [ ] 🤖 🚫 Android TTS anywhere · ¶ menu "Vorlesen" ➡ th book voice fr that ¶ · quotes + Andacht = AI pack only, no clip ➡ no 🔊 · voice persona chips (built on TTS) go
+- [ ] 🤖 headings read aloud: 90 section titles ("Erstens …" style + number) w a pause b4 + aftr ➡ 90 new clips (~5 min GPU, 👤 audio) + pause at pack ti
+- [ ] 🤖 24 kbps (🦠 ⭐) + tone B: re-encode only, no regen (48 kHz wavs kept) ➡ ~285 MB whole book · ~9 MB / chapter (DL = per chapter) · 1 option, no picker
+- 🔵 1.1 · 🎨 chat avatars: revolutionaries (Marx · Engels · Zetkin · Luxemburg …, all died ≥ 70 y ago = ok) + invented ones, same style · M = `klein` (FLUX.2, best prompt follow + img2img = same style) ➡ 1 style sheet 4 🦠 1st
+- 🔵 1.1 · 🇬🇧 EN pack: EN txt alr there (1.51 M chars ≈ DE) ➡ 🤖 EN job lexicon ~1 sesh + ~16 GPU h (~2 nights) + 🦠 5 min voice ck · Andacht EN = same run
+- 🔵 1.1 · 🎙️ same tone ¶ 2 ¶: each ¶ = own render ➡ drift · 👤 audio 🔍 fix on Kap 1 (prev ¶ as prompt · lower temp) ➡ A/B 4 🦠 ➡ re-render only if better (~16 GPU h)
+- ✔️ bass = B (🦠 @1205) · Andacht voice = alr rendered DE (i th quote pack, upload = ②3)
+
 ## ① ship gates — block th 1.0.0 APK
 ### 🖥️ desk (~3 min)
 - [x] 🦠 4 · 🗑️ delete-account txt ok? (½ min, read here) ➡ D-072 + D-076 Accepted ❓
@@ -28,8 +43,8 @@ _v1 = stable **1.0.0** · DEV = 0.15.0-dev.1204.1552 · tick here · todo boxes 
 - [ ] 🦠 say **"ship"** ➡ 🤖 `bin/ship.sh 1.0.0` (bump + tag + APK + page + GitHub release, 1 cmd) ➡ evy install sees th update
 
 ## ② sound picks — server content, aftr ship is fine (DEV + stable pick it up ≤ 10 min, no new APK)
-- [ ] 🦠 1 · 🎚️ bass **A / B / C** (~2 min, earbuds) ➡ [bass_1130.md](../audio/voice/listen/bass_1130.md) · unblocks DE quote pack + book tone ❓
-- [ ] 🦠 2 · 🎧 bitrate **12 ⬄ 16** (~2 min) ➡ https://claude.ai/artifact/6N6uYJvjqCAFNMgpdANa5b · 12 k = 138 MB (live) · 16 k = 193 MB ❓
+- [x] 🦠 1 · 🎚️ bass **A / B / C** ➡ **B** (🦠 @1205 "B sweetspot · A boomy · C tinny")
+- [x] 🦠 2 · 🎧 bitrate ➡ **24 k** (🦠 @1205 "12 muffled · 24 way better · 32 no diff") ➡ ⓪
 - [ ] 🦠 3 · 🔊 DE + EN quote pack upload = **newly public** dirs on scagent.de (`voice_up.py -u -y`) · 1 ok 4 both? (rec ✔️) ❓
 - 🔊 Today 🔊 quote fon tst = aftr 🤖 uploads th DE pack (3) ➡ 1 line i th nxt batch
 

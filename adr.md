@@ -20,6 +20,14 @@ _SDD: code says **wh** · th file says **y** · drift = a bug · fmt ➡ `pr/vib
 ## 🧾 decisions (newest on top)
 _Template v2.1 since 20 Nov (converted via `pr/vibe++/adr_convert.md`). Field names: Y = why · Ctx = what forced it · Scope = what it covers · Ck = how to check._
 
+### D-101 @1205 · 🎧 Audiobook v1 = 24 kbps · tone B · our own voice only, no Android TTS anywhere · Accepted (🦠 @1205 fon notes)
+- **ctx**: 🦠 listened on th fon: 12 k muffled · 16 k noisy · 24 k clear · 32 k no diff · bass A boomy · B sweet spot · C tinny · system TTS (quotes · Andacht · ¶ "Vorlesen") sounds inferior next 2 th book voice
+- **dc**: 1 bitrate = 24 kbps opus (no picker: "dc 4 them") · tone B (`-e lite`) · system TTS removed: 🔊 only where an AI clip exists, ¶ "Vorlesen" plays th book voice fr that ¶
+- **y**: wavs r kept at 48 kHz ➡ any bitrate = re-encode, no GPU · 24 k ≈ 285 MB whole book (measured on 120 clips), but DL = per chapter (~9 MB avg) ➡ size is not th wall it looks · 2 options (24 + 12) = a choice most users can't judge
+- **alt**: 16 k (195 MB, still noisy) · 24 + 12 picker (🦠 ok'd as fallback, kept 4 if users complain) · keep TTS as fallback (❌ 🦠 "no Android TTS ANYwhere")
+- **cost**: no 🔊 4 langs wo an AI pack (EN until 1.1) · voice personas (holy · Lesesaal … = TTS layers, D-0xx) gone
+- **ck**: `bin/book_pack.py -k 24 -e lite` · `grep -r TextToSpeech android/app/src/main` = 0
+
 ### D-100 @1205 · 💬 One public chat room every app user can read and write; the private circles stay as an extra · 💬 Open (🦠 @1205 via M8 #515: "public chat = any user ⬄ any user 1st")
 - **Ctx:** v1 has few users ➡ a chat open to all = discovery + ppl meet + feedback channel (nobody used mail / git issues) · overturns D-092 ❓3 (v1 = friends) + moves D-073's gate · Kreis UI alr = a chat (timeline · Amen · report · grey id) ➡ public room = same screen on 1 fixed alias.
 - **Options:** A 1 room all langs (rec) · B 1 per lang · C per chapter (= Lesesaal comments, exist) · 8 ❓ (shape · name · feedback · signup gate · mod · block · notif · Datenschutz/Impressum) ➡ [chat_public.md](chat_public.md)
