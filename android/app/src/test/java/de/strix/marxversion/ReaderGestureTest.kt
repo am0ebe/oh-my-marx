@@ -118,13 +118,15 @@ class ReaderGestureTest {
         val held = kotlinx.coroutines.CompletableDeferred<Unit>()
         val writer = app.scope.launch { app.store.edit { held.complete(Unit); hold.await() } }
         try {
-            kotlinx.coroutines.runBlocking { held.await() }
+            // ⏰ #536 CI 1427: this tst hung th job ➡ nvr read th store while th write is held (a read can queue behind it =
+            //   runBlocking on main waits 4ever, `finally` nvr runs) · held = writer still active · awaits get a timeout
+            kotlinx.coroutines.runBlocking { kotlinx.coroutines.withTimeout(10_000) { held.await() } }
             tap("Scroll"); settle()
-            assertFalse("write still held", storedScroll())
+            assertTrue("write still held", writer.isActive)
             assertTrue("chip flipped 2 📖 Pages b4 th write", has("Pages"))
             assertTrue("📜 list shows", rule.onAllNodes(androidx.compose.ui.test.hasScrollToIndexAction()).fetchSemanticsNodes().isNotEmpty())
         } finally { hold.complete(Unit) }
-        kotlinx.coroutines.runBlocking { writer.join() }
+        kotlinx.coroutines.runBlocking { kotlinx.coroutines.withTimeout(10_000) { writer.join() } }
         rule.waitUntil(10_000) { storedScroll() }
     }
 
