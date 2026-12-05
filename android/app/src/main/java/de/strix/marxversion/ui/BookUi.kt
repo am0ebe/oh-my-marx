@@ -210,9 +210,9 @@ fun BookBar(now: String?, playing: Boolean, b: AppVm.BookUi, waitingFor: String?
     }
     // 🌙 float: drawn above th bar (outside its box, no layout jump) · TalkBack hears it as a live region
     float?.let { t ->
-        Text(t, style = MaterialTheme.typography.bodyMedium, color = Ds.white,
+        Text(t, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.inverseOnSurface,
             modifier = Modifier.align(Alignment.TopCenter).offset(y = (-48).dp)
-                .background(androidx.compose.ui.graphics.Color(0xE6222222), androidx.compose.foundation.shape.RoundedCornerShape(50))   // = toast look, both themes
+                .background(MaterialTheme.colorScheme.inverseSurface, de.strix.marxversion.ui.ds.Shapes.pill)   // = toast look, both themes
                 .padding(horizontal = 14.dp, vertical = 8.dp).testTag("bookSleepFloat")
                 .semantics { liveRegion = androidx.compose.ui.semantics.LiveRegionMode.Polite })
     }

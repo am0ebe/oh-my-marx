@@ -11,4 +11,4 @@ Button( = 6
 OutlinedButton( = 1
 TextButton( = 5
 AssistChip( = 8
-FilterChip( = 2
+FilterChip( = 1

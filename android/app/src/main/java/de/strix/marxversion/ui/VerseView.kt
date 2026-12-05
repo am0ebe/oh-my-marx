@@ -515,7 +515,7 @@ fun VerseView(
         if (showActions && marked) HookNote(Hook.INVESTMENT, settings.testMode)
     }
     // 🎧 🦠 @1205: small headphones on th ¶ being read (+ th tint) ➡ spot th voice at a glance
-    if (voiced) Text("🎧", fontSize = 13.sp, modifier = Modifier.align(Alignment.TopEnd).padding(4.dp).clearAndSetSemantics {})
+    if (voiced) Text("🎧", style = MaterialTheme.typography.labelMedium, modifier = Modifier.align(Alignment.TopEnd).padding(4.dp).clearAndSetSemantics {})
     }
 
     footnote?.let { n ->
