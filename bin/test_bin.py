@@ -773,7 +773,7 @@ class BookJobs(unittest.TestCase):
         b = load("book_jobs")
         chs = b.build()
         verses = json.loads((ROOT / "android/app/src/main/assets/content/verses.json").read_text(encoding="utf-8"))
-        ids = [r["id"] for c in chs for r in c["rows"] if not r["id"].endswith(":t")]
+        ids = [r["id"] for c in chs for r in c["rows"] if "," in r["id"]]
         spoken = [v for v in verses if b.read_aloud(v["de"])]
         self.assertEqual(ids, [f"b:{v['id']}" for v in spoken], "1 job per reader verse, book order")
         self.assertEqual(len(verses) - len(spoken), 5, "footnote-only ¶ (13,214 '[256]' …) = no job (audio #473)")
@@ -784,6 +784,21 @@ class BookJobs(unittest.TestCase):
         txt = "".join(r["text"] for c in chs for r in c["rows"])
         for bad in ("[1]", "⟨", "Pfd.St.", " sh.", "d.h.", "z.B.", "usw.", "½", "⁄"):
             self.assertNotIn(bad, txt, bad)
+
+    def test_section_headings(self):
+        """🦠 @1205: headings read aloud w their number · 1 per section, right b4 its 1st ¶"""
+        b = load("book_jobs")
+        self.assertEqual(b.head_aloud("1. Die zwei Faktoren der Ware: Gebrauchswert und Wert(Wertsubstanz, Wertgröße)"),
+                         "Eins. Die zwei Faktoren der Ware: Gebrauchswert und Wert (Wertsubstanz, Wertgröße).")
+        self.assertEqual(b.head_aloud("2. Doppelcharakter der in den Waren dargestellten Arbei"),
+                         "Zwei. Doppelcharakter der in den Waren dargestellten Arbeit.")
+        self.assertEqual(b.head_aloud("a) Gehalt der relativen Wertform"), "a. Gehalt der relativen Wertform.")
+        rows = b.build()[6]["rows"]   # Kap 1
+        ids = [r["id"] for r in rows]
+        self.assertEqual(ids[:3], ["b:1:t", "b:1:s1.1", "b:1,1"])
+        heads = [r for c in b.build() for r in c["rows"] if ":s" in r["id"]]
+        self.assertGreater(len(heads), 80)
+        self.assertEqual(len(heads), len({r["id"] for r in heads}), "1 heading per section")
 
 
 class BookPack(unittest.TestCase):
@@ -799,15 +814,17 @@ class BookPack(unittest.TestCase):
                 (sd / "wav" / f"{k}.wav").write_bytes(b"w")
             scores = {"k1": dict(bad=False), "k2": dict(bad=True), "k3": dict(bad=False), "kt": dict(bad=False)}
 
-            def enc(wav, dst, kbps):
-                dst.write_bytes(b"opus" + wav.stem.encode()); return 2.5
+            def enc(wav, dst, kbps, pad=False):
+                dst.write_bytes(b"opus" + wav.stem.encode() + (b"+pad" if pad else b"")); return 2.5
             ch = dict(n=7, kap="1", title="Die Ware", file="07_1.jsonl")
             r = bp.pack_chapter(ch, rows, ids, scores, sd, out, 12, False, enc, workers=2)
             self.assertEqual(r["missing"], ["b:1,2", "b:1,3", "b:1,4"], "flagged · stale · not rendered")
             self.assertEqual(r["items"], 2)
             with zipfile.ZipFile(out / "07_1.zip") as z:
                 ix = json.loads(z.read("index.json"))
-                self.assertEqual(sorted(z.namelist()), ["index.json", "k1.opus", "kt.opus"])
+                self.assertEqual(sorted(z.namelist()), ["index.json", "k1.opus", "kt_p.opus"], "title = padded clip (🦠 @1205 break)")
+                self.assertEqual(z.read("kt_p.opus"), b"opuskt+pad")
+                self.assertEqual(z.read("k1.opus"), b"opusk1", "¶ = no pad")
             self.assertEqual(ix["order"], [x["id"] for x in rows], "order = book order, gaps incl.")
             self.assertEqual(ix["kap"], "1")
             self.assertEqual(r["sha256"], hashlib.sha256((out / "07_1.zip").read_bytes()).hexdigest())

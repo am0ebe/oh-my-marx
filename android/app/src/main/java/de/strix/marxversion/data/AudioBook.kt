@@ -71,7 +71,8 @@ class AudioBook(
         val start = from?.let { ix.order.indexOf(verseId(it)) }?.takeIf { it >= 0 } ?: 0
         return ix.order.drop(start).mapNotNull { id ->
             val it = ix.items[id] ?: return@mapNotNull null
-            val fresh = id == titleId(kap) || raw(id.removePrefix("b:"))?.let { t -> VoicePacks.sha12(t) == it.sha } == true
+            // title `b:<kap>:t` + section headings `b:<kap>:s<sec>` (🦠 @1205) = no ¶ txt 2 ck ➡ fresh · ¶ = sha o today's txt
+            val fresh = id.startsWith("b:$kap:") || raw(id.removePrefix("b:"))?.let { t -> VoicePacks.sha12(t) == it.sha } == true
             File(dir(kap), it.f).takeIf { f -> fresh && f.length() > 0 }?.let { f -> id to f }
         }
     }

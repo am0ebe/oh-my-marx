@@ -71,10 +71,10 @@
    "kap": "1",
    "title": "1. Die Ware",
    "file": "07_1.jsonl",
-   "items": 144,
-   "chars": 99935,
-   "h": 1.64,
-   "gpu_h": 1.07
+   "items": 162,
+   "chars": 100784,
+   "h": 1.66,
+   "gpu_h": 1.08
   },
   {
    "n": 8,
@@ -91,8 +91,8 @@
    "kap": "3",
    "title": "3. Das Geld oder die Warenzirkulation",
    "file": "09_3.jsonl",
-   "items": 101,
-   "chars": 92315,
+   "items": 109,
+   "chars": 92478,
    "h": 1.52,
    "gpu_h": 0.99
   },
@@ -101,8 +101,8 @@
    "kap": "4",
    "title": "4. Verwandlung von Geld in Kapital",
    "file": "10_4.jsonl",
-   "items": 80,
-   "chars": 59457,
+   "items": 83,
+   "chars": 59580,
    "h": 0.98,
    "gpu_h": 0.64
   },
@@ -111,8 +111,8 @@
    "kap": "5",
    "title": "5. Arbeitsprozeß und Verwertungsprozeß",
    "file": "11_5.jsonl",
-   "items": 59,
-   "chars": 45695,
+   "items": 61,
+   "chars": 45739,
    "h": 0.75,
    "gpu_h": 0.49
   },
@@ -131,8 +131,8 @@
    "kap": "7",
    "title": "7. Die Rate des Mehrwerts",
    "file": "13_7.jsonl",
-   "items": 42,
-   "chars": 35104,
+   "items": 45,
+   "chars": 35201,
    "h": 0.58,
    "gpu_h": 0.38
   },
@@ -141,9 +141,9 @@
    "kap": "8",
    "title": "8. Der Arbeitstag",
    "file": "14_8.jsonl",
-   "items": 200,
-   "chars": 134539,
-   "h": 2.21,
+   "items": 207,
+   "chars": 135135,
+   "h": 2.22,
    "gpu_h": 1.44
   },
   {
@@ -181,20 +181,20 @@
    "kap": "12",
    "title": "12. Teilung der Arbeit und Manufaktur",
    "file": "18_12.jsonl",
-   "items": 61,
-   "chars": 64105,
-   "h": 1.05,
-   "gpu_h": 0.68
+   "items": 66,
+   "chars": 64431,
+   "h": 1.06,
+   "gpu_h": 0.69
   },
   {
    "n": 19,
    "kap": "13",
    "title": "13. Maschinerie und große Industrie",
    "file": "19_13.jsonl",
-   "items": 308,
-   "chars": 264488,
-   "h": 4.35,
-   "gpu_h": 2.83
+   "items": 325,
+   "chars": 265536,
+   "h": 4.36,
+   "gpu_h": 2.84
   },
   {
    "n": 20,
@@ -211,9 +211,9 @@
    "kap": "15",
    "title": "15. Größenwechsel von Preis der Arbeitskraft und Mehrwert",
    "file": "21_15.jsonl",
-   "items": 31,
-   "chars": 23231,
-   "h": 0.38,
+   "items": 35,
+   "chars": 23589,
+   "h": 0.39,
    "gpu_h": 0.25
   },
   {
@@ -281,9 +281,9 @@
    "kap": "22",
    "title": "22. Verwandlung von Mehrwert in Kapital",
    "file": "28_22.jsonl",
-   "items": 95,
-   "chars": 67110,
-   "h": 1.1,
+   "items": 100,
+   "chars": 67791,
+   "h": 1.11,
    "gpu_h": 0.72
   },
   {
@@ -291,20 +291,20 @@
    "kap": "23",
    "title": "23. Das allgemeine Gesetz der kapitalistischen Akkumulation",
    "file": "29_23.jsonl",
-   "items": 249,
-   "chars": 201077,
-   "h": 3.31,
-   "gpu_h": 2.15
+   "items": 259,
+   "chars": 201757,
+   "h": 3.32,
+   "gpu_h": 2.16
   },
   {
    "n": 30,
    "kap": "24",
    "title": "24. Die sogenannte ursprüngliche Akkumulation",
    "file": "30_24.jsonl",
-   "items": 114,
-   "chars": 94890,
-   "h": 1.56,
-   "gpu_h": 1.01
+   "items": 121,
+   "chars": 95397,
+   "h": 1.57,
+   "gpu_h": 1.02
   },
   {
    "n": 31,

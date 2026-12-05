@@ -95,6 +95,23 @@ def read_aloud(raw: str, hits: dict | None = None) -> str:
     return re.sub(r"\s+", " ", f.replace("§", ".")).strip()
 
 
+NUM = {1: "Eins", 2: "Zwei", 3: "Drei", 4: "Vier", 5: "Fünf", 6: "Sechs", 7: "Sieben", 8: "Acht", 9: "Neun", 10: "Zehn",
+       11: "Elf", 12: "Zwölf", 13: "Dreizehn", 14: "Vierzehn", 15: "Fünfzehn"}
+HEAD_FIX = [(r"(\w)\(", r"\1 ("), (r"\bArbei$", "Arbeit")]   # mlwerke src: "Wert(Wertsubstanz" · Kap 1.2 cut off ("Arbei")
+
+
+def head_aloud(st: str) -> str:
+    """section title ➡ spoken heading (🦠 @1205 "read th headings w a good break, maybe w th number")
+    "1. Die Ware" ➡ "Eins. Die Ware." · "A) Einfache …" ➡ "A. Einfache …." · th pause = pack ti (book_pack.py), not txt"""
+    t = st.strip()
+    for pat, rep in HEAD_FIX:
+        t = re.sub(pat, rep, t)
+    t = re.sub(r"^(\d+)\.\s*", lambda m: f"{NUM.get(int(m.group(1)), m.group(1))}. ", t)
+    t = re.sub(r"^([A-Za-z])\)\s*", r"\1. ", t)
+    t = read_aloud(t)
+    return t if t[-1:] in ".!?" else t + "."
+
+
 def sha(s: str) -> str:
     """= audio omm_pack.sha: sha1 hex, 1st 12, over th RAW app string"""
     return hashlib.sha1(s.encode()).hexdigest()[:12]
@@ -111,8 +128,14 @@ def build(hits=None):
         title = titles.get(kap, "")
         spoken = (f"Kapitel {kap}. " if kap[0].isdigit() else "") + re.sub(r"^\d+\.\s*", "", title)   # "1. Die Ware" ➡ "Kapitel 1. Die Ware"
         rows = [dict(id=f"b:{kap}:t", text=spoken, lang="de", sha=sha(title), kind="b", kap=kap)]
-        rows += [dict(id=f"b:{v['id']}", text=t, lang="de", sha=sha(v["de"]), kind="b", kap=kap)
-                 for v in vs if (t := read_aloud(v["de"], hits))]   # footnote-only ¶ ("[256]") = nothing 2 say ➡ no job (audio #473: 5 empty)
+        sec = None
+        for v in vs:
+            # 📑 section heading (`b:<kap>:s<sec>`) right b4 its 1st ¶ · app: ▶ fr that ¶ starts at th heading (BookPlayer.startAt)
+            if v.get("sec") and v["sec"] != sec and v.get("st"):
+                rows.append(dict(id=f"b:{kap}:s{v['sec']}", text=head_aloud(v["st"]), lang="de", sha=sha(v["st"]), kind="b", kap=kap))
+            sec = v.get("sec")
+            if t := read_aloud(v["de"], hits):   # footnote-only ¶ ("[256]") = nothing 2 say ➡ no job (audio #473: 5 empty)
+                rows.append(dict(id=f"b:{v['id']}", text=t, lang="de", sha=sha(v["de"]), kind="b", kap=kap))
         chars = sum(len(r["text"]) for r in rows)
         out.append(dict(n=i + 1, kap=kap, title=title, file=f"{i + 1:02d}_{kap}.jsonl", items=len(rows), chars=chars,
                         h=round(chars / CPS / 3600, 2), gpu_h=round(chars / CPS / 3600 * RTF, 2), rows=rows))

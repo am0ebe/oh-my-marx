@@ -8,8 +8,8 @@ wh: per chapter i data/book_jobs/de/index.json ➡ `NN_<kap>.zip` (STORED: index
     opus cache = audio's state dir `opus<k>/` (same as omm_pack pack) ➡ a rerun only encodes new / re-rolled wavs
 
 examples:
-  bin/book_pack.py                       # all 31 chapters @12 kbps ➡ priv/book/de/ + manifest.json
-  bin/book_pack.py -k 16                 # 🦠 picked 16 k ➡ re-encode (own cache dir, 12 k cache kept)
+  bin/book_pack.py                       # all 31 chapters @24 kbps, tone lite (D-101) ➡ priv/book/de/ + manifest.json
+  bin/book_pack.py -k 12 -e none         # th old v0 sound (own cache dir per kbps + tone, nothing re-encoded twice)
   bin/book_pack.py --only 1 V1 -o /tmp/b # just Kap 1 + Vorwort 1 (quick tst)
 upload = rsync priv/book/de/ ➡ vps /srv/www/oh-my-marx/voice/book/de/ (public URL ok'd by 🦠 i D-097 @1130) ➡ deploylog · manifest LAST (app sees no half set)
 """
@@ -21,6 +21,7 @@ import datetime as dt
 import hashlib
 import importlib.util
 import json
+import subprocess
 import sys
 import zipfile
 from pathlib import Path
@@ -51,12 +52,38 @@ def state(sd: Path) -> tuple[dict, dict]:
     return json.loads((sd / "ids.json").read_text()), scores
 
 
+PAD_S = (1.2, 0.9)   # 🦠 @1205 "headings w a good break": silence b4 + aftr a chapter title / section heading (s)
+
+
+def is_head(rid: str) -> bool:
+    """`b:<kap>:t` title · `b:<kap>:s<sec>` heading (= no ',' like a ¶ id)"""
+    return "," not in rid
+
+
+def make_enc(om, eq: str | None):
+    """real encoder: ¶ = audio's omm_pack.opus (same sound as th quote packs) · title / heading = same + silence round it"""
+    def enc(wav: Path, dst: Path, kbps: int, pad: bool = False) -> float:
+        if not pad:
+            return om.opus(wav, dst, kbps, eq)
+        if not dst.is_file() or dst.stat().st_mtime < wav.stat().st_mtime:
+            tmp = dst.with_suffix(".tmp.opus")
+            af = ",".join(x for x in (om.EQ[eq] if eq else "", f"adelay={int(PAD_S[0] * 1000)}:all=1", f"apad=pad_dur={PAD_S[1]}") if x)
+            subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(wav), "-ac", "1", "-af", af, "-c:a", "libopus", "-b:a", f"{kbps}k",
+                            "-application", "voip", str(tmp)], check=True)
+            tmp.replace(dst)
+        r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(dst)],
+                           capture_output=True, text=True, check=True)
+        return float(r.stdout.strip() or 0)
+    return enc
+
+
 def pack_chapter(ch: dict, rows: list[dict], ids: dict, scores: dict, sd: Path, out: Path, kbps: int,
-                 keep_bad: bool, enc, workers: int = 8) -> dict:
-    """1 chapter ➡ out/<NN_kap>.zip ➡ its manifest row"""
-    cache = sd / f"opus{kbps}"
+                 keep_bad: bool, enc, workers: int = 8, eq: str | None = None) -> dict:
+    """1 chapter ➡ out/<NN_kap>.zip ➡ its manifest row · own opus cache per bitrate + tone (`opus24lite/`)"""
+    cache = sd / f"opus{kbps}{eq or ''}"
     cache.mkdir(exist_ok=True)
     todo, missing = [], []
+    name = lambda r, k: f"{k}_p.opus" if is_head(r["id"]) else f"{k}.opus"   # padded = own file (same wav may sit unpadded i a quote pack)
     for r in rows:
         m = ids.get(r["id"])
         s = scores.get(m["key"]) if m else None
@@ -66,8 +93,8 @@ def pack_chapter(ch: dict, rows: list[dict], ids: dict, scores: dict, sd: Path, 
             continue
         todo.append((r, m["key"], wav))
     with cf.ThreadPoolExecutor(workers) as ex:   # ffmpeg per clip = CPU-bound child procs ➡ threads r enough
-        secs = list(ex.map(lambda t: enc(t[2], cache / f"{t[1]}.opus", kbps), todo))
-    items = {r["id"]: dict(f=f"{k}.opus", sec=round(sec, 2), sha=r["sha"]) for (r, k, _), sec in zip(todo, secs)}
+        secs = list(ex.map(lambda t: enc(t[2], cache / name(t[0], t[1]), kbps, pad=is_head(t[0]["id"])), todo))
+    items = {r["id"]: dict(f=name(r, k), sec=round(sec, 2), sha=r["sha"]) for (r, k, _), sec in zip(todo, secs)}
     created = f"{dt.datetime.now():%Y-%m-%d}"
     index = dict(v=FORMAT, persona="scholar-lite", lang="de", kap=ch["kap"], kbps=kbps, created=created,
                  label="KI-Stimme · scholar-lite", order=[r["id"] for r in rows], items=items)
@@ -91,7 +118,8 @@ def manifest(rows: list[dict], kbps: int) -> dict:
 
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="book_pack", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("-k", "--kbps", type=int, default=12, help="opus bitrate (dflt 12 = D-097 rec, 🦠's ear may say 16)")
+    ap.add_argument("-k", "--kbps", type=int, default=24, help="opus bitrate (dflt 24 = 🦠's ear @1205, D-101 · was 12)")
+    ap.add_argument("-e", "--eq", default="lite", help="tone preset fr audio's omm_pack EQ (dflt lite = bass B, D-101) · 'none' = as rendered")
     ap.add_argument("-s", "--state", type=Path, default=STATE, help="audio's batch state dir (ids.json · scores.jsonl · wav/)")
     ap.add_argument("-o", "--out", type=Path, default=ROOT / "priv" / "book" / "de", help="out dir (dflt priv/book/de, git-ignored)")
     ap.add_argument("--only", nargs="+", metavar="KAP", help="only these chapters (kap names: 1 · 13 · V1) · manifest = only them")
@@ -101,12 +129,16 @@ def main(argv=None):
     idx = json.loads((JOBS / "index.json").read_text())
     chs = [c for c in idx["chapters"] if not a.only or c["kap"] in a.only]
     ids, scores = state(a.state)
-    enc = _omm_pack().opus
+    om = _omm_pack()
+    eq = None if a.eq == "none" else a.eq
+    if eq and eq not in om.EQ:
+        ap.error(f"--eq {a.eq}: not i audio's omm_pack EQ ({', '.join(om.EQ)})")
+    enc = make_enc(om, eq)
     a.out.mkdir(parents=True, exist_ok=True)
     rows = []
     for c in chs:
         jl = [json.loads(x) for x in (JOBS / c["file"]).read_text().splitlines() if x.strip()]
-        r = pack_chapter(c, jl, ids, scores, a.state, a.out, a.kbps, a.keep_bad, enc)
+        r = pack_chapter(c, jl, ids, scores, a.state, a.out, a.kbps, a.keep_bad, enc, eq=eq)
         rows.append(r)
         print(f"📦 {r['file']:<12} {r['items']:>4} items · {r['sec']/60:6.1f} min · {r['bytes']/1e6:5.1f} MB"
               + (f" · ⚠️ {len(r['missing'])} gap" if r["missing"] else ""), file=sys.stderr, flush=True)
