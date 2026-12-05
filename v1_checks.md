@@ -35,8 +35,9 @@ _v1 = stable **1.0.0** · DEV = 0.15.0-dev.1204.1552 · tick here · todo boxes 
 
 ## 🤖 path 2 stable (no 🦠 ti)
 - [ ] 🤖 CI green on main (1420 = Stammtisch commit, unit tsts hung 56 min ➡ ⏳ #536)
-- [ ] 🤖 1.0.0 release notes i `ui/Changelog.kt` ➡ 11 langs (`bin/notes.py 1.0.0` prints them = in-app + GitHub + page)
-- [ ] 🤖 README + download page refresh (features · specs · screenshots `img/shots/`)
+- [x] 🤖 1.0.0 release notes i `ui/Changelog.kt` ➡ 11 langs (`bin/notes.py 1.0.0` prints them = in-app + GitHub + page) · d823f24 · 5 items: 🎉 1.0 stable · 🎧 audiobook DE · 🔊 sounds · 🖼️ icon · 🩹 smoother · DEV-only left out (Stammtisch · ¶ tint · holiday preview)
+  - ⚠️ 7 = ✔️ ➡ add a ¶ tint line 2 th notes (+ translate)
+- [x] 🤖 README + download page (d47b953 · f82fba1): features · specs (Media3 · media-playback perms · ~25 MB) · 5 EN shots `img/shots/` (848d837) ➡ page strip, uploaded w og.png at ship · 🔵 no Hooked shot (emoji tofu i Robolectric) · no Kreis shot (shows DEV Stammtisch card)
 - [ ] 🤖 aftr 7 / 10 picks: flip flags / txt ➡ CI ➡ DEV ➡ `bin/ship.sh -n 1.0.0` dry run green
 - 🤖 ② tail (aftr ship): DE quote pack re-pack w tone (1) ➡ `voice_up.py -u -y` (3) · book: tone ≠ A (1) o 16 k (2) ➡ `book_pack.py` re-pack + re-upload, manifest last
 - 👤 audio: chapter-title 🩹 ("Kapitel 1." misread) re-render 31 ch (~2 nights GPU) · EN quote render (~1 night) ➡ 🤖 pack + upload
