@@ -20,6 +20,13 @@ _SDD: code says **wh** · th file says **y** · drift = a bug · fmt ➡ `pr/vib
 ## 🧾 decisions (newest on top)
 _Template v2.1 since 20 Nov (converted via `pr/vibe++/adr_convert.md`). Field names: Y = why · Ctx = what forced it · Scope = what it covers · Ck = how to check._
 
+### D-102 @1205 · Obtainium dropped, in-app updater only · Accepted (🦠 @1205: "direct in-app uploader suffices and simplifies")
+- **ctx**: #327 had 🦠 order "APK + in-app update 1st, Obtainium 2nd"; Obtainium needed a regex link (`oblink`), a 1st-KiB guard in `deploy`, `Via.OBTAINIUM` + "Update in Obtainium" button/notif, and page + README sections
+- **dc**: download pages (stable + 🧪 DEV tab) + README = APK + in-app update only · kit `Via` = SELF/STORE (kit D-007): an Obtainium-installed app updates itself like a hand install · `oblink`, deploy guard, Obtainium UI strings removed · stays: 1st-entry APK stamp (harmless, comment reworded) · old Changelog entries = history, untouched
+- **y**: 1 update path = less to test + explain
+- **alt**: keep Obtainium quiet as "also works" (rejected: still tested + explained)
+- **ck**: `python3 -m unittest bin.test_bin` (page has no "Obtainium") · `UpdateWorkerTest.anyOtherInstallerUpdatesItself` · `grep -rni obtainium bin README.md android/app/src/main/java` = Changelog history only
+
 ### D-101 @1205 · 🎧 Audiobook v1 = 24 kbps · tone B · our own voice only, no Android TTS anywhere · Accepted (🦠 @1205 fon notes)
 - **ctx**: 🦠 listened on th fon: 12 k muffled · 16 k noisy · 24 k clear · 32 k no diff · bass A boomy · B sweet spot · C tinny · system TTS (quotes · Andacht · ¶ "Vorlesen") sounds inferior next 2 th book voice
 - **dc**: 1 bitrate = 24 kbps opus (no picker: "dc 4 them") · tone B (`-e lite`) · system TTS removed: 🔊 only where an AI clip exists, ¶ "Vorlesen" plays th book voice fr that ¶

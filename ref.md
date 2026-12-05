@@ -12,7 +12,7 @@ _entry page = click-thru start · details live i th linked files · design + dec
   - **Oh My Marx DEV** (`….dev`) = evy dev build · QA
 - **2 channels on th VPS** (`/srv/www/oh-my-marx`):
   - `scagent.de/oh-my-marx/` = download page + apk + `version.json` · short link `scagent.de/omm`
-  - `…/dev/` = bare Obtainium source 4 DEV (no real page)
+  - `…/dev/` = small DEV page (1 apk link + version.json)
 - **online bits**: update banner (reads `version.json`) · omm_api counter · Matrix (comments + 👥 Kreise) ➡ server side = ops ([🔗 server/SERVICE.md](server/SERVICE.md))
 
 ## 🔢 versions — how th number works
@@ -21,10 +21,10 @@ _entry page = click-thru start · details live i th linked files · design + dec
 - dev build = **next** release + `-dev.MMDD.HHMM`, automatic (`deploy.sh` ➡ `-PdevBase`)
   - 0.8.0 shipped ➡ dev = `0.9.0-dev.1107.1430` = "test build o th coming 0.9.0"
 - `versionCode` = minutes since 2026-01-01 ➡ evy build counts as newer · dev ⬄ stable nvr a downgrade err
-- 🆕 updater (`data/Update.kt` + `notify/UpdateWorker.kt`, D-021/023) by installer o record: Obtainium ➡ notif aft 8 h, tap = `obtainium://refresh` · browser/adb ➡ notif ➡ DL + 1 confirm, then WE r installer ➡ Android 12+ silent · stores ➡ nothing · DEV app reads `dev/version.json` · DEV ⚙️ "🧪 bg update check now · installer: X" = tst hook
+- 🆕 updater (`data/Update.kt` + `notify/UpdateWorker.kt`, D-021/023) Obtainium dropped @1205 (D-102), only th in-app updater: browser/adb/any non-store installer ➡ notif ➡ DL + 1 confirm, then WE r installer ➡ Android 12+ silent · stores ➡ nothing · DEV app reads `dev/version.json` · DEV ⚙️ "🧪 bg update check now · installer: X" = tst hook
 
 ## 🌊 release wflo
-1. code ➡ `bin/deploy.sh` (`-a` = + wireless adb now) ➡ fon: Obtainium ➡ pull 2 refresh ➡ tap **Update** on th DEV entry
+1. code ➡ `bin/deploy.sh` (`-a` = + wireless adb now) ➡ fon: DEV app ➡ notification / banner ➡ **Install**
 2. QA on th fon ➡ [🔗 notes.md § 🧪 QA checklist](notes.md) ➡ fix ➡ back 2 step 1
 3. new/changed UI strings? ➡ `bin/translate.py --only ui` (~1 min)
 4. `Release("0.9.0", …)` on top o `ui/Changelog.kt` (= in-app + GitHub + page notes via `bin/notes.py`)
@@ -32,14 +32,14 @@ _entry page = click-thru start · details live i th linked files · design + dec
 6. 📣 friends: `scagent.de/omm`
 
 ## 🌐 download page (`bin/lib.sh` `page()`)
-- Obtainium 1st · APK tabs **Stable | 🧪 Dev** (Dev tab reads `dev/version.json` live) · build-it-urself tabs GitHub | Forgejo (brand icons, `bin/icons/` = Simple Icons CC0, inline)
+- APK + in-app update only (Obtainium dropped @1205) · APK tabs **Stable | 🧪 Dev** (Dev tab reads `dev/version.json` live) · build-it-urself tabs GitHub | Forgejo (brand icons, `bin/icons/` = Simple Icons CC0, inline)
 - 📣 share = 1 btn ➡ panel (`<dialog>`, fon + PC): Fediverse (Share₂Fedi) · Bluesky · Telegram · Reddit · mail · WhatsApp (last) · copy link · QR (`qrencode` at render) · "More apps…" = native sheet, touch only (Signal/Matrix go thru it, no web share URL)
 - what's new = newest version open + "Older versions" fold · no emoji · same i th app (⚙️)
 - 🃏 link preview = `bin/og.png` (1200×630, OG + Twitter tags) ➡ th card Signal / Telegram / Mastodon show = th real viral lever
 - 🤖 agents: `llms.txt` + JSON-LD `MobileApplication` + `version.json` · static, no JS needed 4 content
-- `/dev/` = small page + Obtainium source 4 th DEV app (1 apk link)
+- `/dev/` = small page 4 th DEV app (1 apk link)
 - 😇 page emoji = `EMO` i `bin/lib.sh` (was ☭, D-093 💬 🦠 pick) · favicon = app icon PNG · ⚠️ `ship.sh -p` = LIVE · preview = local `page()` (recipe i lib.sh)
-- ✔️ **Obtainium trap — solved @1107**: pasting th bare URL ➡ HTML source w/o version regex ➡ "version" = hash o th APK's **1st 1024 bytes** (Obtainium src `checkPartialDownloadHash`) = AGP's app-metadata entry + library dex ➡ was identical evy build ➡ nvr an update
+- 🕰️ **history (Obtainium dropped @1205, kit D-007; `oblink` + deploy guard removed, stamp stays, harmless)** · **Obtainium trap — solved @1107**: pasting th bare URL ➡ HTML source w/o version regex ➡ "version" = hash o th APK's **1st 1024 bytes** (Obtainium src `checkPartialDownloadHash`) = AGP's app-metadata entry + library dex ➡ was identical evy build ➡ nvr an update
   - fix 1 (any entry, even defaults): `ommStamp` i `app/build.gradle.kts` writes version into that 1st zip entry ➡ CRC i th zip header changes per build · `deploy.sh` fails if th 1st KiB = live (guard)
   - fix 2 (real versions): th page's ➕ buttons carry regex `OhMyMarx-(.+)\.apk` + `$1` (`oblink` i `bin/lib.sh`) · ➕ re-import = same id ➡ **overwrites** th old entry (no delete needed) · `deploy.sh --qr` = QR o /dev/ + raw link
   - deeplinks (Obtainium `home.dart`): `obtainium://app/<json>` import · `obtainium://refresh?id=PKG` = check now
@@ -48,7 +48,7 @@ _entry page = click-thru start · details live i th linked files · design + dec
 | part | Y it matters | doc |
 |---|---|---|
 | signing key (`~/.android/debug.keystore`) | lose it ➡ friends can't update (uninstall = data gone) | [🔗 notes.md § 🔑 keystore](notes.md) |
-| `appVersion` + Changelog.kt | Obtainium + banner only see a NEW version | ⬆ § 🔢 |
+| `appVersion` + Changelog.kt | th banner only sees a NEW version | ⬆ § 🔢 |
 | content pipeline `bin/` | th book itself · re-run order matters | [🔗 notes.md § 🔄 pipeline](notes.md) |
 | `ship.sh` guards | tag = exactly th shipped code | `bin/ship.sh -h` |
 

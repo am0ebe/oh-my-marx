@@ -24,7 +24,7 @@ import org.robolectric.annotation.Config
 /**
  * 🆕 bg update check end 2 end vs a fake version.json (D-021 + D-023): right channel url · per installer:
  * browser/adb ➡ notification (no daily spam) · we installed ourselves on 12+ + ⚙️ auto ON ➡ silent · auto OFF (dflt) ➡ ask ·
- * Obtainium ➡ notification at once (grace dropped @1114), tap = obtainium://refresh · store ➡ nothing · older/offline = silent
+ * store ➡ nothing · older/offline = silent
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], application = ShotsApp::class)
@@ -83,9 +83,9 @@ class UpdateWorkerTest {
 
     @Test fun oldAndroidAsks() = assertEquals(Outcome.NOTIFIED, run(newer, me, sdk = 30))
 
-    @Test fun obtainiumNotifiesAtOnce() {
-        assertEquals(Outcome.NOTIFIED, run(newer, "dev.imranr.obtainium", now = 0L))   // 🦠 @1114: no 8 h grace any more
-        assertEquals("obtainium", shadowOf(notif.contentIntent).savedIntent.data?.scheme)
+    @Test fun anyOtherInstallerUpdatesItself() {   // 🦠 @1205: Obtainium dropped ➡ an old Obtainium install = a hand install
+        assertEquals(Outcome.NOTIFIED, run(newer, "dev.imranr.obtainium", now = 0L))
+        assertEquals("update", shadowOf(notif.contentIntent).savedIntent.getStringExtra(MainActivity.EXTRA_POP))   // tap = UpdateDialog
         assertEquals(0, silentRuns)
     }
 

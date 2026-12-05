@@ -35,7 +35,7 @@ android {
 
     buildTypes {
         // 🧪 dev builds (bin/deploy.sh) = a 2nd app "Oh My Marx DEV" next 2 th stable one:
-        // own package ➡ own data + own Obtainium entry · label/shortcuts overridden i src/debug/res
+        // own package ➡ own data · label/shortcuts overridden i src/debug/res
         debug {
             applicationIdSuffix = ".dev"
         }
@@ -84,7 +84,7 @@ android {
     }
 }
 
-// 🔢 Obtainium trap fix (@1107, 1st-entry stamp "ommBuild=…") = appkit app-version.gradle.kts (applied ⬆)
+// 🔢 legacy 1st-entry APK stamp (@1107, "ommBuild=…"; harmless, no longer needed) = appkit app-version.gradle.kts (applied ⬆)
 
 kotlin {
     // must match compileOptions ⬆ (Java + Kotlin bytecode target)

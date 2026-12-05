@@ -191,13 +191,13 @@ fun ReleaseNotes() {
     val shown = RELEASES.first { it !== pending }
     Text(tr("Was ist neu", "What's new"), fontWeight = FontWeight.Bold)
     if (dev) {
-        // honest DEV status (@1107): "newer than any release" lied when Obtainium was stuck on an old build
+        // honest DEV status (@1107): "newer than any release" lied when th fon was stuck on an old build
         val latest by produceState<Update.Latest?>(null) { value = Update.devLatest() }
         val l = latest
         Text(tr("Dev-Build %s — ungetestet", "Dev build %s — untested").f(mine), fontSize = 12.sp, color = Red)
         when {
             l == null -> {}
-            // #327: no "➡ Obtainium" — th in-app updater = main path (notif + Today banner), Obtainium = 2nd
+            // th in-app updater (notif + Today banner) = th only update path
             l.code > BuildConfig.VERSION_CODE -> Text(tr("⚠️ Neuerer Dev-Build da: %s", "⚠️ Newer dev build out: %s").f(l.version),
                 fontSize = 12.sp, color = Red, fontWeight = FontWeight.Bold)
             else -> Text(tr("✔️ neuester Dev-Build", "✔️ newest dev build"), fontSize = 12.sp, color = MaterialTheme.colorScheme.secondary)

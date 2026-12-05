@@ -48,9 +48,6 @@ fun UpdateDialog(vm: AppVm, onDismiss: () -> Unit) {
     // ❌ session failed (notify/InstallReceiver) ➡ web fallback
     val err by Update.installError.collectAsStateWithLifecycle()
     androidx.compose.runtime.LaunchedEffect(Unit) { Update.installError.value = null }   // fresh dialog = no stale error
-    // 🔄 Obtainium installed us ➡ let it do th update (D-023) · not there any more ➡ our own flow
-    val viaObtainium = remember { Update.via(ctx) == Update.Via.OBTAINIUM }
-    var obtainiumGone by remember { mutableStateOf(false) }
 
     fun install(f: File) {
         if (!Update.canInstall(ctx)) { waitAllow = true; runCatching { ctx.startActivity(Update.allowIntent(ctx)) }; return }
@@ -74,9 +71,6 @@ fun UpdateDialog(vm: AppVm, onDismiss: () -> Unit) {
     val primary: DialogAction? = when {
         u == null -> null
         broken -> act(tr("Webseite öffnen", "Open web page"), openPage)
-        viaObtainium && !obtainiumGone -> act(tr("In Obtainium aktualisieren", "Update in Obtainium")) {
-            if (runCatching { ctx.startActivity(Update.obtainiumRefresh(ctx)) }.isSuccess) onDismiss() else obtainiumGone = true
-        }
         waitAllow -> act(tr("Erlauben", "Allow")) { runCatching { ctx.startActivity(Update.allowIntent(ctx)) } }
         apk != null -> act(tr("Installieren", "Install")) { apk?.let { install(it) } }
         p != null -> null                                                  // downloading: th bar is th feedback
@@ -115,7 +109,7 @@ fun UpdateDialog(vm: AppVm, onDismiss: () -> Unit) {
                     if (waitAllow) Text(tr("Einmalig: erlaube „Apps aus dieser Quelle installieren“ für Oh My Marx, dann zurück.",
                         "One time: allow “install apps from this source” for Oh My Marx, then come back."),
                         style = body, modifier = Modifier.padding(top = Space.m))
-                    if (p != null && apk == null && !(viaObtainium && !obtainiumGone) && !waitAllow) {
+                    if (p != null && apk == null && !waitAllow) {
                         if (p < 0f) LinearProgressIndicator(Modifier.fillMaxWidth().padding(top = Space.l))
                         else LinearProgressIndicator(progress = { p }, modifier = Modifier.fillMaxWidth().padding(top = Space.l))
                         Text(tr("lädt …", "downloading …"), style = MaterialTheme.typography.labelMedium, color = Ds.inkMuted,

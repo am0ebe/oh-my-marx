@@ -457,7 +457,7 @@ class Notes(unittest.TestCase):
 
 @unittest.skipUnless(shutil.which("qrencode"), "page() needs qrencode")
 class Page(unittest.TestCase):
-    """lib.sh page() dry-run: fake apk ➡ th 3 files th app + Obtainium + agents read (no build, no upload)"""
+    """lib.sh page() dry-run: fake apk ➡ th 3 files th app + agents read (no build, no upload)"""
 
     def render(self, chan="stable"):
         d = tempfile.TemporaryDirectory(); self.addCleanup(d.cleanup)
@@ -478,8 +478,10 @@ class Page(unittest.TestCase):
     def test_stable_page(self):
         out, ver, apk = self.render()
         h = (out / "index.html").read_text()
-        self.assertIn(f'href="{apk}"', h)                      # Obtainium's HTML source finds th apk link
+        self.assertIn(f'href="{apk}"', h)                      # th page links th apk
         self.assertIn("mailto:omm@scagent.de", h)
+        self.assertNotIn("obtainium://", h)                     # no ➕ link (old release notes may still say the word)
+        self.assertNotIn("Add to Obtainium", h)
         self.assertIn(f"What’s new in {ver}", h)
         self.assertGreaterEqual(h.count("<h2>"), 4)
         self.assertNotIn("$(", h)                               # unexpanded shell

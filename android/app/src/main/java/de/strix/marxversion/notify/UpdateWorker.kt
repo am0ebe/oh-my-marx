@@ -15,7 +15,7 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeoutOrNull
 
 // 🆕 self-update = appkit :selfupdate (../appkit/README.md · D-079) · this file = omm's config only
-//   rules (D-021 · D-023 · D-038): Obtainium ➡ notif at once, tap = obtainium://refresh · browser/adb ➡ notif ➡ UpdateDialog
+//   rules (D-021 · D-023 · D-038): browser/adb/any non-store installer ➡ notif ➡ UpdateDialog
 //   (dflt: ask, 🦠 @1114) · ⚙️ auto ON + we r installer (12+) ➡ silent · store ➡ nothing
 
 /** class name = WorkManager's stored job (since D-021) ➡ keep it, even though th work lives i th kit */

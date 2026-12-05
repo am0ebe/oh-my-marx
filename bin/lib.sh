@@ -1,18 +1,18 @@
 # omm's appkit app file (sourced by appkit/tool/apptool + tsts, not run): config + hooks · contract ➡ appkit/README.md § tool
-#   kit fns used here (appkit/tool/apptool.sh): version_json · oblink · enc · app_version · publish
+#   kit fns used here (appkit/tool/apptool.sh): version_json · enc · app_version · publish
 # shellcheck shell=bash
 . "$(dirname "${BASH_SOURCE[0]}")/../appkit/tool/apptool.sh"
 
 APP="Oh My Marx"
-FILE="OhMyMarx"                       # apk name: OhMyMarx-<version>.apk ➡ Obtainium reads th version fr it
+FILE="OhMyMarx"                       # apk name: OhMyMarx-<version>.apk ➡ th in-app updater + page read th version fr it
 PKG=de.strix.marxversion              # DEV app = $PKG.dev
-AUTHOR=am0ebe                         # public name (Obtainium entry)
+AUTHOR=am0ebe                         # public name
 NOTES=bin/notes.py                    # release notes 4 a version ⬅ ui/Changelog.kt
 SHIP_GUARD=bin/check_langs.py         # 🌐 evy Lang.menu lang needs i18n_xx.json + full_xx.json (0.9.0 claimed ur/hi/bn b4 th book existed)
 GH_REPO=am0ebe/oh-my-marx
 
 # 🌐 where th download pages live (@1103: /bible dropped, too new 2 need a redirect)
-# short link 4 ppl: scagent.de/omm = 302 by ops' Caddy · Obtainium keeps th full URL
+# short link 4 ppl: scagent.de/omm = 302 by ops' Caddy
 WEB=https://scagent.de/oh-my-marx
 SHORT=https://scagent.de/oh-my-marx/                    # th link ppl share (QR · share btns) · @1112 full URL
 DIRS=/srv/www/oh-my-marx
@@ -47,7 +47,7 @@ EOF
 
 # brand icon (bin/icons = Simple Icons, CC0) inline ➡ no CDN = no 3rd-party request fr th page
 ico() { sed -e 's/<title>[^<]*<\/title>//' -e 's/<svg /<svg class="ic" aria-hidden="true" /' "bin/icons/$1.svg"; }
-# enc · oblink (➕ Obtainium link w version regex, @1107) = appkit tool/apptool.sh
+# enc = appkit tool/apptool.sh
 
 # shared look (stable page + /dev/) · tabs = CSS-only (radio + :checked), no JS
 CSS='body{font:17px/1.5 system-ui,sans-serif;max-width:34em;margin:2em auto;padding:0 16px;background:#1d1230;color:#f4ead8}
@@ -83,8 +83,8 @@ svg.qr{width:10em;height:10em;margin:1em auto .3em;display:block;border-radius:1
 .sh img{height:20em;width:auto;border-radius:12px;scroll-snap-align:start;flex:none}
 .ft{list-style:none;padding:0;font-size:.92em}.ft li{margin:.15em 0}'
 
-# download page = 1 real page (stable) + <web>/dev/ = small page that's also th Obtainium source 4 th DEV app
-#   1 apk link per page (version i th file name) ➡ Obtainium's HTML source finds it
+# download page = 1 real page (stable) + <web>/dev/ = small page 4 th DEV app
+#   1 apk link per page (version i th file name)
 #   page OUTDIR VERSION APKNAME [dev]
 page() {
     local out=$1 ver=$2 apk=$3 chan=${4:-stable}
@@ -101,7 +101,7 @@ page() {
 <p>Test build of what's coming next, for testers and contributors. It installs as a <b>separate app</b> ("Oh My Marx DEV")
 next to the normal one, with its own data. Can break. Normal install: <a href="../">$WEB/</a></p>
 <a class="b" href="$apk">⬇️ Download DEV $ver · ${mb} MB</a>
-<a class="o" href="$(oblink de.strix.marxversion.dev "$WEB/dev/" "$APP DEV")">➕ Follow dev builds in Obtainium</a>
+<p><small>The DEV app tells you about newer dev builds itself.</small></p>
 <p><small>$(date '+%F %H:%M') · sha256 ${sha:0:16}… · bugs: <a href="$SRC/issues/new/choose">issues</a></small></p>
 EOF
         return
@@ -128,7 +128,6 @@ EOF
 - APK: $WEB/$apk (sha256 $sha)
 - Latest version as JSON: $WEB/version.json
 - Install: download the APK on an Android phone; the app updates itself (notification + one tap, or silent with Settings ➡ Update automatically, Android 12+)
-- Also works: Obtainium, add the URL $WEB/
 - Languages: English (Moore/Aveling 1887, default), German (original), Italian, Spanish, Portuguese, Chinese, Arabic, French, Russian, Hindi, Bengali, Urdu, Indonesian (whole book translated from German by a local LLM)
 - Source: $SRC · mirror: $FGJ
 - Release notes + older versions: $SRC/releases
@@ -141,7 +140,7 @@ EOF
     # 📣 share: native sheet 1st (phone) · then 1-tap links · prefilled txt = th hook · OG card = th preview evy messenger shows
     local u t
     u=$(enc "$SHORT"); t=$(enc "Read Das Kapital like the Bible $EMO a daily verse, the whole book, free & open source: $SHORT")
-    # order (strix @1105/06 · #327 @1122): APK + in-app update 1st · Obtainium 2nd "also works" (Stable | 🧪 Dev) · build-it-urself 3rd (GitHub | Forgejo) · what's new · footer = share + feedback
+    # order (strix @1105/06 · #327 @1122): APK + in-app update 1st (Stable | 🧪 Dev; Obtainium dropped @1205) · build-it-urself 3rd (GitHub | Forgejo) · what's new · footer = share + feedback
     cat > "$out/index.html" <<EOF
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>$APP $EMO</title>
@@ -165,7 +164,7 @@ EOF
 and a Hooked mode that confesses every habit trick the app plays on you. In English, German (Marx's original), Italiano · Español · Português · 中文 · عربي.</p>
 <div class="sh"><img src="shots/today.png" alt="Today: streak and quote of the day" loading="lazy"><img src="shots/read.png" alt="The book reader" loading="lazy"><img src="shots/plans.png" alt="Reading plans" loading="lazy"><img src="shots/mine.png" alt="My Capital: level and badges" loading="lazy"><img src="shots/card.png" alt="A share card" loading="lazy"></div>
 <ul class="ft"><li>📖 Daily verse + the whole book offline, 13 languages</li><li>🗓️ Reading plans, streaks, badges</li><li>🪤 Hooked mode: confesses every habit trick</li><li>👥 Reading circles with friends (Matrix)</li><li>🎧 German audiobook (Android 10+)</li><li>Free, open source, no ads, no tracking</li></ul>
-<!-- 1 tab box 4 both ways in (strix @1106): Release (dflt) | dev (quiet, 4 testers) · each: 1. APK (updates itself) 2. Obtainium (#327) -->
+<!-- 1 tab box 4 both ways in (strix @1106): Release (dflt) | dev (quiet, 4 testers) · each: APK (updates itself) -->
 <div class="tb big">
 <input type="radio" name="a" id="as" checked><label for="as">Release $ver</label><input type="radio" name="a" id="ad"><label for="ad">Dev</label>
 <div class="tp" id="ps">
@@ -175,11 +174,7 @@ and a Hooked mode that confesses every habit trick the app plays on you. In Engl
 <li>Play Protect may warn about an "unknown app" — normal outside the Play Store ➡ <b>Install anyway</b></li>
 <li>Updates: the app tells you when a new version is out ➡ <b>Install</b> ➡ confirm, your data stays.
 ⚙️ <b>Update automatically</b> = new versions install without asking (Android 12+)</li></ol>
-<h2>2. Also works: Obtainium <small>(if you already use it)</small></h2>
-<ol><li>Get <a href="https://github.com/ImranR98/Obtainium/releases/latest">Obtainium</a> (free, open source app updater)</li>
-<li>Tap <b>➕ Add to Obtainium</b> below ➡ <b>Add</b> ➡ <b>Install</b></li></ol>
-<a class="o" href="$(oblink de.strix.marxversion "$WEB/" "$APP")">➕ Add to Obtainium</a>
-<p><small>Button does nothing? In Obtainium tap ＋ and paste <code>$WEB/</code>, and under <i>Version string extraction regular expression</i> enter <code>OhMyMarx-(.+)\.apk</code></small></p></div>
+</div>
 <div class="tp" id="pd">
 <p><small>Test builds of what's coming next, for testers and contributors. They install as a <b>separate app</b>
 ("Oh My Marx DEV", blue icon) next to the normal one, with their own data. Can break.</small></p>
@@ -187,11 +182,7 @@ and a Hooked mode that confesses every habit trick the app plays on you. In Engl
 <a class="b" id="dv" href="dev/">⬇️ Download latest dev build</a>
 <ol><li>Same steps as a release: allow this source (once) ➡ <b>Install</b> · new dev builds: the app tells you</li>
 <li>Bugs: <a href="$SRC/issues/new/choose">open an issue</a></li></ol>
-<h2>2. Also works: Obtainium</h2>
-<ol><li>Get <a href="https://github.com/ImranR98/Obtainium/releases/latest">Obtainium</a></li>
-<li>Tap <b>➕ Add to Obtainium</b> below ➡ <b>Add</b> ➡ <b>Install</b></li></ol>
-<a class="o" href="$(oblink de.strix.marxversion.dev "$WEB/dev/" "$APP DEV")">➕ Add to Obtainium</a>
-<p><small>Button does nothing? In Obtainium tap ＋ and paste <code>$WEB/dev/</code>, and under <i>Version string extraction regular expression</i> enter <code>OhMyMarx-(.+)\.apk</code></small></p></div>
+</div>
 </div>
 <h2>Or build it yourself</h2>
 <p>Open source (GPL-3.0): read the code and build the APK on your own machine instead of trusting ours.
