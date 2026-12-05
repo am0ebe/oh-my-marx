@@ -65,6 +65,12 @@ android {
             t.maxParallelForks = 1
             // 🧪 #496 CI 3.5 G cap: smaller fork RSS (C1 JIT only · 64m code cache · serial GC) ➡ -PleanTest
             if (project.hasProperty("leanTest")) t.jvmArgs("-XX:TieredStopAtLevel=1", "-XX:ReservedCodeCacheSize=64m", "-XX:+UseSerialGC")
+            // ⏰ #536 CI 1420 + 1424 hung i testDebugUnitTest (~56 min ➡ runner deadline), local 193 ✔️ i 1m19 ➡ CI (-PleanTest) logs evy STARTED
+            //   (last one wo a result = th hanger) + th task dies aftr 20 min instead o th whole job
+            if (project.hasProperty("leanTest")) {
+                t.testLogging { events("started", "failed", "skipped") }
+                t.timeout.set(java.time.Duration.ofMinutes(20))
+            }
             // 🔍 CI log = only place a runner-only failure shows ➡ full message (dflt = "AssertionError at X.kt:95", msg dropped)
             t.testLogging { exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL }
             t.systemProperty("shots", if (project.hasProperty("shots")) "1" else "")
