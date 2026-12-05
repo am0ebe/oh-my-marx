@@ -9,7 +9,26 @@
 mechanics of bible apps: verse cards, the whole book to page through, reading plans, streaks, a stamp card, share
 cards. Its **Hooked mode** labels every habit-forming trick the app plays on you.
 
-A fun prototype, shared with friends outside the app stores.
+Shared with friends outside the app stores.
+
+<p align="center">
+<img src="img/shots/today.png" width="180" alt="Today: streak and quote of the day">
+<img src="img/shots/read.png" width="180" alt="The book reader">
+<img src="img/shots/plans.png" width="180" alt="Reading plans">
+<img src="img/shots/mine.png" width="180" alt="My Capital: level and badges">
+<img src="img/shots/card.png" width="180" alt="A share card">
+</p>
+
+## Features
+
+- 📖 **Verse of the day**: a quotable Marx sentence every day, with a short devotional and a "tomorrow?" question
+- 📚 **The whole book offline** in 13 languages (English default, German original, 11 translated by a local LLM), with footnotes
+- 🗓️ **Reading plans**, streaks, a stamp card and badges
+- 🪤 **Hooked mode**: labels every habit-forming trick the app plays on you
+- 👥 **Reading circles** (Kreis): read along with friends, comments, via a [Matrix](https://matrix.org) server
+- 📤 **Share cards**: a verse as a picture
+- 🎧 **Audiobook** (German, Android 10+): the app reads a page aloud, with lock-screen controls (download on demand)
+- 🔔 Daily notification, home-screen widget, quick-settings tile, self-updater
 
 ## Install
 
@@ -40,12 +59,12 @@ Every version stays downloadable under [Releases](https://github.com/am0ebe/oh-m
 |---|---|
 | **version** | latest: see the release badge above · single source: `appVersion` in [`android/app/build.gradle.kts`](android/app/build.gradle.kts) · release notes in-app (⚙️) and on each release |
 | **platform** | Android 8.0+ (`minSdk 26`), `targetSdk`/`compileSdk 36` |
-| **stack** | Kotlin 2.4 · Jetpack Compose (Material 3) · Room · DataStore · WorkManager · kotlinx-serialization |
+| **stack** | Kotlin 2.4 · Jetpack Compose (Material 3) · Room · DataStore · WorkManager · Media3 (audiobook) · kotlinx-serialization |
 | **build** | AGP 8.13 · Gradle 8.14 (wrapper) · JDK 17+ |
-| **dependencies** | AndroidX + kotlinx only. No Google Play Services, Firebase, analytics or ads. HTTP via plain `HttpURLConnection`. |
-| **permissions** | `INTERNET` · `POST_NOTIFICATIONS` (daily verse) · `VIBRATE` |
+| **dependencies** | AndroidX (incl. Media3) + kotlinx only. No Google Play Services, Firebase, analytics or ads. HTTP via plain `HttpURLConnection`. |
+| **permissions** | `INTERNET` · `POST_NOTIFICATIONS` (daily verse) · `VIBRATE` · `FOREGROUND_SERVICE` + `…_MEDIA_PLAYBACK` (audiobook) |
 | **languages** | English (Moore/Aveling 1887; default, or your phone's language if listed) · German (Marx's original) · IT · ES · PT · 中文 · عربي (RTL) · FR · RU · हिन्दी · বাংলা · اردو (RTL) · ID: everything incl. the whole book, translated from German by a local LLM (not a published edition) |
-| **size** | ~21 MB APK, the whole book ships inside (works offline) |
+| **size** | ~25 MB APK, the whole book ships inside (works offline) |
 | **package** | `de.strix.marxversion` · dev builds `….dev` install side by side |
 | **license** | code [GPL-3.0](LICENSE) · book texts public domain |
 
