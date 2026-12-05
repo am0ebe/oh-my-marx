@@ -20,6 +20,10 @@ _v1 = stable **1.0.0** · DEV = 0.15.0-dev.1204.1552 · tick here · todo boxes 
 - [x] 🤖 24 kbps + tone B = `book_pack.py` dflt · re-encode only (48 kHz wavs kept) · Kap 1 = 18.7 MB ➡ ~285 MB whole book, DL per chapter · 1 option, no picker
 - [ ] 🤖 aftr headings render: pack ➡ upload (manifest last) ➡ deploylog · then DEV · 24 k pack w/o headings = built (`priv/book/de_24`, 283 MB, not uploaded)
 - [ ] 🦠🧪 ⓪ fon ck (~6 min, DEV **1205.2238** = live now · CI 1438 ✅, Deutsch) · headings + clearer sound come w th 24 k upload, rest testable now: 📖 Kap 1 ➡ 🎧 ➡ "Eins. Die zwei Faktoren …" w a pause · screen off ~3 min = no lag / no wobble (th 🐛) · lock screen ⏮ ⏭ ⏩ work · 🌙 tap = float · back 2 Heute = bar still there · ¶ hold ➡ Vorlesen = voice fr that ¶ · ¶ being read = tint + 🎧 · sound = clearer than b4? ❓
+- [x] 🤖 🦠 @1205 #2 (DEV **1205.2326**, CI 1444 ✅): lock-screen ⏩ = "1,25×" · 🌙 ➡ Kap. (stops at chapter end) · ⏮ / ⏭ / tap "🎧 ¶" = jump 2 th voice · Leseplan ➡ top o Pläne (Heute = 1 link) · plan 🔊 = book voice, that day only, no bar · Andacht 🔊 out · Obtainium out (omm + cali + appkit, pages on nxt deploy)
+- [ ] 🦠🧪 #2 fon ck (~4 min, 1205.2326): lock-screen ⏩ shows th nr · 🌙 tap 4× = "Kap." · ⏮ = page/scroll follows · tap "🎧 ¶" on Heute = opens th chapter there · Pläne ➡ 🔊 = plays th day, no bar ❓
+- ⚠️ GPU queue stuck: #193 (oth sesh's image job) waits 4 22 GB RAM (21.7 free) ➡ headings #194 · avatar sheet #195 · EN voices #196 wait behind it
+- 🔵 "Ware" ➡ "where" (voxr, probabilistic): respell "Wahre" 4 th voice + re-render only th 356 ¶ w "Ware" (~4 GPU h, 1 night) ❓
 - 🔵 1.1 · 🎨 chat avatars: revolutionaries (Marx · Engels · Zetkin · Luxemburg …, all died ≥ 70 y ago = ok) + invented ones, same style · M = `klein` (FLUX.2, best prompt follow + img2img = same style) ➡ 1 style sheet 4 🦠 1st
 - 🔵 1.1 · 🇬🇧 EN pack: EN txt alr there (1.51 M chars ≈ DE) ➡ 🤖 EN job lexicon ~1 sesh + ~16 GPU h (~2 nights) + 🦠 5 min voice ck · Andacht EN = same run
 - 🔵 1.1 · 🎙️ same tone ¶ 2 ¶: each ¶ = own render ➡ drift · 👤 audio 🔍 fix on Kap 1 (prev ¶ as prompt · lower temp) ➡ A/B 4 🦠 ➡ re-render only if better (~16 GPU h)
