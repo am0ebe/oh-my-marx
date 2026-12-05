@@ -19,7 +19,7 @@ _v1 = stable **1.0.0** · DEV = 0.15.0-dev.1204.1552 · tick here · todo boxes 
   - [ ] 👤 audio: render th 90 new `b:<kap>:s…` ids (~5 min GPU, same batch resumes) ➡ 🤖 re-pack
 - [x] 🤖 24 kbps + tone B = `book_pack.py` dflt · re-encode only (48 kHz wavs kept) · Kap 1 = 18.7 MB ➡ ~285 MB whole book, DL per chapter · 1 option, no picker
 - [ ] 🤖 aftr headings render: pack ➡ upload (manifest last) ➡ deploylog · then DEV · 24 k pack w/o headings = built (`priv/book/de_24`, 283 MB, not uploaded)
-- [ ] 🦠🧪 ⓪ fon ck (~6 min, new DEV, Deutsch): 📖 Kap 1 ➡ 🎧 ➡ "Eins. Die zwei Faktoren …" w a pause · screen off ~3 min = no lag / no wobble (th 🐛) · lock screen ⏮ ⏭ ⏩ work · 🌙 tap = float · back 2 Heute = bar still there · ¶ hold ➡ Vorlesen = voice fr that ¶ · ¶ being read = tint + 🎧 · sound = clearer than b4? ❓
+- [ ] 🦠🧪 ⓪ fon ck (~6 min, DEV **1205.2238** = live now · CI 1438 ✅, Deutsch) · headings + clearer sound come w th 24 k upload, rest testable now: 📖 Kap 1 ➡ 🎧 ➡ "Eins. Die zwei Faktoren …" w a pause · screen off ~3 min = no lag / no wobble (th 🐛) · lock screen ⏮ ⏭ ⏩ work · 🌙 tap = float · back 2 Heute = bar still there · ¶ hold ➡ Vorlesen = voice fr that ¶ · ¶ being read = tint + 🎧 · sound = clearer than b4? ❓
 - 🔵 1.1 · 🎨 chat avatars: revolutionaries (Marx · Engels · Zetkin · Luxemburg …, all died ≥ 70 y ago = ok) + invented ones, same style · M = `klein` (FLUX.2, best prompt follow + img2img = same style) ➡ 1 style sheet 4 🦠 1st
 - 🔵 1.1 · 🇬🇧 EN pack: EN txt alr there (1.51 M chars ≈ DE) ➡ 🤖 EN job lexicon ~1 sesh + ~16 GPU h (~2 nights) + 🦠 5 min voice ck · Andacht EN = same run
 - 🔵 1.1 · 🎙️ same tone ¶ 2 ¶: each ¶ = own render ➡ drift · 👤 audio 🔍 fix on Kap 1 (prev ¶ as prompt · lower temp) ➡ A/B 4 🦠 ➡ re-render only if better (~16 GPU h)
