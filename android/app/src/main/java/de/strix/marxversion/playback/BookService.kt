@@ -7,7 +7,10 @@ import android.os.Handler
 import android.os.Looper
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
+import androidx.media3.common.MediaItem
+import androidx.media3.common.PlaybackParameters
 import androidx.media3.common.Player
+import de.strix.marxversion.R
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.session.CommandButton
 import androidx.media3.session.MediaSession
@@ -35,11 +38,16 @@ class BookService : MediaSessionService() {
         const val SPEED = "omm.book.speed"
     }
     private var session: MediaSession? = null
+    private var lastKap: String? = null
     private val main = Handler(Looper.getMainLooper())
     private val nap = Runnable { session?.player?.pause() }
+    /** 🌙 "am Kapitelende" (🦠 @1205): pause when th queue moves on 2 th nxt chapter */
+    private var napAtKap = false
 
+    /** min > 0 = pause i min minutes · [BookPlayer.SLEEP_KAP] = at th chapter's end · else off */
     private fun sleep(min: Int) {
         main.removeCallbacks(nap)
+        napAtKap = min == BookPlayer.SLEEP_KAP
         if (min > 0) main.postDelayed(nap, min * 60_000L)
     }
 
@@ -55,26 +63,39 @@ class BookService : MediaSessionService() {
             .build()
         // any pause (⏸ · lock screen · BT · timer itself) ends th timer ➡ nxt ▶ = no surprise stop
         player.addListener(object : Player.Listener {
-            override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) { if (!playWhenReady) main.removeCallbacks(nap) }
+            override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) { if (!playWhenReady) { main.removeCallbacks(nap); napAtKap = false } }
+            override fun onMediaItemTransition(item: MediaItem?, reason: Int) {
+                // 🌙 Kapitelende: th 1st clip o th nxt chapter just started ➡ stop at its very start (▶ = goes on w th new chapter)
+                val prev = lastKap
+                lastKap = item?.mediaId?.let { BookPlayer.kapOf(it) }
+                if (napAtKap && reason == Player.MEDIA_ITEM_TRANSITION_REASON_AUTO && prev != null && lastKap != prev) {
+                    player.pause(); player.seekTo(0)
+                }
+            }
+            // ⏩ lock-screen btn shows th speed itself ("1,25×"), not a generic icon (🦠 @1205 "weird doubled play btn")
+            override fun onPlaybackParametersChanged(p: PlaybackParameters) { session?.setMediaButtonPreferences(buttons(p.speed)) }
         })
         val open = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         session = MediaSession.Builder(this, player).setId("omm-book").setSessionActivity(open).setCallback(Sleepable())
-            .setMediaButtonPreferences(buttons())
+            .setMediaButtonPreferences(buttons(1f))
             .build()
     }
 
     /** 🔒 lock screen + notification (🦠 @1205 "add skip fwd/back, speed"): ⏮ ¶ back · ⏭ ¶ fwd · ⏩ speed
      *  ⏮ = Media3 seekToPrevious: > 3 s into th ¶ ➡ its start, else th ¶ b4 */
     @androidx.annotation.OptIn(markerClass = [androidx.media3.common.util.UnstableApi::class])
-    private fun buttons(): ImmutableList<CommandButton> {
+    private fun buttons(speed: Float): ImmutableList<CommandButton> {
         val de = java.util.Locale.getDefault().language == "de"
+        // drawable(-de)-xxhdpi/ic_speed_NNN.png = th label rendered (1× · 1,25× DE / 1.25× rest) · unknown speed ➡ 1×
+        val icon = when ((speed * 100).toInt()) { 125 -> R.drawable.ic_speed_125; 150 -> R.drawable.ic_speed_150; 80 -> R.drawable.ic_speed_080
+            else -> R.drawable.ic_speed_100 }
         return ImmutableList.of(
             CommandButton.Builder(CommandButton.ICON_PREVIOUS).setPlayerCommand(Player.COMMAND_SEEK_TO_PREVIOUS)
                 .setDisplayName(if (de) "Absatz zurück" else "Previous paragraph").setSlots(CommandButton.SLOT_BACK).build(),
             CommandButton.Builder(CommandButton.ICON_NEXT).setPlayerCommand(Player.COMMAND_SEEK_TO_NEXT)
                 .setDisplayName(if (de) "Nächster Absatz" else "Next paragraph").setSlots(CommandButton.SLOT_FORWARD).build(),
-            CommandButton.Builder(CommandButton.ICON_PLAYBACK_SPEED).setSessionCommand(SessionCommand(SPEED, Bundle.EMPTY))
+            CommandButton.Builder(CommandButton.ICON_PLAYBACK_SPEED).setCustomIconResId(icon).setSessionCommand(SessionCommand(SPEED, Bundle.EMPTY))
                 .setDisplayName(if (de) "Tempo" else "Speed").setSlots(CommandButton.SLOT_OVERFLOW).build(),
         )
     }

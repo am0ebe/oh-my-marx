@@ -275,7 +275,8 @@ fun ChapterScreen(vm: AppVm, kap: String, focus: String?, @Suppress("UNUSED_PARA
     val playingId by vm.bookPlayer.now.collectAsStateWithLifecycle()
     val listen = LocalBookListen.current
     val playBook: () -> Unit = { pages[index].let { p -> listen?.invoke(p.kap, p.verses.first().id) } }
-    LaunchedEffect(playingId) {
+    val focus by vm.bookPlayer.focus.collectAsStateWithLifecycle()
+    LaunchedEffect(playingId, focus) {   // ⏮ · ⏭ · bar label tap = jump back 2 th voice even aftr paging away (🦠 @1205)
         val v = playingId?.let { de.strix.marxversion.playback.BookPlayer.verseOf(it) } ?: return@LaunchedEffect
         val i = pages.indexOfFirst { p -> p.verses.any { it.id == v } }
         if (!scrollMode && i >= 0 && i != index && !turn.isRunning) index = i
@@ -342,7 +343,7 @@ fun ChapterScreen(vm: AppVm, kap: String, focus: String?, @Suppress("UNUSED_PARA
         if (scrollMode) {
             // 📜 = whole book, lazy, both ways (qa_1120 🐛 stuck + no way back) · top passage ➡ index = th 📖 page u land on
             var listAt by remember { mutableStateOf(Offset.Zero) }
-            ScrollBook(vm, scrollFrom, follow = playingId?.let { de.strix.marxversion.playback.BookPlayer.verseOf(it) },
+            ScrollBook(vm, scrollFrom, follow = playingId?.let { de.strix.marxversion.playback.BookPlayer.verseOf(it) }, focus = focus,
                 modifier = Modifier.weight(1f).fillMaxWidth()
                 .onGloballyPositioned { listAt = it.positionInWindow() }
                 .then(pinch)

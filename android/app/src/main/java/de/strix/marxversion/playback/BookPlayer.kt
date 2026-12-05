@@ -46,8 +46,10 @@ class BookPlayer(
         /** ⏩ bar btn cycle (UX r1 #490 · dflt 1×) */
         val SPEEDS = listOf(1f, 1.25f, 1.5f, 0.8f)
         fun nextSpeed(cur: Float) = SPEEDS.getOrElse(SPEEDS.indexOfFirst { kotlin.math.abs(it - cur) < 0.01f } + 1) { SPEEDS[0] }
-        /** 🌙 bar btn cycle: off ➡ 15 ➡ 30 ➡ 60 ➡ off */
-        val SLEEPS = listOf(15, 30, 60)
+        /** 🌙 "am Kapitelende" (🦠 @1205) = this value i [sleep] + th service cmd */
+        const val SLEEP_KAP = -1
+        /** 🌙 bar btn cycle: off ➡ 15 ➡ 30 ➡ 60 ➡ chapter end ➡ off */
+        val SLEEPS = listOf(15, 30, 60, SLEEP_KAP)
         fun nextSleep(cur: Int?) = if (cur == null) SLEEPS[0] else SLEEPS.getOrNull(SLEEPS.indexOf(cur) + 1)
         /** `b:13,5` · `b:13:t` ➡ "13" */
         fun kapOf(id: String) = id.removePrefix("b:").substringBefore(',').substringBefore(':')
@@ -103,9 +105,13 @@ class BookPlayer(
         with { mc -> mc.setMediaItems(items.map { item(it) }, start.coerceIn(0, items.lastIndex), 0L); mc.setPlaybackSpeed(speed); mc.prepare(); mc.play() }
     }
     fun toggle() = with { if (it.isPlaying) it.pause() else it.play() }
-    fun skip() = with { if (it.hasNextMediaItem()) it.seekToNextMediaItem() }
+    fun skip() = with { if (it.hasNextMediaItem()) it.seekToNextMediaItem(); focusNow() }
     /** ⏮ (🦠 @1205 "skip back paragraph"): > 3 s into th ¶ ➡ its start · else th ¶ b4 (= lock screen ⏮, Media3 seekToPrevious) */
-    fun back() = with { it.seekToPrevious() }
+    fun back() = with { it.seekToPrevious(); focusNow() }
+    private val _focus = MutableStateFlow(0)
+    /** 🎯 ticks when th reader shd jump 2 th ¶ being read even if [now] didn't change (⏮ restarts th same ¶ · bar label tap, 🦠 @1205) */
+    val focus: StateFlow<Int> = _focus
+    fun focusNow() { _focus.value++ }
     /** ⏩ now (if connected) + 4 th nxt [play] */
     fun speed(f: Float) { speed = f; c?.setPlaybackSpeed(f) }
     /** 🌙 pause i `min` minutes (null = cancel) · th timer runs i [BookService] ➡ survives th app being swiped away */

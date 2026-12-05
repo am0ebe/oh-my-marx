@@ -131,7 +131,7 @@ class BookUiTest {
         val sp = generateSequence(1f) { BookPlayer.nextSpeed(it) }.take(5).toList()
         assertEquals(listOf(1f, 1.25f, 1.5f, 0.8f, 1f), sp)
         assertEquals(1f, BookPlayer.nextSpeed(3f))
-        assertEquals(listOf(15, 30, 60, null), listOf(null, 15, 30, 60).map { BookPlayer.nextSleep(it) })
+        assertEquals(listOf(15, 30, 60, BookPlayer.SLEEP_KAP, null), listOf(null, 15, 30, 60, BookPlayer.SLEEP_KAP).map { BookPlayer.nextSleep(it) })
         assertEquals("1,25×", speedLabel(1.25f, Lang.DE))
         assertEquals("1.5×", speedLabel(1.5f, Lang.EN))
         assertEquals("1×", speedLabel(1f, Lang.DE))
@@ -207,6 +207,21 @@ class BookUiTest {
         rule.mainClock.advanceTimeBy(3000)
         assertFalse("float goes away", has("stoppt in 15 Min"))
         rule.mainClock.autoAdvance = true
+        // 🌙 Kapitelende (🦠 @1205): 15 ➡ 30 ➡ 60 ➡ Kap.
+        repeat(3) { rule.onAllNodesWithTag("bookSleep").onFirst().performClick(); settle() }
+        assertEquals(BookPlayer.SLEEP_KAP, sleep.value)
+        assert(has("🌙 Kap.")) { "bar shows th chapter-end mode" }
+    }
+
+    /** 🎯 🦠 @1205: tap "🎧 ¶ 1,3" i th bar = jump 2 th part being read */
+    @Test fun bar_whereTapJumps() {
+        var where = 0
+        rule.activity.setContent { MarxTheme(Lang.DE, null) {
+            BookBar("b:1,3", true, AppVm.BookUi(), null, {}, {}, onWhere = { where++ }) {}
+        } }
+        rule.waitUntil(10_000) { has("¶ 1,3") }
+        rule.onAllNodesWithTag("bookWhere").onFirst().performClick(); settle()
+        assertEquals(1, where)
     }
 
     /** ▶ fr a verse = its clip, o th title / heading(s) right b4 it · unknown / null = chapter start */

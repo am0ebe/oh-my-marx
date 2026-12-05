@@ -252,7 +252,9 @@ private fun App(vm: AppVm) {
         bottomBar = {
             // 🎧 audiobook bar on evy screen while it plays (🦠 @1205) · reader: no nav bar under it ➡ it keeps clear o th gesture bar itself
             Column(if (chrome == Chrome.Reader) Modifier.navigationBarsPadding() else Modifier) {
-            de.strix.marxversion.ui.BookBarHost(vm)
+            de.strix.marxversion.ui.BookBarHost(vm,
+                readerKap = nav.currentBackStackEntryAsState().value?.takeIf { route?.startsWith("chapter/") == true }?.arguments?.getString("kap"),
+                open = openChapter)
             if (chrome != Chrome.Reader) Column {
                 HorizontalDivider(thickness = 1.dp, color = Ds.line)
                 NavigationBar(containerColor = Ds.paperDeep, tonalElevation = 0.dp) {

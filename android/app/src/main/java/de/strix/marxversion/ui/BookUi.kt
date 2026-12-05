@@ -1,6 +1,7 @@
 package de.strix.marxversion.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -150,7 +151,7 @@ fun rememberBookListen(vm: AppVm): (String, String?) -> Unit {
 
 /** 🎧 bar 4 th whole app (🦠 @1205 "hard 2 find th play btn again aftr leaving th reader") ➡ MainActivity's bottom bar, evy tab */
 @Composable
-fun BookBarHost(vm: AppVm) {
+fun BookBarHost(vm: AppVm, readerKap: String? = null, open: (kap: String, verse: String) -> Unit = { _, _ -> }) {
     val bk by vm.book.collectAsStateWithLifecycle()
     val now by vm.bookPlayer.now.collectAsStateWithLifecycle()
     val playing by vm.bookPlayer.playing.collectAsStateWithLifecycle()
@@ -158,7 +159,10 @@ fun BookBarHost(vm: AppVm) {
     val want by vm.bookWant.collectAsStateWithLifecycle()
     val speed = vm.settings.collectAsStateWithLifecycle().value.bookSpeed
     BookBar(now, playing, bk, want?.first, vm.bookPlayer::toggle, vm.bookPlayer::skip, speed, { vm.bookSpeedNext() }, sleep,
-        vm::bookSleepNext, onBack = vm.bookPlayer::back) { vm.bookWant.value = null; vm.bookPlayer.stop() }
+        vm::bookSleepNext, onBack = vm.bookPlayer::back,
+        // 🎯 "🎧 ¶ 1,3" tap (🦠 @1205) = jump 2 th part being read: same chapter open ➡ reader scrolls/pages · else open it there
+        onWhere = { now?.let { id -> val k = BookPlayer.kapOf(id)
+            if (k == readerKap) vm.bookPlayer.focusNow() else open(k, BookPlayer.verseOf(id) ?: "") } }) { vm.bookWant.value = null; vm.bookPlayer.stop() }
 }
 
 /** bottom bar while th book plays o th wanted chapter loads: ▶/⏸ · where · ⏮ · ⏭ · ⏩ speed · 🌙 sleep timer · ✕
@@ -167,11 +171,16 @@ fun BookBarHost(vm: AppVm) {
 @Composable
 fun BookBar(now: String?, playing: Boolean, b: AppVm.BookUi, waitingFor: String?, onToggle: () -> Unit, onSkip: () -> Unit,
             speed: Float = 1f, onSpeed: () -> Unit = {}, sleep: Int? = null, onSleep: () -> Unit = {}, onBack: () -> Unit = {},
-            onStop: () -> Unit) {
+            onWhere: () -> Unit = {}, onStop: () -> Unit) {
     if (now == null && waitingFor == null && !b.failed) return
     var sleepTaps by remember { androidx.compose.runtime.mutableIntStateOf(0) }
     var float by remember { mutableStateOf<String?>(null) }
-    val setTo = sleep?.let { tr("🌙 Schlaf-Timer: stoppt in %d Min", "🌙 Sleep timer: stops in %d min").f(it) } ?: tr("🌙 Schlaf-Timer aus", "🌙 Sleep timer off")
+    val kapEnd = sleep == BookPlayer.SLEEP_KAP
+    val setTo = when {
+        sleep == null -> tr("🌙 Schlaf-Timer aus", "🌙 Sleep timer off")
+        kapEnd -> tr("🌙 Schlaf-Timer: stoppt am Kapitelende", "🌙 Sleep timer: stops at the end of the chapter")
+        else -> tr("🌙 Schlaf-Timer: stoppt in %d Min", "🌙 Sleep timer: stops in %d min").f(sleep)
+    }
     androidx.compose.runtime.LaunchedEffect(sleepTaps, sleep) {
         if (sleepTaps == 0) return@LaunchedEffect
         float = setTo; kotlinx.coroutines.delay(2200); float = null
@@ -189,8 +198,11 @@ fun BookBar(now: String?, playing: Boolean, b: AppVm.BookUi, waitingFor: String?
                 l != null -> tr("🎧 lädt Kapitel %s · %d %%", "🎧 loading chapter %s · %d %%").f(l, (b.progress * 100).toInt())
                 else -> "🎧 …"
             }
+            val whereCd = tr("Zur vorgelesenen Stelle", "Go to the part being read")
             Text(where, style = MaterialTheme.typography.bodyMedium, color = Ds.ink, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f))
+                modifier = Modifier.weight(1f).testTag("bookWhere")
+                    .then(if (now != null) Modifier.clickable(onClickLabel = whereCd,
+                        role = androidx.compose.ui.semantics.Role.Button, onClick = onWhere) else Modifier))
             if (now != null) {
                 val backCd = tr("Absatz zurück", "Previous paragraph")
                 TextBtn("⏮", onBack, Modifier.testTag("bookBack").semantics { contentDescription = backCd })
@@ -201,8 +213,9 @@ fun BookBar(now: String?, playing: Boolean, b: AppVm.BookUi, waitingFor: String?
                 val spCd = tr("Tempo", "Speed")
                 TextBtn(sp, onSpeed, Modifier.testTag("bookSpeed").semantics { contentDescription = spCd; stateDescription = sp })
                 val slCd = tr("Schlaf-Timer", "Sleep timer")
-                val slSt = sleep?.let { tr("%d Min", "%d min").f(it) } ?: tr("aus", "off")
-                TextBtn(sleep?.let { "🌙 $it" } ?: "🌙", { onSleep(); sleepTaps++ },
+                val kapShort = tr("Kap.", "ch.")
+                val slSt = if (kapEnd) tr("Kapitelende", "end of chapter") else sleep?.let { tr("%d Min", "%d min").f(it) } ?: tr("aus", "off")
+                TextBtn(if (kapEnd) "🌙 $kapShort" else sleep?.let { "🌙 $it" } ?: "🌙", { onSleep(); sleepTaps++ },
                     Modifier.testTag("bookSleep").semantics { contentDescription = slCd; stateDescription = slSt })
             }
             TextBtn("✕", onStop)
