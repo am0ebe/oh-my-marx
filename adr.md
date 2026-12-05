@@ -20,6 +20,12 @@ _SDD: code says **wh** · th file says **y** · drift = a bug · fmt ➡ `pr/vib
 ## 🧾 decisions (newest on top)
 _Template v2.1 since 20 Nov (converted via `pr/vibe++/adr_convert.md`). Field names: Y = why · Ctx = what forced it · Scope = what it covers · Ck = how to check._
 
+### D-100 @1205 · 💬 One public chat room every app user can read and write; the private circles stay as an extra · 💬 Open (🦠 @1205 via M8 #515: "public chat = any user ⬄ any user 1st")
+- **Ctx:** v1 has few users ➡ a chat open to all = discovery + ppl meet + feedback channel (nobody used mail / git issues) · overturns D-092 ❓3 (v1 = friends) + moves D-073's gate · Kreis UI alr = a chat (timeline · Amen · report · grey id) ➡ public room = same screen on 1 fixed alias.
+- **Options:** A 1 room all langs (rec) · B 1 per lang · C per chapter (= Lesesaal comments, exist) · 8 ❓ (shape · name · feedback · signup gate · mod · block · notif · Datenschutz/Impressum) ➡ [chat_public.md](chat_public.md)
+- **Rec:** A "Stammtisch" · gate b4 live = report ✔️ + 🦠 mod i th app + block + Datenschutz page · per-install token = v1.1 o 1st spam wave · no captcha (reCAPTCHA = Google)
+- **Ck (aftr dc):** 2 fons, no shared code: both see + write th room · 🦠's fon deletes + bans · blocked usr's msgs gone 4 me only · Datenschutz linked fr ⓘ
+
 ### D-099 @1203 · 👥 Reading circles: private (invite code) AND open (any app user can find + join) · 💬 Open (🦠 @1203, M8 #481 scrap_1203b: "are all the LK private and only work with invite? Or can they b open so any user of app can join? I WD like both.")
 - **Ctx:** today evy Lesekreis = private: Matrix room `#omm-kreis-<code>`, join = 6-char code (Einladen) · th OPEN layer alr exists = chapter rooms `#omm-kap-N` ("👥 auch im Lesesaal", any app usr reads + writes) · v1 audience = friends (D-073 gate · D-092 ❓ 3) · no per-install signup token yet (D-092 ❓ 2) ➡ anyone w th APK can sign up.
 - **Options:**
@@ -98,6 +104,7 @@ _Template v2.1 since 20 Nov (converted via `pr/vibe++/adr_convert.md`). Field na
 - **Dc (rec, open):** omm stays on `scagent.de` with the same aliases under every option (a move = new APK + every account, comment and circle lost again, like @1113) ➡ 0 app code for A, B or D · v1 chat = Lesekreis (group room, 6-char code) + chapter comments as built · per-install signup token fr omm-api (ops' 🩹, replaces the APK token) = after v1, before strangers (2nd half of the D-073 gate).
 - **Alt:** v1 + push (UnifiedPush/ntfy; con: new dep + ops gateway) · v1 + DMs (con: new UI + E2E expectation) · token swap now (con: ~½ d app + ops server work, nothing gates friends).
 - **🦠 @1129 (#424, a_1129):** ops shape = B ✔️ (ops D-071) · omm side: "wants to test the chat first" ➡ ❓ 5 6 7 wait 4 his chat tst (recipe [dc_1129.md](dc_1129.md) § 2), then 1 word each.
+- **🦠 @1205 (M8 #515):** public chat 1st ➡ ❓3 (v1 = friends) overturned · ❓1 + 2 folded into D-100 ([chat_public.md](chat_public.md) ❓1 · ❓4) ➡ D-092 closes w D-100's dc (Superseded in part).
 - **Ck:** 🦠's 1 word on ❓ 6 + 7 (v1_sesh_1127.md § 💬) ➡ Accepted o rewritten · D-077 / D-088 / D-076 hold under B (foreign ids already shown in full, reports land in omm's own admin room).
 
 ### D-091 @1126 · 🌐 CI checks on every push that each language has all app texts · Accepted (crew @1126, M8 #351)

@@ -3,18 +3,19 @@ _✂️ rule (🦠 @1113): drop candidate ➡ flag `✂️` on its line, nvr rm 
 
 ## 🏔️
 - ☭ **v1** (roadmap 1/3 now · 🦠 @1120 ➡ [compass § 🗺️](../../dash/compass.md)) — design § 14 C-lanes + **Matrix chat** + **audio** (many langs · how deployed) + feedback loop · v1 = **QY bar**: UX + func + purpose feel ~80-90 % aftr thorough eval/tst (🦠) · done = stable release at th bar ➡ then analytics/Hooked · spin-off: Matrix 4 ourselves (ops)
-- 💬 ‼️ **Matrix v1** · done line Th 12/03: chat tst green on 🦠's fon + D-092 Accepted + stable release · app side = alr built (Kreis · comments · delete account · grey id · report)
+- 💬 ‼️ **Matrix v1** · done line Th 12/03: chat tst green on 🦠's fon + D-100 Accepted (absorbs D-092 ❓) + public room live + stable release · app side = alr built (Kreis · comments · delete account · grey id · report)
   - [x] 🦠🧪 @1203 19:55 Kreis EAWDK5 ⬄ bot: 🦠 wrote „Hey testbot, was geht?" ➡ bot got it live + answered ➡ 🦠 saw th reply (🦠: "wrote in kreis. and bot replied") · Amen + 📖 Note w 👥 = not sent (bot saw none) ➡ fold into th friend tst
-  - [ ] 🦠🧪 **friend tst** (🦠 @1203 "still need to try chat with friend"): 2 real fons · Kreis code ➡ chat both ways · Amen · 📖 Note w 👥 ➡ friend sees it i th Lesesaal
-  - [ ] ~~🦠🧪 chat tst~~ (old recipe kept 4 ref): fon DEV ➡ 👥 Kreis ➡ Gründen ➡ Einladen ➡ code 2 omm ➡ `bin/matrix_e2e.py --buddy CODE` = bot = side 2 (joins · hi + Amen · answers evy msg) ➡ tap „Aktualisieren" ➡ write · Amen · 📖 Note w „👥 auch im Lesesaal" ➡ bot prints it live · recipe [dc_1129.md](dc_1129.md) § 2
-  - [ ] 🦠 D-092 3 ❓ aftr th tst: in-app chat = Kreis as is (rec) · per-install signup token = aftr v1, b4 strangers (rec) · v1 audience = friends only, D-073 gate stays (rec)
-  - [ ] 🦠 ½ min × 3 reads (👀 § 💬 Matrix): delete-account dialog txt · grey id PNG · report PNGs ➡ D-072 · D-076 · D-077 · D-088 Accepted
+  - [ ] 🦠🧪 ➡ [v1_checks](v1_checks.md) 11 · **friend tst** (🦠 @1203 "still need to try chat with friend"): 2 real fons · Kreis code ➡ chat both ways · Amen · 📖 Note w 👥 ➡ friend sees it i th Lesesaal
+  - ✂️ ~~🦠🧪 chat tst~~ (= v1_checks 11 now · old recipe kept 4 ref): fon DEV ➡ 👥 Kreis ➡ Gründen ➡ Einladen ➡ code 2 omm ➡ `bin/matrix_e2e.py --buddy CODE` = bot = side 2 (joins · hi + Amen · answers evy msg) ➡ tap „Aktualisieren" ➡ write · Amen · 📖 Note w „👥 auch im Lesesaal" ➡ bot prints it live · recipe [dc_1129.md](dc_1129.md) § 2
+  - [ ] 🦠 💬 **public chat 1st** (🦠 @1205 #515 · [D-100](adr.md)) ➡ 8 ❓ [chat_public.md](chat_public.md) ➡ 🤖 build (~1½ sesh) + 👤 ops part · no build b4 picks ❓
+  - ✂️ 🦠 D-092 3 ❓ = folded into D-100 (#515): ❓1 ➡ chat_public ❓1 (Kreis + public room) · ❓2 ➡ chat_public ❓4 · ❓3 overturned · old txt: in-app chat = Kreis as is (rec) · per-install signup token = aftr v1, b4 strangers (rec) · v1 audience = friends only, D-073 gate stays (rec)
+  - [ ] 🦠 ➡ [v1_checks](v1_checks.md) 4-6 · ½ min × 3 reads (👀 § 💬 Matrix): delete-account dialog txt · grey id PNG · report PNGs ➡ D-072 · D-076 · D-077 · D-088 Accepted
   - [ ] 🤖 fix wh th tst breaks ➡ DEV ➡ 🦠 re-tst only th broken step
   - [ ] 👤 ops: 1 real `/report` lands i th continuwuity admin room + who reads it · signup rate limit / captcha only if audience > friends (D-073)
   - [ ] 👤 ops: 2 orphan test accts `e2e-1130-1446-a/-b` + Kreis `#omm-kreis-7ymqtu` (state lost, needs admin deactivate) · low prio
 - 🎧 ‼️ **audio packs** ([D-085](adr.md) quotes · [D-096 D-097](adr.md) audiobook · [D-098](adr.md) 1 voice) · done line Th 12/03: DE + EN quote packs live + 🔊 plays on th fon · audiobook Kap 1 plays fr a DL'd chapter, page follows (rest o th book = as th render lands)
   - **quotes (D-085 client = alr built, hidden til a pack exists)**
-    - [ ] 🦠 bass A / B / C (1 letter, audio's `bass_1130.md`) ➡ audio packs DE v1 (1514 q)
+    - [ ] 🦠 ➡ [v1_checks](v1_checks.md) 1 · bass A / B / C (1 letter, audio's `bass_1130.md`) ➡ audio packs DE v1 (1514 q)
     - [ ] 👤 audio: EN quote render (~1 night GPU) + pack · 28 MB
     - [ ] 🤖 `bin/voice_up.py <dir> -u -y` 1st real upload (DE, then EN) ➡ manifest live ➡ DEV sees it ≤ 10 min
     - [ ] 🦠🧪 fon: Today 🔊 ➡ "laden? 33 MB" ➡ plays + AI label · plan Andacht 🔊 (👀 § 🏔️ v1 box)
@@ -22,20 +23,20 @@ _✂️ rule (🦠 @1113): drop candidate ➡ flag `✂️` on its line, nvr rm 
   - **audiobook (D-097)**
     - [x] 🤖 jobs `data/book_jobs/de` (31 files · 24.6 h · 16 GPU h · ids `b:<verse>`) · ✔️ pilot Kap 1 (audio: 144 verses, 1.6 h, 3 flagged)
     - [ ] 👤 audio: chapter-title 🩹 ("Kapitel 1." misread) ➡ queue `01_V1 … 31_25` (~15 GPU h ≈ 2 nights) · 🦠's "book go" relayed
-    - [ ] 🦠 bitrate by ear, 1 number: https://claude.ai/artifact/6N6uYJvjqCAFNMgpdANa5b (12 k = 138 MB · 16 k = 193 MB) ❓
+    - [ ] 🦠 ➡ [v1_checks](v1_checks.md) 2 · bitrate by ear, 1 number: https://claude.ai/artifact/6N6uYJvjqCAFNMgpdANa5b (12 k = 138 MB · 16 k = 193 MB) ❓
     - [x] 🤖 #472 plain player built (local, VPS hold): Media3 BookService + reader 🎧 + 1st-▶ dialog + per-chapter DL (sha256 · resume) + ⚙️ Löschen + non-DE wish mail · `AudioBookTest` 5 · `BookUiTest` 4 · `BookPack` py · deviations (no WorkManager · no Wi-Fi gate · 📜 no follow) ➡ [D-097](adr.md) § Built
     - [x] 🤖 pack per chapter = omm's (`bin/book_pack.py`, audio #473 data) · `priv/book/de/` 31 zips · 138 MB @12 k · 25 flagged = gaps
     - [x] 🤖 @1204: pushed ➡ book live `voice/book/de/` (139 MB, best takes) ➡ CI 1338 ✅ ➡ DEV `0.15.0-dev.1204.0043` (deploylog ×2) · ⚠️ CI 1335 hung 3 h i testDebugUnitTest (prob. live manifest fetch, fixed `312a67d`) ➡ 👤 ops: job timeout i am0/ci · #487: CI 1347 = memcg OOM ➡ 🔵 top "ops: CI android cap"
-    - [ ] 🦠🧪 fon (DEV, app lang Deutsch): 📖 Kap 1 ➡ 🎧 (head) ➡ "Hörbuch laden? 138 MB" ➡ Laden ➡ bar "lädt Kapitel 1" ➡ plays by itself · screen off = lock-screen ⏸ · page turns w th voice · ⏭ · ✕
+    - [ ] 🦠🧪 ➡ [v1_checks](v1_checks.md) 8 · fon (DEV, app lang Deutsch): 📖 Kap 1 ➡ 🎧 (head) ➡ "Hörbuch laden? 138 MB" ➡ Laden ➡ bar "lädt Kapitel 1" ➡ plays by itself · screen off = lock-screen ⏸ · page turns w th voice · ⏭ · ✕
     - [x] 🦠 2 ❓ answered @1203 (#481): mobile = ask + remember (built) · no gaps = best takes (live) · 📜 follows (built)
-    - [ ] 🦠 bitrate by ear 12 ⬄ 16 (norms + sizes ➡ [audiobook_de.md](audiobook_de.md) § ②) ❓
-  - [ ] 🦠 💬 [D-099](adr.md) open + private reading circles: A / B now / C aftr v1 (rec C) ❓
+    - ✂️ 🦠 dup o v1_checks 2 · bitrate by ear 12 ⬄ 16 (norms + sizes ➡ [audiobook_de.md](audiobook_de.md) § ②) ❓
+  - [ ] 🦠 💬 [D-099](adr.md) open + private reading circles: A / B now / C aftr v1 (rec C) ❓ · #515: not a v1 gate (public room = D-100 covers "find ppl") ➡ v1_checks § 🔵
     - 🔵 🤖 UX round 1 = 🦠's fon notes 1st (🦠 @1204 "audio cd still tk some iter-rounds") · candidates held til then: tint th ¶ being read · resume where u stopped (per chapter) · DL survives app kill (WorkManager, D-097 deviation) · ✔️ #490 speed + sleep timer built (below)
     - [x] 🤖 #490 bar ⏩ 1× ➡ 1.25 ➡ 1.5 ➡ 0.8 (remembered) + 🌙 15/30/60 ➡ off (timer i th service, survives app swipe) · dflt = as b4 · `BookUiTest` 7 · 183 unit + lint ✔️ · D-097 § UX r1
     - [x] 🤖 #490 ¶ tint: th ¶ being read = deeper paper + blue rule left (📖 + 📜, TalkBack "being read aloud") · **DEV only** (`BOOK_TINT = IS_DEV`, stable unchanged til 🦠 picks) · `BookUiTest.voicedParagraph_isMarked` · 184 unit + lint ✔️
     - [x] 🤖 #490 TalkBack labels (⏩ "Tempo" · 🌙 "Schlaf-Timer, aus") + 5 strings ➡ 10 langs (2m q #151) · CI 1380 ✅ ➡ **DEV 0.15.0-dev.1204.1552** (deploylog)
-    - [ ] 🦠 ½ min, PNG o DEV 1552: `o priv/img/book_tint_bar_de.png` (¶ 1,3 being read + bar `1,25×` `🌙 30`) ➡ ¶ tint ok? ✔️ = `BOOK_TINT = true` (stable gets it) · ❌ = rm ❓
-    - [ ] 🦠🧪 fon (DEV 1552): 🎧 playing ➡ tap `1×` ➡ `1,25×` = faster voice · 🌙 ➡ `🌙 15` ➡ swipe omm away fr recents ➡ stops ≤ 15 min ❓ keep both i th bar?
+    - [ ] 🦠 ➡ [v1_checks](v1_checks.md) 7 · ½ min, PNG o DEV 1552: `o priv/img/book_tint_bar_de.png` (¶ 1,3 being read + bar `1,25×` `🌙 30`) ➡ ¶ tint ok? ✔️ = `BOOK_TINT = true` (stable gets it) · ❌ = rm ❓
+    - [ ] 🦠🧪 ➡ [v1_checks](v1_checks.md) 9 · fon (DEV 1552): 🎧 playing ➡ tap `1×` ➡ `1,25×` = faster voice · 🌙 ➡ `🌙 15` ➡ swipe omm away fr recents ➡ stops ≤ 15 min ❓ keep both i th bar?
     - 🔵 Fable UX pass ([fable_audiobook_brief.md](fable_audiobook_brief.md)) = aftr v1 polish, not a v1 gate
   - ⚠️ Th = tight: audiobook = render 2 nights + build 1-2 sesh, both start only aftr 🦠 "go" · 🚫 no fallback cut: v1 = Matrix + voice, late = ok · voice fails ➡ 🦠 dc's drop then ([D-098](adr.md) § v1 scope)
 
@@ -55,6 +56,7 @@ _✂️ rule (🦠 @1113): drop candidate ➡ flag `✂️` on its line, nvr rm 
     - 0.9.0 ➡ 0.10.0 APK users: banner ➡ page ➡ install by hand 1× (then 1-tap / silent fr there)
 
 ## 👀
+- 🦠 **v1 gates = 1 page** ➡ [v1_checks.md](v1_checks.md) (12 lines · 15 min sesh + 2 own slots ≈ 30 min · #515) · supersedes th v1 boxes below
 - 🦠 **all open picks + boxes = 1 page** ➡ [dc_1129.md](dc_1129.md) (7 items · ~22 min · ranked by unblocks most · #420) · @1129 #424: 3 ✔️ · rest open
 - 📱 **DEV 0.15.0-dev.1129.2258 = 3 checks, ~2 min** (batched @1130: 🔢 fractions [D-094](adr.md) · 🎉 holiday preview [D-095](adr.md) · 🔊 sounds [D-035](adr.md)) · all 🤖 boxes ✔️ (tsts + CI 1278 · 1284 · 1297 + deploylog) · built details ➡ git `64c8936` `0f69a54` `bc4b4c6`
   - [ ] 🦠 🔢 📖 Kap 5 S. 205 "**2½** Arbeitstage" + Kap 3 S. 114 "¹⁄₁₅ usw. Pfund Gold" ➡ read as fractions? (中文 · ar = bonus) ❓
@@ -80,7 +82,7 @@ _✂️ rule (🦠 @1113): drop candidate ➡ flag `✂️` on its line, nvr rm 
   - [x] 🤖 #351 D-089 label i reader's lang (was German "KI-Stimme" i all 13) · D-090 `bin/voice_up.py` (ck + `-u` upload, 1st = `-y` ❓ newly public) + DEV rechecks manifest evy 10 min · D-091 CI `langs` job · 159 unit + 63 py + lint green · DEV `0.14.0-dev.1126.2319`
 - **🧺 start at LEVEL 1 w a name** (🦠 scrap @1126 · D-084 Proposed · #345) · new reader = LEVEL 1 "Ware / Commodity" (Kapital's 1st word) · old 7 ranks = levels 2-8 · perks unchanged (on cards)
   - [x] 🤖 `LevelTest` · `MineLevelTest` (real screen) · `MomentsShotsTest.rank3` = LEVEL 4 · 140 unit + lint + check_langs green
-  - [ ] 🦠 ½ min, DEV ⚙️ Mine (fresh install o 🧪 Testmodus): "LEVEL 1 · Commodity" ok? name alt: Lehrling / Apprentice · Lohnarbeiter / Wage labourer · badge = faded shovel (rank 2's) ➡ own 🧺 art? (➡ D-084 Accepted)
+  - [ ] 🦠 ➡ [v1_checks](v1_checks.md) 10 · ½ min, DEV ⚙️ Mine (fresh install o 🧪 Testmodus): "LEVEL 1 · Commodity" ok? name alt: Lehrling / Apprentice · Lohnarbeiter / Wage labourer · badge = faded shovel (rank 2's) ➡ own 🧺 art? (➡ D-084 Accepted)
 - **🔄 updater dflt OFF = banner ➡ Install main** (🦠 @1123 · D-083 · #345) · kit `AUTO_DEFAULT = false` · refused silent try (GrapheneOS) ➡ "Tap = install" notif + no retry 4 th version
   - [x] 🤖 `UpdateWorkerTest` nvr touched ➡ NOTIFIED · ON ➡ SILENT · OFF ➡ NOTIFIED · `refusedSilentInstallAsksInstead` · `refusedForegroundInstallPostsNothing` · 137 + 17 unit + lint green
   - [x] 🤖 #352 stable **v0.14.0** shipped (🦠 scrap "ship dev and normal" · D-083 re-confirmed "dflt off") · Changelog 6 lines (Was ist neu) · ⚙️ row txt: ON "not on every phone — then the app asks" · CI 1195 ✅ · deploylog ✔️
