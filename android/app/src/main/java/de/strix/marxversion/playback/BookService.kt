@@ -43,6 +43,7 @@ class BookService : MediaSessionService() {
         if (min > 0) main.postDelayed(nap, min * 60_000L)
     }
 
+    @androidx.annotation.OptIn(markerClass = [androidx.media3.common.util.UnstableApi::class])   // setMediaButtonPreferences (lock-screen btns)
     override fun onCreate() {
         super.onCreate()
         val player = ExoPlayer.Builder(this)

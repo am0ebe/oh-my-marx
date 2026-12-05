@@ -169,7 +169,7 @@ fun BookBar(now: String?, playing: Boolean, b: AppVm.BookUi, waitingFor: String?
             speed: Float = 1f, onSpeed: () -> Unit = {}, sleep: Int? = null, onSleep: () -> Unit = {}, onBack: () -> Unit = {},
             onStop: () -> Unit) {
     if (now == null && waitingFor == null && !b.failed) return
-    var sleepTaps by remember { mutableStateOf(0) }
+    var sleepTaps by remember { androidx.compose.runtime.mutableIntStateOf(0) }
     var float by remember { mutableStateOf<String?>(null) }
     val setTo = sleep?.let { tr("🌙 Schlaf-Timer: stoppt in %d Min", "🌙 Sleep timer: stops in %d min").f(it) } ?: tr("🌙 Schlaf-Timer aus", "🌙 Sleep timer off")
     androidx.compose.runtime.LaunchedEffect(sleepTaps, sleep) {
