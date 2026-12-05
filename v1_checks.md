@@ -1,39 +1,46 @@
-# ✅ v1 checks — evy open 🦠 gate on 1 page (#515)
-_order = fastest path 2 v1 (unblocks th longest 🤖 tail 1st) · DEV = 0.15.0-dev.1204.1552 · tick here · todo boxes point here (`➡ v1_checks N`), 🤖 ticks them aftr_
+# ✅ v1 checks — 1 list, top 2 bottom (#515 · #536)
+_v1 = stable **1.0.0** · DEV = 0.15.0-dev.1204.1552 · tick here · todo boxes point here (`➡ v1_checks N`, nrs kept), 🤖 ticks them aftr · 🤖 path ➡ § 🤖 at th bottom_
 
-- 🎯 **wh**: all 🦠 v1 gates, 1 line each · 🤖-left at th bottom
-- ⏱️ **total ~31 min** = 15 min sesh (1-10) + 2 own slots (0 · 11)
+- 🎯 **wh**: 🦠 runs ① ➡ says "ship" ➡ 🤖 ships 1.0.0 · ② = sound picks, land on th server aftr ship (no new APK) · ③ = chat ➡ 1.1
+- ⏱️ **① ~9 min** (desk 3 + fon 6) · ② ~5 min any ti · ③ own slots
 - 🦠 **does**: top 2 bottom · ❌ any step ➡ screenshot (lands i `/opt/pix_fon`) + step nr ➡ 🤖
+- ❓ done date = **Su 12/06** (rec) ❓
+- ❓ version = **1.0.0** (rec · v1 roadmap milestone = th number) ⬄ 0.15.0 ❓
 
-## 💬 own slot A (~6 min, any ti, gates th chat build)
-- [ ] 🦠 0 · public chat: 8 ❓, 1 word each ➡ [chat_public.md](chat_public.md) § ❓ (incl. D-092's old ❓1 + 2) + mod bot 3 ❓ left ➡ [chat_mod.md](chat_mod.md) § ❓ ❓
-
-## 🖥️ desk (~7 min, earbuds)
-- [ ] 🦠 1 · 🎚️ bass **A / B / C** (~2 min, earbuds) ➡ [bass_1130.md](../audio/voice/listen/bass_1130.md) · unblocks DE quote pack + book tone (pack-ti filter, no re-render) ❓
-- [ ] 🦠 2 · 🎧 bitrate **12 ⬄ 16** (~2 min) ➡ https://claude.ai/artifact/6N6uYJvjqCAFNMgpdANa5b · 12 k = 138 MB (live) · 16 k = 193 MB ❓
-- [ ] 🦠 3 · 🔊 DE + EN quote pack upload = **newly public** dirs on scagent.de (`voice_up.py -u -y`) · 1 ok 4 both? (rec ✔️) ❓
+## ① ship gates — block th 1.0.0 APK
+### 🖥️ desk (~3 min)
 - [ ] 🦠 4 · 🗑️ delete-account txt ok? (½ min, read here) ➡ D-072 + D-076 Accepted ❓
   - "Delete account?" "Deletes your comments and circle messages, then your account on scagent.de, and you leave all reading circles. Anyone who already loaded them may have a copy; in circles you left earlier they stay. Your notes, bookmarks and stamps on this phone stay." [Delete] [Keep]
 - [ ] 🦠 5 · 🪪 grey id aftr th name ok? `o priv/img/mx_ids_de.png` (½ min) ➡ D-077 Accepted ❓
 - [ ] 🦠 6 · 🚩 report dialog + result ok? `o priv/img/mx_report_de.png priv/img/mx_reported_de.png` (½ min) ➡ D-088 wording ✔️ ❓
-- [ ] 🦠 7 · ¶ tint ok? `o priv/img/book_tint_bar_de.png` (½ min) · ✔️ = stable gets it (`BOOK_TINT = true`) · ❌ = rm ❓
+- [ ] 🦠 7 · ¶ tint ok? `o priv/img/book_tint_bar_de.png` (½ min) · ✔️ = stable gets it (`BOOK_TINT = true`) · ❌ = stays DEV-only ❓
+- [ ] 🦠 10 · 🧺 ⚙️ Mine (🧪 Testmodus): "LEVEL 1 · Commodity" ok? alt Lehrling / Lohnarbeiter · badge = faded shovel ok o own 🧺 art? (½ min) ➡ D-084 ❓
 
-## 📱 fon (~8 min, DEV 1552, app lang Deutsch)
+### 📱 fon (~6 min, DEV 1552, app lang Deutsch) · 🎧 = new i stable (no DEV flag)
 - [ ] 🦠🧪 8 · 🎧 Kap 1: 📖 Kap 1 ➡ 🎧 ➡ "Hörbuch laden? 138 MB" ➡ Laden ➡ "lädt Kapitel 1" ➡ plays · screen off = lock-screen ⏸ · page turns w th voice · ⏭ · ✕ (~4 min)
 - [ ] 🦠🧪 9 · ⏩ 🌙 same sesh: `1×` ➡ `1,25×` = faster · 🌙 ➡ `🌙 15` ➡ swipe omm fr recents ➡ stops ≤ 15 min (check later) · keep both i th bar? ❓
-- [ ] 🦠 10 · 🧺 ⚙️ Mine (🧪 Testmodus): "LEVEL 1 · Commodity" ok? alt Lehrling / Lohnarbeiter · badge = faded shovel ok o own 🧺 art? (½ min) ➡ D-084 ❓
-- 🔊 Today 🔊 quote fon tst = aftr 🤖 uploads th DE pack (3) ➡ 1 line i th nxt batch, not now
 
-## 👥 own slot B (~10 min, needs a friend)
-- [ ] 🦠🧪 11 · 👥 **friend tst** (needs a friend, ~10 min, own slot): 2 fons · Kreis code ➡ chat both ways · Amen · 📖 Note w „👥 auch im Lesesaal" ➡ friend sees it · 💡 aftr ① ships: same tst i th public room
+### 🚀 ship
+- [ ] 🦠 say **"ship"** ➡ 🤖 `bin/ship.sh 1.0.0` (bump + tag + APK + page + GitHub release, 1 cmd) ➡ evy install sees th update
 
-## 🤖 left (no 🦠 time, waits on th line i brackets)
-- 🤖 DE quote pack: re-pack w tone (1) ➡ `voice_up.py -u -y` (3) ➡ DEV sees it ≤ 10 min
-- 🤖 book: tone ≠ A (1) o 16 k (2) ➡ `book_pack.py` re-pack (CPU) + re-upload, manifest last · both = 1 pass
-- 👤 audio: chapter-title 🩹 ("Kapitel 1." misread) ➡ re-render 31 ch (~2 nights GPU, "book go" relayed) ➡ 🤖 re-pack + upload
-- 👤 audio: EN quote render (~1 night) + pack ➡ 🤖 `voice_up.py` EN (ok = 3)
-- 🤖 public chat build ([chat_public.md](chat_public.md) § 🛠️, ~1½ sesh) + mod ([chat_mod.md](chat_mod.md): Draupnir + MON = 👤 ops · omm ~½ sesh) (0)
-- 🤖 v1 = all ✔️ ➡ stable ship `bin/ship.sh` + Changelog ➡ 🦠 "ship" word
+## ② sound picks — server content, aftr ship is fine (DEV + stable pick it up ≤ 10 min, no new APK)
+- [ ] 🦠 1 · 🎚️ bass **A / B / C** (~2 min, earbuds) ➡ [bass_1130.md](../audio/voice/listen/bass_1130.md) · unblocks DE quote pack + book tone ❓
+- [ ] 🦠 2 · 🎧 bitrate **12 ⬄ 16** (~2 min) ➡ https://claude.ai/artifact/6N6uYJvjqCAFNMgpdANa5b · 12 k = 138 MB (live) · 16 k = 193 MB ❓
+- [ ] 🦠 3 · 🔊 DE + EN quote pack upload = **newly public** dirs on scagent.de (`voice_up.py -u -y`) · 1 ok 4 both? (rec ✔️) ❓
+- 🔊 Today 🔊 quote fon tst = aftr 🤖 uploads th DE pack (3) ➡ 1 line i th nxt batch
+
+## ③ chat ➡ 1.1 (public 🍺 Stammtisch = DEV-only flag `PUB_ON` til ops #532: Draupnir + MON live)
+- [ ] 🦠 0 · mod ❓ left: pings + reports ➡ [chat_mod.md](chat_mod.md) § ❓ · block a person + Datenschutz/Impressum ➡ M8's brief ❓
+- [ ] 🦠🧪 11 · 👥 **friend tst** (needs a friend, ~10 min): 2 fons · Kreis code ➡ chat both ways · Amen · 📖 Note w „👥 auch im Lesesaal" ➡ friend sees it · + same i th 🍺 Stammtisch once ops' room is up · rec: 1.1 gate, not 1.0 (Kreis = stable since 0.13, 🦠 ⬄ bot ✔️ @1203) ❓
+
+## 🤖 path 2 stable (no 🦠 ti)
+- [ ] 🤖 CI green on main (1420 = Stammtisch commit, unit tsts hung 56 min ➡ ⏳ #536)
+- [ ] 🤖 1.0.0 release notes i `ui/Changelog.kt` ➡ 11 langs (`bin/notes.py 1.0.0` prints them = in-app + GitHub + page)
+- [ ] 🤖 README + download page refresh (features · specs · screenshots `img/shots/`)
+- [ ] 🤖 aftr 7 / 10 picks: flip flags / txt ➡ CI ➡ DEV ➡ `bin/ship.sh -n 1.0.0` dry run green
+- 🤖 ② tail (aftr ship): DE quote pack re-pack w tone (1) ➡ `voice_up.py -u -y` (3) · book: tone ≠ A (1) o 16 k (2) ➡ `book_pack.py` re-pack + re-upload, manifest last
+- 👤 audio: chapter-title 🩹 ("Kapitel 1." misread) re-render 31 ch (~2 nights GPU) · EN quote render (~1 night) ➡ 🤖 pack + upload
+- 🤖 1.1: public chat ➡ `PUB_ON = true` once ops #532 lands ➡ ship 1.1.0
 
 ## 🔵 not v1 gates (any ti, ½ min each · todo 👀)
 - 👥 D-099 open Kreise A / B / C (rec C = aftr v1 · public room covers "find ppl")
