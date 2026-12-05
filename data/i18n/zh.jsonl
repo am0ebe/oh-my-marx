@@ -2647,3 +2647,13 @@
 {"kind": "ui", "k": "%d min", "src": "%d Min\u0000%d min", "t": "%d 分钟"}
 {"kind": "ui", "k": "off", "src": "aus\u0000off", "t": "关闭"}
 {"kind": "ui", "k": "being read aloud", "src": "wird gerade vorgelesen\u0000being read aloud", "t": "正在朗读中"}
+{"kind": "ui", "k": "Common room", "src": "Stammtisch\u0000Common room", "t": "茶水间"}
+{"kind": "ui", "k": "🍺 Common room", "src": "🍺 Stammtisch\u0000🍺 Common room", "t": "🍺 茶水间"}
+{"kind": "ui", "k": "Public chat for everyone reading Oh My Marx. App feedback welcome here too.", "src": "Öffentlicher Chat für alle, die Oh My Marx lesen. Feedback zur App auch gern hier.\u0000Public chat for everyone reading Oh My Marx. App feedback welcome here too.", "t": "欢迎所有阅读《哦，马克思》的朋友们。App反馈也欢迎在这里提出。"}
+{"kind": "ui", "k": "Public · every app reader can read this", "src": "Öffentlich · alle App-Leser:innen lesen mit\u0000Public · every app reader can read this", "t": "公开 · 所有App读者均可阅读"}
+{"kind": "ui", "k": "Be kind. No ads. Hold someone else's message = report, your own = delete. Not encrypted.", "src": "Sei nett. Keine Werbung. Fremde Nachricht lange drücken = melden, eigene = löschen. Nicht verschlüsselt.\u0000Be kind. No ads. Hold someone else's message = report, your own = delete. Not encrypted.", "t": "请友善。禁止广告。长按他人消息 = 举报，长按自己消息 = 删除。未加密。"}
+{"kind": "ui", "k": "⚠️ Can't reach the common room — internet? Or it's only just opening.", "src": "⚠️ Stammtisch nicht erreichbar — Internet? Oder er öffnet gerade erst.\u0000⚠️ Can't reach the common room — internet? Or it's only just opening.", "t": "⚠️ 茶水间无法连接 —— 网络问题？还是它刚打开？"}
+{"kind": "ui", "k": "🌱 Quiet here. Say hi — what are you reading?", "src": "🌱 Noch still hier. Sag Hallo — was liest du gerade?\u0000🌱 Quiet here. Say hi — what are you reading?", "t": "🌱 还很安静。来打个招呼吧 —— 你正在读什么？"}
+{"kind": "ui", "k": "Message to everyone …", "src": "Nachricht an alle …\u0000Message to everyone …", "t": "发送消息给所有人……"}
+{"kind": "ui", "k": "🚩 Report this message?", "src": "🚩 Nachricht melden?\u0000🚩 Report this message?", "t": "🚩 举报这条消息？"}
+{"kind": "ui", "k": "Spam, hate or abuse? The scagent.de admins see the report. The message stays until they decide.", "src": "Spam, Hass oder Beleidigung? Die Betreiber von scagent.de sehen die Meldung. Die Nachricht bleibt, bis sie entscheiden.\u0000Spam, hate or abuse? The scagent.de admins see the report. The message stays until they decide.", "t": "垃圾信息、仇恨言论或侮辱？scagent.de的管理员会看到举报。消息将保留，直到他们做出决定。"}
