@@ -2667,3 +2667,11 @@
 {"kind": "ui", "k": "Previous paragraph", "src": "Absatz zurück\u0000Previous paragraph", "t": "上一段"}
 {"kind": "ui", "k": "🎧 The paragraph being read lights up, ⏮ jumps back one paragraph, the bar stays on every tab · headings are read out with a pause · clearer sound", "src": "🎧 Der gelesene Absatz leuchtet, ⏮ springt einen Absatz zurück, die Leiste bleibt auf jedem Tab · Überschriften werden mit Pause vorgelesen · klarerer Klang\u0000🎧 The paragraph being read lights up, ⏮ jumps back one paragraph, the bar stays on every tab · headings are read out with a pause · clearer sound", "t": "🎧 正在朗读的段落会发光，⏪ 后退一个段落，进度条在每个标签页都保持不变 · 标题朗读时会暂停 · 声音更清晰"}
 {"kind": "ui", "k": "🔊 “Listen” on a paragraph now plays the audiobook from there · no more robot voice", "src": "🔊 „Vorlesen“ am Absatz spielt jetzt das Hörbuch ab dieser Stelle · keine Roboter-Stimme mehr\u0000🔊 “Listen” on a paragraph now plays the audiobook from there · no more robot voice", "t": "🔊 点击段落的“朗读”现在从此处播放有声书 · 再也不是机器人音了"}
+{"kind": "ui", "k": "🌙 Sleep timer: stops at the end of the chapter", "src": "🌙 Schlaf-Timer: stoppt am Kapitelende\u0000🌙 Sleep timer: stops at the end of the chapter", "t": "🌙 睡眠定时器：章节结束时停止"}
+{"kind": "ui", "k": "Go to the part being read", "src": "Zur vorgelesenen Stelle\u0000Go to the part being read", "t": "跳转到正在朗读的位置"}
+{"kind": "ui", "k": "ch.", "src": "Kap.\u0000ch.", "t": "章"}
+{"kind": "ui", "k": "end of chapter", "src": "Kapitelende\u0000end of chapter", "t": "章节结束"}
+{"kind": "ui", "k": "Reading plan · day %d of %d", "src": "Leseplan · Tag %d von %d\u0000Reading plan · day %d of %d", "t": "阅读计划 · 第%d天，共%d天"}
+{"kind": "ui", "k": "📚 No reading plan yet — pick one below.", "src": "📚 Noch kein Leseplan — such dir unten einen aus.\u0000📚 No reading plan yet — pick one below.", "t": "📚 尚无阅读计划 — 请在下方选择一个。"}
+{"kind": "ui", "k": "📚 Pick the next plan below.", "src": "📚 Such dir unten den nächsten Plan aus.\u0000📚 Pick the next plan below.", "t": "📚 请在下方选择下一个计划。"}
+{"kind": "ui", "k": "Read the plan day aloud", "src": "Plan-Tag vorlesen\u0000Read the plan day aloud", "t": "朗读计划日"}

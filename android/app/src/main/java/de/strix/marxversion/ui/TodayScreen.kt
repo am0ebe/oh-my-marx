@@ -119,15 +119,6 @@ private val NERVT_LABEL = mapOf(
 
 // 🎟️ RANKS + rank() ➡ ui/Moments.kt (C2: Beförderung + My Capital use them too)
 
-/** ❓ C7 teaser 4 tomorrow (D-048 c): plan day's `qd`/`qe` · fallback = 1st sentence o its Andacht ending i "?" · else null (nvr a cut verse) */
-private fun teaseOf(d: de.strix.marxversion.data.PlanDay?, lang: Lang): String? {
-    d ?: return null
-    val q = if (lang == Lang.DE) d.teaseDe else d.teaseEn.ifBlank { d.teaseDe }
-    if (q.isNotBlank()) return q
-    val a = if (lang == Lang.DE) d.andachtDe else d.andachtEn
-    return Regex("[^.!?]*\\?").find(a)?.value?.trim()?.takeIf { it.length in 8..140 }
-}
-
 /** first n words + "…" (zh: no spaces ➡ chars) */
 private fun teaser(s: String, lang: Lang, words: Int = 8) =
     if (lang == Lang.ZH) s.take(words * 2) + "…" else s.split(" ").let { w -> w.take(words).joinToString(" ") + if (w.size > words) " …" else "" }
@@ -139,7 +130,7 @@ private fun feastNow(vm: AppVm): Feast? = AppVm.feastShown(vm.feastPreview.colle
 
 private const val DEFAULT_PLAN = "30tage"
 private const val LUDDITES = "ludditen"   // data/plans_extra.json
-private val PlanAccent = PlanAccents[1]  // plan card accent (aubergine = Plans-tab 2nd colour)
+// 📚 plan card + its accent + tomorrow's teaser ➡ ui/PlanToday.kt (Plans tab top, 🦠 @1205)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -155,10 +146,7 @@ fun TodayScreen(vm: AppVm, askNotif: () -> Unit, openChapter: (String, String) -
     val lang = LocalLang.current
     val openHooked = LocalOpenHooked.current
     val vod = remember(today(), reroll, feast) { vm.verseOfDay(reroll, feast) }
-    var celebrate by remember { mutableStateOf(false) }
-    var rankUp by remember { mutableStateOf<Int?>(null) }
-    var moment by remember { mutableStateOf<Int?>(null) }   // T3 milestone due (streak count) · null = none
-    val voiceUi by vm.voice.collectAsStateWithLifecycle()
+    val rw = remember { RewardState() }   // 🎉 Amen + 🧪 chips ➡ th same dialogs as th Plans tab (ui/PlanToday.kt)
     val doneToday = days.any { it.date == today() }
     // 🃏 cards: 🔮 pull down = oracle card · 📳 shake = crisis card (+ red flash) — both land i front i th carousel
     val extras by vm.extraCards.collectAsStateWithLifecycle()
@@ -191,8 +179,8 @@ fun TodayScreen(vm: AppVm, askNotif: () -> Unit, openChapter: (String, String) -
         fx?.play(Fx.Check)   // D-039: quote-of-th-day = small ✓ pop only · ☭ swoosh = plan day done
         // D-049: Amen day hits a milestone ➡ ✓ ➡ T3 directly (no pane) · full card ➡ T4 (milestone = its 2nd line)
         if (!doneToday && fx != null) {
-            if (fills) { rankUp = cardsDone(total + 1) - 1; moment = gameAfter.milestoneToday; fx.reward("rank") }
-            else gameAfter.milestoneToday?.let { moment = it; fx.reward("milestone") }
+            if (fills) { rw.rankUp = cardsDone(total + 1) - 1; rw.moment = gameAfter.milestoneToday; fx.reward("rank") }
+            else gameAfter.milestoneToday?.let { rw.moment = it; fx.reward("milestone") }
         }
         vm.amen(v.id)   // AFTER play ➡ a new badge dialog queues behind th fx
     }
@@ -259,9 +247,9 @@ fun TodayScreen(vm: AppVm, askNotif: () -> Unit, openChapter: (String, String) -
                         AssistChip(onClick = { vm.forcePopup.value = true }, label = { Text(tr("🌅 Losung-Popup", "🌅 Verse popup")) })
                         // 🧪 C2 moments, 1 chip each (qa_1120): ⏱️ Stempeluhr (+ "Moment ▸" ➡ T3) · 🏅 Meilenstein · 🎖️ Beförderung
                         listOf<Pair<String, () -> Unit>>(
-                            tr("⏱️ Stempeluhr", "⏱️ Time clock") to { moment = 14; fx?.reward("dayDone") ?: run { celebrate = true }; fx?.reward("milestone") },
-                            tr("🏅 Meilenstein", "🏅 Milestone") to { moment = 14; fx?.reward("milestone") },
-                            tr("🎖️ Beförderung", "🎖️ Promotion") to { rankUp = 2; moment = null; fx?.reward("rank") },
+                            tr("⏱️ Stempeluhr", "⏱️ Time clock") to { rw.moment = 14; fx?.reward("dayDone") ?: run { rw.celebrate = true }; fx?.reward("milestone") },
+                            tr("🏅 Meilenstein", "🏅 Milestone") to { rw.moment = 14; fx?.reward("milestone") },
+                            tr("🎖️ Beförderung", "🎖️ Promotion") to { rw.rankUp = 2; rw.moment = null; fx?.reward("rank") },
                         ).forEach { (label, go) -> AssistChip(onClick = go, label = { Text(label) }) }
                         AssistChip(onClick = { vm.testNextFeast() },
                             label = { Text(tr("🎉 Feiertag: %s", "🎉 Holiday: %s").f(feast?.emoji ?: "—")) })
@@ -274,124 +262,8 @@ fun TodayScreen(vm: AppVm, askNotif: () -> Unit, openChapter: (String, String) -
 
         Gap(8)
 
-        // ── Lesepläne ──
-        val plan = s.activePlan?.let { vm.content.plan(it) }
-        var nextTeaser: String? = null
-        if (plan == null) {
-            OutlinedButton(onClick = openPlans, modifier = Modifier.fillMaxWidth()) {
-                Text(tr("📚 Leseplan wählen — Kapital in kleinen Hostien", "📚 Pick a reading plan — Capital in communion-wafer portions"))
-            }
-        } else {
-            val done = days.filter { it.planId == plan.id }
-            val planToday = done.firstOrNull { it.date == today() }
-            // 🔢 D-042: th cut u started on (a re-cut plan nvr shifts ur days) · pinned = old cut ➡ idx-keyed translations skipped
-            val planDays = plan.daysFor(s.planVer)
-            val pinned = planDays !== plan.days
-            val idxOrNull = planIndex(done, planDays.size)
-            val accent = PlanAccent
-            if (idxOrNull == null) {
-                // 🏁 finished: nvr show th last page again
-                Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = Color.White),
-                    border = BorderStroke(2.dp, Gold)) {
-                    Column(Modifier.padding(16.dp)) {
-                        Text("🏁 " + tr("Plan übererfüllt!", "Plan overfulfilled!"), fontWeight = FontWeight.Bold, fontSize = 20.sp, fontFamily = FontFamily.Serif)
-                        Text(planTitle(plan), fontSize = 14.sp, modifier = Modifier.padding(vertical = 4.dp))
-                        Button(onClick = openPlans, modifier = Modifier.fillMaxWidth()) { Text(tr("📚 Nächsten Plan wählen", "📚 Pick the next plan")) }
-                    }
-                }
-            } else {
-            val idx = idxOrNull
-            val day = planDays[idx]
-            Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = Color.White),
-                elevation = CardDefaults.cardElevation(2.dp)) {
-              Column(Modifier.padding(16.dp)) {
-                // header: emoji disc · title · "Tag x von N" chip · progress bar
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(42.dp).clip(CircleShape).background(accent.copy(alpha = 0.14f)), contentAlignment = Alignment.Center) {
-                        Text(plan.emoji, fontSize = 20.sp)
-                    }
-                    Column(Modifier.padding(start = 12.dp).weight(1f)) {
-                        Text(planTitle(plan), fontWeight = FontWeight.Bold, fontSize = 18.sp, fontFamily = FontFamily.Serif, color = accent)
-                        Text(tr("Tag %d von %d", "Day %d of %d").f(idx + 1, planDays.size), fontSize = 12.sp, color = Color(0xFF6B6275))
-                        Text(tr("noch %d Lesetage bis „%s“", "%d more reading days to “%s”").f(stampCard(readingDays(days)).left, tr(rank(cardsDone(readingDays(days))))),
-                            fontSize = 12.sp, color = Color(0xFF6B6275))
-                    }
-                }
-                LinearProgressIndicator(progress = { (idx + if (planToday != null) 1 else 0).toFloat() / planDays.size },
-                    color = accent, trackColor = accent.copy(alpha = 0.15f),
-                    modifier = Modifier.fillMaxWidth().padding(top = 10.dp).height(4.dp).clip(Shapes.pill))
-                Gap(8)
-
-            // Hooked ch7: day-1 missed ➡ suggest a less challenging plan
-            val started = s.planStart?.let { LocalDate.parse(it) }
-            if (done.isEmpty() && started != null && ChronoUnit.DAYS.between(started, LocalDate.now()) >= 2 && plan.id != "erschoepft") {
-                Card(Modifier.padding(vertical = 8.dp)) {
-                    Column(Modifier.padding(12.dp)) {
-                        Text(tr("Zu viel Mehrarbeit? Versuch doch erst „Marx für Erschöpfte“ 😴",
-                            "Too much surplus labour? Try “Marx for the Exhausted” first 😴"))
-                        TextButton(onClick = { vm.startPlan("erschoepft") }) { Text(tr("Wechseln", "Switch")) }
-                    }
-                }
-            }
-            val ad = andacht(plan.id, idx, day, pinned)
-            if (ad.isNotBlank()) {
-                Gap(8)
-                Column(Modifier.fillMaxWidth().clip(Shapes.m).background(accent.copy(alpha = 0.07f)).padding(12.dp)) {
-                    // 🔊 D-087: `a:<plan>:<day>` = audio contract id ➡ pack clip if loaded + txt unchanged (sha) · tap again = stop
-                    //   D-101: no pack on th fon ➡ no btn (no phone voice) · th quote card offers th pack
-                    val clipId = de.strix.marxversion.data.VoicePacks.andachtId(plan.id, idx)
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(tr("🕯️ Andacht", "🕯️ Devotional"), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = accent, modifier = Modifier.weight(1f))
-                        speaker.aiLabelFor(clipId)?.let { Text(aiVoice(it), style = MaterialTheme.typography.labelSmall, color = Ds.inkMuted) }   // contract: AI speech is labelled
-                        val listen = if (speaker.speaking) tr("Stopp", "Stop") else tr("Andacht vorlesen", "Listen to devotional")
-                        if (voiceUi.lang == lang.code && voiceUi.have != null)
-                        Box(Modifier.size(40.dp).clip(CircleShape).clickable(role = Role.Button) { speaker.say(ad, lang, clipId) }
-                            .semantics { contentDescription = listen }, contentAlignment = Alignment.Center) {
-                            Icon(painterResource(R.drawable.ic_volume), null, tint = if (speaker.speaking) Red else accent, modifier = Modifier.size(20.dp))
-                        }
-                    }
-                    Text(ad, fontSize = 15.sp, lineHeight = 22.sp, modifier = Modifier.padding(top = 4.dp))
-                }
-            }
-            Gap(8)
-            // qa_1116 r2.1: full txt, no "weiterlesen · ~1 min" expand (big round #3 snippet off · VerseView `preview` stays 4 later)
-            day.verseIds.mapNotNull { vm.content.verse(it) }.forEach { VerseView(vm, it); Gap(4) }   // 🔊 ¶ menu "Vorlesen" = th audiobook (D-101)
-            // 💡 curated plans (🤖 Ludditen): NEW bridge txt Marx ➡ today, under th original passage (#6)
-            val br = bridge(plan.id, idx, day, pinned)
-            if (br.isNotBlank()) {
-                Gap(4)
-                Column(Modifier.fillMaxWidth().clip(Shapes.m).background(Blue.copy(alpha = 0.07f)).padding(12.dp)) {
-                    Text(tr("💡 Und heute?", "💡 And today?"), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Blue)
-                    Text(br, fontSize = 15.sp, lineHeight = 22.sp, modifier = Modifier.padding(top = 4.dp))
-                    Text(tr("neuer Text — Marx' Absatz oben ist original", "new text — Marx's paragraph above is the original"),
-                        fontSize = 11.sp, color = Color.Gray, modifier = Modifier.padding(top = 4.dp))
-                }
-            }
-            Gap()
-            // Hooked ch5: investment loads th nxt trigger ➡ tease tomorrow's reading
-            // C2 Stempeluhr: tomorrow = a teasing Q (C7), not a cut quote
-            nextTeaser = teaseOf(planDays.getOrNull(idx + 1), lang)
-            if (planToday == null) {
-                Button(onClick = {
-                    val total = readingDays(days)
-                    if (!doneToday && cardJustFilled(total + 1)) rankUp = cardsDone(total + 1) - 1
-                    moment = if (!doneToday) gameAfter.milestoneToday else null
-                    // 🐛 @1116: ☭ got lost i 4708ab7 (✓ pop only) ➡ back (D-039) · C2: confetti moved 2 th Beförderung screen
-                    fx?.play(Fx.Swoosh)
-                    // D-049 queue: ☭ ➡ Stempeluhr ➡ T3 Meilenstein ➡ T4 Beförderung ➡ badges · T3 + T4 same day ➡ T4 only (2nd line)
-                    if (fx == null) celebrate = true else {
-                        fx.reward("dayDone")
-                        if (rankUp != null) fx.reward("rank") else if (moment != null) fx.reward("milestone")
-                    }
-                    vm.dayDone(plan.id, idx, day.verseIds)   // AFTER th reward ➡ a new badge queues behind th pane
-                },
-                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
-                    modifier = Modifier.fillMaxWidth()) { Text(tr("Tag geschafft! ✔️", "Day complete! ✔️"), fontSize = 18.sp) }
-            }
-              }  // card Column
-            }  // Card
-            }  // plan not finished
-        }
+        // ── 📚 Leseplan ➡ Plans tab top (🦠 @1205 "declutter frontpage, mk marxoscope ⬄ quote connection clearer") · here 1 slim link ──
+        PlanLink(vm, openPlans)
         Gap(24)
 
         // ── Marxoskop: "Was nervt?" ──
@@ -426,27 +298,8 @@ fun TodayScreen(vm: AppVm, askNotif: () -> Unit, openChapter: (String, String) -
         Gap(40)
         // (📜 endless feed = th reader's 📜 mode now, qa_1116 Q4/Q7 · Home ends at Marxoskop)
 
-        // 🎉 Day complete: queued slot (plan btn, aftr th ☭) · `celebrate` = direct (🧪 test chip, no queue)
-        // ⏱️ C2 Stempeluhr (D-048) · shown aftr th log landed ➡ `days` = incl today
-        val dayDoneDialog: @Composable (() -> Unit) -> Unit = { close ->
-            val g = remember(days) { streakGame(days) }
-            val tot = readingDays(days)
-            StempeluhrPane(stampCard(tot), cardsDone(tot) + 1 - (if (stampCard(tot).filled == 0) 1 else 0), g.streak, g.tier,
-                tr(shiftLine()), nextTeaser, more = fx?.queued?.isNotEmpty() == true, hooked = s.testMode, onClose = close, level = cardsDone(tot))
-        }
-        RewardSlot("dayDone") { done -> dayDoneDialog(done) }
-        if (celebrate) dayDoneDialog { celebrate = false }
-        // 🏅 T3 Meilenstein (D-046) · ✊ token if earned today
-        RewardSlot("milestone") { done ->
-            val g = remember(days) { streakGame(days) }
-            val n = moment ?: g.streak
-            MilestoneScreen(n, maxOf(g.tier, de.strix.marxversion.logic.tierOf(n)), best = n >= g.best, chain = chain(days),
-                strikeEarned = g.strikeEarnedToday, hooked = s.testMode) { moment = null; done() }
-        }
-        // 🎖️ T4 Beförderung (D-050) · same-day milestone = 2nd line
-        RewardSlot("rank") { done ->
-            PromotionScreen(rankUp ?: 0, readingDays(days), moment, s.testMode) { rankUp = null; moment = null; done() }
-        }
+        // 🎉 Stempeluhr · T3 Meilenstein · T4 Beförderung (Amen + 🧪 chips) = same dialogs as th Plans tab ➡ ui/PlanToday.kt
+        RewardDialogs(vm, rw)
     }
     }  // inner padded Column
     }  // PullToRefreshBox

@@ -7,8 +7,8 @@
 Color(0x = 18
 .sp = 80
 RoundedCornerShape( = 6
-Button( = 6
-OutlinedButton( = 1
+Button( = 5
+OutlinedButton( = 0
 TextButton( = 5
 AssistChip( = 8
 FilterChip( = 1
