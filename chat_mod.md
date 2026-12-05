@@ -2,7 +2,7 @@
 _🦠 @1205 via M8: "add 'Genosse bot' as mod · no human mods now · inform me when ppl actually write" · #528 picks: Draupnir = try · libertarian start · MON 2 detect · rate limit yes_
 
 - 🎯 **wh**: Draupnir = th public room's mod bot · new usrs post freely · MON pings 🦠 wh it goes off ➡ tighten then
-- 🔑 **split**: Draupnir acts (flood · rate · words) · a small notifier tells 🦠 (1st msgs · signals · digest) · Draupnir hs no "ping me on a new usr's 1st msg"
+- 🔑 **split**: Draupnir acts (flood · join wave · word list = off til ladder 1) · a small notifier tells 🦠 (1st msgs · signals · digest) · Draupnir hs no "ping me on a new usr's 1st msg"
 - 🦠 **does**: 3 ❓ left (name · pings · reports, ~1 min) · ops part ➡ M8 routes
 
 ## ✔️ picked (🦠 #528)
