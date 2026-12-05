@@ -7,20 +7,23 @@ _v1 = stable **1.0.0** · DEV = 0.15.0-dev.1204.1552 · tick here · todo boxes 
 - ❓ done date = **Su 12/06** (rec) ❓
 - ❓ version = **1.0.0** (rec · v1 roadmap milestone = th number) ⬄ 0.15.0 ❓
 
-## ⓪ 🦠 @1205 fon notes ➡ v1 not ready · 🤖 builds, then 1 DEV ➡ 🦠 re-runs 8 + 9 · D-101
-- 🤖 rec split ✔️ v1 = player + voice qy · 🔵 1.1 = avatars · EN pack · same-voice re-render (all 3 = days, not hours) ❓
-- [ ] 🤖 🐛 screen off = slow + distorted: player had no wake lock (CPU naps) ➡ `WAKE_MODE_LOCAL` + perm
-- [ ] 🤖 ⏮ back 1 ¶ (bar + lock screen) · lock screen also ⏭ + ⏩ speed
-- [ ] 🤖 🌙 tap ➡ short float "Schlaf-Timer: 15 Min"
-- [ ] 🤖 🎧 bar stays at th bottom on evy tab while audio plays (was: reader only)
-- [ ] 🤖 ¶ being read = tinted + 🎧 icon, 📖 + 📜 (7 ✔️ ➡ `BOOK_TINT = true`)
-- [ ] 🤖 🚫 Android TTS anywhere · ¶ menu "Vorlesen" ➡ th book voice fr that ¶ · quotes + Andacht = AI pack only, no clip ➡ no 🔊 · voice persona chips (built on TTS) go
-- [ ] 🤖 headings read aloud: 90 section titles ("Erstens …" style + number) w a pause b4 + aftr ➡ 90 new clips (~5 min GPU, 👤 audio) + pause at pack ti
-- [ ] 🤖 24 kbps (🦠 ⭐) + tone B: re-encode only, no regen (48 kHz wavs kept) ➡ ~285 MB whole book · ~9 MB / chapter (DL = per chapter) · 1 option, no picker
+## ⓪ 🦠 @1205 fon notes ➡ v1 not ready · 🤖 built ➡ 1 DEV ➡ 🦠 re-runs 8 + 9 · D-101
+- 🤖 rec split: v1 = player + voice qy · 🔵 1.1 = avatars · EN pack · same-voice re-render (all 3 = days, not hours) ❓
+- [x] 🤖 🐛 screen off = slow + distorted: player had no wake lock (CPU naps) ➡ `WAKE_MODE_LOCAL` + perm · 61605ce
+- [x] 🤖 ⏮ back 1 ¶ (bar + lock screen) · lock screen also ⏭ + ⏩ speed (syncs th bar's pref)
+- [x] 🤖 🌙 tap ➡ 2 s float "🌙 Schlaf-Timer: stoppt in 15 Min"
+- [x] 🤖 🎧 bar on evy tab while audio plays (was: reader only)
+- [x] 🤖 ¶ being read = tinted + 🎧 mark, 📖 + 📜 (7 ✔️ ➡ `BOOK_TINT = true`)
+- [x] 🤖 🚫 Android TTS: ¶ menu "Vorlesen" + plan-day ¶ ➡ th book voice fr that ¶ · quote card + Andacht = AI pack only (no pack ➡ no 🔊) · persona picker gone
+- [x] 🤖 headings: 90 sections ➡ "Eins. Die zwei Faktoren der Ware …" + 1.2 s pause b4 · 0.9 s aftr (pack ti) · jobs i `data/book_jobs/de` · e3fd2af
+  - [ ] 👤 audio: render th 90 new `b:<kap>:s…` ids (~5 min GPU, same batch resumes) ➡ 🤖 re-pack
+- [x] 🤖 24 kbps + tone B = `book_pack.py` dflt · re-encode only (48 kHz wavs kept) · Kap 1 = 18.7 MB ➡ ~285 MB whole book, DL per chapter · 1 option, no picker
+- [ ] 🤖 aftr headings render: pack ➡ upload (manifest last) ➡ deploylog · then DEV ➡ 🦠 re-runs 8 + 9 (screen off 🎧 = th 🐛 ck)
 - 🔵 1.1 · 🎨 chat avatars: revolutionaries (Marx · Engels · Zetkin · Luxemburg …, all died ≥ 70 y ago = ok) + invented ones, same style · M = `klein` (FLUX.2, best prompt follow + img2img = same style) ➡ 1 style sheet 4 🦠 1st
 - 🔵 1.1 · 🇬🇧 EN pack: EN txt alr there (1.51 M chars ≈ DE) ➡ 🤖 EN job lexicon ~1 sesh + ~16 GPU h (~2 nights) + 🦠 5 min voice ck · Andacht EN = same run
 - 🔵 1.1 · 🎙️ same tone ¶ 2 ¶: each ¶ = own render ➡ drift · 👤 audio 🔍 fix on Kap 1 (prev ¶ as prompt · lower temp) ➡ A/B 4 🦠 ➡ re-render only if better (~16 GPU h)
-- ✔️ bass = B (🦠 @1205) · Andacht voice = alr rendered DE (i th quote pack, upload = ②3)
+- ✔️ bass = B (🦠 @1205) · Andacht voice = alr rendered DE (i th quote pack, upload = ②3 · til then no 🔊 on cards + Andacht)
+- 🔵 🐛 app txt: Kap 1.2 heading cut off ("…dargestellten Arbei") + "Wert(Wertsubstanz" · fixed i th voice only
 
 ## ① ship gates — block th 1.0.0 APK
 ### 🖥️ desk (~3 min)

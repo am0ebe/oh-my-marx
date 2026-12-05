@@ -34,10 +34,12 @@ import de.strix.marxversion.data.f
 data class Release(val version: String, val date: String, val items: List<Pair<String, String>>)
 
 val RELEASES = listOf(
-    // 1.0.0 = first stable: audiobook DE (D-097) · 🔊 Sounds (D-035) · icon v1 · fractions (D-094) · smoother cards + 📖⬄📜 · NOT: Stammtisch (D-100) · ¶ tint · holiday preview = DEV only
+    // 1.0.0 = first stable: audiobook DE (D-097 · D-101 24 k + no system TTS) · 🔊 Sounds (D-035) · icon v1 · fractions (D-094) · smoother cards + 📖⬄📜 · ¶ tint · NOT: Stammtisch (D-100) · holiday preview = DEV only
     Release("1.0.0", "2026-12-06", listOf(
         T("🎉 Version 1.0: das Kapital lesen wie eine Bibel-App, jetzt in stabil", "🎉 Version 1.0: reading Capital like a bible app, now stable"),
         T("🎧 Hörbuch (Deutsch): Kapitel einzeln laden, Sperrbildschirm-Steuerung, ⏩ Tempo und 🌙 Schlaf-Timer · die Seite blättert mit der Stimme", "🎧 Audiobook (German): load chapter by chapter, lock-screen controls, ⏩ speed and 🌙 sleep timer · the page turns with the voice"),
+        T("🎧 Der gelesene Absatz leuchtet, ⏮ springt einen Absatz zurück, die Leiste bleibt auf jedem Tab · Überschriften werden mit Pause vorgelesen · klarerer Klang", "🎧 The paragraph being read lights up, ⏮ jumps back one paragraph, the bar stays on every tab · headings are read out with a pause · clearer sound"),
+        T("🔊 „Vorlesen“ am Absatz spielt jetzt das Hörbuch ab dieser Stelle · keine Roboter-Stimme mehr", "🔊 “Listen” on a paragraph now plays the audiobook from there · no more robot voice"),
         T("🔊 Neu in ⚙️: „Klänge“ (Blättern, Amen, Abzeichen) · standardmäßig aus", "🔊 New in ⚙️: “Sounds” (page turn, Amen, badge) · off by default"),
         T("🖼️ Neues App-Symbol, näher am Bild", "🖼️ New app icon, a closer crop"),
         T("🩹 Flüssiger: Heute-Karten wischen sich ruhiger, 📖 ⬄ 📜 wechselt sofort · Brüche stehen richtig (2½)", "🩹 Smoother: Today cards swipe more calmly, 📖 ⬄ 📜 switches at once · fractions read right (2½)"),
