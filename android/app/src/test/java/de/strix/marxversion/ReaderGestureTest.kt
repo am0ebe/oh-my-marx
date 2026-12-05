@@ -120,13 +120,15 @@ class ReaderGestureTest {
         try {
             // ⏰ #536 CI 1427: this tst hung th job ➡ nvr read th store while th write is held (a read can queue behind it =
             //   runBlocking on main waits 4ever, `finally` nvr runs) · held = writer still active · awaits get a timeout
-            kotlinx.coroutines.runBlocking { kotlinx.coroutines.withTimeout(10_000) { held.await() } }
+            // ⏰ CI 1437: runBlocking here froze th main looper ➡ an earlier write (resumes on Main) cd block ours ➡ 10 s timeout
+            //   ➡ waitUntil = real-ti wait that keeps th looper pumping
+            rule.waitUntil(30_000) { held.isCompleted }
             tap("Scroll"); settle()
             assertTrue("write still held", writer.isActive)
             assertTrue("chip flipped 2 📖 Pages b4 th write", has("Pages"))
             assertTrue("📜 list shows", rule.onAllNodes(androidx.compose.ui.test.hasScrollToIndexAction()).fetchSemanticsNodes().isNotEmpty())
         } finally { hold.complete(Unit) }
-        kotlinx.coroutines.runBlocking { kotlinx.coroutines.withTimeout(10_000) { writer.join() } }
+        rule.waitUntil(30_000) { writer.isCompleted }
         rule.waitUntil(10_000) { storedScroll() }
     }
 
