@@ -1,3 +1,5 @@
+import java.time.Duration   // ⏰ tst timeout · `java.time…` inline = shadowed by gradle's `java {}` ext (CI 1426)
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
@@ -69,7 +71,7 @@ android {
             //   (last one wo a result = th hanger) + th task dies aftr 20 min instead o th whole job
             if (project.hasProperty("leanTest")) {
                 t.testLogging { events("started", "failed", "skipped") }
-                t.timeout.set(java.time.Duration.ofMinutes(20))
+                t.timeout.set(Duration.ofMinutes(20))
             }
             // 🔍 CI log = only place a runner-only failure shows ➡ full message (dflt = "AssertionError at X.kt:95", msg dropped)
             t.testLogging { exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL }
