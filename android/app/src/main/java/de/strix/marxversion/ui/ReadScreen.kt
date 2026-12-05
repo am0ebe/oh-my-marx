@@ -239,7 +239,6 @@ fun ChapterScreen(vm: AppVm, kap: String, focus: String?, @Suppress("UNUSED_PARA
     //   null = not toggled this visit ➡ stored value · set once ➡ local wins (no flicker when 2 fast taps' writes land late)
     var modeTap by remember { mutableStateOf<Boolean?>(null) }
     val scrollMode = modeTap ?: s.readScroll
-    val speaker = rememberSpeaker()
     val density = LocalDensity.current
     LaunchedEffect(index) { vm.read(pages[index].verses.map { it.id }); vm.pageSeen(pages[index].page) }  // page seen = read (+ 👥 count)
     // 🔊 D-035: 📄 rustle on a real turn (not on open, not i 📜 scroll) · Sounds = no-op while th ⚙️ switch is off
@@ -270,34 +269,17 @@ fun ChapterScreen(vm: AppVm, kap: String, focus: String?, @Suppress("UNUSED_PARA
 
     // 🎧 audiobook (D-097 plain player): chip ➡ loaded = play fr this page's 1st ¶ · not loaded = ask 1× ➡ load all (this chapter 1st)
     //   ➡ plays by itself once its chapter lands · non-DE = wish dialog · page follows th voice (📖 = page turn · 📜 = ScrollBook `follow`)
+    //   ask / wish / wait-4-th-load = LocalBookListen (BookUi.kt, 1 door 4 chip + ¶ "Vorlesen") · bar = app-wide (MainActivity)
     val bk by vm.book.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) { vm.refreshBook() }
-    val lang = LocalLang.current
-    var bookAsk by remember { mutableStateOf(false) }
-    var bookWish by remember { mutableStateOf(false) }
-    var bookWait by remember { mutableStateOf<String?>(null) }   // chapter th user wants, still loading
     val playingId by vm.bookPlayer.now.collectAsStateWithLifecycle()
-    val playing by vm.bookPlayer.playing.collectAsStateWithLifecycle()
-    val bookSleep by vm.bookPlayer.sleep.collectAsStateWithLifecycle()
-    val bookSpeed = vm.settings.collectAsStateWithLifecycle().value.bookSpeed
-    val playBook: () -> Unit = {
-        val p = pages[index]
-        when (bookTap(lang, p.kap, bk)) {
-            BookTap.WISH -> bookWish = true
-            BookTap.PLAY -> vm.playBook(p.kap, p.verses.first().id)
-            BookTap.WAIT -> bookWait = p.kap
-            BookTap.ASK -> bookAsk = true
-        }
-    }
-    LaunchedEffect(bookWait, bk.loaded) { bookWait?.let { k -> if (k in bk.loaded) { bookWait = null; vm.playBook(k, null) } } }
+    val listen = LocalBookListen.current
+    val playBook: () -> Unit = { pages[index].let { p -> listen?.invoke(p.kap, p.verses.first().id) } }
     LaunchedEffect(playingId) {
         val v = playingId?.let { de.strix.marxversion.playback.BookPlayer.verseOf(it) } ?: return@LaunchedEffect
         val i = pages.indexOfFirst { p -> p.verses.any { it.id == v } }
         if (!scrollMode && i >= 0 && i != index && !turn.isRunning) index = i
     }
-    val bookLoad = rememberBookLoad(vm) { k -> bookWait = k }   // 📶 not on Wi-Fi ➡ "sure?" 1st (🦠 #481)
-    bk.manifest?.let { m -> if (bookAsk) BookAskDialog(m, { bookAsk = false; bookLoad(pages[index].kap) }) { bookAsk = false } }
-    if (bookWish) BookWishDialog(lang) { bookWish = false }
 
     // 👉 turn by code (double-tap · dog-ear · hint) = same animation as a finished drag · ignored mid-turn
     val fwd: () -> Unit = {
@@ -360,7 +342,7 @@ fun ChapterScreen(vm: AppVm, kap: String, focus: String?, @Suppress("UNUSED_PARA
         if (scrollMode) {
             // 📜 = whole book, lazy, both ways (qa_1120 🐛 stuck + no way back) · top passage ➡ index = th 📖 page u land on
             var listAt by remember { mutableStateOf(Offset.Zero) }
-            ScrollBook(vm, scrollFrom, speaker, follow = playingId?.let { de.strix.marxversion.playback.BookPlayer.verseOf(it) },
+            ScrollBook(vm, scrollFrom, follow = playingId?.let { de.strix.marxversion.playback.BookPlayer.verseOf(it) },
                 modifier = Modifier.weight(1f).fillMaxWidth()
                 .onGloballyPositioned { listAt = it.positionInWindow() }
                 .then(pinch)
@@ -413,13 +395,13 @@ fun ChapterScreen(vm: AppVm, kap: String, focus: String?, @Suppress("UNUSED_PARA
             // under: th page revealed (fwd: nxt page · back: current) · shadow fades as th turning page leaves
             val under = if (t < 0) index + 1 else index
             val over = if (t < 0) index else if (t > 0) index - 1 else -1
-            key(under) { Page(vm, pages[under], speaker, under, pages.size, Modifier.fillMaxSize(), flashId, pages.getOrNull(under + 1)) }
+            key(under) { Page(vm, pages[under], under, pages.size, Modifier.fillMaxSize(), flashId, pages.getOrNull(under + 1)) }
             // fwd: covered at th start (dark) ➡ revealed (light) · back: gets covered (light ➡ dark)
             if (t != 0f) Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.35f * if (t < 0) 1f + t else t)))
             if (over >= 0) key(over) {
                 // turning page: hinged at th left edge (spine) · fwd: 0 ➡ -90° · back: -90° ➡ 0
                 val angle = if (t < 0) 90f * t else -90f * (1f - t)
-                Page(vm, pages[over], speaker, over, pages.size, Modifier.fillMaxSize().graphicsLayer {
+                Page(vm, pages[over], over, pages.size, Modifier.fillMaxSize().graphicsLayer {
                     transformOrigin = TransformOrigin(0f, 0.5f)
                     rotationY = angle
                     cameraDistance = cam
@@ -429,8 +411,6 @@ fun ChapterScreen(vm: AppVm, kap: String, focus: String?, @Suppress("UNUSED_PARA
             //   left (back) one rm'd qa_1117 r3 · going back = tap th left quarter o swipe ➡ still works
             if (index < pages.lastIndex && t == 0f) DogEar(Modifier.align(Alignment.BottomEnd), fwd)
         }
-        BookBar(playingId, playing, bk, bookWait, vm.bookPlayer::toggle, vm.bookPlayer::skip,
-            speed = bookSpeed, onSpeed = { vm.bookSpeedNext() }, sleep = bookSleep, onSleep = vm::bookSleepNext) { bookWait = null; vm.bookPlayer.stop() }
       }
       if (hintKey > 0) key(hintKey) { ModeHint(scrollMode, Modifier.align(Alignment.BottomCenter).padding(bottom = Space.xl)) }
      }
@@ -531,7 +511,7 @@ private fun DogEar(modifier: Modifier, onClick: () -> Unit, left: Boolean = fals
 
 /** 1 sheet o old paper: running head (chapter · MEW page) · paragraphs · folio at th bottom */
 @Composable
-private fun Page(vm: AppVm, p: BookPage, speaker: Speaker, i: Int, n: Int, modifier: Modifier, flashId: String?, next: BookPage? = null) {
+private fun Page(vm: AppVm, p: BookPage, i: Int, n: Int, modifier: Modifier, flashId: String?, next: BookPage? = null) {
     val chapter = vm.content.chapters.firstOrNull { it.kap == p.kap }
     val reads by vm.pageReads.collectAsStateWithLifecycle()
     val firstOfChapter = p.verses.first().let { f -> vm.content.chapter(p.kap).firstOrNull()?.id == f.id }
@@ -574,7 +554,7 @@ private fun Page(vm: AppVm, p: BookPage, speaker: Speaker, i: Int, n: Int, modif
                     if (prev != null) Ornament()
                     SectionTitle(secTitle(v))
                 }
-                VerseView(vm, v, speaker, flash = v.id == flashId, dropCap = firstOfChapter && k == 0, showRef = false,
+                VerseView(vm, v, flash = v.id == flashId, dropCap = firstOfChapter && k == 0, showRef = false,
                     sectionCap = v.secTitle.isNotBlank() && v.sec != prev?.sec, voiced = v.id == voiced)
                 Gap(4)
             }

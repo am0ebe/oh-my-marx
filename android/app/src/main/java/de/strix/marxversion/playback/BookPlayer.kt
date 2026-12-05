@@ -25,6 +25,8 @@ class BookPlayer(
     private val ctx: Context,
     private val title: (kap: String) -> String,
     private val next: (kap: String) -> List<Pair<String, File>>,
+    /** ⏩ speed changed outside th app (lock screen btn) ➡ th app saves it as th pref */
+    private val onSpeed: (Float) -> Unit = {},
 ) {
     private val _now = MutableStateFlow<String?>(null)
     private val _playing = MutableStateFlow(false)
@@ -49,12 +51,21 @@ class BookPlayer(
         fun nextSleep(cur: Int?) = if (cur == null) SLEEPS[0] else SLEEPS.getOrNull(SLEEPS.indexOf(cur) + 1)
         /** `b:13,5` · `b:13:t` ➡ "13" */
         fun kapOf(id: String) = id.removePrefix("b:").substringBefore(',').substringBefore(':')
-        /** `b:13,5` ➡ "13,5" (reader verse id) · title clip ➡ null */
+        /** `b:13,5` ➡ "13,5" (reader verse id) · title / heading clip ➡ null */
         fun verseOf(id: String) = id.removePrefix("b:").takeIf { ',' in it }
+        /** queue index 4 ▶ fr verse `from`: its clip, o th title / section heading(s) right b4 it (heard 1st) · null / not there = 0 */
+        fun startAt(ids: List<String>, from: String?): Int {
+            var i = from?.let { ids.indexOf("b:$it") }?.takeIf { it >= 0 } ?: return 0
+            while (i > 0 && verseOf(ids[i - 1]) == null) i--
+            return i
+        }
     }
 
     private val listener = object : Player.Listener {
         override fun onIsPlayingChanged(isPlaying: Boolean) { _playing.value = isPlaying }
+        override fun onPlaybackParametersChanged(p: androidx.media3.common.PlaybackParameters) {
+            if (kotlin.math.abs(p.speed - speed) > 0.01f) { speed = p.speed; onSpeed(p.speed) }
+        }
         override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) { if (!playWhenReady) _sleep.value = null }   // = service's rule
         override fun onMediaItemTransition(item: MediaItem?, reason: Int) {
             _now.value = item?.mediaId
@@ -86,13 +97,15 @@ class BookPlayer(
         }, ContextCompat.getMainExecutor(ctx))
     }
 
-    /** play these clips (1 chapter, fr a verse on) · replaces wh was playing */
-    fun play(items: List<Pair<String, File>>) {
+    /** play these clips (1 whole chapter) fr `start` on · replaces wh was playing · whole chapter queued ➡ ⏮ works back 2 its 1st ¶ */
+    fun play(items: List<Pair<String, File>>, start: Int = 0) {
         if (items.isEmpty()) return
-        with { mc -> mc.setMediaItems(items.map { item(it) }); mc.setPlaybackSpeed(speed); mc.prepare(); mc.play() }
+        with { mc -> mc.setMediaItems(items.map { item(it) }, start.coerceIn(0, items.lastIndex), 0L); mc.setPlaybackSpeed(speed); mc.prepare(); mc.play() }
     }
     fun toggle() = with { if (it.isPlaying) it.pause() else it.play() }
     fun skip() = with { if (it.hasNextMediaItem()) it.seekToNextMediaItem() }
+    /** ⏮ (🦠 @1205 "skip back paragraph"): > 3 s into th ¶ ➡ its start · else th ¶ b4 (= lock screen ⏮, Media3 seekToPrevious) */
+    fun back() = with { it.seekToPrevious() }
     /** ⏩ now (if connected) + 4 th nxt [play] */
     fun speed(f: Float) { speed = f; c?.setPlaybackSpeed(f) }
     /** 🌙 pause i `min` minutes (null = cancel) · th timer runs i [BookService] ➡ survives th app being swiped away */

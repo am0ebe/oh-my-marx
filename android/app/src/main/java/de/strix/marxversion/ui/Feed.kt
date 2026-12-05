@@ -47,7 +47,7 @@ import de.strix.marxversion.logic.chapterPercent
  * [onTop] = id o th top visible passage (➡ 📖 page index + saved reading position) · scrolled past = read
  */
 @Composable
-fun ScrollBook(vm: AppVm, start: Int, speaker: Speaker, modifier: Modifier = Modifier, follow: String? = null, onTop: (String) -> Unit) {
+fun ScrollBook(vm: AppVm, start: Int, modifier: Modifier = Modifier, follow: String? = null, onTop: (String) -> Unit) {
     val verses = vm.content.verses
     val state = androidx.compose.foundation.lazy.rememberLazyListState(initialFirstVisibleItemIndex = start.coerceIn(0, (verses.size - 1).coerceAtLeast(0)))
     // 🎧 D-097 (🦠 #481 "scroll mode shd follow audio"): th ¶ being read aloud scrolls 2 th top, only once it's off screen
@@ -77,7 +77,7 @@ fun ScrollBook(vm: AppVm, start: Int, speaker: Speaker, modifier: Modifier = Mod
                 }
                 if (v.kap == prev?.kap && v.page != null && v.page != prev.page) PageBreak(v.page)
                 if (v.secTitle.isNotBlank() && v.sec != prev?.sec) SectionTitle(secTitle(v))
-                VerseView(vm, v, speaker, showRef = false, dropCap = v.kap != prev?.kap,
+                VerseView(vm, v, showRef = false, dropCap = v.kap != prev?.kap,
                     sectionCap = v.secTitle.isNotBlank() && v.sec != prev?.sec, voiced = BOOK_TINT && v.id == follow)   // ¶ marks rm'd (🦠 #241)
                 Gap(6)
                 if (i == verses.lastIndex) Text(tr("🏁 Das war Band 1. Ganz. Respekt.", "🏁 That was volume 1. All of it. Respect."),

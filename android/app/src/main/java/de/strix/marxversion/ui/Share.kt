@@ -13,8 +13,6 @@ import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Shader
 import android.graphics.Typeface
-import android.speech.tts.TextToSpeech
-import android.speech.tts.UtteranceProgressListener
 import android.text.Layout
 import android.text.StaticLayout
 import android.text.TextPaint
@@ -44,20 +42,9 @@ import androidx.core.content.ContextCompat
 import androidx.core.graphics.createBitmap
 import androidx.core.graphics.withTranslation
 import de.strix.marxversion.data.Lang
-import de.strix.marxversion.data.T
 import de.strix.marxversion.logic.Feast
-import de.strix.marxversion.logic.Holy
-import de.strix.marxversion.logic.Layer
-import de.strix.marxversion.logic.Room
-import de.strix.marxversion.logic.Wav
-import de.strix.marxversion.logic.holy
 import android.media.MediaPlayer
-import android.os.Bundle
-import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.CoroutineStart
-import kotlinx.coroutines.Deferred
-import kotlinx.coroutines.async
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
@@ -65,9 +52,7 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import kotlinx.coroutines.withTimeoutOrNull
 import java.io.File
-import java.util.concurrent.ConcurrentHashMap
 
 const val APP_NAME = "Oh My Marx ☭"  // @1103 (was bibleApp = YouVersion's name) · applicationId stays de.strix.marxversion
 
@@ -306,88 +291,17 @@ fun CopyIcon(text: String, tint: Color = MaterialTheme.colorScheme.secondary) {
     }
 }
 
-// ── Vorlesen: Android's built-in TTS + "personas" ──
-// plain = pitch/speed preset · holy ≠ null ➡ TTS ➡ wav per layer ➡ logic/Voice.kt (layer + Hall) ➡ MediaPlayer
-// (real cloned voices = pre-rendered audio, later · notes.md § voice)
-
-enum class Persona(val label: Pair<String, String>, val pitch: Float, val rate: Float, val holy: Holy? = null) {
-    // ☭☁️ both: Marx's deep voice + an octave below + church = "Gottvater Marx"
-    GOTTVATER(T("☭☁️ Gottvater Marx", "☭☁️ God the Father Marx"), 0.6f, 0.74f,
-        Holy(listOf(Layer(0.6f), Layer(0.35f, 0.7f, 18)), Room.KIRCHE)),
-    // ☁️ God: low + mid + high = choir, smeared a bit, huge hall
-    GOTT(T("☁️ Gott (Kathedrale)", "☁️ God (cathedral)"), 0.45f, 0.7f,
-        Holy(listOf(Layer(0.4f), Layer(0.8f, 0.55f, 25), Layer(1.3f, 0.25f, 45)), Room.KATHEDRALE)),
-    // 📚 Marx alone, deep + slow, British Museum reading room (where Kapital was researched)
-    MARX(T("📚 Marx im Lesesaal", "📚 Marx in the reading room"), 0.62f, 0.76f,
-        Holy(listOf(Layer(0.62f)), Room.LESESAAL)),
-    PFARRER(T("⛪ Pfarrer", "⛪ Pastor"), 0.78f, 0.82f, Holy(listOf(Layer(0.78f)), Room.KIRCHE)),
-    NORMAL(T("🙂 Nüchtern", "🙂 Sober"), 1f, 1f),
-    MASCHINE(T("🤖 Maschinerie (Kap. 13)", "🤖 Machinery (ch. 13)"), 1.5f, 1.2f);
-
-    companion object {
-        /** @1112 (Mi: cringe): only th sober voice r offered · th rest stays i th code (hidden, not deleted) */
-        val picker = listOf(NORMAL)
-        /** stored name ➡ voice · hidden/unknown (e.g. old dflt GOTTVATER) ➡ sober */
-        fun of(name: String) = picker.firstOrNull { it.name == name } ?: NORMAL
-    }
-}
+// ── 🔊 Vorlesen = our own AI voice only (D-101, 🦠 @1205 "no Android TTS ANYwhere") ──
+// quote card · Andacht ➡ voice pack clip (D-085) · book ¶ ➡ th audiobook (ui/BookUi.kt) · no clip = no sound (was: system TTS + "personas")
+// th persona DSP (logic/Voice.kt: layers + Hall over TTS wavs) is unused since D-101
 
 class Speaker(ctx: Context) {
     private val app = ctx.applicationContext
-    private var ready = false
-    private var pending: (() -> Unit)? = null
     var speaking by mutableStateOf(false); private set
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private var job: Job? = null
     private var player: MediaPlayer? = null
-    /** synthesizeToFile passes in flight: utterance id ➡ done/failed */
-    private val waits = ConcurrentHashMap<String, CompletableDeferred<Boolean>>()
-
-    // ⚠️ needs <queries> TTS_SERVICE i th manifest (Android 11+ package visibility) — else init fails silently
-    private val tts = TextToSpeech(app) { status ->
-        ready = status == TextToSpeech.SUCCESS
-        if (ready) pending?.invoke()
-        else Toast.makeText(app, "🔇 No text-to-speech engine — install “Speech Services by Google”", Toast.LENGTH_LONG).show()
-        pending = null
-    }
-
-    init {
-        tts.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
-            override fun onStart(id: String?) { if (id == PLAIN) speaking = true }
-            override fun onDone(id: String?) { waits.remove(id)?.complete(true) ?: run { if (id == PLAIN) speaking = false } }
-            @Deprecated("old API, still abstract") override fun onError(id: String?) { failed(id) }
-            override fun onError(id: String?, code: Int) { failed(id) }
-        })
-    }
-
-    private fun failed(id: String?) { waits.remove(id)?.complete(false) ?: run { if (id == PLAIN) speaking = false } }
-
-    private fun clean(t: String) = t.replace(Regex("\\[\\d+[a-z]?]"), "").take(TextToSpeech.getMaxSpeechInputLength() - 1)
-
-    /** renders running or done: same text+voice asked twice (prerender, then tap) ➡ 1 render */
-    private val inflight = ConcurrentHashMap<String, Deferred<File?>>()
-
-    private fun renderAsync(text: String, lang: Lang, persona: Persona, h: Holy): Deferred<File?> {
-        val k = persona.name + lang.code + text
-        inflight[k]?.let { return it }
-        val d = scope.async(start = CoroutineStart.LAZY) {
-            try { runCatching { render(text, lang, persona, h) }.getOrNull() } finally { inflight.remove(k) }
-        }
-        inflight[k] = d
-        d.start()
-        return d
-    }
-
-    /** render th holy wav i th background (eg th Losung while th popup is open) ➡ 🔊 tap plays at once */
-    fun prerender(text: String, lang: Lang, persona: Persona) {
-        val h = persona.holy ?: return
-        val go: () -> Unit = { renderAsync(clean(text), lang, persona, h) }
-        if (ready) go() else if (pending == null) pending = go
-    }
-
-    /** voice picker: always (re)start, even while sth else plays */
-    fun sample(text: String, lang: Lang, persona: Persona) { stop(); say(text, lang, persona) }
 
     /** 🔊 AI voice label while a pack clip plays (contract: AI speech is labelled) · null = system TTS / quiet */
     var aiLabel by mutableStateOf<String?>(null); private set
@@ -397,79 +311,20 @@ class Speaker(ctx: Context) {
     fun aiLabelFor(id: String): String? = aiLabel?.takeIf { aiId == id }
     private val packs = (app as? de.strix.marxversion.MarxApp)?.voice
 
-    /** tap again while talking (or still rendering) = stop · id (`q:<verse>` · `a:<plan>:<day>`) + installed pack ➡ its clip (D-085) */
-    fun say(text: String, lang: Lang, persona: Persona, id: String? = null) {
+    /** tap again while talking = stop · id (`q:<verse>` · `a:<plan>:<day>`) + installed pack + fresh clip ➡ plays (D-085)
+     *  no pack · stale txt · id not rendered · bad file ➡ stays quiet (D-101: no system TTS fallback) */
+    fun say(text: String, lang: Lang, id: String) {
         if (speaking) { stop(); return }
-        val p = packs
-        if (id != null && p != null) {
-            speaking = true
-            job = scope.launch {
-                val clip = runCatching { p.clip(lang.code, id, text) }.getOrNull()
-                val label = clip?.let { p.installed(lang.code)?.let { i -> de.strix.marxversion.data.VoicePacks.voiceName(i.label, i.persona) } }
-                withContext(Dispatchers.Main) {
-                    if (!isActive) return@withContext
-                    if (clip != null && runCatching { play(clip) }.isSuccess) { aiId = id; aiLabel = label }
-                    else { speaking = false; sayTts(text, lang, persona) }   // no pack · stale txt · id not rendered · bad file ➡ system TTS
-                }
-            }
-            return
-        }
-        sayTts(text, lang, persona)
-    }
-
-    private fun sayTts(text: String, lang: Lang, persona: Persona) {
-        val clean = clean(text)
-        val go: () -> Unit = {
-            val r = tts.setLanguage(lang.locale)
-            if (r == TextToSpeech.LANG_MISSING_DATA || r == TextToSpeech.LANG_NOT_SUPPORTED)
-                Toast.makeText(app, "🔇 ${lang.native}: voice missing — Android settings › Text-to-speech › install voice data", Toast.LENGTH_LONG).show()
-            if (persona.holy == null) plain(clean, persona)
-            else {
-                speaking = true  // = "⏹" right away, rendering takes ~1-3 s (0 if prerendered)
-                val d = renderAsync(clean, lang, persona, persona.holy)
-                job = scope.launch {
-                    val f = d.await()
-                    withContext(Dispatchers.Main) {
-                        if (!isActive) return@withContext
-                        if (f == null) plain(clean, persona)  // engine can't write files ➡ at least speak
-                        else play(f)
-                    }
-                }
+        val p = packs ?: return
+        speaking = true
+        job = scope.launch {
+            val clip = runCatching { p.clip(lang.code, id, text) }.getOrNull()
+            val label = clip?.let { p.installed(lang.code)?.let { i -> de.strix.marxversion.data.VoicePacks.voiceName(i.label, i.persona) } }
+            withContext(Dispatchers.Main) {
+                if (!isActive) return@withContext
+                if (clip != null && runCatching { play(clip) }.isSuccess) { aiId = id; aiLabel = label } else speaking = false
             }
         }
-        if (ready) go() else pending = go  // 1st tap right aft opening: engine still booting
-    }
-
-    private fun plain(text: String, persona: Persona) {
-        tts.setPitch(persona.pitch)
-        tts.setSpeechRate(persona.rate)
-        tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, PLAIN)
-    }
-
-    /** 1 TTS pass per layer ➡ layer + Hall ➡ cache/voice/<hash>.wav (same verse again = instant) */
-    private suspend fun render(text: String, lang: Lang, persona: Persona, h: Holy): File? {
-        val dir = File(app.cacheDir, "voice").apply { mkdirs() }
-        val out = File(dir, "%08x.wav".format((persona.name + lang.code + text).hashCode()))
-        if (out.length() > 44) return out
-        tts.setLanguage(lang.locale)  // also snapshotted per request (prerender may run w a dif lang)
-        val passes = h.layers.mapIndexed { i, l ->
-            val id = "holy$i-${System.nanoTime()}"
-            val f = File(dir, "pass-$id.wav")  // unique: 2 screens may render at once
-            val d = CompletableDeferred<Boolean>().also { waits[id] = it }
-            // pitch/rate r snapshotted per request ➡ set, queue, set, queue …
-            tts.setPitch(l.pitch); tts.setSpeechRate(persona.rate)
-            if (tts.synthesizeToFile(text, Bundle(), f, id) != TextToSpeech.SUCCESS) { waits.remove(id); return null }
-            f to d
-        }
-        val ok = withTimeoutOrNull(60_000) { passes.all { it.second.await() } } ?: false
-        if (!ok) return null
-        val wav = holy(passes.map { Wav.read(it.first.readBytes()) }, h)
-        out.writeBytes(Wav.write(wav))
-        passes.forEach { it.first.delete() }
-        // keep th cache 🤏: newest 30
-        dir.listFiles { f -> f.name != out.name && !f.name.startsWith("pass") }
-            ?.sortedByDescending { it.lastModified() }?.drop(29)?.forEach { it.delete() }
-        return out
     }
 
     private fun play(f: File) {
@@ -480,23 +335,21 @@ class Speaker(ctx: Context) {
             mp.setOnCompletionListener { speaking = false; aiLabel = null; it.release(); if (player === it) player = null }
             mp.setOnErrorListener { m, _, _ -> speaking = false; aiLabel = null; m.release(); if (player === m) player = null; true }
             mp.prepare(); mp.start()
-        } catch (e: Exception) { mp.release(); throw e }   // caller falls back 2 TTS · no leaked player
+        } catch (e: Exception) { mp.release(); throw e }   // caller goes quiet · no leaked player
         player = mp
     }
 
-    /** hold th popup = pause (stories-style) · plain TTS can't pause ➡ stops */
+    /** hold th popup = pause (stories-style) */
     fun pause() { player?.takeIf { it.isPlaying }?.pause() ?: run { if (speaking && player == null) stop() } }
     fun resume() { player?.takeIf { !it.isPlaying && speaking }?.start() }
 
     fun stop() {
         job?.cancel(); job = null
         player?.run { runCatching { stop() }; release() }; player = null
-        tts.stop(); speaking = false; aiLabel = null
+        speaking = false; aiLabel = null
     }
 
-    fun close() { stop(); scope.cancel(); tts.shutdown() }
-
-    private companion object { const val PLAIN = "marx" }
+    fun close() { stop(); scope.cancel() }
 }
 
 /** 1 Speaker per screen, freed when th screen leaves (DisposableEffect = cleanup hook) */

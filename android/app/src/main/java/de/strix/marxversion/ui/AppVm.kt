@@ -469,12 +469,14 @@ class AppVm(app: Application) : AndroidViewModel(app) {
         marx.prefs.setDevPreview(on)
     }
     fun setAutoUpdate(on: Boolean) = viewModelScope.launch { marx.prefs.setAutoUpdate(on) }
-    fun setPersona(p: Persona) = viewModelScope.launch { marx.prefs.setPersona(p.name) }
 
-    // ── 🔊 AI voice packs (D-085) · manifest 1×/week · no manifest (now) = nothing shown, system TTS as b4 ──
+    // ── 🔊 AI voice packs (D-085) · manifest 1×/week · no manifest = no 🔊 on cards + Andacht (D-101: no system TTS) ──
     data class VoiceUi(val lang: String = "", val offer: de.strix.marxversion.data.PackInfo? = null,
         val have: de.strix.marxversion.data.PackIndex? = null, val update: de.strix.marxversion.data.PackInfo? = null,
-        val bytes: Long = 0, val progress: Float? = null, val failed: Boolean = false)
+        val bytes: Long = 0, val progress: Float? = null, val failed: Boolean = false) {
+        /** 🔊 btn shows: a pack is on th fon o on offer 4 this lang (offer ➡ tap asks 2 load it) */
+        fun canSpeak(l: Lang) = lang == l.code && (have != null || offer != null)
+    }
     val voice = MutableStateFlow(VoiceUi())
     /** th "load th AI voice?" dialog: 1× a week per lang (stamp i files/voice), then ⚙️ has it */
     fun voiceShouldAsk(lang: Lang) = marx.voice.shouldAsk(lang.code, System.currentTimeMillis())
@@ -504,6 +506,8 @@ class AppVm(app: Application) : AndroidViewModel(app) {
     data class BookUi(val manifest: de.strix.marxversion.data.BookManifest? = null, val loaded: Set<String> = emptySet(),
         val bytes: Long = 0, val loading: String? = null, val progress: Float = 0f, val failed: Boolean = false)
     val book = MutableStateFlow(BookUi())
+    /** 🎧 ▶ asked 4 (chapter, verse) whose chapter is still loading ➡ plays th moment it lands · bar shows "lädt" meanwhile */
+    val bookWant = MutableStateFlow<Pair<String, String?>?>(null)
     private val bookLoading = java.util.concurrent.atomic.AtomicBoolean(false)
     /** chapters i book order (V1 … V6, 1 … 25) ➡ "nxt chapter" 4 th player */
     private fun kapAfter(kap: String) = content.chapters.map { it.kap }.let { ks -> ks.getOrNull(ks.indexOf(kap) + 1) }
@@ -511,7 +515,8 @@ class AppVm(app: Application) : AndroidViewModel(app) {
     val bookPlayer by lazy {
         de.strix.marxversion.playback.BookPlayer(getApplication(),
             title = { k -> content.chapters.firstOrNull { it.kap == k }?.de ?: k },
-            next = { k -> kapAfter(k)?.let { bookQueue(it, null) }.orEmpty() })
+            next = { k -> kapAfter(k)?.let { bookQueue(it, null) }.orEmpty() },
+            onSpeed = { s -> viewModelScope.launch { marx.prefs.setBookSpeed(s) } })   // 🔒 lock-screen ⏩ ➡ same pref as th bar
     }
     fun refreshBook(force: Boolean = false) = viewModelScope.launch(Dispatchers.IO) {
         val m = marx.book.manifest(System.currentTimeMillis(), force)?.takeIf { android.os.Build.VERSION.SDK_INT >= 29 }
@@ -531,6 +536,7 @@ class AppVm(app: Application) : AndroidViewModel(app) {
                     book.update { it.copy(progress = f) } }
                 if (!ok) { book.update { it.copy(failed = true) }; break }
                 book.update { it.copy(loaded = it.loaded + c.kap, bytes = marx.book.bytes()) }
+                bookWant.value?.takeIf { it.first == c.kap }?.let { w -> bookWant.value = null; playBook(w.first, w.second) }
             }
         } finally { bookLoading.set(false); book.update { it.copy(loading = null) } }
     }
@@ -539,10 +545,11 @@ class AppVm(app: Application) : AndroidViewModel(app) {
     fun metered(): Boolean = runCatching {
         getApplication<Application>().getSystemService(android.net.ConnectivityManager::class.java).isActiveNetworkMetered
     }.getOrDefault(false)
-    /** ▶ fr a verse (th page's 1st) · null = chapter start (title 1st) */
+    /** ▶ fr a verse (th page's 1st · a ¶'s "Vorlesen") · null = chapter start (title 1st) · whole chapter queued ➡ ⏮ reaches back */
     fun playBook(kap: String, from: String?) = viewModelScope.launch(Dispatchers.IO) {
-        val q = bookQueue(kap, from)
-        kotlinx.coroutines.withContext(Dispatchers.Main) { bookPlayer.speed(settings.value.bookSpeed); bookPlayer.play(q) }
+        val q = bookQueue(kap, null)
+        val at = de.strix.marxversion.playback.BookPlayer.startAt(q.map { it.first }, from)
+        kotlinx.coroutines.withContext(Dispatchers.Main) { bookPlayer.speed(settings.value.bookSpeed); bookPlayer.play(q, at) }
     }
     /** ⏩ bar btn: nxt speed, now + remembered (dflt 1× = as b4) */
     fun bookSpeedNext() = viewModelScope.launch {

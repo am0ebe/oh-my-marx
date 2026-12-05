@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LinearProgressIndicator
@@ -21,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
@@ -114,20 +116,67 @@ fun BookWishDialog(lang: Lang, onDone: () -> Unit) {
 fun BookChip(onClick: () -> Unit, modifier: Modifier = Modifier) =
     HeadChip("🎧", onClick, tr("Hörbuch: diese Seite vorlesen", "Audiobook: read this page aloud"), modifier.testTag("bookChip"))
 
-/** 🎧 UX r1 (#490, fable brief § 3 rec): tint th ¶ being read (📖 + 📜) · DEV only til 🦠 picks (order: dflt unchanged)
- *  ➡ ✔️ = `true` · ❌ = rm th `voiced` param */
-val BOOK_TINT = IS_DEV
+/** 🎧 UX r1 (#490, fable brief § 3 rec): tint th ¶ being read (📖 + 📜) + 🎧 mark · 🦠 @1205 v1_checks 7 "yes very cool!" ➡ stable */
+val BOOK_TINT = true
 
 /** ⏩ "1×" · "1,25×" (th reader's lang decides . o ,) */
 fun speedLabel(s: Float, lang: Lang): String =
     java.text.DecimalFormat("0.##", java.text.DecimalFormatSymbols(lang.locale)).format(s.toDouble()) + "×"
 
-/** bottom bar while th book plays o th wanted chapter loads: ▶/⏸ · where · ⏭ · ⏩ speed · 🌙 sleep timer · ✕
- *  ⏩ + 🌙 = UX r1 (#490, ahead o 🦠's fon notes): dflt 1× + timer off = th bar plays exactly as b4 */
+/** 🎧 1 door 2 ▶ th book fr (chapter, verse): reader chip · ¶ menu "Vorlesen" · plan verses
+ *  loaded = play · loading = queue (plays once it lands, [AppVm.bookWant]) · not loaded = ask (+ 📶 sure?) · non-DE = wish */
+val LocalBookListen = androidx.compose.runtime.staticCompositionLocalOf<((String, String?) -> Unit)?> { null }
+
+/** hosts th ask / wish dialogs · MainActivity provides it as [LocalBookListen] (1 per app) */
+@Composable
+fun rememberBookListen(vm: AppVm): (String, String?) -> Unit {
+    val lang = LocalLang.current
+    val b by vm.book.collectAsStateWithLifecycle()
+    var ask by remember { mutableStateOf<Pair<String, String?>?>(null) }
+    var pending by remember { mutableStateOf<Pair<String, String?>?>(null) }
+    var wish by remember { mutableStateOf(false) }
+    val load = rememberBookLoad(vm) { k -> vm.bookWant.value = k to pending?.takeIf { it.first == k }?.second }
+    b.manifest?.let { m -> ask?.let { want -> BookAskDialog(m, { ask = null; pending = want; load(want.first) }) { ask = null } } }
+    if (wish) BookWishDialog(lang) { wish = false }
+    return { kap, from ->
+        when (bookTap(lang, kap, b)) {
+            BookTap.WISH -> wish = true
+            BookTap.PLAY -> { vm.bookWant.value = null; vm.playBook(kap, from) }
+            BookTap.WAIT -> vm.bookWant.value = kap to from
+            BookTap.ASK -> ask = kap to from
+        }
+    }
+}
+
+/** 🎧 bar 4 th whole app (🦠 @1205 "hard 2 find th play btn again aftr leaving th reader") ➡ MainActivity's bottom bar, evy tab */
+@Composable
+fun BookBarHost(vm: AppVm) {
+    val bk by vm.book.collectAsStateWithLifecycle()
+    val now by vm.bookPlayer.now.collectAsStateWithLifecycle()
+    val playing by vm.bookPlayer.playing.collectAsStateWithLifecycle()
+    val sleep by vm.bookPlayer.sleep.collectAsStateWithLifecycle()
+    val want by vm.bookWant.collectAsStateWithLifecycle()
+    val speed = vm.settings.collectAsStateWithLifecycle().value.bookSpeed
+    BookBar(now, playing, bk, want?.first, vm.bookPlayer::toggle, vm.bookPlayer::skip, speed, { vm.bookSpeedNext() }, sleep,
+        vm::bookSleepNext, onBack = vm.bookPlayer::back) { vm.bookWant.value = null; vm.bookPlayer.stop() }
+}
+
+/** bottom bar while th book plays o th wanted chapter loads: ▶/⏸ · where · ⏮ · ⏭ · ⏩ speed · 🌙 sleep timer · ✕
+ *  ⏩ + 🌙 = UX r1 (#490, ahead o 🦠's fon notes): dflt 1× + timer off = th bar plays exactly as b4
+ *  🌙 tap ➡ a short float above th bar says wh it's set 2 (🦠 @1205) */
 @Composable
 fun BookBar(now: String?, playing: Boolean, b: AppVm.BookUi, waitingFor: String?, onToggle: () -> Unit, onSkip: () -> Unit,
-            speed: Float = 1f, onSpeed: () -> Unit = {}, sleep: Int? = null, onSleep: () -> Unit = {}, onStop: () -> Unit) {
+            speed: Float = 1f, onSpeed: () -> Unit = {}, sleep: Int? = null, onSleep: () -> Unit = {}, onBack: () -> Unit = {},
+            onStop: () -> Unit) {
     if (now == null && waitingFor == null && !b.failed) return
+    var sleepTaps by remember { mutableStateOf(0) }
+    var float by remember { mutableStateOf<String?>(null) }
+    val setTo = sleep?.let { tr("🌙 Schlaf-Timer: stoppt in %d Min", "🌙 Sleep timer: stops in %d min").f(it) } ?: tr("🌙 Schlaf-Timer aus", "🌙 Sleep timer off")
+    androidx.compose.runtime.LaunchedEffect(sleepTaps, sleep) {
+        if (sleepTaps == 0) return@LaunchedEffect
+        float = setTo; kotlinx.coroutines.delay(2200); float = null
+    }
+    androidx.compose.foundation.layout.Box(Modifier.fillMaxWidth()) {
     Column(Modifier.fillMaxWidth().background(Ds.paperDeep).testTag("bookBar")) {
         HorizontalDivider(color = Ds.line)
         val l = b.loading
@@ -143,6 +192,8 @@ fun BookBar(now: String?, playing: Boolean, b: AppVm.BookUi, waitingFor: String?
             Text(where, style = MaterialTheme.typography.bodyMedium, color = Ds.ink, maxLines = 1, overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f))
             if (now != null) {
+                val backCd = tr("Absatz zurück", "Previous paragraph")
+                TextBtn("⏮", onBack, Modifier.testTag("bookBack").semantics { contentDescription = backCd })
                 TextBtn(if (playing) "⏸" else "▶", onToggle)
                 TextBtn("⏭", onSkip)
                 // TalkBack: say wh th btn does, not "crescent moon" (stateDescription = th current value)
@@ -151,10 +202,20 @@ fun BookBar(now: String?, playing: Boolean, b: AppVm.BookUi, waitingFor: String?
                 TextBtn(sp, onSpeed, Modifier.testTag("bookSpeed").semantics { contentDescription = spCd; stateDescription = sp })
                 val slCd = tr("Schlaf-Timer", "Sleep timer")
                 val slSt = sleep?.let { tr("%d Min", "%d min").f(it) } ?: tr("aus", "off")
-                TextBtn(sleep?.let { "🌙 $it" } ?: "🌙", onSleep, Modifier.testTag("bookSleep").semantics { contentDescription = slCd; stateDescription = slSt })
+                TextBtn(sleep?.let { "🌙 $it" } ?: "🌙", { onSleep(); sleepTaps++ },
+                    Modifier.testTag("bookSleep").semantics { contentDescription = slCd; stateDescription = slSt })
             }
             TextBtn("✕", onStop)
         }
+    }
+    // 🌙 float: drawn above th bar (outside its box, no layout jump) · TalkBack hears it as a live region
+    float?.let { t ->
+        Text(t, style = MaterialTheme.typography.bodyMedium, color = Ds.white,
+            modifier = Modifier.align(Alignment.TopCenter).offset(y = (-48).dp)
+                .background(androidx.compose.ui.graphics.Color(0xE6222222), androidx.compose.foundation.shape.RoundedCornerShape(50))   // = toast look, both themes
+                .padding(horizontal = 14.dp, vertical = 8.dp).testTag("bookSleepFloat")
+                .semantics { liveRegion = androidx.compose.ui.semantics.LiveRegionMode.Polite })
+    }
     }
 }
 

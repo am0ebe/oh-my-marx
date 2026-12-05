@@ -11,14 +11,10 @@
     <!-- 🎧 audiobook keeps playing w th screen off (playback/BookService.kt, D-097) · normal perms, no prompt -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <!-- 🐛 🦠 @1205 "screen off ➡ voice slow, laggy, distorted": th CPU napped mid-decode ➡ ExoPlayer WAKE_MODE_LOCAL needs this · normal perm, no prompt -->
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
     <!-- 🆕 self-update perms (REQUEST_INSTALL_PACKAGES · UPDATE_PACKAGES_WITHOUT_USER_ACTION) + receivers come merged fr appkit :selfupdate -->
-
-    <!-- 🐛 Android 11+ package visibility: wo this th app can't see th TTS engine ➡ 🔊 silently did nothing -->
-    <queries>
-        <intent>
-            <action android:name="android.intent.action.TTS_SERVICE" />
-        </intent>
-    </queries>
+    <!-- 🚫 no TTS_SERVICE query: no Android TTS anywhere (D-101) -->
 
     <application
         android:name=".MarxApp"

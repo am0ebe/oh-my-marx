@@ -89,7 +89,7 @@ private const val HISTORY = 60  // swipe back 2 months o Losungen
  */
 @Composable
 fun CardCarousel(
-    vm: AppVm, extras: List<CardItem>, today: CardItem?, doneToday: Boolean, speaker: Speaker, persona: Persona,
+    vm: AppVm, extras: List<CardItem>, today: CardItem?, doneToday: Boolean, speaker: Speaker,
     jump: Int, openChapter: (String, String) -> Unit, onAmen: (Verse) -> Unit,
 ) {
     val ctx = LocalContext.current
@@ -143,7 +143,6 @@ fun CardCarousel(
     val cur = item(pager.currentPage) ?: return
     val q = verseQuote(cur.v)
     val r = ref(cur.v)
-    LaunchedEffect(cur.key, lang, persona) { speaker.prerender(q, lang, persona) }  // 🔊 tap = instant
     // 1 row o equal pills (icon + tiny label) · Teilen = 1 o them, not th loud 1 (feedback @1104) · Amen = same shape, red
     val haptic = LocalHapticFeedback.current
     val copied = tr("📋 Kopiert", "📋 Copied")
@@ -154,11 +153,12 @@ fun CardCarousel(
     var askVoice by remember { mutableStateOf<de.strix.marxversion.data.PackInfo?>(null) }
     LaunchedEffect(lang) { vm.refreshVoice(lang) }
     Row(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.Top) {
-        CardAction(R.drawable.ic_volume, tr("Vorlesen", "Listen"), if (speaker.speaking) Red else Blue) {
-            // 🔊 D-085: AI voice pack offered + not loaded ➡ ask once per run (MB shown) · else play (pack clip o system TTS)
-            val o = voiceUi.offer.takeIf { voiceUi.lang == lang.code && voiceUi.have == null && voiceUi.progress == null }
-            if (o != null && !speaker.speaking && vm.voiceShouldAsk(lang)) { vm.voiceAsked(lang); askVoice = o }
-            else speaker.say(q, lang, persona, de.strix.marxversion.data.VoicePacks.quoteId(cur.v.id))
+        // 🔊 D-101: AI voice only ➡ no pack on th fon o on offer 4 this lang = no btn
+        if (voiceUi.canSpeak(lang)) CardAction(R.drawable.ic_volume, tr("Vorlesen", "Listen"), if (speaker.speaking) Red else Blue) {
+            // 🔊 D-085: AI voice pack offered + not loaded ➡ ask (MB shown) · else play th pack clip
+            val o = voiceUi.offer.takeIf { voiceUi.have == null && voiceUi.progress == null }
+            if (o != null && !speaker.speaking) askVoice = o
+            else speaker.say(q, lang, de.strix.marxversion.data.VoicePacks.quoteId(cur.v.id))
         }
         CardAction(R.drawable.ic_copy, tr("Kopieren", "Copy"), Blue) {
             copyText(ctx, "${lang.quote(q)}\n— Karl Marx, $r")
@@ -180,8 +180,7 @@ fun CardCarousel(
     speaker.aiLabelFor(de.strix.marxversion.data.VoicePacks.quoteId(cur.v.id))?.let { Text(aiVoice(it), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.secondary, textAlign = TextAlign.Center,
         modifier = Modifier.fillMaxWidth().padding(top = 4.dp)) }
     askVoice?.let { p ->
-        val play = { askVoice = null; speaker.say(q, lang, persona, de.strix.marxversion.data.VoicePacks.quoteId(cur.v.id)) }
-        VoiceAskDialog(p, onLoad = { vm.loadVoice(p); play() }, onLater = { play() })
+        VoiceAskDialog(p, onLoad = { askVoice = null; vm.loadVoice(p) }, onLater = { askVoice = null })   // nothing 2 play til it lands (no TTS)
     }
     // big + red + full width = can't miss it (was a 5th small pill)
     if (cur.kind == CardItem.Kind.TODAY && !doneToday)

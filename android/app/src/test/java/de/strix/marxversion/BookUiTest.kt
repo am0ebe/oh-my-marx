@@ -5,6 +5,8 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.doubleClick
 import androidx.activity.compose.setContent
 import de.strix.marxversion.ui.AppVm
 import androidx.compose.foundation.background
@@ -185,5 +187,58 @@ class BookUiTest {
         rule.onAllNodesWithTag("bookSleep").onFirst().performClick(); settle()
         assertEquals(1 to 1, sp to sl)
         assertEquals(1.25f to 15, speed to sleep)
+    }
+
+    /** 🦠 @1205: ⏮ = back 1 ¶ · 🌙 tap ➡ short float "stoppt in 15 Min", gone aftr ~2 s */
+    @Test fun bar_backAndSleepFloat() {
+        val sleep = androidx.compose.runtime.mutableStateOf<Int?>(null); var back = 0
+        rule.activity.setContent { MarxTheme(Lang.DE, null) {
+            BookBar("b:1,3", true, AppVm.BookUi(), null, {}, {}, 1f, {}, sleep.value, { sleep.value = BookPlayer.nextSleep(sleep.value) },
+                onBack = { back++ }) {}
+        } }
+        rule.waitUntil(10_000) { has("¶ 1,3") }
+        rule.onAllNodesWithTag("bookBack").onFirst().performClick(); settle()
+        assertEquals(1, back)
+        assertFalse("no float b4 a 🌙 tap", has("Schlaf-Timer:"))
+        rule.mainClock.autoAdvance = false
+        rule.onAllNodesWithTag("bookSleep").onFirst().performClick()
+        rule.mainClock.advanceTimeBy(300)
+        assert(has("stoppt in 15 Min")) { "🌙 says wh it's set 2" }
+        rule.mainClock.advanceTimeBy(3000)
+        assertFalse("float goes away", has("stoppt in 15 Min"))
+        rule.mainClock.autoAdvance = true
+    }
+
+    /** ▶ fr a verse = its clip, o th title / heading(s) right b4 it · unknown / null = chapter start */
+    @Test fun startAt_includesHeadingsBefore() {
+        val ids = listOf("b:1:t", "b:1:s1.1", "b:1,1", "b:1,2", "b:1:s1.2", "b:1,3")
+        assertEquals(0, BookPlayer.startAt(ids, "1,1"))
+        assertEquals(3, BookPlayer.startAt(ids, "1,2"))
+        assertEquals(4, BookPlayer.startAt(ids, "1,3"))
+        assertEquals(0, BookPlayer.startAt(ids, null))
+        assertEquals(0, BookPlayer.startAt(ids, "9,9"))
+    }
+
+    private fun openMenu() {
+        val p = rule.onAllNodesWithText("wealth of those societies", substring = true).onFirst()
+        p.performTouchInput { doubleClick() }; settle()
+        rule.waitUntil(10_000) { has("Note") }
+    }
+
+    /** D-101 (🦠 @1205 "no Android TTS ANYwhere"): ¶ menu "Listen" = th audiobook's door (here EN ➡ wish), nvr th phone voice */
+    @Test fun passageListen_goesToTheBook() {
+        manifest()
+        tap("Read", true); tap("p. 49"); settle()
+        rule.waitUntil(10_000) { chip() }
+        openMenu()
+        tap("Listen", true); settle()
+        rule.waitUntil(10_000) { has("only in German so far") }
+    }
+
+    /** no book online ➡ no "Listen" i th ¶ menu (nothing 2 play, no TTS fallback) */
+    @Test fun passageListen_hiddenWithoutBook() {
+        tap("Read", true); tap("p. 49"); settle()
+        openMenu()
+        assertFalse(has("Listen"))
     }
 }

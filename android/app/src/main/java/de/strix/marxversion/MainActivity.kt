@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentSize
@@ -203,7 +204,8 @@ private fun App(vm: AppVm) {
 
     val focusMgr = androidx.compose.ui.platform.LocalFocusManager.current
     val slop = androidx.compose.ui.platform.LocalViewConfiguration.current.touchSlop
-    CompositionLocalProvider(LocalOpenHooked provides openHooked, LocalCelebrations provides fx) {
+    CompositionLocalProvider(LocalOpenHooked provides openHooked, LocalCelebrations provides fx,
+        de.strix.marxversion.ui.LocalBookListen provides de.strix.marxversion.ui.rememberBookListen(vm)) {
     Scaffold(
         // ✍️ tap outside an open margin note = save it (ui/VerseView.kt NoteFocus)
         modifier = Modifier.tapOutsideNote(focusMgr, slop),
@@ -248,6 +250,9 @@ private fun App(vm: AppVm) {
             }
         },
         bottomBar = {
+            // 🎧 audiobook bar on evy screen while it plays (🦠 @1205) · reader: no nav bar under it ➡ it keeps clear o th gesture bar itself
+            Column(if (chrome == Chrome.Reader) Modifier.navigationBarsPadding() else Modifier) {
+            de.strix.marxversion.ui.BookBarHost(vm)
             if (chrome != Chrome.Reader) Column {
                 HorizontalDivider(thickness = 1.dp, color = Ds.line)
                 NavigationBar(containerColor = Ds.paperDeep, tonalElevation = 0.dp) {
@@ -269,6 +274,7 @@ private fun App(vm: AppVm) {
                         )
                     }
                 }
+            }
             }
         },
     ) { pad ->

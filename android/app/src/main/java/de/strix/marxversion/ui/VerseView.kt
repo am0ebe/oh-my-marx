@@ -331,7 +331,7 @@ private fun DropCapText(t: AnnotatedString, style: TextStyle, lines: Int = 3) {
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun VerseView(
-    vm: AppVm, v: Verse, speaker: Speaker? = null, showActions: Boolean = true, flash: Boolean = false, preview: Boolean = false,
+    vm: AppVm, v: Verse, showActions: Boolean = true, flash: Boolean = false, preview: Boolean = false,
     dropCap: Boolean = false, showRef: Boolean = true,
     sectionCap: Boolean = false,   // C4: section's 1st passage = 2-line red initial
     voiced: Boolean = false,       // 🎧 UX r1 #490: th audiobook reads THIS ¶ now ➡ deeper paper + blue rule left ([BOOK_TINT])
@@ -490,12 +490,17 @@ fun VerseView(
 
         // verse menu = ActionItem Bare ×4 on a paperHi strip r12 under th verse (§ 10 · D-018: 🔊 · 🔖 · ✍️ · 📋)
         if (showActions && open) {
+            val listen = LocalBookListen.current
+            val hasBook = vm.book.collectAsStateWithLifecycle().value.manifest != null
+            val reading = vm.bookPlayer.now.collectAsStateWithLifecycle().value == "b:${v.id}"
             val strip = MaterialTheme.shapes.medium
             Row(Modifier.fillMaxWidth().padding(top = Space.s).clip(strip).background(Ds.paperHi).border(1.dp, Ds.line, strip)
                 .padding(vertical = Space.xs)) {
-                if (speaker != null) Action(R.drawable.ic_volume, if (speaker.speaking) tr("Stopp", "Stop") else tr("Vorlesen", "Listen"),
-                    if (speaker.speaking) Ds.red else Ds.blue) {
-                    speaker.say(txt, textLang, Persona.of(settings.persona))
+                // 🔊 D-101 (🦠 @1205 "Vorlesen triggers Android TTS ➡ th voice shd play fr there"): th audiobook fr THIS ¶
+                //   (not loaded ➡ th same ask / wish as th reader's 🎧) · being read ➡ Stopp · no book manifest ➡ no btn
+                if (listen != null && hasBook) Action(R.drawable.ic_volume, if (reading) tr("Stopp", "Stop") else tr("Vorlesen", "Listen"),
+                    if (reading) Ds.red else Ds.blue) {
+                    if (reading) vm.bookPlayer.stop() else listen(v.kap, v.id)
                 }
                 Action(if (mark?.bookmark == true) R.drawable.ic_bookmark else R.drawable.ic_bookmark_border,
                     tr("Lesezeichen", "Bookmarx"), if (mark?.bookmark == true) Ds.goldDeep else Ds.blue) { vm.bookmark(v.id) }
@@ -509,6 +514,8 @@ fun VerseView(
         }
         if (showActions && marked) HookNote(Hook.INVESTMENT, settings.testMode)
     }
+    // 🎧 🦠 @1205: small headphones on th ¶ being read (+ th tint) ➡ spot th voice at a glance
+    if (voiced) Text("🎧", fontSize = 13.sp, modifier = Modifier.align(Alignment.TopEnd).padding(4.dp).clearAndSetSemantics {})
     }
 
     footnote?.let { n ->

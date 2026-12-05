@@ -158,7 +158,7 @@ fun TodayScreen(vm: AppVm, askNotif: () -> Unit, openChapter: (String, String) -
     var celebrate by remember { mutableStateOf(false) }
     var rankUp by remember { mutableStateOf<Int?>(null) }
     var moment by remember { mutableStateOf<Int?>(null) }   // T3 milestone due (streak count) · null = none
-    val persona = Persona.of(s.persona)
+    val voiceUi by vm.voice.collectAsStateWithLifecycle()
     val doneToday = days.any { it.date == today() }
     // 🃏 cards: 🔮 pull down = oracle card · 📳 shake = crisis card (+ red flash) — both land i front i th carousel
     val extras by vm.extraCards.collectAsStateWithLifecycle()
@@ -226,7 +226,7 @@ fun TodayScreen(vm: AppVm, askNotif: () -> Unit, openChapter: (String, String) -
         // Column, not Box: Hero emits th widget + its 4 HookNotes as siblings ➡ i a Box they stacked ON th hero (qa_1117 r3 🐛 "top hook occludes")
         Column(Modifier.padding(horizontal = 16.dp).padding(bottom = 12.dp)) { Hero(days, feast, dt, s.testMode) }   // D-036 = A (🦠 @1116)
         // ── 🃏 th cards (Hooked: reward right at th door) ──
-        CardCarousel(vm, extras, vod?.let { CardItem(it, CardItem.Kind.TODAY, 0, feast) }, doneToday, speaker, persona, jump, openChapter, amen)
+        CardCarousel(vm, extras, vod?.let { CardItem(it, CardItem.Kind.TODAY, 0, feast) }, doneToday, speaker, jump, openChapter, amen)
         Column(Modifier.padding(horizontal = 16.dp)) {
             // 👥 Mitlesen: today's crowd (only if switched on + server reachable)
             val crowd by vm.crowd.collectAsStateWithLifecycle()
@@ -337,13 +337,15 @@ fun TodayScreen(vm: AppVm, askNotif: () -> Unit, openChapter: (String, String) -
             if (ad.isNotBlank()) {
                 Gap(8)
                 Column(Modifier.fillMaxWidth().clip(Shapes.m).background(accent.copy(alpha = 0.07f)).padding(12.dp)) {
-                    // 🔊 D-087: `a:<plan>:<day>` = audio contract id ➡ pack clip if loaded + txt unchanged (sha) · else phone voice · tap again = stop
+                    // 🔊 D-087: `a:<plan>:<day>` = audio contract id ➡ pack clip if loaded + txt unchanged (sha) · tap again = stop
+                    //   D-101: no pack on th fon ➡ no btn (no phone voice) · th quote card offers th pack
                     val clipId = de.strix.marxversion.data.VoicePacks.andachtId(plan.id, idx)
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(tr("🕯️ Andacht", "🕯️ Devotional"), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = accent, modifier = Modifier.weight(1f))
                         speaker.aiLabelFor(clipId)?.let { Text(aiVoice(it), style = MaterialTheme.typography.labelSmall, color = Ds.inkMuted) }   // contract: AI speech is labelled
                         val listen = if (speaker.speaking) tr("Stopp", "Stop") else tr("Andacht vorlesen", "Listen to devotional")
-                        Box(Modifier.size(40.dp).clip(CircleShape).clickable(role = Role.Button) { speaker.say(ad, lang, persona, clipId) }
+                        if (voiceUi.lang == lang.code && voiceUi.have != null)
+                        Box(Modifier.size(40.dp).clip(CircleShape).clickable(role = Role.Button) { speaker.say(ad, lang, clipId) }
                             .semantics { contentDescription = listen }, contentAlignment = Alignment.Center) {
                             Icon(painterResource(R.drawable.ic_volume), null, tint = if (speaker.speaking) Red else accent, modifier = Modifier.size(20.dp))
                         }
@@ -353,7 +355,7 @@ fun TodayScreen(vm: AppVm, askNotif: () -> Unit, openChapter: (String, String) -
             }
             Gap(8)
             // qa_1116 r2.1: full txt, no "weiterlesen · ~1 min" expand (big round #3 snippet off · VerseView `preview` stays 4 later)
-            day.verseIds.mapNotNull { vm.content.verse(it) }.forEach { VerseView(vm, it, speaker); Gap(4) }
+            day.verseIds.mapNotNull { vm.content.verse(it) }.forEach { VerseView(vm, it); Gap(4) }   // 🔊 ¶ menu "Vorlesen" = th audiobook (D-101)
             // 💡 curated plans (🤖 Ludditen): NEW bridge txt Marx ➡ today, under th original passage (#6)
             val br = bridge(plan.id, idx, day, pinned)
             if (br.isNotBlank()) {

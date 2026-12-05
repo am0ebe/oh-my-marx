@@ -190,23 +190,7 @@ fun SettingsScreen(vm: AppVm, askNotifPermission: () -> Unit) {
             BookRow(vm, bk)
         }
 
-        // ── voice persona ──
-        Gap(8)
-        // QA r5 (#5): picker only when there's sth 2 pick (D-012: 1 sober voice ➡ hidden)
-        if (Persona.picker.size > 1) {
-        Text(tr("🔊 Vorlese-Stimme — antippen = Hörprobe", "🔊 Reading voice — tap = sample"))
-        val speaker = rememberSpeaker()
-        val lang = LocalLang.current
-        val sample = tr("Das Kapital ist verstorbne Arbeit, die sich nur vampyrmäßig belebt.",
-            "Capital is dead labour, that, vampire-like, only lives by sucking living labour.")
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Persona.picker.forEach { p ->
-                FilterChip(selected = Persona.of(s.persona) == p, onClick = { vm.setPersona(p); speaker.sample(sample, lang, p) }, label = { Text(tr(p.label)) })
-            }
-        }
-        Gap(8)
-        HorizontalDivider()
-        }
+        // ── voice persona picker: gone w th system TTS it shaped (D-101) ──
 
         // ── 📱 widget hint ──
         Gap(8)
