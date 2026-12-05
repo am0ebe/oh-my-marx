@@ -95,7 +95,8 @@ private fun MemberChip(label: String, done: Boolean) =
 
 /** tab: my circles + found / join */
 @Composable
-fun KreiseScreen(vm: AppVm, open: (Int) -> Unit) {
+fun KreiseScreen(vm: AppVm, openPub: () -> Unit = {}, open: (Int) -> Unit) {
+    val pub by vm.pub.collectAsStateWithLifecycle()   // teaser = only what a visit alr loaded · no join on th tab (= not i th public member list)
     val kreise by vm.kreise.collectAsStateWithLifecycle()
     val name by vm.mxName.collectAsStateWithLifecycle()
     val members by vm.kreisMembers.collectAsStateWithLifecycle()
@@ -139,6 +140,9 @@ fun KreiseScreen(vm: AppVm, open: (Int) -> Unit) {
                 }
             }
         }
+
+        // 🍺 D-100: public room 1st (🦠 @1205 "public chat 1st, private Kreis = extra")
+        if (PUB_ON) StammtischEntry(pub.lastOrNull(), openPub)
 
         kreise.forEachIndexed { i, k ->
             val m = members[k.room].orEmpty()

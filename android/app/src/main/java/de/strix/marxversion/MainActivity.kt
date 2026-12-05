@@ -78,6 +78,7 @@ import de.strix.marxversion.ui.HookedUnlockDialog
 import de.strix.marxversion.ui.IS_DEV
 import de.strix.marxversion.ui.KreisDetail
 import de.strix.marxversion.ui.KreiseScreen
+import de.strix.marxversion.ui.StammtischScreen
 import de.strix.marxversion.ui.LocalCelebrations
 import de.strix.marxversion.ui.LocalOpenHooked
 import de.strix.marxversion.ui.MarxTheme
@@ -284,7 +285,8 @@ private fun App(vm: AppVm) {
             }
             composable("mine") { MineScreen(vm, openChapter) }
             // 👥 Lesekreise (ui/KreisScreen.kt) · {i} = index i th sorted list
-            composable("kreis") { KreiseScreen(vm) { i -> nav.navigate("kreis/$i") } }
+            composable("kreis") { KreiseScreen(vm, { nav.navigate("stammtisch") }) { i -> nav.navigate("kreis/$i") } }
+            composable("stammtisch") { StammtischScreen(vm) }   // 🍺 D-100 public room (ui/Stammtisch.kt)
             composable("kreis/{i}") { e -> KreisDetail(vm, e.arguments?.getString("i")?.toIntOrNull() ?: 0) { nav.popBackStack() } }
             composable("settings") { SettingsScreen(vm, askNotif) }
             composable("hooked") {
@@ -342,6 +344,7 @@ private fun subTitle(route: String?): String = when {
     route == null -> APP_NAME
     route.startsWith("plan/") -> tr("Leseplan", "Reading plan")
     route.startsWith("kreis/") -> tr("Lesekreis", "Reading circle")
+    route == "stammtisch" -> tr("Stammtisch", "Common room")
     route == "settings" -> tr("Einstellungen", "Settings")
     route == "hooked" -> "Hooked"
     else -> APP_NAME

@@ -131,6 +131,32 @@ object Matrix {
     const val AMEN = "de.ohmymarx.amen"
     fun kreisAlias(code: String) = "#omm-kreis-${code.lowercase()}:$SERVER"
 
+    /** 🍺 D-100: 1 public room, any reader ⬄ any reader · made by ops (`matrix_setup.py`, admin owns it) — th app only joins, nvr creates
+     *  (a user-made room = that user = its admin) · mod = Draupnir (chat_mod.md) */
+    const val STAMMTISCH = "#omm-stammtisch:$SERVER"
+    /** ops' admin (matrix_setup.py) = th only legit creator o th Stammtisch · alias claimed by any oth usr ➡ app treats it as closed */
+    const val ADMIN = "@ommadmin:$SERVER"
+    /** 🍺 join th Stammtisch ➡ room id · 🛡️ squat guard: a usr cd claim th alias b4 ops (Kreise make aliases too)
+     *  ➡ only a room made by [ADMIN] counts · else leave again + null (= "closed") */
+    suspend fun joinPub(s: Session): String? {
+        val r = join(s, STAMMTISCH) ?: return null
+        if (roomCreator(s, r) == ADMIN) return r
+        leave(s, r); return null
+    }
+
+    /** 🛡️ alias squat guard: who created this room (m.room.create sender) · null = can't tell */
+    suspend fun roomCreator(s: Session, room: String): String? = withContext(Dispatchers.IO) {
+        runCatching {
+            val (code, r) = callArr("/rooms/${enc(room)}/state", s.token)
+            if (code != 200) return@runCatching null
+            (0 until r.length()).map { r.getJSONObject(it) }.firstOrNull { it.optString("type") == "m.room.create" }?.optString("sender")
+        }.getOrNull()
+    }
+    /** client throttle (chat_mod.md § 🚦): 1 msg / 5 s = ≤ 12 / min < Draupnir's flood line (15) ➡ app usrs nvr get cut · stops accidents, not scripts */
+    const val PUB_GAP_MS = 5_000L
+    const val PUB_MAX = 500
+    fun pubMayPost(now: Long, last: Long) = now - last >= PUB_GAP_MS
+
     /** new Kreis ➡ room id · null = failed (eg code taken) */
     suspend fun createKreis(s: Session, name: String, code: String): String? = withContext(Dispatchers.IO) {
         runCatching {
@@ -252,6 +278,15 @@ object Matrix {
     }
 
     private fun call(method: String, path: String, body: JSONObject?, token: String? = null): Pair<Int, JSONObject> {
+        val (code, txt) = raw(method, path, body, token)
+        return code to runCatching { JSONObject(txt) }.getOrDefault(JSONObject())
+    }
+    /** GET w a JSON array answer (`/state`) */
+    private fun callArr(path: String, token: String): Pair<Int, org.json.JSONArray> {
+        val (code, txt) = raw("GET", path, null, token)
+        return code to runCatching { org.json.JSONArray(txt) }.getOrDefault(org.json.JSONArray())
+    }
+    private fun raw(method: String, path: String, body: JSONObject?, token: String?): Pair<Int, String> {
         val c = (URL(HS + path).openConnection() as HttpURLConnection).apply {
             requestMethod = method; connectTimeout = 6000; readTimeout = 8000
             setRequestProperty("Content-Type", "application/json")
@@ -260,7 +295,7 @@ object Matrix {
         }
         val code = c.responseCode
         val txt = (if (code >= 400) c.errorStream else c.inputStream)?.bufferedReader()?.use { it.readText() } ?: "{}"
-        return code to runCatching { JSONObject(txt) }.getOrDefault(JSONObject())
+        return code to txt
     }
 
     private fun enc(s: String) = URLEncoder.encode(s, "UTF-8").replace("+", "%20")

@@ -65,7 +65,7 @@ class MatrixTest {
             seen += req
             val h = routes.entries.filter { req.path.startsWith(it.key) }.maxByOrNull { it.key.length }?.value
             val (code, json) = h?.invoke(req) ?: (404 to JSONObject().put("errcode", "M_NOT_FOUND"))
-            val out = json.toString().toByteArray()
+            val out = (json.optJSONArray("__array") ?: json).toString().toByteArray()   // `/state` answers w a bare array
             sock.getOutputStream().apply {
                 write("HTTP/1.1 $code X\r\nContent-Type: application/json\r\nContent-Length: ${out.size}\r\nConnection: close\r\n\r\n".toByteArray())
                 write(out); flush()
@@ -315,6 +315,33 @@ class MatrixTest {
         assertEquals(250, r.body.getString("reason").length)
         routes["$P/rooms/"] = { 404 to JSONObject() }
         assertFalse(runBlocking { Matrix.report(S, "!r:scagent.de", "\$e1", "spam") })
+    }
+
+    /** 🍺 D-100 squat guard: Stammtisch counts only if ops' admin made it · m.room.create sender, fr th `/state` array */
+    @Test fun roomCreatorIsTheCreateEventsSender() {
+        routes["$P/rooms/"] = { 200 to JSONObject().put("__array", JSONArray()
+            .put(JSONObject().put("type", "m.room.name").put("sender", "@x:scagent.de"))
+            .put(JSONObject().put("type", "m.room.create").put("sender", Matrix.ADMIN))) }
+        assertEquals(Matrix.ADMIN, runBlocking { Matrix.roomCreator(S, "!r:scagent.de") })
+        assertEquals("$P/rooms/%21r%3Ascagent.de/state", seen.single().path)
+        routes["$P/rooms/"] = { 403 to JSONObject() }
+        assertNull(runBlocking { Matrix.roomCreator(S, "!r:scagent.de") })
+    }
+
+    /** 🛡️ squat guard end 2 end: alias made by a usr ➡ joinPub leaves again + null · made by ops' admin ➡ room id, no leave */
+    @Test fun joinPubLeavesASquattedRoom() {
+        var creator = "@squatter-ab12:scagent.de"
+        routes["$P/join/"] = { 200 to JSONObject().put("room_id", "!pub:scagent.de") }
+        routes["$P/rooms/"] = { r ->
+            if (r.path.endsWith("/state")) 200 to JSONObject().put("__array", JSONArray().put(JSONObject().put("type", "m.room.create").put("sender", creator)))
+            else 200 to JSONObject()   // /leave
+        }
+        assertNull(runBlocking { Matrix.joinPub(S) })
+        assertEquals("$P/join/%23omm-stammtisch%3Ascagent.de", seen.first().path)
+        assertTrue(seen.any { it.method == "POST" && it.path.endsWith("/leave") })
+        seen.clear(); creator = Matrix.ADMIN
+        assertEquals("!pub:scagent.de", runBlocking { Matrix.joinPub(S) })
+        assertFalse(seen.any { it.path.endsWith("/leave") })
     }
 
     /** D-077: shown handle = server-set id (localpart on ours, full id elsewhere) · hidden only when th name alr IS it */

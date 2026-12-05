@@ -112,7 +112,8 @@ class AppVm(app: Application) : AndroidViewModel(app) {
     /** chapter ➡ token 4 th nxt page back (null = all loaded) · night F5: sheet's "older" btn */
     val commentsOlder = MutableStateFlow<Map<String, String?>>(emptyMap())
     private val paged = mutableSetOf<String>()   // chapters th user paged back i ➡ a refresh keeps th deepest token
-    private val rooms = mutableMapOf<String, String>()
+    private val rooms = mutableMapOf<String, String>()   // chapter ➡ room id · + [PUB] = th Stammtisch
+    private val PUB = "_stammtisch"   // nvr a chapter key (those r "1" · "V1" · "25" …)
 
     /** newest page ➡ merged w older pages alr loaded · `gone` = just redacted */
     private suspend fun refreshComments(s: Matrix.Session, r: String, kap: String, gone: Set<String> = emptySet()) {
@@ -209,6 +210,7 @@ class AppVm(app: Application) : AndroidViewModel(app) {
         if (!Matrix.deactivate(s, pw)) return@launch done(false)
         marx.prefs.forgetMx()
         rooms.clear(); comments.value = emptyMap(); commentsOlder.value = emptyMap(); paged.clear(); kreisMembers.value = emptyMap(); kreisTimeline.value = emptyMap()
+        pub.value = emptyList()
         done(true)
     }
 
@@ -262,6 +264,50 @@ class AppVm(app: Application) : AndroidViewModel(app) {
             .put("de.ohmymarx.name", mxName.value ?: ""))
         if (ok) loadKreis(room)
         done(ok)
+    }
+
+    // ── 🍺 Stammtisch (D-100): 1 public room, any reader ⬄ any reader · no Amen, no notif (chat_public.md ❓7) ──
+    /** chat msgs, oldest 1st · empty until loaded */
+    val pub = MutableStateFlow<List<Matrix.Event>>(emptyList())
+    /** true = join failed (room not made yet by ops · o offline) */
+    val pubClosed = MutableStateFlow(false)
+    private var pubLast = 0L
+    /** join only when th usr opens th Stammtisch (nvr on th 👥 tab alone) · squat guard ➡ Matrix.joinPub */
+    private suspend fun pubRoom(s: Matrix.Session): String? = rooms[PUB] ?: Matrix.joinPub(s)?.also { rooms[PUB] = it }
+
+    /** no account yet = nothing 2 load (an account nvr appears on a mere read) ➡ th 1st send makes it */
+    fun loadPub() = viewModelScope.launch {
+        val s = session() ?: return@launch
+        val r = pubRoom(s)
+        pubClosed.value = r == null
+        if (r != null) pub.value = Matrix.timeline(s, r).filter { it.type == "m.room.message" }
+    }
+
+    /** send ➡ done(ok) · throttled (Matrix.PUB_GAP_MS) + cut 2 PUB_MAX · 1st send w a name ➡ makes th account */
+    fun pubSay(text: String, myName: String?, done: (Boolean) -> Unit) = viewModelScope.launch {
+        val now = System.currentTimeMillis()
+        if (!Matrix.pubMayPost(now, pubLast)) return@launch done(false)
+        val s = session(myName) ?: return@launch done(false)
+        val r = pubRoom(s) ?: run { pubClosed.value = true; return@launch done(false) }
+        pubLast = now
+        val ok = Matrix.sendEvent(s, r, "m.room.message", org.json.JSONObject().put("msgtype", "m.text")
+            .put("body", text.trim().take(Matrix.PUB_MAX)).put("de.ohmymarx.name", mxName.value ?: myName ?: ""))
+        if (ok) pub.value = Matrix.timeline(s, r).filter { it.type == "m.room.message" }
+        done(ok)
+    }
+
+    /** hold ur own msg = delete (redact) */
+    fun pubDelete(id: String) = viewModelScope.launch {
+        val s = session() ?: return@launch
+        val r = pubRoom(s) ?: return@launch
+        if (Matrix.redact(s, r, id)) pub.value = pub.value.filter { it.id != id }
+    }
+
+    /** 🚩 D-088 flow, same fixed reason style ➡ admin room / Draupnir's report proxy (chat_mod.md § 👤 2) */
+    fun pubReport(id: String, done: (Boolean) -> Unit) = viewModelScope.launch {
+        val s = session()
+        val r = s?.let { pubRoom(it) }
+        done(s != null && r != null && Matrix.report(s, r, id, "omm app: Stammtisch message reported by a reader"))
     }
 
     /** my Amen ➡ evy Kreis gets a ☭ (th others see "Rosa ✔️ heute") */
