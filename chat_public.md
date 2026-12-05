@@ -21,7 +21,7 @@ _🦠 @1205 via M8: public chat 1st, private Kreis = extra · y: few users ➡ c
 4. **signup gate b4 live** · v1 = f2b (live) + token rotation runbook + mod bot (5) · per-install token fr omm-api = v1.1 o at th 1st spam wave (rec) ⬄ build token now (~½ d app + ops) ⬄ captcha ❓
    - ⚠️ risk accepted: a script w th APK token makes ≤ 15 accts / 10 min / IP ➡ spam in th room til 🦠 bans / ops rotates
    - captcha ❌ rec: continuwuity's only kind (if any, unverified) = Google reCAPTCHA ➡ Google sees evy signup + WebView flow i th app
-5. **mod = a bot** (🦠 @1205 #524: "no human mods now") ➡ own page [chat_mod.md](chat_mod.md) (8 ❓: name · M · pings · reports …) ❓
+5. **mod = a bot** (🦠 @1205 #524: "no human mods now") ➡ ✔️ #528: Draupnir · libertarian start + MON · rate limit ➡ [chat_mod.md](chat_mod.md) (3 ❓ left: name · pings · reports) ❓
    - 🦠 = pinged only (ntfy) · in-app mod btns 4 🦠's account = later, if friends mod (big if)
 6. **block a person** (hide all their msgs 4 me, Matrix ignore list, synced) · build now (rec, ~½ sesh) ⬄ later ❓
    - y: 1st thing a stranger-chat usr reaches 4 · report = admins act, block = I act
@@ -35,7 +35,7 @@ _🦠 @1205 via M8: public chat 1st, private Kreis = extra · y: few users ➡ c
 ## 🛠️ 🤖 build (aftr picks · ~1 sesh + ½ 4 block)
 - room alias `#omm-<name>:scagent.de` (ops creates, like `#omm-kap-*`) · app: fixed top row i 👥 "🍺 Stammtisch · alle Leser" ➡ Kreis chat screen on that room (reuse, no new UI)
 - 1st open = join (account made on 1st write, as today) · read wo account? = world-readable like Lesesaal (rec)
-- mod = bot ➡ [chat_mod.md](chat_mod.md) § 🛠️ (~1 sesh, own) · in-app mod btns ✂️ (#524: no human mods now)
+- mod = Draupnir (ops) ➡ [chat_mod.md](chat_mod.md) § 🛠️ (~½ sesh omm: house rules + e2e step) · in-app mod btns ✂️ (#524: no human mods now)
 - block: `m.ignored_user_list` account data + filter i timeline + comments
 - client throttle: ≤ 1 msg / 5 s · ≤ 500 chars (stops accidents, not attackers)
 - tsts: Robolectric `PublicRoomTest` (row · join · block hides) + `matrix_e2e.py --app` step vs live continuwuity (1 run / 10 min, f2b)
@@ -43,7 +43,7 @@ _🦠 @1205 via M8: public chat 1st, private Kreis = extra · y: few users ➡ c
 
 ## 👤 ops (M8 routes)
 - create room `#omm-<name>` (public · world-readable · not federated · admin = `@ommadmin`) · add to `matrix_setup.py`
-- mod bot acct + power + report forwarder + ntfy ➡ [chat_mod.md](chat_mod.md) § 👤
+- Draupnir + report forwarder + notifier / MON + rate limit ➡ [chat_mod.md](chat_mod.md) § 👤
 - 1 real `/report` lands i th admin room (open since #366)
 - captcha support in continuwuity: yes/no 1 line (only if ❓4 ≠ rec)
 - db growth alert covers th new room (exists: `omm-db-growth`)

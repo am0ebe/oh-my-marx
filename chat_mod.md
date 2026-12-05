@@ -1,52 +1,59 @@
-# 🤖 chat mod = a bot, not humans (#524 · feeds D-100 ❓5)
-_🦠 @1205 via M8: "add 'Genosse bot' as mod · cks evy msg o occasionally scheduled · no human mods now · inform me when ppl actually write · if it takes off: tune th bot + ask friends 2 mod"_
+# 🤖 chat mod = a bot, not humans (#524 · #528 · feeds D-100 ❓5)
+_🦠 @1205 via M8: "add 'Genosse bot' as mod · no human mods now · inform me when ppl actually write" · #528 picks: Draupnir = try · libertarian start · MON 2 detect · rate limit yes_
 
-- 🎯 **wh**: 1 bot account = th public room's mod · rules 1st, local M 2nd, 🦠 only gets pinged
-- 🔑 **size**: ~10 users ➡ own small bot (~250 py lines, like `matrix_e2e.py`), not Draupnir · ~1 sesh aftr picks
-- 🦠 **does**: 8 ❓ below, 1 word each (~4 min) ➡ then 🤖 builds · no build b4
+- 🎯 **wh**: Draupnir = th public room's mod bot · new usrs post freely · MON pings 🦠 wh it goes off ➡ tighten then
+- 🔑 **split**: Draupnir acts (flood · rate · words) · a small notifier tells 🦠 (1st msgs · signals · digest) · Draupnir hs no "ping me on a new usr's 1st msg"
+- 🦠 **does**: 3 ❓ left (name · pings · reports, ~1 min) · ops part ➡ M8 routes
 
-## 🧅 layers (cheap + sure 1st, M last)
-1. **rules** (instant, no M) · each = 1 line i `data/mod_rules.yml`
-   - rate: > 5 msgs / min / usr ➡ redact th extra + 1 warning
-   - flood: same txt ≥ 3× / 10 min ➡ redact dupes
-   - new usr (❓5): no links ➡ redact + "Links ab Tag 2" · app also blocks it b4 send (Element usrs = bot catches)
-   - mentions ≥ 5 i 1 msg ➡ redact
-   - words / regex: short DE + EN slur list + spam patterns (t.me · crypto · shorteners) ➡ redact
-   - join wave: > 5 new accts join i 10 min ➡ 🦠 + ops ping (= token leak? ➡ rotation runbook)
-2. **reports** (D-088 flow, built) · 1 report ➡ 🦠 ping · ≥ 2 dif reporters on 1 msg ➡ bot redacts + ping (Draupnir "trusted reporters", Reddit "report threshold")
-3. **M classifier** (per msg, aftr rules) · label `ok · borderline · spam · abuse` + 1-line reason
-   - spam / abuse + sure ➡ redact + note · borderline ➡ stays visible + 🦠 ping (Matrix hs no "hold" ➡ redact = gone, can't undo)
-   - ⚠️ Marx app: harsh words about capital / bosses = th point ≠ abuse ➡ prompt says so + eval set 40 msgs (DE + EN, incl. "heated but fine") ➡ must pass b4 live
-   - 🧪 shadow mode 1st (❓2): logs labels, redacts nothing ➡ 🦠 reads th digest ➡ then live
-4. **🦠 pings** (ntfy, ❓6) · 1st msg o each new usr = instant (= "ppl actually write") · borderline · reports · daily digest (msgs · new usrs · redacts · flags)
-   - ntfy buttons "löschen" / "ok" on a flag ➡ bot acts · 🦠 nvr opens Element
-5. **appeal** · bot note under a redact: "🤖 Genosse Bot hat 1 Nachricht entfernt (Grund: …). Falsch? Schreib `!einspruch`" ➡ 🦠 ping w th orig txt ➡ 🦠 "ok" = bot reposts it as a quote
-   - orig txt o redacts kept 30 d on tow (appeals) ➡ 1 line i Datenschutz (chat_public ❓8)
+## ✔️ picked (🦠 #528)
+- **bot** = Draupnir (Matrix mod bot, Mjolnir's maintained fork) · ops runs it · was rec: own bot ➡ 🦠 "try it"
+- **libertarian start** = new usrs CAN post, links too · no new-usr rule · no M classifier · tighten only wh MON fires
+- **rate limit** = yes (§ 🚦)
+- **MON** = signals ➡ 🦠 ntfy (§ 📡)
 
-## 🔍 wh others do ➡ copy ⬄ skip
-- **Draupnir / Mjolnir** (Matrix): copy th *protections* list (flood · 1st msg · word list · mention limit · join wave · trusted reporters) · skip running it: Node svc + policy rooms + shared ban lists = 4 many rooms + federation (ours = off) · parts lean on Synapse admin API (continuwuity ≠ Synapse) · Mjolnir = maintenance mode
-- **Discord AutoMod**: copy th actions (block + alert a channel = our ntfy · timeout) + keyword / regex / mention rules · skip ML "spam detection" (cloud)
-- **Reddit AutoModerator**: copy account-age rules (= new usr) + report threshold + "filter 2 modqueue" (= borderline ping) · skip karma + YAML DSL depth
-- **overkill 4 ~10 usrs**: policy rooms · ban-list sharing · mod roles · appeal UI · per-rule exemptions · dashboards
+## 🚦 rate limit (3 places, cheap 1st)
+- app: ≤ 1 msg / 5 s · ≤ 500 chars (🤖 omm, stops accidents, not scripts)
+- Draupnir flood protection: > N msgs / min / usr ➡ redact th extra (+ mute if it repeats) · N = 15 (generous, libertarian · > app's 12 / min, so app usrs nvr hit it)
+- server: continuwuity hs no per-usr send limit · stock Caddy hs no `rate_limit` module (ops D-065 💬) ➡ ops: Caddy w rate_limit on `PUT …/send/` o skip (Draupnir covers it 4 ~10 usrs)
+
+## 📡 MON — wh tells 🦠 "it's going off"
+| signal | threshold (start) | ➡ |
+|--|--|--|
+| 1st msg o a new usr | evy | ntfy (= "ppl actually write") |
+| Draupnir acted (flood · words · ban) | evy | ntfy |
+| report (D-088) | evy | ntfy |
+| new accts | > 5 / 10 min (join wave) | ntfy 🦠 + ops (token leak? ➡ rotation runbook) |
+| msgs | > 50 / h i th room | ntfy (busy o flood) |
+| f2b signup bans | ≥ 1 / d | digest |
+| bot down | dead-man | ops alert (room = unmodded) |
+- daily digest 20:00: msgs · new usrs · Draupnir actions · reports · "quiet" = no ping
+- MON = ops' lane (alr runs ntfy · dead-man · `c_omm` metrics) · omm owns th thresholds (this table)
+
+## 🪜 tighten ladder (only wh MON fires · 1 step at a ti · 🦠 says go)
+1. stricter Draupnir: word list (DE + EN) · flood N 15 ➡ 6 (+ app throttle 1 / 10 s) · mention limit
+2. new usr 1st 24 h: no links (Draupnir + app hint)
+3. per-install signup token (D-092 old ❓2, omm-api + ops)
+4. M classifier via `2m q` (local, shadow 1st · Marx-heated ≠ abuse eval set)
+5. friends as mods (🦠's big if)
+
+## 🔍 wh others do (kept fr #524)
+- **Draupnir / Mjolnir**: protections (flood · word list · mention limit · 1st msg is image · join wave · trusted reporters) · ban lists via policy rooms · management room = its cmd + log room
+  - ⚠️ continuwuity ≠ Synapse: parts lean on Synapse admin API (report polling · room shutdown · deactivate) ➡ ops tsts wh works · reports instead via Draupnir's abuse-report proxy (Caddy routes `…/rooms/*/report/*` 2 Draupnir) · unverified
+- **Discord AutoMod** · **Reddit AutoModerator**: account-age + report-threshold rules = ladder step 2 + Draupnir trusted reporters
 
 ## ❓ 4 🦠 (rec = 1st)
-1. **name** · **Genosse Bot** (clear it's a bot) · Ordner (demo steward, says th job) · Engels (cleaned up aftr Marx; 👎 reads like a quote src) ❓
-2. **M layer** · shadow mode 2 w, then live (rec) ⬄ live fr day 1 ⬄ rules only, no M ❓
-3. **which M** · local via `2m q` (no msg txt leaves our boxes) (rec) ⬄ cheap cloud M (better DE nuance, 👎 msgs go 2 a 3rd party + Datenschutz line) ❓
-4. **when** · live, evy msg (rules ms · M ~s, waits i `2m q` on render nights) (rec) ⬄ batch evy 15 min (spam visible ≤ 15 min) ❓
-5. **new usr** = 1st 24 h · no links (rec) ⬄ 1st 5 msgs ⬄ no rule ❓
-6. **pings** · 1st msg per new usr + flags + daily digest 20:00 (rec) ⬄ evy msg ⬄ digest only ❓
-7. **reports** · 1 = ping, ≥ 2 = auto-redact (rec) ⬄ ping only ❓
-8. **build** · own bot `bin/modbot.py` (rec) ⬄ Draupnir (ops runs it) ❓
+1. **name** (Draupnir's display name i th room) · **Genosse Bot** · Ordner · Engels ❓
+2. **pings** · as § 📡 table (rec) ⬄ digest only ⬄ evy msg ❓
+3. **reports** · ping only, 🦠 decides (rec, libertarian) ⬄ ≥ 2 reporters = Draupnir redacts ❓
 
-## 🛠️ 🤖 build (aftr picks · ~1 sesh)
-- `bin/modbot.py` (stdlib, /sync long-poll · rules · `2m q` call · ntfy · `!einspruch`) + `data/mod_rules.yml` + prompt + `data/mod_eval.jsonl` (40)
-- tsts: `test_bin.py ModBot` (each rule · threshold · appeal · shadow = no redact) + eval score printed · 1 live run vs continuwuity (f2b: 1 / 10 min)
-- app: house rules at 1st open o th room (5 lines: nice · no ads · links ab Tag 2 · 🤖 moderates · hold = report) + new-usr link block b4 send · tr() ➡ translate + check_langs
+## 🛠️ 🤖 omm (aftr ops' Draupnir runs · ~½ sesh)
+- app: client rate limit · house rules at 1st open (5 lines: nice · no ads · 🤖 Genosse Bot moderates · hold = report · 🦠 reads flags) · tr() ➡ translate + check_langs
+- tst: `matrix_e2e.py` step: 16 msgs / min (raw API, no app throttle) ➡ Draupnir redacts th 16th · 1st msg o a new acct ➡ ntfy (1 run / 10 min, f2b)
 
 ## 👤 ops (M8 routes)
-- bot acct `@genosse-bot:scagent.de` (o picked name) · pw = box secret, not git · power 50 i th public room (redact · kick · ban), set by `@ommadmin`
-- ⚠️ bot nvr joins th continuwuity admin room: members there = server admins (unverified ➡ ops ck) ➡ reports reach th bot via an ops forwarder (admin room ➡ ntfy + bot webhook)
-- ntfy topic `omm-mod` (auth'd, 🦠's fon) + action-button callbacks ➡ bot (tailnet only)
-- host: tow, systemd user unit + dead-man (bot down = msgs unchecked ➡ digest says so)
-- join-wave ping ➡ also 2 ops (token rotation runbook, `matrix.md` § 🔄)
+1. **Draupnir on continuwuity** · bot acct `@genosse-bot:scagent.de` (o picked name, pw = box secret) · power 50 i th public room (redact · kick · ban) · management room = private (🦠 + bot) · protections on: flood (N 15) · join wave · 1st tst on staging: wh works vs Synapse-only ➡ 1 line back
+   - ⚠️ bot nvr i th continuwuity admin room (members = server admins, unverified ➡ ck)
+2. **report forwarder** · Caddy routes `/report` 2 Draupnir's abuse-report proxy (if it works on continuwuity) ⬄ forwarder admin room ➡ ntfy · 1 real report tst (open since #366)
+3. **notifier + MON** · § 📡 table ➡ ntfy topic `omm-mod` (auth'd, 🦠's fon) + digest 20:00 · reads th public room (o Draupnir's management room) · dead-man on Draupnir
+4. **rate limit** · Caddy rate_limit on `PUT …/send/` (custom build, D-065) o skip 4 now (rec skip: Draupnir flood + app throttle)
+5. join wave ➡ also ops (token rotation runbook, `matrix.md` § 🔄)
