@@ -2,6 +2,7 @@
 _✂️ rule (🦠 @1113): drop candidate ➡ flag `✂️` on its line, nvr rm wo 🦠 ok · dropped @1113 ➡ [notes.md § 🗃️](notes.md)_
 
 ## 🏔️
+- 🚀 ‼️ **#536 v1 = stable 1.0.0, off 🦠's plate** (🦠 @1205 "finish & pub v1") ➡ [v1_checks](v1_checks.md) = 1 list: ① ~9 min gates ➡ 🦠 "ship" · ② sound picks aftr ship · ③ chat ➡ 1.1 · 🤖 path at its bottom
 - ☭ **v1** (roadmap 1/3 now · 🦠 @1120 ➡ [compass § 🗺️](../../dash/compass.md)) — design § 14 C-lanes + **Matrix chat** + **audio** (many langs · how deployed) + feedback loop · v1 = **QY bar**: UX + func + purpose feel ~80-90 % aftr thorough eval/tst (🦠) · done = stable release at th bar ➡ then analytics/Hooked · spin-off: Matrix 4 ourselves (ops)
 - 💬 ‼️ **Matrix v1** · done line Th 12/03: chat tst green on 🦠's fon + D-100 Accepted (absorbs D-092 ❓) + public room live + stable release · app side = alr built (Kreis · comments · delete account · grey id · report)
   - [x] 🦠🧪 @1203 19:55 Kreis EAWDK5 ⬄ bot: 🦠 wrote „Hey testbot, was geht?" ➡ bot got it live + answered ➡ 🦠 saw th reply (🦠: "wrote in kreis. and bot replied") · Amen + 📖 Note w 👥 = not sent (bot saw none) ➡ fold into th friend tst
