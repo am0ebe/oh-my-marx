@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # 🧰 apptool — ship + deploy any appkit Android app · run fr th app's repo root · config + hooks = th app's bin/lib.sh
+# cli_lint: dflt-ok bare run = usage + footer (case "" branch), writes only i deploy / ship
 set -Eeuo pipefail
 # 🐛 a cmd th fails under set -e (a page hook · a guard · a missing tool) says where, nvr a silent exit 1 (lessons § 📥)
 trap 'echo "🐛 apptool died i ${FUNCNAME[0]:-main}() line $LINENO: $BASH_COMMAND (exit $?) ➡ a hook must end 0 on evy path" >&2' ERR
@@ -12,11 +13,10 @@ apptool $VERSION — 1 release + dev tool 4 evy appkit Android app (y: ship / de
 
 usage: apptool <cmd> [args]   (run fr th app's repo root · reads bin/lib.sh = config + hooks)
 
-  deploy [-a] [-q] [-r]       🧪 DEV build ➡ <web>/dev/ (th DEV app updates itself, o Obtainium)
+  deploy [-a] [-q] [-r]       🧪 DEV build ➡ <web>/dev/ (th DEV app updates itself)
   ship [patch|minor|major|X.Y.Z] [-p]   📦 release ➡ <web>/ + git tag + GitHub release
   page                        re-render + upload th stable page only (= ship -p)
   status                      read-only: wh is live (local · web dev · web release) · last tag · fon on adb
-  oblink [dev]                print th "➕ Add to Obtainium" link
   version                     print appVersion (last shipped)
   -h, --help                  this · <cmd> -h = that cmd's help
   -V, --version               apptool version
@@ -78,10 +78,10 @@ usage: apptool deploy [-a|--adb] [-q|--quiet] [-r|--qr] [-p|--publish] [-w|--web
   🧪 dev build "$APP DEV" ($PKG.dev), version <next release>-dev.MMDD.HHMM (newer evy minute), no commit needed
      next release = appVersion if not shipped yet, else th next minor (0.8.0 shipped ➡ 0.9.0-dev…) · nvr bump by hand
 
-  (default)   ➡ $WEB/dev/  ➡ th DEV app: notification / banner ➡ Install (o Obtainium: pull 2 refresh ➡ Update)
+  (default)   ➡ $WEB/dev/  ➡ th DEV app: notification / banner ➡ Install
   -a --adb    + install th same apk over wireless adb right now (home wifi, opens th app)
   -q --quiet  w -a: install only, don't open th app (u r using th fon)
-  -r --qr     only print a QR o $WEB/dev/ (fon camera ➡ page) + th raw obtainium:// link, no build · -r -p = th local page
+  -r --qr     only print a QR o $WEB/dev/ (fon camera ➡ page), no build · -r -p = th local page
   -p --publish     build ➡ th local page only (LOCAL_DIR · LOCAL_WEB i bin/lib.sh: tailnet / home wifi, nothing public) · -p -w = both
   -w --web         th web page (= th default wo -p)
   -n --dry-run     build + render, list wh wd b uploaded · nothing leaves th box
@@ -118,7 +118,7 @@ deploy() {
     else web=1; fi
     if [ "$qr" = 1 ]; then
         local u="$WEB/dev/"; [ "$loc" = 1 ] && [ "$web" = 0 ] && u="${LOCAL_WEB%/}/"
-        qrencode -t ansiutf8 -m 2 "$u"; echo "$u"; echo; oblink "$PKG.dev" "$u" "$APP DEV"; exit 0
+        qrencode -t ansiutf8 -m 2 "$u"; echo "$u"; exit 0
     fi
 
     [ "$web" = 1 ] && [ "$dry" = 0 ] && gate_check dev   # cheap cks 1st ➡ fail b4 a 1-min build
@@ -133,7 +133,7 @@ deploy() {
         have_fon || { echo "📱 no fon: Wireless debugging ON + same wifi? · 1st time: adb pair IP:PORT"; exit 1; }
     fi
 
-    # -Pdev ➡ versionName gets -dev.MMDD.HHMM (tool/app-version.gradle.kts) ➡ updater + Obtainium see a new version
+    # -Pdev ➡ versionName gets -dev.MMDD.HHMM (tool/app-version.gradle.kts) ➡ th in-app updater sees a new version
     # dev = test build o th NEXT release: appVersion alr shipped (tag exists) ➡ label as next minor (0.8.0 ➡ 0.9.0-dev…)
     local base ver apk live   # out = global: th EXIT trap runs aftr this fn's locals r gone (set -u)
     base=$(app_version)
@@ -146,13 +146,6 @@ deploy() {
     out=$(mktemp -d); trap 'rm -rf "$out"' EXIT
     apk="$FILE-$ver.apk"
     cp "$built/$MODULE-debug.apk" "$out/$apk"
-    # 🔢 guard: an Obtainium entry on defaults only sees th hash o th 1st 1 KiB (tool/app-version.gradle.kts stamp) ➡ same as live = fon nvr updates
-    live=""; [ "$web" = 1 ] && { live=$(curl -sf --max-time 10 "$WEB/dev/version.json" | sed -nE 's/.*"apk":"([^"]+)".*/\1/p') || true; }
-    if [ -n "$live" ] && [ "$live" != "$apk" ]; then
-        if [ "$(curl -sf --max-time 20 -r 0-1023 "$WEB/dev/$live" | sha256sum)" = "$(head -c 1024 "$out/$apk" | sha256sum)" ]; then
-            echo "🐛 1st 1 KiB = same as live $live ➡ Obtainium (defaults) won't see an update · stamp broke? (appkit tool/app-version.gradle.kts)"; exit 1
-        fi
-    fi
     if [ "$loc" = 1 ]; then
         # 🏠 local page (tailnet / home wifi, nothing public): apk 1st, page 2nd · tmp + mv = no half-written file is served
         local l; l=$(mktemp -d)
@@ -173,7 +166,7 @@ deploy() {
         if [ "$dry" = 1 ]; then dry_list "$out" "$WEB/dev/"
         else
             publish "$out" dev
-            echo "✔️ $ver ➡ $WEB/dev/ · fon: DEV app ➡ Install (o Obtainium ➡ pull 2 refresh)"
+            echo "✔️ $ver ➡ $WEB/dev/ · fon: DEV app ➡ Install"
         fi
     fi
 
@@ -191,7 +184,7 @@ usage: apptool ship [patch|minor|major|X.Y.Z] [-p|--page] [-n|--dry-run] [-k|--k
 
   y: 1 cmd = version bump + tag + APK + page + GitHub release ➡ evy install sees it, nothing half-shipped
 
-  📦 release: build release APK ➡ $WEB/ (page + version.json = th in-app updater's source, Obtainium follows it too) + GitHub release v<version>
+  📦 release: build release APK ➡ $WEB/ (page + version.json = th in-app updater's source) + GitHub release v<version>
   minor       0.7.0 ➡ 0.8.0 = new features  ┐ bumps fr th last shipped tag ➡ writes appVersion ➡
   patch       0.8.0 ➡ 0.8.1 = only fixes    ├ commits "vX.Y.Z" + pushes ➡ ships
   major       0.8.0 ➡ 1.0.0                 ┘
@@ -306,7 +299,6 @@ case "$cmd" in
     ship) ship "$@" ;;
     page) ship -p ;;
     status) status ;;
-    oblink) if [ "${1:-}" = dev ]; then oblink "$PKG.dev" "$WEB/dev/" "$APP DEV"; else oblink "$PKG" "$WEB/" "$APP"; fi ;;
     version) app_version ;;
     -V|--version) echo "apptool $VERSION" ;;
     -h|--help|-\?|"") usage; footer ;;

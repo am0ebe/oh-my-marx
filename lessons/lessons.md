@@ -28,6 +28,8 @@ _🔄 grows like refl ➡ distill: new lesson ➡ 1 line i § 📥 inbox w src �
 - 🐌 **read real signatures b4 writing against an API** (`grep "fun \|class "`, 1 call) · 4 screens vs a remembered API = 6 compile errs `cali P1`
 - ⚠️ **Android 2027**: certified fons block apps fr unregistered devs, incl sideload/Obtainium ➡ all our apps on 1 dev registration · decide b4 strangers `cali § avoid`
 - 🔒 **new repos private by dflt** til 🦠 says public · secrets nvr i th public repo (reg tokens ➡ git-ignored properties)
+- 🐚 **bash tools under `set -Eeuo pipefail` fail silent ➡ `ERR` trap (fn + line) + a tst th runs clean AND dirty tree fr day 1** · bit 2× i 2 apps: trap on a `local` var (`set -u` at exit) `omm #327` · hook ending 1 on a clean tree `cali #334` · details ⬇ § 📥 · `appkit D-003`
+- 📱 **a dflt flip = a fon proof 1st**: auto-update dflt ON (omm D-078) ➡ 1 day later GrapheneOS refused th silent install ➡ back OFF (D-083) · Android can refuse a silent install LATER (session result, not at call) ➡ alw a "Tap = install" notif fallback + remember th failed version (no daily 21 MB retry) `omm D-083 · kit e2e3009`
 
 ## 📥 inbox (1 line + src, promote later)
 - 🧩 kit extraction: WorkManager stores th worker's **class name** ➡ moving a worker 2 a lib = keep a thin subclass w th old name (else th periodic job dies silently) · keep prefs / work names too `omm #327 D-079`
