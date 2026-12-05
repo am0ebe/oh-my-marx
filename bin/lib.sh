@@ -78,7 +78,10 @@ dialog::backdrop{background:#000a}dialog h2{margin:0 0 .4em}
 .so a:hover{background:#e8b93133;color:#e8b931}.so .ic{width:1.6em;height:1.6em}
 .r2{display:flex;gap:.5em;justify-content:center}.r2 .p{flex:1;flex-direction:row;justify-content:center;font-size:.85em}
 svg.qr{width:10em;height:10em;margin:1em auto .3em;display:block;border-radius:10px}
-.fb{margin-top:1.4em;font-size:.9em}'
+.fb{margin-top:1.4em;font-size:.9em}
+.sh{display:flex;gap:.6em;overflow-x:auto;margin:1.2em -16px;padding:0 16px;scroll-snap-type:x proximity}
+.sh img{height:20em;width:auto;border-radius:12px;scroll-snap-align:start;flex:none}
+.ft{list-style:none;padding:0;font-size:.92em}.ft li{margin:.15em 0}'
 
 # download page = 1 real page (stable) + <web>/dev/ = small page that's also th Obtainium source 4 th DEV app
 #   1 apk link per page (version i th file name) ➡ Obtainium's HTML source finds it
@@ -160,6 +163,8 @@ EOF
 <h1>$EMO $APP</h1>
 <p>Read Marx like the Bible: a daily verse from <i>Das Kapital</i>, the whole book, reading plans, streaks —
 and a Hooked mode that confesses every habit trick the app plays on you. In English, German (Marx's original), Italiano · Español · Português · 中文 · عربي.</p>
+<div class="sh"><img src="shots/today.png" alt="Today: streak and quote of the day" loading="lazy"><img src="shots/read.png" alt="The book reader" loading="lazy"><img src="shots/plans.png" alt="Reading plans" loading="lazy"><img src="shots/mine.png" alt="My Capital: level and badges" loading="lazy"><img src="shots/card.png" alt="A share card" loading="lazy"></div>
+<ul class="ft"><li>📖 Daily verse + the whole book offline, 13 languages</li><li>🗓️ Reading plans, streaks, badges</li><li>🪤 Hooked mode: confesses every habit trick</li><li>👥 Reading circles with friends (Matrix)</li><li>🎧 German audiobook (Android 10+)</li><li>Free, open source, no ads, no tracking</li></ul>
 <!-- 1 tab box 4 both ways in (strix @1106): Release (dflt) | dev (quiet, 4 testers) · each: 1. APK (updates itself) 2. Obtainium (#327) -->
 <div class="tb big">
 <input type="radio" name="a" id="as" checked><label for="as">Release $ver</label><input type="radio" name="a" id="ad"><label for="ad">Dev</label>
@@ -244,7 +249,7 @@ EOF
 
 # ⬆️ appkit publish() hooks: apk + index.html + version.json + favicon = th kit · omm extras here
 #   stable only: preview card + agent txt
-publish_dir() { if [ -z "$2" ]; then rsync -t --chmod=F644 bin/og.png "$1/llms.txt" "vps:$3/"; fi; }
+publish_dir() { if [ -z "$2" ]; then rsync -t --chmod=F644 bin/og.png "$1/llms.txt" "vps:$3/" && rsync -t --mkpath --chmod=F644 img/shots/*.png "vps:$3/shots/"; fi; }
 #   👥 Kreis invite landing page (bin/kreis.html) ➡ <web>/k/ · refreshed on evy publish
 publish_done() {
     local d
