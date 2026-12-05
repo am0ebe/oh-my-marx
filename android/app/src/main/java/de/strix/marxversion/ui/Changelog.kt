@@ -34,6 +34,14 @@ import de.strix.marxversion.data.f
 data class Release(val version: String, val date: String, val items: List<Pair<String, String>>)
 
 val RELEASES = listOf(
+    // 1.0.0 = first stable: audiobook DE (D-097) · 🔊 Sounds (D-035) · icon v1 · fractions (D-094) · smoother cards + 📖⬄📜 · NOT: Stammtisch (D-100) · ¶ tint · holiday preview = DEV only
+    Release("1.0.0", "2026-12-06", listOf(
+        T("🎉 Version 1.0: das Kapital lesen wie eine Bibel-App, jetzt in stabil", "🎉 Version 1.0: reading Capital like a bible app, now stable"),
+        T("🎧 Hörbuch (Deutsch): Kapitel einzeln laden, Sperrbildschirm-Steuerung, ⏩ Tempo und 🌙 Schlaf-Timer · die Seite blättert mit der Stimme", "🎧 Audiobook (German): load chapter by chapter, lock-screen controls, ⏩ speed and 🌙 sleep timer · the page turns with the voice"),
+        T("🔊 Neu in ⚙️: „Klänge“ (Blättern, Amen, Abzeichen) · standardmäßig aus", "🔊 New in ⚙️: “Sounds” (page turn, Amen, badge) · off by default"),
+        T("🖼️ Neues App-Symbol, näher am Bild", "🖼️ New app icon, a closer crop"),
+        T("🩹 Flüssiger: Heute-Karten wischen sich ruhiger, 📖 ⬄ 📜 wechselt sofort · Brüche stehen richtig (2½)", "🩹 Smoother: Today cards swipe more calmly, 📖 ⬄ 📜 switches at once · fractions read right (2½)"),
+    )),
     // 0.14.0 = #335-#352: updates ask (D-083) · LEVEL 1 (D-084) · Andacht 🔊 (D-087) · report (D-088) · older comments (D-080) · build holes (D-086) · voice packs = hidden til a pack exists (D-085)
     Release("0.14.0", "2026-11-27", listOf(
         T("🔄 Updates fragen wieder: Nachricht o. Banner ➡ Installieren · ⚙️ „Automatisch aktualisieren“ = still im Hintergrund (Android 12+, nicht auf jedem Handy)", "🔄 Updates ask again: notification or banner ➡ Install · ⚙️ “Update automatically” = quietly in the background (Android 12+, not on every phone)"),
