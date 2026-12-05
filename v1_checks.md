@@ -34,7 +34,8 @@ _v1 = stable **1.0.0** · DEV = 0.15.0-dev.1204.1552 · tick here · todo boxes 
 - [ ] 🦠🧪 11 · 👥 **friend tst** (needs a friend, ~10 min): 2 fons · Kreis code ➡ chat both ways · Amen · 📖 Note w „👥 auch im Lesesaal" ➡ friend sees it · + same i th 🍺 Stammtisch once ops' room is up · rec: 1.1 gate, not 1.0 (Kreis = stable since 0.13, 🦠 ⬄ bot ✔️ @1203) ❓
 
 ## 🤖 path 2 stable (no 🦠 ti)
-- [ ] 🤖 CI green on main (1420 = Stammtisch commit, unit tsts hung 56 min ➡ ⏳ #536)
+- [x] 🤖 CI green on main · 1428 ✅ (5 min) · hang 1420/1424/1427 = `ReaderGestureTest.modeFlipsBeforeStored` read th store while its write was held ➡ fixed 62bc4ee · CI now logs tst events + 20 min tst timeout (no more 56 min hangs)
+- [x] 🤖 `bin/ship.sh -n 1.0.0` dry run ✔️ @1205 20:5x: guard · langs · lint · release APK 25 MB · sign · page render · "wd bump 0.14.0 ➡ 1.0.0"
 - [x] 🤖 1.0.0 release notes i `ui/Changelog.kt` ➡ 11 langs (`bin/notes.py 1.0.0` prints them = in-app + GitHub + page) · d823f24 · 5 items: 🎉 1.0 stable · 🎧 audiobook DE · 🔊 sounds · 🖼️ icon · 🩹 smoother · DEV-only left out (Stammtisch · ¶ tint · holiday preview)
   - ⚠️ 7 = ✔️ ➡ add a ¶ tint line 2 th notes (+ translate)
 - [x] 🤖 README + download page (d47b953 · f82fba1): features · specs (Media3 · media-playback perms · ~25 MB) · 5 EN shots `img/shots/` (848d837) ➡ page strip, uploaded w og.png at ship · 🔵 no Hooked shot (emoji tofu i Robolectric) · no Kreis shot (shows DEV Stammtisch card)
