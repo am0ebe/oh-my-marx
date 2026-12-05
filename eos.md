@@ -1,6 +1,12 @@
 # eos omm — resume log · newest on TOP
 _1 block per /eos · written by /eos § 3 · todo keeps 1 line: `▶ resume ➡ eos.md`_
 
+## 261205 00:4x · #496 (M8): CI cold build fits 3584m · SoundTest midnight 🐛
+- df26080 ci.yml lean gradle flags (Xmx1024m · SerialGC · C1 · 1 worker · `-PleanTest`) ➡ CI 1393 ✅ cold (164 executed) · android job 9 min
+- eeaca32 SoundTest: exact "Read" tab (greeting "Midnight … Read fast." broke it 00-01)
+- ⚠️ no capped (MemoryMax) probes on tow wo 🦠 ok: evy OOM kill = KDE alert · measure uncapped + sample RSS instead
+- ▶ NEXT = #490 block below (🦠 fon boxes · tint ❓)
+
 ## 261204 11:xx · #490 (M8, 🦠 away): 🎧 UX r1 pieces, behind dflts
 - 376cd5d ⏩ speed + 🌙 sleep timer (service-side) i th book bar · dflt 1× + off = as b4 · 👀 todo 🏔️ 🎧 box
 - 0d647d2 ¶ tint 4 th ¶ being read · DEV only (`BOOK_TINT`) · 👀 todo 🏔️ 🎧 box ❓
