@@ -42,7 +42,7 @@ _🦠 @1205 via M8: "add 'Genosse bot' as mod · no human mods now · inform me 
 - **Discord AutoMod** · **Reddit AutoModerator**: account-age + report-threshold rules = ladder step 2 + Draupnir trusted reporters
 
 ## ❓ 4 🦠 (rec = 1st)
-1. **name** (Draupnir's display name i th room) · **Genosse Bot** · Ordner · Engels ❓
+1. ✔️ **name** = **Genosse Bot** (🦠 @1205 via M8)
 2. **pings** · as § 📡 table (rec) ⬄ digest only ⬄ evy msg ❓
 3. **reports** · ping only, 🦠 decides (rec, libertarian) ⬄ ≥ 2 reporters = Draupnir redacts ❓
 
