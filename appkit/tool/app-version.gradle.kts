@@ -23,11 +23,9 @@ else kitBase
 kitExtra["appVersionCode"] = kitCode
 kitExtra["appVersionName"] = kitName
 
-// 🔢 Obtainium trap fix: an Obtainium entry on DEFAULTS (URL pasted by hand, no version regex) "versions" th APK by a
-//   hash o its 1st 1024 bytes only (Obtainium lib/providers/apps_provider.dart checkPartialDownloadHash) = 1st zip entry
-//   META-INF/…/app-metadata.properties + start o th library dex ➡ identical evy build ➡ nvr an update.
-//   stamp versionName + versionCode into that 1st entry ➡ its CRC i th zip header changes per build ➡ new hash ➡
-//   any entry updates (➕ link w regex o not) · check: apptool deploy compares th 1st 1 KiB vs th live APK
+// 🔢 1st-entry APK stamp (legacy: made 1st-KiB-hashing updaters see a new build; th in-app updater doesn't need it, harmless):
+//   stamp versionName + versionCode into th 1st zip entry (META-INF/…/app-metadata.properties) ➡ its CRC i th
+//   zip header changes per build ➡ th APK's 1st 1024 bytes differ evy build
 val kitStampKey = if (kitExtra.has("appStampKey")) kitExtra["appStampKey"] as String else "appBuild"
 val kitStamp = "$kitName $kitCode"
 tasks.matching { it.name.matches(Regex("write.+AppMetadata")) }.configureEach {

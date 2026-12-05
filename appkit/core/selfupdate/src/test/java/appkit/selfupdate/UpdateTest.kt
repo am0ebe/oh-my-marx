@@ -77,8 +77,7 @@ class UpdateTest {
     }
 
     @Test fun whoBringsTheUpdate() {
-        assertEquals(Update.Via.OBTAINIUM, Update.via("dev.imranr.obtainium"))
-        assertEquals(Update.Via.OBTAINIUM, Update.via("dev.imranr.obtainium.fdroid"))
+        assertEquals(Update.Via.SELF, Update.via("dev.imranr.obtainium"))                 // any non-store installer = we update ourselves
         assertEquals(Update.Via.STORE, Update.via("com.android.vending"))
         assertEquals(Update.Via.STORE, Update.via("org.fdroid.fdroid"))
         assertEquals(Update.Via.SELF, Update.via(null))                                   // adb / unknown

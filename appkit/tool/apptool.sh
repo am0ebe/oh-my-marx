@@ -22,27 +22,6 @@ version_json() {
     printf '{"version":"%s","code":%s,"apk":"%s","sha256":"%s","mb":%s}\n' "$ver" "${code:-0}" "$apk" "$sha" "$mb" > "$out/version.json"
 }
 
-# ➕ Obtainium "add app" link WITH settings: plain obtainium://add/URL ➡ HTML source w/o a version regex =
-#   no version detection, only an APK hash ➡ breaks once th app was installed by hand/adb ("shows new version, can't
-#   install"). th regex reads th version fr th file name (<FILE>-0.9.0-dev.1107.0415.apk) = exactly th installed
-#   versionName ➡ Obtainium compares real versions. Format = Obtainium's own export (lib/pages/apps.dart).
-#   oblink PKG URL NAME   (uses $FILE · $AUTHOR)
-oblink() {
-    python3 - "$@" "$FILE" "${AUTHOR:-}" <<'PY'
-import json, re, sys, urllib.parse
-pkg, url, name, file, author = sys.argv[1:6]
-# fallback if th regex ever misses: hash th LINK (has th version i it), not th 1st bytes o th APK (identical across
-# builds ➡ Obtainium's dflt "partial APK hash" nvr changes = "no update")
-settings = {"versionExtractionRegEx": re.escape(file) + r"-(.+)\.apk", "matchGroupToUse": "$1", "versionDetection": True,
-            "defaultPseudoVersioningMethod": "APKLinkHash"}
-if url.startswith("http://"):          # a LOCAL_WEB page on th tailnet = plain http ➡ Obtainium wants this set
-    settings["allowInsecure"] = True
-app = {"id": pkg, "url": url, "author": author, "name": name, "preferredApkIndex": 0,
-       "additionalSettings": json.dumps(settings), "overrideSource": None}
-print("obtainium://app/" + urllib.parse.quote(json.dumps(app), safe=""))
-PY
-}
-
 # ⬆️ upload 2 evy page dir (+ SUBDIR): apk 1st (if any), page 2nd (page nvr points at a missing file) · keep newest 3 apks
 #   hooks (optional, th app's): publish_dir OUTDIR SUBDIR DIR (extra files per dir) · publish_done OUTDIR SUBDIR
 #   publish OUTDIR [dev]

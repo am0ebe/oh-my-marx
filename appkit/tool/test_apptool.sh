@@ -105,8 +105,6 @@ run "deploy help" 0 "$TOOL" deploy -h;   has "--dry-run"
 run "ship help" 0 "$TOOL" ship -h;       has "--key"
 run "unknown deploy flag" 1 "$TOOL" deploy -z
 run "app version" 0 "$TOOL" version;     is "prints 0.1.0" '[ "$OUT" = 0.1.0 ]'
-run "oblink" 0 "$TOOL" oblink;           has "obtainium://app/"; has "demo-"; hasnt "allowInsecure"
-run "oblink dev" 0 "$TOOL" oblink dev;   has "org.example.demo.dev"
 (cd "$T" && run "no lib.sh" 1 "$TOOL" version && has "no bin/lib.sh")
 run "missing config" 1 env -u X bash -c 'sed -i "s/^SRC=.*//" bin/lib.sh; exec "$0" version' "$TOOL"; has "SRC not set"
 
@@ -131,11 +129,6 @@ run "keeps th newest 3 apks" 0 env STUB_STAMP=0106.0000 "$TOOL" deploy
 is "3 apks left" '[ "$(ls "$T/www/dev"/*.apk | wc -l)" = 3 ]'
 is "newest kept" '[ -f "$T/www/dev/demo-0.1.0-dev.0106.0000.apk" ]'
 
-sleep 1.1   # rsync skips a file w th same size + same second (version.json) · real deploys r ≥ 1 min apart
-STUB_SAME=1 STUB_STAMP=0107.0000 "$TOOL" deploy >/dev/null 2>&1   # live apk now starts w th same bytes as th nxt build
-run "1 KiB guard: same 1st bytes as live" 1 env STUB_SAME=1 STUB_STAMP=0108.0000 "$TOOL" deploy
-has "1st 1 KiB"; is "not uploaded" '[ ! -f "$T/www/dev/demo-0.1.0-dev.0108.0000.apk" ]'
-
 git -c tag.gpgSign=false tag v0.1.0
 run "dev base = nxt minor once shipped" 0 env STUB_STAMP=0109.0000 "$TOOL" deploy -n
 has "demo-0.2.0-dev.0109.0000.apk"; is "gradle got -PdevBase=0.2.0" 'tail -1 "$STUB_LOG" | grep -q -- "-Pdev -PdevBase=0.2.0"'
@@ -145,7 +138,7 @@ new_app; printf 'LOCAL_DIR="%s"; LOCAL_WEB="http://box:1/demo"\n' "$T/local" >> 
 run "local page only" 0 "$TOOL" deploy -p
 is "local apk + page" '[ -f "$T/local/demo-0.1.0-dev.0101.0000.apk" ] && [ -f "$T/local/index.html" ] && [ -f "$T/local/version.json" ]'
 is "web untouched" '[ -z "$(ls "$T/www")" ]'
-run "qr link o a http page" 0 bash -c 'qrencode() { :; }; export -f qrencode; exec "$0" deploy -r -p' "$TOOL"; has "allowInsecure"
+run "qr link o a http page" 0 bash -c 'qrencode() { :; }; export -f qrencode; exec "$0" deploy -r -p' "$TOOL"; has "http://box:1/demo/"; hasnt "obtainium"
 
 # ── public gate ──
 new_app; echo 'PUBLIC_GATE=1' >> bin/lib.sh; git commit -qam gate; rmdir "$T/www"

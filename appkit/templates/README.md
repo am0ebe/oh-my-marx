@@ -1,7 +1,7 @@
 # {{APP}}
 
 <!-- 📄 appkit README template · copy 2 th app root, fill evy {{…}}, drop sections u don't need
-     order (🦠 #327 @1122): install = APK + in-app update 1st · Obtainium 2nd "also works" · build it yourself -->
+     order (🦠 #327 @1122, Obtainium dropped @1205): install = APK + in-app update · build it yourself -->
 
 {{ONE_LINE: what it is, for whom}}
 
@@ -17,21 +17,15 @@ Same steps as the download page **<{{WEB}}/>**, in the same order:
 4. Updates: the app tells you when a new version is out (notification + banner) ➡ **Install** ➡
    confirm, your data stays. ⚙️ **Update automatically** = new versions install without asking (Android 12+)
 
-**2. Also works: Obtainium** (if you already use it to update apps)
+**2. Or build it yourself** from this repo: see [below](#build-it-yourself).
 
-1. Get [Obtainium](https://github.com/ImranR98/Obtainium/releases/latest) (free, open source app updater)
-2. In Obtainium tap ＋ and paste `{{WEB}}/` ➡ **Add** ➡ **Install**
-   (or tap **➕ Add to Obtainium** on the download page)
-
-**3. Or build it yourself** from this repo: see [below](#build-it-yourself).
-
-Every version stays downloadable under [Releases]({{SRC}}/releases), with its notes.
+Every version stays downloadable under Releases, with its notes: {{SRC}}/releases
 
 ## Specs
 
 | | |
 |---|---|
-| **version** | single source: `appVersion` in [`android/app/build.gradle.kts`](android/app/build.gradle.kts) · release notes in-app and on each release |
+| **version** | single source: `appVersion` in `android/app/build.gradle.kts` · release notes in-app and on each release |
 | **platform** | Android 8.0+ (`minSdk 26`) |
 | **stack** | Kotlin · Jetpack Compose · {{MORE}} |
 | **package** | `{{PKG}}` · dev builds `….dev` install side by side |
@@ -59,7 +53,7 @@ Nobody edits it by hand: `apptool ship minor|patch|major` bumps it. Two channels
 
 `versionCode` = minutes since 2026-01-01, so every build counts as newer and switching channels never needs a
 downgrade. The app's own updater checks `version.json` next to the download page on start + daily: a notification
-and a one-tap install, silent on Android 12+ with ⚙️ "Update automatically". Stores and Obtainium keep their own job.
+and a one-tap install, silent on Android 12+ with ⚙️ "Update automatically". Stores keep their own job.
 
 Release cycle: code ➡ `bin/deploy.sh` ➡ QA on the phone ➡ release notes for the new version ➡ commit + push ➡
 `bin/ship.sh minor` (refuses a dirty tree, an unpushed HEAD, missing notes or an already-shipped version).

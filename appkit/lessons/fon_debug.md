@@ -9,5 +9,5 @@ _appkit 🪞 · ⬅ cali `fon_debug.md` @1122 · y: `apptool deploy -a` puts a D
 6. 🚧 "failed to connect" = not paired w **this** PC ➡ step 2 · 🚧 toggle turns itself off = wifi changed / fon rebooted ➡ ON again (Quick Settings tile "Wireless debugging": Developer options ➡ Quick settings developer tiles)
 7. **usb**: Developer options ➡ **USB debugging** ON ➡ plug i ➡ popup "Allow USB debugging?" ➡ ✔ Always allow ➡ `adb devices`
 8. 🚧 **y th allow popup may not show**: fon locked (unlock, replug) · charge-only cable (no data wires ➡ `lsusb` shows no fon) · USB debugging off · stale key ➡ Developer options ➡ **Revoke USB debugging authorisations** + `adb kill-server` + replug · `unauthorized` = popup waits on th fon · `no permissions` = udev (`adb kill-server`, replug, user i `plugdev`)
-9. **no adb at all** (away fr home): `apptool deploy` (no -a) ➡ `<web>/dev/` ➡ th DEV app's own updater (notification ➡ Install) · o Obtainium ➡ pull 2 refresh · 1st time: `apptool deploy -r` ➡ scan th QR
+9. **no adb at all** (away fr home): `apptool deploy` (no -a) ➡ `<web>/dev/` ➡ th DEV app's own updater (notification ➡ Install) · 1st time: `apptool deploy -r` ➡ scan th QR
 10. logs fr th fon: `adb logcat --pid=$(adb shell pidof <pkg>.dev)` · screenshot: `adb exec-out screencap -p > /tmp/s.png` (⚠️ shows 🦠's private screen ➡ ask 1st)

@@ -59,7 +59,7 @@ class UpdateConfig(
  *  1) version.json next 2 th download page (apptool writes it on evy deploy/ship: version · code · apk · sha256)
  *     stable app ➡ <web>/version.json · DEV app (.dev) ➡ <web>/dev/version.json = th channel it came from
  *  2) checked on app start (th app's banner) + ~daily i th background (SelfUpdateWorker)
- *  3) by installer (Via): Obtainium ➡ poke it (obtainium://refresh) · self ➡ download (sha256 checked) + PackageInstaller
+ *  3) download (sha256 checked) + PackageInstaller
  *     session: 1st ti 1 confirm, then WE r installer o record ➡ Android 12+ installs silently
  *     same signing key ➡ installs over th old app, data stays
  * Skipped when an app store installed us (it updates th app itself).
@@ -87,20 +87,17 @@ object Update {
 
     /** app stores th update th app by themselves, nothing 2 do (F-Droid · Neo Store · Droid-ify · Aurora · Play) */
     private val STORES = listOf("org.fdroid.", "com.machiav3lli.fdroid", "com.looker.droidify", "com.aurora.store", "com.android.vending")
-    private const val OBTAINIUM = "dev.imranr.obtainium"   // + its ".fdroid" flavour
 
     /**
      * who brings th next version:
-     *  OBTAINIUM = it installed us ➡ we only poke it (`obtainium://refresh?id=…`) · its own bg updates (6 h) usually win
-     *  SELF = browser / file manager / adb / our own earlier self-update ➡ we download + install (silent once we're installer)
+     *  SELF = browser / file manager / adb / any non-store installer / our own earlier self-update ➡ we download + install (silent once we're installer)
      *  STORE = a store ➡ nothing
      */
-    enum class Via { OBTAINIUM, SELF, STORE }
+    enum class Via { SELF, STORE }
 
     /** 🧪 seam */
     fun via(installer: String?): Via = when {
         installer == null -> Via.SELF
-        installer.startsWith(OBTAINIUM) -> Via.OBTAINIUM
         STORES.any { installer.startsWith(it) } -> Via.STORE
         else -> Via.SELF
     }
@@ -119,10 +116,6 @@ object Update {
     /** 🤫 Android 12+ installs w/o asking only if WE r th installer o record (= aft our 1st, confirmed self-update) */
     fun silentOk(installer: String?, me: String, sdk: Int) = sdk >= 31 && installer == me
     fun silentOk(ctx: Context) = silentOk(installer(ctx), ctx.packageName, Build.VERSION.SDK_INT)
-
-    /** 🔄 Obtainium: check this 1 app now (wiki "Deep Links": obtainium://refresh?id=<app id>, id = package) */
-    fun obtainiumRefresh(ctx: Context): Intent =
-        Intent(Intent.ACTION_VIEW, ("obtainium://refresh?id=" + ctx.packageName).toUri()).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
 
     /** 🧪 DEV app only: newest build on <web>/dev/ (null = offline / not DEV) · th app can say honestly if it's stale */
     suspend fun devLatest(): Latest? = withContext(Dispatchers.IO) {

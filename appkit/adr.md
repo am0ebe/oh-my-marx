@@ -16,6 +16,29 @@ _Code says **what**, this file says **why**. If code and a decision disagree, th
 ## 🧾 Decisions
 _Newest on top. Append only: never delete, supersede instead. Rules below the examples._
 
+### D-007 @1205 · Obtainium dropped, the in-app updater is the only update path · Accepted (🦠 @1205)
+- **Y:** 🦠 finds the in-app updater enough and simpler. Obtainium needed a version-regex link (`oblink`), a 1st-KiB hash guard in `deploy`, a special `Via.OBTAINIUM` branch and extra page + README sections.
+- **Ctx:** #327-era order was "APK + in-app update 1st, Obtainium 2nd". Pages keep both channels: stable and DEV.
+- **Alt:** keep Obtainium as a quiet "also works" (rejected: still has to be tested and explained). Keep `Via.OBTAINIUM` for old installs (rejected: an Obtainium-installed app now updates itself like any non-store install).
+- **Effects:** removed `oblink`, the deploy 1-KiB guard, `Update.obtainiumRefresh`, `Via.OBTAINIUM`, page + README Obtainium sections. Kept: the 1st-entry APK stamp in `app-version.gradle.kts` (harmless, comment reworded).
+- **Ck:** `tool/test_apptool.sh` green · `grep -rni obtainium` only in history (lessons, adr).
+
+### D-006 @1203 · apptool has no shell alias · Accepted (appkit crew @1203, 🦠 order via M8)
+- **Y:** `2k` (set @1127) went to kb's ktool; 🦠 had not used it and doubted the kit needs a 2-letter alias. Apps already wrap apptool in their own `bin/` scripts (omm `deploy.sh` · `ship.sh`), and the kit path `./appkit/tool/apptool` is the same in every app (D-002).
+- **Alt:** another `2<letter>` (rejected: one more name to remember for a rarely typed path).
+- **Ck:** `grep -n apptool ~/dotfiles/.common.sh` = 0 · README § bin + § 🤖 Agents name no alias.
+
+### D-005 @1129 · The kit repo stays private until 🦠 has checked the overview and decisions · Accepted (🦠 @1129 via M8 #424)
+- **Y:** 🦠 wants to read what the kit is and why (dc_1129.md § 💬 answers + D-001..D-004) before anyone outside can see it. Apps don't need a public kit: each one keeps its own copy (D-002).
+- **Effects:** omm is public on GitHub and holds a copy at `appkit/`, so that copy's code can already be read there. This decision covers only the Forgejo repo.
+- **Ck:** Forgejo `am0/appkit` visibility = private · going public = 🦠's word first (ask tier).
+
+### D-004 @1127 · Apps pull the kit from the Forgejo remote, not the local path · Accepted (appkit crew @1127, 🦠 order via M8 #385)
+- **Y:** `~/gopro/go/pr/appkit` exists only on tow; the Forgejo url works on any box with the ssh key, so a 2nd box can pull kit updates. git subtree stores no source, so the switch is only the command apps run.
+- **Cost:** A kit fix must be pushed to Forgejo before an app can pull it (push = ok-tier, so: commit ➡ push ➡ pull).
+- **Alt:** keep the local path (rejected: tow-only) · `git remote add appkit` in each app (rejected: one more per-app setup step for the same url).
+- **Ck:** `git ls-remote ssh://git@git.scagent.de:2222/am0/appkit.git main` = local `main` · README § 🔄 + § adopt: no local path as subtree src · `git subtree pull` from the url works in a scratch cali clone.
+
 ### D-003 @1122 · apptool has its own test and never dies without a word · Accepted (cali crew @1122, M8 #335)
 - **Y:** apptool ships every app, yet it was only tested by hand. Its first deploy from a clean tree exited 1 with no output, because a page hook ended non-zero under `set -e`. A test with a fake build catches that class in 8 seconds, and an `ERR` trap names the function, line and command of any other silent death.
 - **Scope:** `tool/test_apptool.sh` runs the real apptool against a throw-away app: fake `gradlew`, local folders (`PUBLISH_HOST=""`, `WEB=file://…`), no network, no phone. Not covered: the real Gradle build, `ssh vps`, the GitHub release step, `ship -k` (needs a JDK).

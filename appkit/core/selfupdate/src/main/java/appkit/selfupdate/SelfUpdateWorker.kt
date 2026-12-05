@@ -28,7 +28,6 @@ import java.util.concurrent.TimeUnit
 
 // 🆕 "new version" i th background:
 //   WorkManager ~daily (network) + once on evy app start ➡ own channel's version.json ➡ by installer (Update.Via):
-//     OBTAINIUM ➡ notification at once, tap = obtainium://refresh
 //     SELF + "auto-update" ON (UpdateConfig.auto) + we r installer o record (Android 12+) ➡ download + install SILENTLY · UpdatedReceiver says "installed ✔️"
 //     SELF otherwise ➡ notification ➡ tap = th app's update dialog (UpdateConfig.openUpdate: download + 1 confirm ➡ we become installer)
 //     STORE ➡ nothing
@@ -74,11 +73,8 @@ suspend fun checkAndNotify(
     }
     val today = LocalDate.now().toEpochDay()
     if (!Update.shouldNotify(l.code, sp.getInt("code", 0), sp.getLong("day", Long.MIN_VALUE / 2), today)) return Outcome.NONE
-    val tap = if (via == Update.Via.OBTAINIUM) Update.obtainiumRefresh(ctx) else cfg.openUpdate(ctx)
-    val text = when {
-        via == Update.Via.OBTAINIUM -> if (de) "Antippen = in Obtainium aktualisieren" else "Tap = update in Obtainium"
-        else -> if (de) "Antippen = laden + installieren · deine Daten bleiben" else "Tap = download + install · your data stays"
-    }
+    val tap = cfg.openUpdate(ctx)
+    val text = if (de) "Antippen = laden + installieren · deine Daten bleiben" else "Tap = download + install · your data stays"
     val title = if (de) "🆕 ${cfg.appName} %s ist da".format(l.version) else "🆕 ${cfg.appName} %s is out".format(l.version)
     if (!post(ctx, title, text, tap, de)) return Outcome.NONE
     sp.edit { putInt("code", l.code).putLong("day", today) }
