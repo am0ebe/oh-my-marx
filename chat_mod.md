@@ -3,7 +3,8 @@ _🦠 @1205 via M8: "add 'Genosse bot' as mod · no human mods now · inform me 
 
 - 🎯 **wh**: Draupnir = th public room's mod bot · new usrs post freely · MON pings 🦠 wh it goes off ➡ tighten then
 - 🔑 **split**: Draupnir acts (flood · join wave · word list = off til ladder 1) · a small notifier tells 🦠 (1st msgs · signals · digest) · Draupnir hs no "ping me on a new usr's 1st msg"
-- 🦠 **does**: 3 ❓ left (name · pings · reports, ~1 min) · ops part ➡ M8 routes
+- 🚦 **public gate** (🦠 @1205 via M8): room goes public only once Draupnir + MON alerts r live · ops #532 flips it ➡ then `PUB_ON = true` (stable) · D-100
+- 🦠 **does**: 2 ❓ left (pings · reports, ~1 min) · block a person + Datenschutz/Impressum ➡ M8's brief · ops part ➡ M8 routes
 
 ## ✔️ picked (🦠 #528)
 - **bot** = Draupnir (Matrix mod bot, Mjolnir's maintained fork) · ops runs it · was rec: own bot ➡ 🦠 "try it"
