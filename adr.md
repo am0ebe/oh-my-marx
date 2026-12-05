@@ -23,8 +23,9 @@ _Template v2.1 since 20 Nov (converted via `pr/vibe++/adr_convert.md`). Field na
 ### D-100 @1205 · 💬 One public chat room every app user can read and write; the private circles stay as an extra · 💬 Open (🦠 @1205 via M8 #515: "public chat = any user ⬄ any user 1st")
 - **Ctx:** v1 has few users ➡ a chat open to all = discovery + ppl meet + feedback channel (nobody used mail / git issues) · overturns D-092 ❓3 (v1 = friends) + moves D-073's gate · Kreis UI alr = a chat (timeline · Amen · report · grey id) ➡ public room = same screen on 1 fixed alias.
 - **Options:** A 1 room all langs (rec) · B 1 per lang · C per chapter (= Lesesaal comments, exist) · 8 ❓ (shape · name · feedback · signup gate · mod · block · notif · Datenschutz/Impressum) ➡ [chat_public.md](chat_public.md)
-- **Rec:** A "Stammtisch" · gate b4 live = report ✔️ + 🦠 mod i th app + block + Datenschutz page · per-install token = v1.1 o 1st spam wave · no captcha (reCAPTCHA = Google)
-- **Ck (aftr dc):** 2 fons, no shared code: both see + write th room · 🦠's fon deletes + bans · blocked usr's msgs gone 4 me only · Datenschutz linked fr ⓘ
+- **Rec:** A "Stammtisch" · gate b4 live = report ✔️ + mod bot + block + Datenschutz page · per-install token = v1.1 o 1st spam wave · no captcha (reCAPTCHA = Google)
+- **🦠 @1205 (M8 #524):** mod = a bot, no human mods now ("inform me when ppl actually write") ➡ ❓5 = [chat_mod.md](chat_mod.md): rules ➡ reports ➡ local M (shadow 1st) ➡ 🦠 ntfy pings + digest · own `bin/modbot.py` (rec), not Draupnir · 8 ❓ incl. name
+- **Ck (aftr dc):** 2 fons, no shared code: both see + write th room · bot redacts a rule hit (link fr a new usr) + posts its note · 1st msg o a new usr = ntfy on 🦠's fon · blocked usr's msgs gone 4 me only · Datenschutz linked fr ⓘ
 
 ### D-099 @1203 · 👥 Reading circles: private (invite code) AND open (any app user can find + join) · 💬 Open (🦠 @1203, M8 #481 scrap_1203b: "are all the LK private and only work with invite? Or can they b open so any user of app can join? I WD like both.")
 - **Ctx:** today evy Lesekreis = private: Matrix room `#omm-kreis-<code>`, join = 6-char code (Einladen) · th OPEN layer alr exists = chapter rooms `#omm-kap-N` ("👥 auch im Lesesaal", any app usr reads + writes) · v1 audience = friends (D-073 gate · D-092 ❓ 3) · no per-install signup token yet (D-092 ❓ 2) ➡ anyone w th APK can sign up.

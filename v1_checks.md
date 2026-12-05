@@ -2,11 +2,11 @@
 _order = fastest path 2 v1 (unblocks th longest 🤖 tail 1st) · DEV = 0.15.0-dev.1204.1552 · tick here · todo boxes point here (`➡ v1_checks N`), 🤖 ticks them aftr_
 
 - 🎯 **wh**: all 🦠 v1 gates, 1 line each · 🤖-left at th bottom
-- ⏱️ **total ~30 min** = 15 min sesh (1-10) + 2 own slots (0 · 11)
+- ⏱️ **total ~35 min** = 15 min sesh (1-10) + 2 own slots (0 · 11)
 - 🦠 **does**: top 2 bottom · ❌ any step ➡ screenshot (lands i `/opt/pix_fon`) + step nr ➡ 🤖
 
-## 💬 own slot A (~5 min, any ti, gates th chat build)
-- [ ] 🦠 0 · public chat: 8 ❓, 1 word each ➡ [chat_public.md](chat_public.md) § ❓ (incl. D-092's old ❓1 + 2) ❓
+## 💬 own slot A (~9 min, any ti, gates th chat build)
+- [ ] 🦠 0 · public chat: 8 ❓, 1 word each ➡ [chat_public.md](chat_public.md) § ❓ (incl. D-092's old ❓1 + 2) + mod bot 8 ❓ ➡ [chat_mod.md](chat_mod.md) § ❓ ❓
 
 ## 🖥️ desk (~7 min, earbuds)
 - [ ] 🦠 1 · 🎚️ bass **A / B / C** (~2 min, earbuds) ➡ [bass_1130.md](../audio/voice/listen/bass_1130.md) · unblocks DE quote pack + book tone (pack-ti filter, no re-render) ❓
@@ -32,7 +32,7 @@ _order = fastest path 2 v1 (unblocks th longest 🤖 tail 1st) · DEV = 0.15.0-d
 - 🤖 book: tone ≠ A (1) o 16 k (2) ➡ `book_pack.py` re-pack (CPU) + re-upload, manifest last · both = 1 pass
 - 👤 audio: chapter-title 🩹 ("Kapitel 1." misread) ➡ re-render 31 ch (~2 nights GPU, "book go" relayed) ➡ 🤖 re-pack + upload
 - 👤 audio: EN quote render (~1 night) + pack ➡ 🤖 `voice_up.py` EN (ok = 3)
-- 🤖 public chat build ([chat_public.md](chat_public.md) § 🛠️, ~1½ sesh) + 👤 ops part (§ 👤) (0)
+- 🤖 public chat build ([chat_public.md](chat_public.md) § 🛠️, ~1½ sesh) + mod bot ([chat_mod.md](chat_mod.md), ~1 sesh + 2 w shadow) + 👤 ops parts (0)
 - 🤖 v1 = all ✔️ ➡ stable ship `bin/ship.sh` + Changelog ➡ 🦠 "ship" word
 
 ## 🔵 not v1 gates (any ti, ½ min each · todo 👀)

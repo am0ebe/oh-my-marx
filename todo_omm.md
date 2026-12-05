@@ -7,7 +7,7 @@ _✂️ rule (🦠 @1113): drop candidate ➡ flag `✂️` on its line, nvr rm 
   - [x] 🦠🧪 @1203 19:55 Kreis EAWDK5 ⬄ bot: 🦠 wrote „Hey testbot, was geht?" ➡ bot got it live + answered ➡ 🦠 saw th reply (🦠: "wrote in kreis. and bot replied") · Amen + 📖 Note w 👥 = not sent (bot saw none) ➡ fold into th friend tst
   - [ ] 🦠🧪 ➡ [v1_checks](v1_checks.md) 11 · **friend tst** (🦠 @1203 "still need to try chat with friend"): 2 real fons · Kreis code ➡ chat both ways · Amen · 📖 Note w 👥 ➡ friend sees it i th Lesesaal
   - ✂️ ~~🦠🧪 chat tst~~ (= v1_checks 11 now · old recipe kept 4 ref): fon DEV ➡ 👥 Kreis ➡ Gründen ➡ Einladen ➡ code 2 omm ➡ `bin/matrix_e2e.py --buddy CODE` = bot = side 2 (joins · hi + Amen · answers evy msg) ➡ tap „Aktualisieren" ➡ write · Amen · 📖 Note w „👥 auch im Lesesaal" ➡ bot prints it live · recipe [dc_1129.md](dc_1129.md) § 2
-  - [ ] 🦠 💬 **public chat 1st** (🦠 @1205 #515 · [D-100](adr.md)) ➡ 8 ❓ [chat_public.md](chat_public.md) ➡ 🤖 build (~1½ sesh) + 👤 ops part · no build b4 picks ❓
+  - [ ] 🦠 💬 **public chat 1st** (🦠 @1205 #515 · [D-100](adr.md)) ➡ 8 ❓ [chat_public.md](chat_public.md) + 8 ❓ mod bot [chat_mod.md](chat_mod.md) (#524) ➡ 🤖 build (~1½ sesh + 1 bot) + 👤 ops part · no build b4 picks ❓
   - ✂️ 🦠 D-092 3 ❓ = folded into D-100 (#515): ❓1 ➡ chat_public ❓1 (Kreis + public room) · ❓2 ➡ chat_public ❓4 · ❓3 overturned · old txt: in-app chat = Kreis as is (rec) · per-install signup token = aftr v1, b4 strangers (rec) · v1 audience = friends only, D-073 gate stays (rec)
   - [ ] 🦠 ➡ [v1_checks](v1_checks.md) 4-6 · ½ min × 3 reads (👀 § 💬 Matrix): delete-account dialog txt · grey id PNG · report PNGs ➡ D-072 · D-076 · D-077 · D-088 Accepted
   - [ ] 🤖 fix wh th tst breaks ➡ DEV ➡ 🦠 re-tst only th broken step
@@ -56,7 +56,7 @@ _✂️ rule (🦠 @1113): drop candidate ➡ flag `✂️` on its line, nvr rm 
     - 0.9.0 ➡ 0.10.0 APK users: banner ➡ page ➡ install by hand 1× (then 1-tap / silent fr there)
 
 ## 👀
-- 🦠 **v1 gates = 1 page** ➡ [v1_checks.md](v1_checks.md) (12 lines · 15 min sesh + 2 own slots ≈ 30 min · #515) · supersedes th v1 boxes below
+- 🦠 **v1 gates = 1 page** ➡ [v1_checks.md](v1_checks.md) (12 lines · 15 min sesh + 2 own slots ≈ 35 min · #515 · #524) · supersedes th v1 boxes below
 - 🦠 **all open picks + boxes = 1 page** ➡ [dc_1129.md](dc_1129.md) (7 items · ~22 min · ranked by unblocks most · #420) · @1129 #424: 3 ✔️ · rest open
 - 📱 **DEV 0.15.0-dev.1129.2258 = 3 checks, ~2 min** (batched @1130: 🔢 fractions [D-094](adr.md) · 🎉 holiday preview [D-095](adr.md) · 🔊 sounds [D-035](adr.md)) · all 🤖 boxes ✔️ (tsts + CI 1278 · 1284 · 1297 + deploylog) · built details ➡ git `64c8936` `0f69a54` `bc4b4c6`
   - [ ] 🦠 🔢 📖 Kap 5 S. 205 "**2½** Arbeitstage" + Kap 3 S. 114 "¹⁄₁₅ usw. Pfund Gold" ➡ read as fractions? (中文 · ar = bonus) ❓
