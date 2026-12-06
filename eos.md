@@ -1,6 +1,12 @@
 # eos omm — resume log · newest on TOP
 _1 block per /eos · written by /eos § 3 · todo keeps 1 line: `▶ resume ➡ eos.md`_
 
+## 261206 14:5x · #544 (M8): 🚀 v1.0.0 stable shipped ➡ maintenance mode (D-103)
+- **at** · v1.0.0 live (a5cce59 · CI 1467 ✅ · version.json 1.0.0 · GH release · deploylog 14:41) · all dflts kept · chat `PUB_ON = IS_DEV` · [maintenance.md](maintenance.md) = feedback doors + patch path + frozen list · todo 🔵 = bugs/infra only, rest ➡ 💭
+- **▶ NEXT** · nothing planned · feedback in ➡ 🐛 🔵 ➡ `bin/ship.sh patch` (maintenance.md § 🩹) · ops #532 live ➡ `PUB_ON = true` ➡ `ship.sh minor` = 1.1.0
+- **👤 🦠** · all optional: v1_checks boxes · v1.1 picks (💭) · DE quote pack upload = newly public ❓ (🔵)
+- **⚠️** · `ReaderGestureTest.modeFlipsBeforeStored` now Assume-skips when th held write isn't staged i 30 s ➡ CI 1467 SKIPPED it = maybe no CI coverage (local runs it) · 🔵 root cause · ciwait = foreground only (mem)
+
 ## 261206 02:3x · #536 🦠 fon lists 1+2: player · klang · headings · leveling · avatar + EN samples
 - **at** · DEV 0.15.0-dev.1205.2326 (CI 1444 ✅) = all app items o 🦠's 2 lists · vps book pack live: 24k lite + 89 headings w pause + clips leveled -19 LUFS (e282940 · 287 MB · 29 gaps) · deploylog 261206 02:11
 - **▶ NEXT** · 🦠 picks ➡ then build: avatar style (sheet `priv/img/avatar_styles_1206.jpg`, rows = soc-realism · superhero comic · constructivist · woodcut · flat · chibi · cols = Marx · Zetkin · Rosa · invented worker) + EN voice (`audio/voice/out/listen/en_voice_1205/omm-en-{a..d}.wav`) ➡ EN book job (interruptible: `voice batch` resumes per clip · `2m q pause`)
