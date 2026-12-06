@@ -5,7 +5,8 @@ y: th audiobook = opt-in DL, 1 chapter at a ti (D-097 b) ➡ 1st chapter plays a
 wh: per chapter i data/book_jobs/de/index.json ➡ `NN_<kap>.zip` (STORED: index.json + <key>.opus, = quote pack fmt D-085,
     ids `b:<verse>` + `b:<kap>:t` title) ➡ `manifest.json` (per chapter: file · bytes · sha256 · items · sec · missing)
     flagged takes (still bad aftr 3 rolls) + not-yet-rendered verses = left out ➡ app skips them (gap, plain player v1)
-    opus cache = audio's state dir `opus<k>/` (same as omm_pack pack) ➡ a rerun only encodes new / re-rolled wavs
+    opus cache = audio's state dir `opus<k><tag>/` (same as omm_pack pack) ➡ a rerun only encodes new / re-rolled wavs
+    level: evy clip gets 1 static gain 2 -19 LUFS + limiter (🦠 @1206 "voice same" · raw clips spread ~8 LU) · `-n 0` = off
 
 examples:
   bin/book_pack.py                       # all 31 chapters @24 kbps, tone lite (D-101) ➡ priv/book/de/ + manifest.json

@@ -1,6 +1,12 @@
 # eos omm — resume log · newest on TOP
 _1 block per /eos · written by /eos § 3 · todo keeps 1 line: `▶ resume ➡ eos.md`_
 
+## 261206 02:3x · #536 🦠 fon lists 1+2: player · klang · headings · leveling · avatar + EN samples
+- **at** · DEV 0.15.0-dev.1205.2326 (CI 1444 ✅) = all app items o 🦠's 2 lists · vps book pack live: 24k lite + 89 headings w pause + clips leveled -19 LUFS (e282940 · 287 MB · 29 gaps) · deploylog 261206 02:11
+- **▶ NEXT** · 🦠 picks ➡ then build: avatar style (sheet `priv/img/avatar_styles_1206.jpg`, rows = soc-realism · superhero comic · constructivist · woodcut · flat · chibi · cols = Marx · Zetkin · Rosa · invented worker) + EN voice (`audio/voice/out/listen/en_voice_1205/omm-en-{a..d}.wav`) ➡ EN book job (interruptible: `voice batch` resumes per clip · `2m q pause`)
+- **👤 🦠** · A/B leveling `audio/voice/out/listen/norm_1206/{A_as_rendered,B_leveled}.opus` · 🧪 fon ck DEV 1205.2326 (v1_checks §⓪) · ❓ "Ware" respell + re-render 356 clips (~4 GPU h) · ❓ DE quote pack upload (newly public) · "ship" word ➡ 1.0.0
+- **⚠️** · constructivist row = garbled fake txt i images (drop o prompt "no text") · avatar gen script = `priv/img/avatars_1206/run.sh` (scratch copy) · 💡 drift lever 2 untested: vox prompt-continuation mode A/B on 12 Kap 1 ¶ (~10 min GPU) · I killed #193 (audio crew's 22 G itool, hung 4.7 h, 🦠 ok) + re-queued own #195 w --ram 11 (klein needs ~12 G RAM, not 20)
+
 ## 261205 00:4x · #496 (M8): CI cold build fits 3584m · SoundTest midnight 🐛
 - df26080 ci.yml lean gradle flags (Xmx1024m · SerialGC · C1 · 1 worker · `-PleanTest`) ➡ CI 1393 ✅ cold (164 executed) · android job 9 min
 - eeaca32 SoundTest: exact "Read" tab (greeting "Midnight … Read fast." broke it 00-01)
