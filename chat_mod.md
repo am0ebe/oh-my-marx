@@ -14,7 +14,7 @@ _🦠 @1205 via M8: "add 'Genosse bot' as mod · no human mods now · inform me 
 
 ## 🚦 rate limit (3 places, cheap 1st)
 - app: ≤ 1 msg / 5 s · ≤ 500 chars (🤖 omm, stops accidents, not scripts)
-- Draupnir flood protection: > N msgs / min / usr ➡ redact th extra (+ mute if it repeats) · N = 15 (generous, libertarian · > app's 12 / min, so app usrs nvr hit it)
+- Draupnir flood protection: N msgs / min / usr ➡ **ban on th Nth msg** (live, ops2 #541 · was spec'd "redact th extra") · N = 15 (generous, libertarian · > app's 12 / min, so app usrs nvr hit it)
 - server: continuwuity hs no per-usr send limit · stock Caddy hs no `rate_limit` module (ops D-065 💬) ➡ ops: Caddy w rate_limit on `PUT …/send/` o skip (Draupnir covers it 4 ~10 usrs)
 
 ## 📡 MON — wh tells 🦠 "it's going off"
@@ -23,7 +23,7 @@ _🦠 @1205 via M8: "add 'Genosse bot' as mod · no human mods now · inform me 
 | 1st msg o a new usr | evy | ntfy (= "ppl actually write") |
 | Draupnir acted (flood · words · ban) | evy | ntfy |
 | report (D-088) | evy | ntfy |
-| new accts | > 5 / 10 min (join wave) | ntfy 🦠 + ops (token leak? ➡ rotation runbook) |
+| new accts | > 5 / 10 min (join wave) | Draupnir sets th room **invite-only** (live, ops2 #541) + ntfy 🦠 + ops (token leak? ➡ rotation runbook) |
 | msgs | > 50 / h i th room | ntfy (busy o flood) |
 | f2b signup bans | ≥ 1 / d | digest |
 | bot down | dead-man | ops alert (room = unmodded) |
@@ -49,10 +49,10 @@ _🦠 @1205 via M8: "add 'Genosse bot' as mod · no human mods now · inform me 
 
 ## 🛠️ 🤖 omm (aftr ops' Draupnir runs · ~½ sesh)
 - app: client rate limit · house rules at 1st open (5 lines: nice · no ads · 🤖 Genosse Bot moderates · hold = report · 🦠 reads flags) · tr() ➡ translate + check_langs
-- tst: `matrix_e2e.py` step: 16 msgs / min (raw API, no app throttle) ➡ Draupnir redacts th 16th · 1st msg o a new acct ➡ ntfy (1 run / 10 min, f2b)
+- tst: `matrix_e2e.py` step: 15 msgs / min (raw API, no app throttle) ➡ Draupnir bans on th 15th · 1st msg o a new acct ➡ ntfy (1 run / 10 min, f2b)
 
 ## 👤 ops (M8 routes)
-1. **Draupnir on continuwuity** · bot acct `@genosse-bot:scagent.de` (o picked name, pw = box secret) · power 50 i th public room (redact · kick · ban) · management room = private (🦠 + bot) · protections on: flood (N 15) · join wave · 1st tst on staging: wh works vs Synapse-only ➡ 1 line back
+1. **Draupnir on continuwuity** · bot acct `@genosse-bot:scagent.de` (o picked name, pw = box secret) · power 50 i th public room (redact · kick · ban) · management room = private (🦠 + bot) · protections on: flood (ban on th 15th msg / min) · join wave (room ➡ invite-only) · 1st tst on staging: wh works vs Synapse-only ➡ 1 line back
    - ⚠️ bot nvr i th continuwuity admin room (members = server admins, unverified ➡ ck)
 2. **report forwarder** · Caddy routes `/report` 2 Draupnir's abuse-report proxy (if it works on continuwuity) ⬄ forwarder admin room ➡ ntfy · 1 real report tst (open since #366)
 3. **notifier + MON** · § 📡 table ➡ ntfy topic `omm-mod` (auth'd, 🦠's fon) + digest 20:00 · reads th public room (o Draupnir's management room) · dead-man on Draupnir
