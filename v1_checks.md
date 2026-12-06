@@ -48,7 +48,7 @@ _v1 = stable **1.0.0** · DEV = 0.15.0-dev.1204.1552 · tick here · todo boxes 
     - 💬 havent checked sleep timer yet, will do later. if i really like, i can use it myself and test it when out and about :)
 
 ### 🚀 ship
-- [ ] 🦠 say **"ship"** ➡ 🤖 `bin/ship.sh 1.0.0` (bump + tag + APK + page + GitHub release, 1 cmd) ➡ evy install sees th update
+- [x] 🦠 @1206 via M8 #544 "ship it · v1 = done" ➡ ✔️ 1.0.0 live (a5cce59 · CI 1467 ✅ · deploylog 14:41) · rest o this page = optional, not a gate ([maintenance.md](maintenance.md)) · was: 🦠 say **"ship"** ➡ 🤖 `bin/ship.sh 1.0.0` (bump + tag + APK + page + GitHub release, 1 cmd) ➡ evy install sees th update
 
 ## ② sound picks — server content, aftr ship is fine (DEV + stable pick it up ≤ 10 min, no new APK)
 - [x] 🦠 1 · 🎚️ bass **A / B / C** ➡ **B** (🦠 @1205 "B sweetspot · A boomy · C tinny")

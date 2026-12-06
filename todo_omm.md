@@ -2,10 +2,7 @@
 _✂️ rule (🦠 @1113): drop candidate ➡ flag `✂️` on its line, nvr rm wo 🦠 ok · dropped @1113 ➡ [notes.md § 🗃️](notes.md)_
 
 ## 🏔️
-- 🚀 ‼️ **#536 v1 = stable 1.0.0, off 🦠's plate** (🦠 @1205 "finish & pub v1") ➡ [v1_checks](v1_checks.md) = 1 list: ① ~9 min gates ➡ 🦠 "ship" · ② sound picks aftr ship · ③ chat ➡ 1.1 · 🤖 path at its bottom
-  - 🦠 v1.1 picks (@1206): avatar style [sheet](priv/img/avatar_styles_1206.jpg) · EN voice a-d (`audio/voice/out/listen/en_voice_1205/`) · leveling A/B (`…/listen/norm_1206/`) ➡ 🤖 avatar set + EN book job
-- ☭ **v1** (roadmap 1/3 now · 🦠 @1120 ➡ [compass § 🗺️](../../dash/compass.md)) — design § 14 C-lanes + **Matrix chat** + **audio** (many langs · how deployed) + feedback loop · v1 = **QY bar**: UX + func + purpose feel ~80-90 % aftr thorough eval/tst (🦠) · done = stable release at th bar ➡ then analytics/Hooked · spin-off: Matrix 4 ourselves (ops)
-- 💬 ‼️ **Matrix v1** · done line Th 12/03: chat tst green on 🦠's fon + D-100 Accepted (absorbs D-092 ❓) + public room live + stable release · app side = alr built (Kreis · comments · delete account · grey id · report)
+- 💬 **1.1 = public chat on stable** (no date · gate = ops #532 Draupnir + MON live) ➡ `PUB_ON = true` ➡ `bin/ship.sh minor` · all else optional ➡ [maintenance.md](maintenance.md) § ❄️
   - [x] 🦠🧪 @1203 19:55 Kreis EAWDK5 ⬄ bot: 🦠 wrote „Hey testbot, was geht?" ➡ bot got it live + answered ➡ 🦠 saw th reply (🦠: "wrote in kreis. and bot replied") · Amen + 📖 Note w 👥 = not sent (bot saw none) ➡ fold into th friend tst
   - [ ] 🦠🧪 ➡ [v1_checks](v1_checks.md) 11 · **friend tst** (🦠 @1203 "still need to try chat with friend"): 2 real fons · Kreis code ➡ chat both ways · Amen · 📖 Note w 👥 ➡ friend sees it i th Lesesaal
   - ✂️ ~~🦠🧪 chat tst~~ (= v1_checks 11 now · old recipe kept 4 ref): fon DEV ➡ 👥 Kreis ➡ Gründen ➡ Einladen ➡ code 2 omm ➡ `bin/matrix_e2e.py --buddy CODE` = bot = side 2 (joins · hi + Amen · answers evy msg) ➡ tap „Aktualisieren" ➡ write · Amen · 📖 Note w „👥 auch im Lesesaal" ➡ bot prints it live · recipe [dc_1129.md](dc_1129.md) § 2
@@ -20,38 +17,12 @@ _✂️ rule (🦠 @1113): drop candidate ➡ flag `✂️` on its line, nvr rm 
   - [ ] 🤖 fix wh th tst breaks ➡ DEV ➡ 🦠 re-tst only th broken step
   - [ ] 👤 ops: 1 real `/report` lands i th continuwuity admin room + who reads it · signup rate limit / captcha only if audience > friends (D-073)
   - [ ] 👤 ops: 2 orphan test accts `e2e-1130-1446-a/-b` + Kreis `#omm-kreis-7ymqtu` (state lost, needs admin deactivate) · low prio
-- 🎧 ‼️ **audio packs** ([D-085](adr.md) quotes · [D-096 D-097](adr.md) audiobook · [D-098](adr.md) 1 voice) · done line Th 12/03: DE + EN quote packs live + 🔊 plays on th fon · audiobook Kap 1 plays fr a DL'd chapter, page follows (rest o th book = as th render lands)
-  - **quotes (D-085 client = alr built, hidden til a pack exists)**
-    - [ ] 🦠 ➡ [v1_checks](v1_checks.md) 1 · bass A / B / C (1 letter, audio's `bass_1130.md`) ➡ audio packs DE v1 (1514 q)
-    - [ ] 👤 audio: EN quote render (~1 night GPU) + pack · 28 MB
-    - [ ] 🤖 `bin/voice_up.py <dir> -u -y` 1st real upload (DE, then EN) ➡ manifest live ➡ DEV sees it ≤ 10 min
-    - [ ] 🦠🧪 fon: Today 🔊 ➡ "laden? 33 MB" ➡ plays + AI label · plan Andacht 🔊 (👀 § 🏔️ v1 box)
-    - ✔️ DE + EN packs = DL, not bundled i th APK (D-098)
-  - **audiobook (D-097)**
-    - [x] 🤖 jobs `data/book_jobs/de` (31 files · 24.6 h · 16 GPU h · ids `b:<verse>`) · ✔️ pilot Kap 1 (audio: 144 verses, 1.6 h, 3 flagged)
-    - [ ] 👤 audio: chapter-title 🩹 ("Kapitel 1." misread) ➡ queue `01_V1 … 31_25` (~15 GPU h ≈ 2 nights) · 🦠's "book go" relayed
-    - [ ] 🦠 ➡ [v1_checks](v1_checks.md) 2 · bitrate by ear, 1 number: https://claude.ai/artifact/6N6uYJvjqCAFNMgpdANa5b (12 k = 138 MB · 16 k = 193 MB) ❓
-    - [x] 🤖 #472 plain player built (local, VPS hold): Media3 BookService + reader 🎧 + 1st-▶ dialog + per-chapter DL (sha256 · resume) + ⚙️ Löschen + non-DE wish mail · `AudioBookTest` 5 · `BookUiTest` 4 · `BookPack` py · deviations (no WorkManager · no Wi-Fi gate · 📜 no follow) ➡ [D-097](adr.md) § Built
-    - [x] 🤖 pack per chapter = omm's (`bin/book_pack.py`, audio #473 data) · `priv/book/de/` 31 zips · 138 MB @12 k · 25 flagged = gaps
-    - [x] 🤖 @1204: pushed ➡ book live `voice/book/de/` (139 MB, best takes) ➡ CI 1338 ✅ ➡ DEV `0.15.0-dev.1204.0043` (deploylog ×2) · ⚠️ CI 1335 hung 3 h i testDebugUnitTest (prob. live manifest fetch, fixed `312a67d`) ➡ 👤 ops: job timeout i am0/ci · #487: CI 1347 = memcg OOM ➡ 🔵 top "ops: CI android cap"
-    - [ ] 🦠🧪 ➡ [v1_checks](v1_checks.md) 8 · fon (DEV, app lang Deutsch): 📖 Kap 1 ➡ 🎧 (head) ➡ "Hörbuch laden? 138 MB" ➡ Laden ➡ bar "lädt Kapitel 1" ➡ plays by itself · screen off = lock-screen ⏸ · page turns w th voice · ⏭ · ✕
-    - [x] 🦠 2 ❓ answered @1203 (#481): mobile = ask + remember (built) · no gaps = best takes (live) · 📜 follows (built)
-    - ✂️ 🦠 dup o v1_checks 2 · bitrate by ear 12 ⬄ 16 (norms + sizes ➡ [audiobook_de.md](audiobook_de.md) § ②) ❓
-  - [ ] 🦠 💬 [D-099](adr.md) open + private reading circles: A / B now / C aftr v1 (rec C) ❓ · #515: not a v1 gate (public room = D-100 covers "find ppl") ➡ v1_checks § 🔵
-    - 🔵 🤖 UX round 1 = 🦠's fon notes 1st (🦠 @1204 "audio cd still tk some iter-rounds") · candidates held til then: tint th ¶ being read · resume where u stopped (per chapter) · DL survives app kill (WorkManager, D-097 deviation) · ✔️ #490 speed + sleep timer built (below)
-    - [x] 🤖 #490 bar ⏩ 1× ➡ 1.25 ➡ 1.5 ➡ 0.8 (remembered) + 🌙 15/30/60 ➡ off (timer i th service, survives app swipe) · dflt = as b4 · `BookUiTest` 7 · 183 unit + lint ✔️ · D-097 § UX r1
-    - [x] 🤖 #490 ¶ tint: th ¶ being read = deeper paper + blue rule left (📖 + 📜, TalkBack "being read aloud") · **DEV only** (`BOOK_TINT = IS_DEV`, stable unchanged til 🦠 picks) · `BookUiTest.voicedParagraph_isMarked` · 184 unit + lint ✔️
-    - [x] 🤖 #490 TalkBack labels (⏩ "Tempo" · 🌙 "Schlaf-Timer, aus") + 5 strings ➡ 10 langs (2m q #151) · CI 1380 ✅ ➡ **DEV 0.15.0-dev.1204.1552** (deploylog)
-    - [ ] 🦠 ➡ [v1_checks](v1_checks.md) 7 · ½ min, PNG o DEV 1552: `o priv/img/book_tint_bar_de.png` (¶ 1,3 being read + bar `1,25×` `🌙 30`) ➡ ¶ tint ok? ✔️ = `BOOK_TINT = true` (stable gets it) · ❌ = rm ❓
-    - [ ] 🦠🧪 ➡ [v1_checks](v1_checks.md) 9 · fon (DEV 1552): 🎧 playing ➡ tap `1×` ➡ `1,25×` = faster voice · 🌙 ➡ `🌙 15` ➡ swipe omm away fr recents ➡ stops ≤ 15 min ❓ keep both i th bar?
-    - 🔵 Fable UX pass ([fable_audiobook_brief.md](fable_audiobook_brief.md)) = aftr v1 polish, not a v1 gate
-  - ⚠️ Th = tight: audiobook = render 2 nights + build 1-2 sesh, both start only aftr 🦠 "go" · 🚫 no fallback cut: v1 = Matrix + voice, late = ok · voice fails ➡ 🦠 dc's drop then ([D-098](adr.md) § v1 scope)
 
 ## 🎯 sprint goal
-- 🧪 **QA + iterate 0.9.x b4 anything new** (was 0.7.0, bumped @1112) (🦠 @1106: "test existing feats + iterate a couple o times, else slop") ➡ friends' feedback in ➡ fix ➡ only then 0.8.0
-  - 🚦 rule: no version bump / ship / big new feat til th current one had ≥1 QA round on th fon · big side-quests (voice, chat infra) ➡ own pr
+- 🛠️ **maintenance mode** (🦠 @1206 · #544 "only change once i a while on feedback") ➡ [maintenance.md](maintenance.md) · 🐛 ➡ 🔵 · 💡 ➡ 💭 · old 0.9.x QA rule ✔️ (v1 shipped)
 
 ## ⏳
+- 🔁 maintenance: feedback in ➡ 1 line here (🐛 🔵 top · 💡 💭) ➡ patch path [maintenance.md](maintenance.md) § 🩹
 - 🦠📱 **fon tst: updater** (D-038 · steps 1-4 ✔️ @1122) · step 5 silent ❌ GrapheneOS @1123 (🦠) ➡ **D-083: dflt OFF, banner ➡ Install = main** (#345) · silent stays opt-in, a refused silent try now asks (notif "Tap = install")
   6. ✔️ 🤖 #352 ③ `PinchScaleTest` (real app, Robolectric): 📜 Scroll ➡ pinch = txt grows + saved ➡ 📖 Pages = same size ➡ 📜 again = same · mutation (no pinch i 📜) = red · 🦠 fon step dropped
   - ❌ any step ➡ screenshot (auto-lands i `/opt/pix_fon`) + step nr ➡ 🤖
@@ -63,6 +34,7 @@ _✂️ rule (🦠 @1113): drop candidate ➡ flag `✂️` on its line, nvr rm 
     - 0.9.0 ➡ 0.10.0 APK users: banner ➡ page ➡ install by hand 1× (then 1-tap / silent fr there)
 
 ## 👀
+- _🦠 boxes below + [v1_checks](v1_checks.md) = optional, not a gate (maintenance @1206 · #544)_
 - 🦠 **v1 gates = 1 page** ➡ [v1_checks.md](v1_checks.md) (12 lines · 15 min sesh + 2 own slots ≈ 31 min · #515 · #524 · #528) · supersedes th v1 boxes below
 - 🦠 **all open picks + boxes = 1 page** ➡ [dc_1129.md](dc_1129.md) (7 items · ~22 min · ranked by unblocks most · #420) · @1129 #424: 3 ✔️ · rest open
 - 📱 **DEV 0.15.0-dev.1129.2258 = 3 checks, ~2 min** (batched @1130: 🔢 fractions [D-094](adr.md) · 🎉 holiday preview [D-095](adr.md) · 🔊 sounds [D-035](adr.md)) · all 🤖 boxes ✔️ (tsts + CI 1278 · 1284 · 1297 + deploylog) · built details ➡ git `64c8936` `0f69a54` `bc4b4c6`
@@ -125,6 +97,10 @@ _✂️ rule (🦠 @1113): drop candidate ➡ flag `✂️` on its line, nvr rm 
 - 🛍️ Fr 11/27 Black Friday: home-screen widget shows th 🛍️ egg left o "Marx verse" · only if it looks off ➡ screenshot (no box · render = `EggResTest`)
 
 ## 🔵
+_maintenance @1206 (#544): 🔵 = bugs + infra only · rest moved ➡ `## 💭` (bottom)_
+- 🐛 🤖 **flaky `ReaderGestureTest.modeFlipsBeforeStored`** (CI 1452 · 1458: held write nvr reached i 30 s) ➡ 35114b3 = skip when th race isn't staged · root cause open: an earlier DataStore write still queued (DataStore runs th transform on th caller's ctx?) · local nvr repro'd
+- 🐛 🤖 app txt Kap 1.2 heading cut off ("…dargestellten Arbei") + "Wert(Wertsubstanz" ([v1_checks](v1_checks.md) ⓪ · fixed i th voice only) ➡ fix i split/build data
+- 🔊 🦠 DE quote pack upload = newly public dir (`bin/voice_up.py -u -y`) · 🦠 ok 1st ❓ (stays 🔵, M8 #544)
 - 👤 ‼️ 🏗️ **ops: CI android cap 3 G too small** (#487 @1204) · CI 1347 red = "daemon has disappeared" 24 s into testDebugUnitTest = memcg OOM, not a tst · local 181 unit ✔️
   - repro on tow (exact app.yml flags, `systemd-run --scope -p MemoryMax=3G`, `--rerun-tasks`): OOM 4/4 · uncapped memcg peak **5.3 G** · daemon alone 2.2-3.0 G RSS (NMT: heap 1280 + metaspace 475 + code/GC/symbol ~440 + ~500 malloc)
   - ❌ tried, still OOM: `--max-workers=1` · SerialGC + code cache 128m · lint out-of-proc (`android.experimental.runLintInProcess=false`, lint proc = +1.27 G) · Xmx1024m combo
@@ -135,47 +111,12 @@ _✂️ rule (🦠 @1113): drop candidate ➡ flag `✂️` on its line, nvr rm 
     - ⚠️ sum-RSS ≠ memcg (5.3 G peak above = memcg incl. page cache) ➡ "fits 3584m" = likely, not proven · ❌ "Xmx1024m combo" above = at 3 G, w/o C1 + `-PleanTest`
     - [x] 🤖 aftr hold lifted: push ➡ CI green ➡ 1 cold run = th real proof · ✔️ CI 1393 @1205 00:39: 164 executed / 17 cache (compile · lint · tsts · R8 all ran) at 3584m = green · android job 9m 1s
   - 🐛 eeaca32 SoundTest red aftr midnight (substring "Read" hit Today's "Midnight 🕯️ … Read fast.") ➡ exact tab match · CI evy night 00-01 wd hv hit it
-- 🤖 **🔊 hidden i a lang wo a good voice** (🦠 @1129 a_1129: "a language without a good voice ➡ drop it or hide the speak button for it") · waits on audio's pick (which langs get a pack) · plan: manifest live ➡ lang wo a pack = no 🔊 (card · verse menu · Andacht · ⚙️ row) · no manifest / offline = phone voice as today (no regress b4 packs) · bn + ur = 1st candidates (no voxr) · Android 8-9 = ❓ still open
-- 📆 **@1127 v1 sesh = 1 page** ➡ [v1_sesh_1127.md](v1_sesh_1127.md) (order · wh audio needs · ❓ w rec) · #351
 - 🤖🔍 CI 1145 + 1163 + 1171: `tapTurnsDoubleTapOpensMenu` ➡ right-tap aftr menu open + close doesn't turn, all 3 retries (1171) = **stuck state, not a dropped tap** · local green on 1 core + TZ=UTC · #350: failure now dumps page-1 node bounds + menu + tree, gradle log FULL ➡ nxt red: `cilog <run> | grep -A40 "3 right-taps"` = th cause · 🔴 CI 1220 (#366, @1127, aftr #352 leak fix): **oth tst** `holdOpensMenuInBothModes` "📜 hold = menu" (L125) = same class, 1st red since #352 ➡ not th scroll-pref leak alone · suspect: "hold again = menu closes" not settled b4 `tap("Scroll")` ➡ ✔️ #420: tst waits ≤ 3 s 4 th menu 2 close + `why()` dump on both asserts (mutation "no 2nd hold" = red w dump · 5/5 green) · since #386 + #400 CI green (1246-1268) ➡ nxt red = read th dump · 🦠 if a fon ever ignores a tap aftr closing a passage menu ➡ tell
-- 🤖🎨 **C-lane gaps** (done @1120: rank perks, feast emblems, 11 heads, initials, ¶, rtl / zh shots, gold swoosh · @1120 #229: 🥚 eggs replace heads in top bar, hero, quote card, D-066 · launcher egg dropped #241 · `launcherReset` rm @1122 #335, D-066 amended):
-  - 🖼️ Feast frames (design § 14.2.1) · ✔️ 🔊 sounds (D-035) built @1129 #444 ➡ 👀
-- 🦠 ‼️ ⭐🧪 **QA @1116** ➡ [qa_1116.md](qa_1116.md) — 14 ⚡ i 6 lanes (L3 share 1st) · 3 🎨 (➡ Fable spec aftr) · 2 🔍 · 💬 Qs ✔️ answered @1116 ➡ lanes built (D-039 · D-040) · Q8 revised = no Werkbank (D-041) · left: D3 joker · fon items (#13 cold-start ms · ✔️ #14 lib baseline profiles alr ship i th APK, #299)
-- 🦠 ‼️ ⭐🧪 **QA sprint 0.9.x** — r1-r3 ✔️ · left ➡ [qa_1112.md](qa_1112.md) (🎨 10 design · ✔️ 🔍 5 research closed @1121 #299 · 💬 Qs) · ✔️ streak widget "shd show 2 at start" = superseded by D-045 (hero = streak only, stamps ➡ Stempeluhr) #290
-  - later (needs design): 📖 real book look · ⏰ daily verse off-switch · name entry · 🔮 Marxoskop tiles · 🔓 Lesekreis unlock · 🏷️ quotes off-topic ➡ [notes.md § 🗃️](notes.md)
-- 🦠 ‼️ 📨⭐ **user feedback** — 1st real users = gold · log (M · M2 · Jan · Mi) ➡ `feedback.md` + [notes.md § 🗃️](notes.md) · phase 1 ✔️ (page mail + GH issue forms + app ⚙️ btn)
-  - 🤖🛠️ `/triage` skill (gh issues + Migadu ➡ label · dedupe · draft) · ⏸️ @1122 #335: 0 GH issues ever (labels `needs-triage` + `from-app` ready) ➡ build when issues pile up (≥ ~5), not b4 · 🔵 phase 2 in-app form ➡ `POST /feedback` aft QA rounds
-- 🦠📣 ‼️ send **scagent.de/omm** 2 2-3 friends (0.6.0 ppl need 1 manual update, banner only fr ≥0.7.0)
-  - 🚧 gate (D-073): beyond friends ➡ ✔️ 🤖 min "Melden" on a comment (D-088 @1126, DEV 1931) + 👤 ops rate limit / captcha on signup + 👤 ops: reports land i continuwuity's admin room ➡ who reads it?
-- 👤 ‼️ 🌍 **LLM book qy** — 👤 native QA zh/ar/hi/bn/ur · `bin/translate_full.py --show 5 --langs it es` · alt = existing translations (© check) ➡ [notes.md § 🗃️](notes.md)
-- 🦠 ‼️ **P3 habit test 2w** — aft th nxt big version is out, w audio (🦠 @1114) · Hooked ch 8: identify ➡ codify ➡ modify · start = 🦠's 1st day, log it here
-- 🦠📚 ‼️ **Matrix + chat: K + tst** — 🦠 re notes § 🏗️ technical + `server/SERVICE.md` § 2 + `pr/ops/matrix.md` · ✔️ `bin/matrix_e2e.py` smoke vs live 18/18 @1121 (👀 above) · ✔️ `Matrix.kt` JVM tst (fake server) @1116: MatrixTest 8 ➡ 13, all calls covered (+ Lesekreis: create · members · name · leave · redact · setName · code)
-- 🦠 ‼️ ⭐🧪 **QA @1117** ➡ [qa_1117.md](qa_1117.md) § triage — r1 = qa_1116 again (✔️) · ⚡ L1-L5 built @1117 (🐛 Hooked notes on hero · reader hints · ¶ ref gone · labels) = 👀 ck on DEV · 🎨 D6 streak game · D7 note = comment · D8 holidays · D9 close variants · ✔️ 🔍 R3 Duolingo (➡ D-046/047) · R4 holiday gaps (➡ D-052, 30 feasts) · ✔️ r4 @1118 triaged (qa_1117 § triage r4) + ⚡ built @1119 · left = 🎨 Fable: D6 + rank-up level-up · D8 + Xmas/NY/Valentine/Frauentag · D10 Day complete · D11 holy-book look
-  - ✔️ Q1-Q7 answered by Ds (#290: Q1-Q3 D-045..047 · Q4-Q5 D-054 · Q6 D-051/052 + eggs · Q7 D-055) · ✔️ Q8 + Q9 = keep as is (D-074 · #307)
-  - ✔️ L1-L5 shipped i **v0.12.0** @1118 (+ DEV `0.12.0-dev.1118.0151`) · r4 ✔️ built @1119 (L6-L8 · plan versioning D-042 · 6 🔒 plans D-043) ➡ ✔️ 🦠 eval @1120 · D-045 to D-047 accepted @1120 (#185) and built (C1) · qa_1119 leftovers + D-048..054 ➡ ✔️ qa_1120 r2 passed @1120 (#229, Accepted)
-- 🤖🎨⭐ **design system** — spec ✔️ @1113 ➡ [design_system.md](design_system.md) (tokens · 5 btn kinds · voices · per-screen deltas) · D-029..035 ✔️ @1114 · D-036 = A ✔️ @1116
-  - 🤖 lanes: ✔️ L0 · L2 · L3 · L5 @1114 ➡ left L1 Today · L4 Mine/⚙️/Hooked ➡ fan-in ➡ fon QA · L6 later (dark c · font b 🧪 · sounds b)
-    - ✔️ @1121 #248 guard `Color(0x` 24 ➡ 18 · `RoundedCornerShape(` 17 ➡ 6 (same-value swaps only, 0 visual change) · rest (`.sp` 80 · 8/10/18dp shapes · M3 btns/chips) = real look changes ➡ need th lanes' b4/aft shots
-- 🦠🔑 keystore: ✔️ symlink @1105 · left: KeePass note (`base64 -w0`, notes.md § 🔑) · 1 offline/restic copy · lap same `ln -s` ✔️ IaC @1117 (sys `lap.yml --tags keystore`, applies on lap catch-up · real file i th way = left + warn)
-- 🦠🪝⭐ **Hooked/Fogg pass** (aft QA sprint) — raw ➡ `re/boox/hooked/hooked.md` § 📥 @1112
-  - + share-app prompt aftr streak / medal (parked here, D-074 · #307)
-  - audit: variable rewards · friction removed? · novelty · observable impact (Fogg) · measured impact ➡ A/B · gen txts w persuasion ♟️ (4 share-txt drafts ✔️ [qa_1112 § research](qa_1112.md), A/B needs a share counter) · inspire (Sinek) · AI-Luddites hook
-- 🦠📄 **README ⬄ GH ⬄ scagent.de/omm polish** (merged 2 dups) — ✔️ @1116: README mirrors page (Obtainium 1st ➡ APK ➡ build: GH + Forgejo) · badges row (release · license · Android 8+ · Forgejo) · stale `0.8.0` ➡ release badge · lang lists 5 ➡ 11 · iPhone line alr gone
-  - left: badges discussion + matrix (✔️ 🦠 @1117: yes Matrix public room · 🦠 1st needs a Matrix 🔍 dive ➡ ops 🌐 personal Matrix item) · lang btn · 😉 fake star-history · stats row · 🔑 T: 1 SSOT ➡ gen both (md + html) = pattern 4 ALL docs (wiki · kb · pr scaffold)
-- 🦠💭 small Marx animation (🦠 @1113) — tiny, e.g. Marx reacts 2 Amen / streak · ⬄ halo states i design_system.md § 7 hero · big avatar + xp idea ➡ moved 2 `pr/cali/notes.md` § 🔵
-- 🦠💡 app ideas: zuletzt gelesen/angeguckt · who's online (Matrix · Lesekreis) · events/Termine near u (⚠️ location implications) · personalize (Hooked: user invests data · usage analytics) · notif toggle (Android may alr do it)
-- 🦠📦 **Ask Marx**: everyday problem (boss, rent, overtime) ➡ Marx answers short + punchy w a Kapital quote + ref (tap ➡ chapter)
-  - 🔍 persona prompt + RAG over scored verses (must cite 1) · LLM: on-device Gemma 3 1B (~600 MB 👎) ⬄ ollama on tow/vps ⬄ API · ⚠️ no real legal/medical/money advice, crisis ➡ real help · ironic, not cringe
-- 🦠👥 community nxt: QR invite (zxing) · ⚠️ report btn + mod tools b4 strangers join (= gate D-073 on th "send beyond friends" line)
-- 🦠💡 community ideas (split @1113): Kreis plan (all same day) · real push (UnifiedPush/ntfy) instead o hourly poll · ④ Salon (forum per Abschnitt) · 💬 on cards · Randnotizen teilen (opt-in per note) · weekly Sitzung = Jitsi link · short invite `scagent.de/omm/k?c=` (ops)
-- 🦠 Mitlesen opt-in prompt on 1st start (now dflt on) · ops `user_ips_max_age` ➡ Matrix v1 list (👤 ops line)
-- 🦠🤔 QA 10 sample Andachten (tone: wink, not cringe) ➡ tweak `bin/andacht.py` · ⚠️ local M Marx errors + "Heute lädt uns Marx ein" evy day ➡ regen w Claude?
-  - 💡 @1119 ([omm D-056 plan re-eval](adr.md)): 11 hand-written ones (bibel + montag) i `data/andachten_hand.jsonl` = sample 4 th tone · win over th LLM cache
-- 🦠📦 gestures left: "Morgen"-teaser blurred + locked · shortcut "Weiterlesen" (last-read pref) · 🪝 Hooked notes 4 th new gestures (pull = slot machine · stories · shake = variable reward)
-- 🦠📦 "Was nervt?" free-txt + embeddings · Mehrwert-Rechner · Fußnoten-Burns plan (Dunning "300 %" = fn 24:250) · Feiertage 2 (✔️ political + remembrance days = D-052, 30 feasts · left: Marx as Santa · own notif txt · Black Friday ➡ Fetisch-Detox · widget colours) · export "Mein Kapital" (md/json)
-- 🤖 aft QA: rm page fotos (boox proc step 8)
 
 ## ✔️
+- ✔️ @1206 #544 🚀 **v1.0.0 stable shipped** (🦠 @1206 "app = good enough = done") · a5cce59 · CI 1467 ✅ · APK + page + GH release · deploylog 14:41 · dflts kept (avatar · no "Ware" re-render · no DE quote pack · chat DEV-only) ➡ maintenance [maintenance.md](maintenance.md)
+  - was: 🚀 ‼️ **#536 v1 = stable 1.0.0, off 🦠's plate** (🦠 @1205 "finish & pub v1") ➡ [v1_checks](v1_checks.md) = 1 list: ① ~9 min gates ➡ 🦠 "ship" · ② sound picks aftr ship · ③ chat ➡ 1.1 · 🤖 path at its bottom
+  - was: ☭ **v1** (roadmap 1/3 now · 🦠 @1120 ➡ [compass § 🗺️](../../dash/compass.md)) — design § 14 C-lanes + **Matrix chat** + **audio** (many langs · how deployed) + feedback loop · v1 = **QY bar**: UX + func + purpose feel ~80-90 % aftr thorough eval/tst (🦠) · done = stable release at th bar ➡ then analytics/Hooked · spin-off: Matrix 4 ourselves (ops)
 - @1204 🎨 **icon v1** (#390 ➡ #400 ➡ #424 · 🦠 @1129 a_1129: "evaluated them already ➡ keep v1") · closer crop, ring 5 · swapped: `res/mipmap-xxxhdpi/ic_marx_fg.png` + `bin/favicon.png` = `priv/icon_polish/v1_*` · monochrome (themed) icon unchanged · 163 unit + lint + assembleDebug green · local commit, not pushed
   - [x] 🤖 aftr M8's push ok: CI green ➡ DEV deploy (deploylog) · ✔️ CI 1278 ➡ DEV 0.15.0-dev.1129.2032 (deploys.md @1129 20:32, #487 ck) · page favicon goes live w th nxt `ship -p`
 - ✔️ @1130 🎙️ **voice pick** = scholar-lite, 1 voice 4 evy lang, no female ([D-098](adr.md)) · supersedes "voice = poly" (1 voice 4 all langs = done) · DE v1 quotes rendered (audio, 1514 q) · `packs_1127/both` = old, not shipped
@@ -230,3 +171,74 @@ _✂️ rule (🦠 @1113): drop candidate ➡ flag `✂️` on its line, nvr rm 
 - ✔️ @1112: QA sprint r1-r3 (3 fan-ins: plan continuity · About cleanup · share panel + ★ close · Abzeichen + tone · arch title card · Lesesaal-Name) · adr.md SDD (D-001..016) · qa_1112 triage · r2 test lanes (lint · Update · Matrix · bin)
 - ✔️ @1108: **0.9.0 shipped** (13 langs whole book · fr ru hi bn ur id) · Obtainium DEV fixed 4 good · translate_full output cap · Feedback btn · GitHub mirror live
 - _older ✔️ (@1028 ➡ @1107) ➡ [notes.md § 🗃️ pruned @1113](notes.md)_
+
+## 💭
+_moved fr 🔵 + v1 🏔️ @1206 (#544 maintenance mode) · pull up only on feedback o 🦠 "go" · nothing dropped_
+- 🦠 v1.1 picks (@1206): avatar style [sheet](priv/img/avatar_styles_1206.jpg) · EN voice a-d (`audio/voice/out/listen/en_voice_1205/`) · leveling A/B (`…/listen/norm_1206/`) ➡ 🤖 avatar set + EN book job
+- 💬 ‼️ **Matrix v1** · done line Th 12/03: chat tst green on 🦠's fon + D-100 Accepted (absorbs D-092 ❓) + public room live + stable release · app side = alr built (Kreis · comments · delete account · grey id · report)
+- 🎧 ‼️ **audio packs** ([D-085](adr.md) quotes · [D-096 D-097](adr.md) audiobook · [D-098](adr.md) 1 voice) · done line Th 12/03: DE + EN quote packs live + 🔊 plays on th fon · audiobook Kap 1 plays fr a DL'd chapter, page follows (rest o th book = as th render lands)
+  - **quotes (D-085 client = alr built, hidden til a pack exists)**
+    - [ ] 🦠 ➡ [v1_checks](v1_checks.md) 1 · bass A / B / C (1 letter, audio's `bass_1130.md`) ➡ audio packs DE v1 (1514 q)
+    - [ ] 👤 audio: EN quote render (~1 night GPU) + pack · 28 MB
+    - [ ] 🤖 `bin/voice_up.py <dir> -u -y` 1st real upload (DE, then EN) ➡ manifest live ➡ DEV sees it ≤ 10 min
+    - [ ] 🦠🧪 fon: Today 🔊 ➡ "laden? 33 MB" ➡ plays + AI label · plan Andacht 🔊 (👀 § 🏔️ v1 box)
+    - ✔️ DE + EN packs = DL, not bundled i th APK (D-098)
+  - **audiobook (D-097)**
+    - [x] 🤖 jobs `data/book_jobs/de` (31 files · 24.6 h · 16 GPU h · ids `b:<verse>`) · ✔️ pilot Kap 1 (audio: 144 verses, 1.6 h, 3 flagged)
+    - [ ] 👤 audio: chapter-title 🩹 ("Kapitel 1." misread) ➡ queue `01_V1 … 31_25` (~15 GPU h ≈ 2 nights) · 🦠's "book go" relayed
+    - [ ] 🦠 ➡ [v1_checks](v1_checks.md) 2 · bitrate by ear, 1 number: https://claude.ai/artifact/6N6uYJvjqCAFNMgpdANa5b (12 k = 138 MB · 16 k = 193 MB) ❓
+    - [x] 🤖 #472 plain player built (local, VPS hold): Media3 BookService + reader 🎧 + 1st-▶ dialog + per-chapter DL (sha256 · resume) + ⚙️ Löschen + non-DE wish mail · `AudioBookTest` 5 · `BookUiTest` 4 · `BookPack` py · deviations (no WorkManager · no Wi-Fi gate · 📜 no follow) ➡ [D-097](adr.md) § Built
+    - [x] 🤖 pack per chapter = omm's (`bin/book_pack.py`, audio #473 data) · `priv/book/de/` 31 zips · 138 MB @12 k · 25 flagged = gaps
+    - [x] 🤖 @1204: pushed ➡ book live `voice/book/de/` (139 MB, best takes) ➡ CI 1338 ✅ ➡ DEV `0.15.0-dev.1204.0043` (deploylog ×2) · ⚠️ CI 1335 hung 3 h i testDebugUnitTest (prob. live manifest fetch, fixed `312a67d`) ➡ 👤 ops: job timeout i am0/ci · #487: CI 1347 = memcg OOM ➡ 🔵 top "ops: CI android cap"
+    - [ ] 🦠🧪 ➡ [v1_checks](v1_checks.md) 8 · fon (DEV, app lang Deutsch): 📖 Kap 1 ➡ 🎧 (head) ➡ "Hörbuch laden? 138 MB" ➡ Laden ➡ bar "lädt Kapitel 1" ➡ plays by itself · screen off = lock-screen ⏸ · page turns w th voice · ⏭ · ✕
+    - [x] 🦠 2 ❓ answered @1203 (#481): mobile = ask + remember (built) · no gaps = best takes (live) · 📜 follows (built)
+    - ✂️ 🦠 dup o v1_checks 2 · bitrate by ear 12 ⬄ 16 (norms + sizes ➡ [audiobook_de.md](audiobook_de.md) § ②) ❓
+  - [ ] 🦠 💬 [D-099](adr.md) open + private reading circles: A / B now / C aftr v1 (rec C) ❓ · #515: not a v1 gate (public room = D-100 covers "find ppl") ➡ v1_checks § 🔵
+    - 🔵 🤖 UX round 1 = 🦠's fon notes 1st (🦠 @1204 "audio cd still tk some iter-rounds") · candidates held til then: tint th ¶ being read · resume where u stopped (per chapter) · DL survives app kill (WorkManager, D-097 deviation) · ✔️ #490 speed + sleep timer built (below)
+    - [x] 🤖 #490 bar ⏩ 1× ➡ 1.25 ➡ 1.5 ➡ 0.8 (remembered) + 🌙 15/30/60 ➡ off (timer i th service, survives app swipe) · dflt = as b4 · `BookUiTest` 7 · 183 unit + lint ✔️ · D-097 § UX r1
+    - [x] 🤖 #490 ¶ tint: th ¶ being read = deeper paper + blue rule left (📖 + 📜, TalkBack "being read aloud") · **DEV only** (`BOOK_TINT = IS_DEV`, stable unchanged til 🦠 picks) · `BookUiTest.voicedParagraph_isMarked` · 184 unit + lint ✔️
+    - [x] 🤖 #490 TalkBack labels (⏩ "Tempo" · 🌙 "Schlaf-Timer, aus") + 5 strings ➡ 10 langs (2m q #151) · CI 1380 ✅ ➡ **DEV 0.15.0-dev.1204.1552** (deploylog)
+    - [ ] 🦠 ➡ [v1_checks](v1_checks.md) 7 · ½ min, PNG o DEV 1552: `o priv/img/book_tint_bar_de.png` (¶ 1,3 being read + bar `1,25×` `🌙 30`) ➡ ¶ tint ok? ✔️ = `BOOK_TINT = true` (stable gets it) · ❌ = rm ❓
+    - [ ] 🦠🧪 ➡ [v1_checks](v1_checks.md) 9 · fon (DEV 1552): 🎧 playing ➡ tap `1×` ➡ `1,25×` = faster voice · 🌙 ➡ `🌙 15` ➡ swipe omm away fr recents ➡ stops ≤ 15 min ❓ keep both i th bar?
+    - 🔵 Fable UX pass ([fable_audiobook_brief.md](fable_audiobook_brief.md)) = aftr v1 polish, not a v1 gate
+  - ⚠️ Th = tight: audiobook = render 2 nights + build 1-2 sesh, both start only aftr 🦠 "go" · 🚫 no fallback cut: v1 = Matrix + voice, late = ok · voice fails ➡ 🦠 dc's drop then ([D-098](adr.md) § v1 scope)
+- 🤖 **🔊 hidden i a lang wo a good voice** (🦠 @1129 a_1129: "a language without a good voice ➡ drop it or hide the speak button for it") · waits on audio's pick (which langs get a pack) · plan: manifest live ➡ lang wo a pack = no 🔊 (card · verse menu · Andacht · ⚙️ row) · no manifest / offline = phone voice as today (no regress b4 packs) · bn + ur = 1st candidates (no voxr) · Android 8-9 = ❓ still open
+- 📆 **@1127 v1 sesh = 1 page** ➡ [v1_sesh_1127.md](v1_sesh_1127.md) (order · wh audio needs · ❓ w rec) · #351
+- 🤖🎨 **C-lane gaps** (done @1120: rank perks, feast emblems, 11 heads, initials, ¶, rtl / zh shots, gold swoosh · @1120 #229: 🥚 eggs replace heads in top bar, hero, quote card, D-066 · launcher egg dropped #241 · `launcherReset` rm @1122 #335, D-066 amended):
+  - 🖼️ Feast frames (design § 14.2.1) · ✔️ 🔊 sounds (D-035) built @1129 #444 ➡ 👀
+- 🦠 ‼️ ⭐🧪 **QA @1116** ➡ [qa_1116.md](qa_1116.md) — 14 ⚡ i 6 lanes (L3 share 1st) · 3 🎨 (➡ Fable spec aftr) · 2 🔍 · 💬 Qs ✔️ answered @1116 ➡ lanes built (D-039 · D-040) · Q8 revised = no Werkbank (D-041) · left: D3 joker · fon items (#13 cold-start ms · ✔️ #14 lib baseline profiles alr ship i th APK, #299)
+- 🦠 ‼️ ⭐🧪 **QA sprint 0.9.x** — r1-r3 ✔️ · left ➡ [qa_1112.md](qa_1112.md) (🎨 10 design · ✔️ 🔍 5 research closed @1121 #299 · 💬 Qs) · ✔️ streak widget "shd show 2 at start" = superseded by D-045 (hero = streak only, stamps ➡ Stempeluhr) #290
+  - later (needs design): 📖 real book look · ⏰ daily verse off-switch · name entry · 🔮 Marxoskop tiles · 🔓 Lesekreis unlock · 🏷️ quotes off-topic ➡ [notes.md § 🗃️](notes.md)
+- 🦠 ‼️ 📨⭐ **user feedback** — 1st real users = gold · log (M · M2 · Jan · Mi) ➡ `feedback.md` + [notes.md § 🗃️](notes.md) · phase 1 ✔️ (page mail + GH issue forms + app ⚙️ btn)
+  - 🤖🛠️ `/triage` skill (gh issues + Migadu ➡ label · dedupe · draft) · ⏸️ @1122 #335: 0 GH issues ever (labels `needs-triage` + `from-app` ready) ➡ build when issues pile up (≥ ~5), not b4 · 🔵 phase 2 in-app form ➡ `POST /feedback` aft QA rounds
+- 🦠📣 ‼️ send **scagent.de/omm** 2 2-3 friends (0.6.0 ppl need 1 manual update, banner only fr ≥0.7.0)
+  - 🚧 gate (D-073): beyond friends ➡ ✔️ 🤖 min "Melden" on a comment (D-088 @1126, DEV 1931) + 👤 ops rate limit / captcha on signup + 👤 ops: reports land i continuwuity's admin room ➡ who reads it?
+- 👤 ‼️ 🌍 **LLM book qy** — 👤 native QA zh/ar/hi/bn/ur · `bin/translate_full.py --show 5 --langs it es` · alt = existing translations (© check) ➡ [notes.md § 🗃️](notes.md)
+- 🦠 ‼️ **P3 habit test 2w** — aft th nxt big version is out, w audio (🦠 @1114) · Hooked ch 8: identify ➡ codify ➡ modify · start = 🦠's 1st day, log it here
+- 🦠📚 ‼️ **Matrix + chat: K + tst** — 🦠 re notes § 🏗️ technical + `server/SERVICE.md` § 2 + `pr/ops/matrix.md` · ✔️ `bin/matrix_e2e.py` smoke vs live 18/18 @1121 (👀 above) · ✔️ `Matrix.kt` JVM tst (fake server) @1116: MatrixTest 8 ➡ 13, all calls covered (+ Lesekreis: create · members · name · leave · redact · setName · code)
+- 🦠 ‼️ ⭐🧪 **QA @1117** ➡ [qa_1117.md](qa_1117.md) § triage — r1 = qa_1116 again (✔️) · ⚡ L1-L5 built @1117 (🐛 Hooked notes on hero · reader hints · ¶ ref gone · labels) = 👀 ck on DEV · 🎨 D6 streak game · D7 note = comment · D8 holidays · D9 close variants · ✔️ 🔍 R3 Duolingo (➡ D-046/047) · R4 holiday gaps (➡ D-052, 30 feasts) · ✔️ r4 @1118 triaged (qa_1117 § triage r4) + ⚡ built @1119 · left = 🎨 Fable: D6 + rank-up level-up · D8 + Xmas/NY/Valentine/Frauentag · D10 Day complete · D11 holy-book look
+  - ✔️ Q1-Q7 answered by Ds (#290: Q1-Q3 D-045..047 · Q4-Q5 D-054 · Q6 D-051/052 + eggs · Q7 D-055) · ✔️ Q8 + Q9 = keep as is (D-074 · #307)
+  - ✔️ L1-L5 shipped i **v0.12.0** @1118 (+ DEV `0.12.0-dev.1118.0151`) · r4 ✔️ built @1119 (L6-L8 · plan versioning D-042 · 6 🔒 plans D-043) ➡ ✔️ 🦠 eval @1120 · D-045 to D-047 accepted @1120 (#185) and built (C1) · qa_1119 leftovers + D-048..054 ➡ ✔️ qa_1120 r2 passed @1120 (#229, Accepted)
+- 🤖🎨⭐ **design system** — spec ✔️ @1113 ➡ [design_system.md](design_system.md) (tokens · 5 btn kinds · voices · per-screen deltas) · D-029..035 ✔️ @1114 · D-036 = A ✔️ @1116
+  - 🤖 lanes: ✔️ L0 · L2 · L3 · L5 @1114 ➡ left L1 Today · L4 Mine/⚙️/Hooked ➡ fan-in ➡ fon QA · L6 later (dark c · font b 🧪 · sounds b)
+    - ✔️ @1121 #248 guard `Color(0x` 24 ➡ 18 · `RoundedCornerShape(` 17 ➡ 6 (same-value swaps only, 0 visual change) · rest (`.sp` 80 · 8/10/18dp shapes · M3 btns/chips) = real look changes ➡ need th lanes' b4/aft shots
+- 🦠🔑 keystore: ✔️ symlink @1105 · left: KeePass note (`base64 -w0`, notes.md § 🔑) · 1 offline/restic copy · lap same `ln -s` ✔️ IaC @1117 (sys `lap.yml --tags keystore`, applies on lap catch-up · real file i th way = left + warn)
+- 🦠🪝⭐ **Hooked/Fogg pass** (aft QA sprint) — raw ➡ `re/boox/hooked/hooked.md` § 📥 @1112
+  - + share-app prompt aftr streak / medal (parked here, D-074 · #307)
+  - audit: variable rewards · friction removed? · novelty · observable impact (Fogg) · measured impact ➡ A/B · gen txts w persuasion ♟️ (4 share-txt drafts ✔️ [qa_1112 § research](qa_1112.md), A/B needs a share counter) · inspire (Sinek) · AI-Luddites hook
+- 🦠📄 **README ⬄ GH ⬄ scagent.de/omm polish** (merged 2 dups) — ✔️ @1116: README mirrors page (Obtainium 1st ➡ APK ➡ build: GH + Forgejo) · badges row (release · license · Android 8+ · Forgejo) · stale `0.8.0` ➡ release badge · lang lists 5 ➡ 11 · iPhone line alr gone
+  - left: badges discussion + matrix (✔️ 🦠 @1117: yes Matrix public room · 🦠 1st needs a Matrix 🔍 dive ➡ ops 🌐 personal Matrix item) · lang btn · 😉 fake star-history · stats row · 🔑 T: 1 SSOT ➡ gen both (md + html) = pattern 4 ALL docs (wiki · kb · pr scaffold)
+- 🦠💭 small Marx animation (🦠 @1113) — tiny, e.g. Marx reacts 2 Amen / streak · ⬄ halo states i design_system.md § 7 hero · big avatar + xp idea ➡ moved 2 `pr/cali/notes.md` § 🔵
+- 🦠💡 app ideas: zuletzt gelesen/angeguckt · who's online (Matrix · Lesekreis) · events/Termine near u (⚠️ location implications) · personalize (Hooked: user invests data · usage analytics) · notif toggle (Android may alr do it)
+- 🦠📦 **Ask Marx**: everyday problem (boss, rent, overtime) ➡ Marx answers short + punchy w a Kapital quote + ref (tap ➡ chapter)
+  - 🔍 persona prompt + RAG over scored verses (must cite 1) · LLM: on-device Gemma 3 1B (~600 MB 👎) ⬄ ollama on tow/vps ⬄ API · ⚠️ no real legal/medical/money advice, crisis ➡ real help · ironic, not cringe
+- 🦠👥 community nxt: QR invite (zxing) · ⚠️ report btn + mod tools b4 strangers join (= gate D-073 on th "send beyond friends" line)
+- 🦠💡 community ideas (split @1113): Kreis plan (all same day) · real push (UnifiedPush/ntfy) instead o hourly poll · ④ Salon (forum per Abschnitt) · 💬 on cards · Randnotizen teilen (opt-in per note) · weekly Sitzung = Jitsi link · short invite `scagent.de/omm/k?c=` (ops)
+- 🦠 Mitlesen opt-in prompt on 1st start (now dflt on) · ops `user_ips_max_age` ➡ Matrix v1 list (👤 ops line)
+- 🦠🤔 QA 10 sample Andachten (tone: wink, not cringe) ➡ tweak `bin/andacht.py` · ⚠️ local M Marx errors + "Heute lädt uns Marx ein" evy day ➡ regen w Claude?
+  - 💡 @1119 ([omm D-056 plan re-eval](adr.md)): 11 hand-written ones (bibel + montag) i `data/andachten_hand.jsonl` = sample 4 th tone · win over th LLM cache
+- 🦠📦 gestures left: "Morgen"-teaser blurred + locked · shortcut "Weiterlesen" (last-read pref) · 🪝 Hooked notes 4 th new gestures (pull = slot machine · stories · shake = variable reward)
+- 🦠📦 "Was nervt?" free-txt + embeddings · Mehrwert-Rechner · Fußnoten-Burns plan (Dunning "300 %" = fn 24:250) · Feiertage 2 (✔️ political + remembrance days = D-052, 30 feasts · left: Marx as Santa · own notif txt · Black Friday ➡ Fetisch-Detox · widget colours) · export "Mein Kapital" (md/json)
+- 🤖 aft QA: rm page fotos (boox proc step 8)
+- ✔️ superseded @1206 (v1 shipped): 🧪 **QA + iterate 0.9.x b4 anything new** (was 0.7.0, bumped @1112) (🦠 @1106: "test existing feats + iterate a couple o times, else slop") ➡ friends' feedback in ➡ fix ➡ only then 0.8.0
+  - 🚦 rule: no version bump / ship / big new feat til th current one had ≥1 QA round on th fon · big side-quests (voice, chat infra) ➡ own pr
