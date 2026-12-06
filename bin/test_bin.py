@@ -835,6 +835,15 @@ class BookPack(unittest.TestCase):
             m = bp.manifest([r], 12)
             self.assertEqual((m["v"], m["lang"], m["bytes"]), (1, "de", r["bytes"]))
 
+    def test_norm_chain(self):
+        """🦠 @1206 'voice same': 1 static gain per clip 2 target · capped · limiter only when gain · pad last"""
+        bp = load("book_pack")
+        self.assertEqual(bp.chain("eq", -23.0, -19.0, False), "eq,volume=4.0dB,alimiter=limit=0.89:level=false")
+        self.assertIn("volume=-10.0dB", bp.chain("", 0.0, -19.0, False), "capped at NORM_MAX_DB")
+        self.assertEqual(bp.chain("eq", None, -19.0, False), "eq", "no reading = no gain")
+        self.assertEqual(bp.chain("", -19.0, None, False), "", "norm off")
+        self.assertTrue(bp.chain("", -20.0, -19.0, True).endswith("apad=pad_dur=0.9"), "heading silence after level")
+
 
 class Sounds(unittest.TestCase):
     """D-035: 3 tiny sounds · ≤ 300 ms · APK + < 100 KB · same bytes evy run (fixed seed)"""

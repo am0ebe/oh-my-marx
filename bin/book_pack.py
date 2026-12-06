@@ -60,16 +60,38 @@ def is_head(rid: str) -> bool:
     return "," not in rid
 
 
-def make_enc(om, eq: str | None):
-    """real encoder: ¶ = audio's omm_pack.opus (same sound as th quote packs) · title / heading = same + silence round it"""
+NORM_MAX_DB = 10   # gain cap: a near-silent / broken clip nvr gets pumped up
+
+
+def loudness(wav: Path) -> float | None:
+    """integrated loudness (LUFS, EBU R128) via ffmpeg ebur128 · None = no reading (silence)"""
+    r = subprocess.run(["ffmpeg", "-nostats", "-i", str(wav), "-af", "ebur128", "-f", "null", "-"], capture_output=True, text=True)
+    lines = [x.split() for x in r.stderr.splitlines() if x.strip().startswith("I:")]
+    try:
+        return float(lines[-1][1])
+    except (IndexError, ValueError):
+        return None
+
+
+def chain(eq_af: str, lufs: float | None, target: float | None, pad: bool) -> str:
+    """ffmpeg -af: tone ➡ level 2 target (1 static gain per clip = no pumping, 🦠 @1206 "voice same" · clips spread ~7 LU)
+    ➡ limiter (gain up must not clip) ➡ heading silence"""
+    gain = 0.0 if lufs is None or target is None else max(-NORM_MAX_DB, min(NORM_MAX_DB, target - lufs))
+    parts = [eq_af, f"volume={gain:.1f}dB,alimiter=limit=0.89:level=false" if abs(gain) >= 0.1 else "",
+             f"adelay={int(PAD_S[0] * 1000)}:all=1,apad=pad_dur={PAD_S[1]}" if pad else ""]
+    return ",".join(x for x in parts if x)
+
+
+def make_enc(om, eq: str | None, target: float | None = None):
+    """real encoder = audio's omm_pack opus settings (libopus voip mono, EQ preset) + level norm + silence round titles / headings"""
     def enc(wav: Path, dst: Path, kbps: int, pad: bool = False) -> float:
-        if not pad:
+        if target is None and not pad:
             return om.opus(wav, dst, kbps, eq)
         if not dst.is_file() or dst.stat().st_mtime < wav.stat().st_mtime:
             tmp = dst.with_suffix(".tmp.opus")
-            af = ",".join(x for x in (om.EQ[eq] if eq else "", f"adelay={int(PAD_S[0] * 1000)}:all=1", f"apad=pad_dur={PAD_S[1]}") if x)
-            subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(wav), "-ac", "1", "-af", af, "-c:a", "libopus", "-b:a", f"{kbps}k",
-                            "-application", "voip", str(tmp)], check=True)
+            af = chain(om.EQ[eq] if eq else "", loudness(wav) if target is not None else None, target, pad)
+            subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(wav), "-ac", "1", *(["-af", af] if af else []),
+                            "-c:a", "libopus", "-b:a", f"{kbps}k", "-application", "voip", str(tmp)], check=True)
             tmp.replace(dst)
         r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(dst)],
                            capture_output=True, text=True, check=True)
@@ -80,7 +102,7 @@ def make_enc(om, eq: str | None):
 def pack_chapter(ch: dict, rows: list[dict], ids: dict, scores: dict, sd: Path, out: Path, kbps: int,
                  keep_bad: bool, enc, workers: int = 8, eq: str | None = None) -> dict:
     """1 chapter ➡ out/<NN_kap>.zip ➡ its manifest row · own opus cache per bitrate + tone (`opus24lite/`)"""
-    cache = sd / f"opus{kbps}{eq or ''}"
+    cache = sd / f"opus{kbps}{eq or ''}"   # eq = cache tag (tone + norm, e.g. `lite` · `liten19`)
     cache.mkdir(exist_ok=True)
     todo, missing = [], []
     name = lambda r, k: f"{k}_p.opus" if is_head(r["id"]) else f"{k}.opus"   # padded = own file (same wav may sit unpadded i a quote pack)
@@ -123,6 +145,8 @@ def main(argv=None):
     ap.add_argument("-s", "--state", type=Path, default=STATE, help="audio's batch state dir (ids.json · scores.jsonl · wav/)")
     ap.add_argument("-o", "--out", type=Path, default=ROOT / "priv" / "book" / "de", help="out dir (dflt priv/book/de, git-ignored)")
     ap.add_argument("--only", nargs="+", metavar="KAP", help="only these chapters (kap names: 1 · 13 · V1) · manifest = only them")
+    ap.add_argument("-n", "--norm", type=float, default=-19.0,
+                    help="level evy clip 2 this LUFS (dflt -19 = podcast mono · 🦠 @1206 'voice same') · 0 = off (as rendered)")
     ap.add_argument("-b", "--keep-bad", action="store_true", help="keep flagged takes (best roll) instead o a gap")
     ap.add_argument("-V", "--version", action="version", version="book_pack 1")
     a = ap.parse_args(argv)
@@ -133,12 +157,14 @@ def main(argv=None):
     eq = None if a.eq == "none" else a.eq
     if eq and eq not in om.EQ:
         ap.error(f"--eq {a.eq}: not i audio's omm_pack EQ ({', '.join(om.EQ)})")
-    enc = make_enc(om, eq)
+    target = a.norm or None
+    enc = make_enc(om, eq, target)
+    tag = (eq or "") + (f"n{abs(int(target))}" if target is not None else "")   # own cache dir per tone + norm
     a.out.mkdir(parents=True, exist_ok=True)
     rows = []
     for c in chs:
         jl = [json.loads(x) for x in (JOBS / c["file"]).read_text().splitlines() if x.strip()]
-        r = pack_chapter(c, jl, ids, scores, a.state, a.out, a.kbps, a.keep_bad, enc, eq=eq)
+        r = pack_chapter(c, jl, ids, scores, a.state, a.out, a.kbps, a.keep_bad, enc, eq=tag or None)
         rows.append(r)
         print(f"📦 {r['file']:<12} {r['items']:>4} items · {r['sec']/60:6.1f} min · {r['bytes']/1e6:5.1f} MB"
               + (f" · ⚠️ {len(r['missing'])} gap" if r["missing"] else ""), file=sys.stderr, flush=True)
