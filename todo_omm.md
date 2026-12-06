@@ -98,7 +98,7 @@ _✂️ rule (🦠 @1113): drop candidate ➡ flag `✂️` on its line, nvr rm 
 
 ## 🔵
 _maintenance @1206 (#544): 🔵 = bugs + infra only · rest moved ➡ `## 💭` (bottom)_
-- 🐛 🤖 **flaky `ReaderGestureTest.modeFlipsBeforeStored`** (CI 1452 · 1458: held write nvr reached i 30 s) ➡ 35114b3 = skip when th race isn't staged · root cause open: an earlier DataStore write still queued (DataStore runs th transform on th caller's ctx?) · local nvr repro'd
+- 🐛 🤖 **flaky `ReaderGestureTest.modeFlipsBeforeStored`** (CI 1452 · 1458: held write nvr reached i 30 s) ➡ 35114b3 = skip when th race isn't staged · ⚠️ CI 1467 = SKIPPED too ➡ on CI it may alw skip = no coverage there (local runs it, 5/5 staged) · ck: `cilog <run> -f | grep modeFlips` · root cause open: an earlier DataStore write still queued (DataStore runs th transform on th caller's ctx?) · local nvr repro'd
 - 🐛 🤖 app txt Kap 1.2 heading cut off ("…dargestellten Arbei") + "Wert(Wertsubstanz" ([v1_checks](v1_checks.md) ⓪ · fixed i th voice only) ➡ fix i split/build data
 - 🔊 🦠 DE quote pack upload = newly public dir (`bin/voice_up.py -u -y`) · 🦠 ok 1st ❓ (stays 🔵, M8 #544)
 - 👤 ‼️ 🏗️ **ops: CI android cap 3 G too small** (#487 @1204) · CI 1347 red = "daemon has disappeared" 24 s into testDebugUnitTest = memcg OOM, not a tst · local 181 unit ✔️

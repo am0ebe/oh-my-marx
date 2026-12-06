@@ -25,7 +25,7 @@ _Template v2.1 since 20 Nov (converted via `pr/vibe++/adr_convert.md`). Field na
 - **dc**: ship 1.0.0 fr th DEV line w all current dflts · no roadmap aftr · 🐛 ➡ 🔵 ➡ patch · 💡 ➡ 💭, pulled up only on repeated asks o 🦠 · frozen list + patch path ➡ [maintenance.md](maintenance.md) · public chat = 1.1 once ops #532 lands (`PUB_ON = true`) · 🦠 v1_checks boxes = optional
 - **y**: 🦠's attention = th bottleneck · app is usable · more polish wo usrs = guessing
 - **alt**: finish v1.1 picks 1st (rejected: days o GPU + 🦠 picks, no usr asked)
-- **ck**: `git tag` = v1.0.0 · https://scagent.de/oh-my-marx/version.json = 1.0.0 · todo `## 🔵` = bugs/infra only
+- **ck**: `git tag` = v1.0.0 · https://scagent.de/oh-my-marx/version.json = 1.0.0 · todo `## 🔵` = bugs/infra + th DE quote pack gate (M8 kept it 🔵)
 
 ### D-102 @1205 · Obtainium dropped, in-app updater only · Accepted (🦠 @1205: "direct in-app uploader suffices and simplifies")
 - **ctx**: #327 had 🦠 order "APK + in-app update 1st, Obtainium 2nd"; Obtainium needed a regex link (`oblink`), a 1st-KiB guard in `deploy`, `Via.OBTAINIUM` + "Update in Obtainium" button/notif, and page + README sections
