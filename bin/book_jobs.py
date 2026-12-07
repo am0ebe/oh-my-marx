@@ -14,6 +14,7 @@ examples:
   bin/book_jobs.py -n                  # dry: per-chapter table (items · chars · h · GPU h) + lexicon hit counts
   bin/book_jobs.py -w                  # write th 32 files (31 chapters + index.json)
   bin/book_jobs.py -n --show 1,11      # print 1 verse raw ⬄ read-aloud (lexicon ck)
+  bin/book_jobs.py -w -l en            # 🇬🇧 EN pack jobs ➡ data/book_jobs/en/ (same ids as DE)
 """
 import argparse, hashlib, json, pathlib, re, sys
 
@@ -61,6 +62,58 @@ LEX = [
      lambda m: f"{m.group(1)} {ROMAN[m.group(2)]}"),
 ]
 
+# 🇬🇧 EN (v1.1 EN pack, 🦠 @1207 "lez start english lang pack") · counts = hits over th 1867 `en` verses @1207
+NUM_ = r"\d{1,3}(?:,\d{3})*"          # \b b4 it ➡ "1840s" (decade) nvr matches as money
+FR_ = r"(?: \d/\d+| ?[½⅓⅔¼¾⅛⅜⅝⅞])?"   # "10 1/2d." · "7¾d." · "1 ½d."
+LEX_EN = [
+    ("footnote", r"\s*\[\d+\]", ""),                                                       # 1105
+    ("⟨⟩ unwrap", r"⟨([^⟩]*)⟩", r"(\1)"),
+    ("£ n", r"£\s?(" + NUM_ + r"(?:\.\d+)?" + FR_ + ")", lambda m: m.group(1) + (" pound" if m.group(1) == "1" else " pounds")),  # 329
+    ("n s.", r"\b(" + NUM_ + FR_ + r")\s?s\b\.?", lambda m: m.group(1) + (" shilling" if m.group(1) == "1" else " shillings")),    # 175
+    ("n d.", r"\b(" + NUM_ + FR_ + r")\s?d\b\.?", lambda m: m.group(1) + (" penny" if m.group(1) == "1" else " pence")),            # 91
+    ("¾d.", r"(?<!\d)([½⅓⅔¼¾⅛⅜⅝⅞])\s?([sd])\b\.?", lambda m: m.group(1) + (" pence" if m.group(2) == "d" else " shillings")),
+    ("lbs.", r"\blbs\b\.?|\blb\.", "pounds"), ("yds", r"\byds?\b\.?", "yards"), ("ozs.", r"\bozs?\.", "ounces"), ("cwt.", r"\bcwt\.", "hundredweight"),
+    ("qrs.", r"\bqrs\.", "quarters"),
+    ("i.e.", r"\bi\. ?e\.", "that is"), ("e.g.", r"\be\. ?g\.", "for example"), ("viz.", r"\bviz\.", "namely"),
+    ("&c.", r"&c\.?", "et cetera"), ("etc.", r"\betc\.", "et cetera"),
+    ("p. n", r"\bpp?\. ?(?=\d)", "page "), ("Vol.", r"\bVol\.", "Volume"), ("ch.", r"\bch\.", "chapter"),
+    ("No.", r"\bNo\. ?(?=\d)", "number "), ("Dr.", r"\bDr\.", "Doctor"), ("Mrs.", r"\bMrs\.", "Missus"),
+    ("Mr.", r"\bMr\.", "Mister"), ("St.", r"\bSt\.", "Saint"),
+    ("C - M - C", r"\b([CM]'?) ?[—–-] ?(?=[CM]'?\b)", r"\1, "),                             # 66
+    ("Book II", r"\b(Book|Volume|Chapter|Part|Section) (X|IX|VIII|VII|VI|IV|V|III|II|I)\b",
+     lambda m: f"{m.group(1)} {ROMAN[m.group(2)]}"),
+]
+# "… 8s. 6d. A ton" = abbrev AND full stop ➡ § keeps th sentence end (= DE END_ABBR trick)
+END_ABBR_EN = re.compile(r"((?<=[\d½⅓⅔¼¾⅛⅜⅝⅞])\s?[sd]\.|&c\.|etc\.|lbs?\.|viz\.|i\. ?e\.|e\. ?g\.)(?=\s+[A-Z])")
+NUM_EN = {1: "One", 2: "Two", 3: "Three", 4: "Four", 5: "Five", 6: "Six", 7: "Seven", 8: "Eight", 9: "Nine", 10: "Ten",
+          11: "Eleven", 12: "Twelve", 13: "Thirteen", 14: "Fourteen", 15: "Fifteen"}
+DEN_EN = {2: ("half", "halves"), 3: ("third", "thirds"), 4: ("quarter", "quarters"), 5: ("fifth", "fifths"),
+          6: ("sixth", "sixths"), 8: ("eighth", "eighths"), 9: ("ninth", "ninths"), 10: ("tenth", "tenths"),
+          12: ("twelfth", "twelfths"), 16: ("sixteenth", "sixteenths"), 20: ("twentieth", "twentieths")}
+WORD_EN = {1: "a", 2: "two", 3: "three", 5: "five", 7: "seven"}
+
+
+def frac_words_en(t: str) -> str:
+    def say(whole, n, d):   # 2½ ➡ "2 and a half" · ¾ ➡ "three quarters" · 10 1/2 ➡ "10 and a half"
+        one, many = DEN_EN.get(d, (f"{d}th", f"{d}ths"))
+        word = f"{WORD_EN.get(n, n)} {one if n == 1 else many}"
+        return f"{whole} and {word}" if whole else word
+    t = re.sub(r"\b(\d+) (\d)/(\d+)\b", lambda m: say(m.group(1), int(m.group(2)), int(m.group(3))), t)
+    # bare 1/4 · 8/10ths ➡ words, only known denominators (80/52 · 1/10950 = math, left as is)
+    t = re.sub(r"(?<![\d/])(\d)/(\d{1,2})(?: ?ths)?\b(?!/)",
+               lambda m: say("", int(m.group(1)), int(m.group(2))) if int(m.group(2)) in DEN_EN else m.group(), t)
+    return re.sub(r"(?:(\d+) ?)?([½⅓⅔¼¾⅛⅜⅝⅞])", lambda m: say(m.group(1) or "", *VULGAR[m.group(2)]), t)
+
+
+def read_aloud_en(raw: str, hits: dict | None = None) -> str:
+    t = END_ABBR_EN.sub(r"\1§", raw)
+    for name, pat, rep in LEX_EN:
+        t, n = re.subn(pat, rep, t)
+        if hits is not None and n: hits[name] = hits.get(name, 0) + n
+    f = frac_words_en(t)
+    if hits is not None and f != t: hits["fractions"] = hits.get("fractions", 0) + 1
+    return re.sub(r"\s+", " ", f.replace("§", ".")).strip()
+
 
 def den(d: int) -> str:
     return DEN.get(d) or f"{d}stel"
@@ -100,16 +153,22 @@ NUM = {1: "Eins", 2: "Zwei", 3: "Drei", 4: "Vier", 5: "Fünf", 6: "Sechs", 7: "S
 HEAD_FIX = [(r"(\w)\(", r"\1 ("), (r"\bArbei$", "Arbeit")]   # mlwerke src: "Wert(Wertsubstanz" · Kap 1.2 cut off ("Arbei")
 
 
-def head_aloud(st: str) -> str:
+def head_aloud(st: str, lang: str = "de") -> str:
     """section title ➡ spoken heading (🦠 @1205 "read th headings w a good break, maybe w th number")
     "1. Die Ware" ➡ "Eins. Die Ware." · "A) Einfache …" ➡ "A. Einfache …." · th pause = pack ti (book_pack.py), not txt"""
     t = st.strip()
     for pat, rep in HEAD_FIX:
         t = re.sub(pat, rep, t)
-    t = re.sub(r"^(\d+)\.\s*", lambda m: f"{NUM.get(int(m.group(1)), m.group(1))}. ", t)
+    nums = NUM_EN if lang == "en" else NUM
+    t = re.sub(r"^(\d+)\.\s*", lambda m: f"{nums.get(int(m.group(1)), m.group(1))}. ", t)
     t = re.sub(r"^([A-Za-z])\)\s*", r"\1. ", t)
-    t = read_aloud(t)
+    t = LANGS[lang]["aloud"](t)
     return t if t[-1:] in ".!?" else t + "."
+
+
+# per lang: txt field i verses.json · section-title field · chapters.json title field · "Kapitel" word · read-aloud fn
+LANGS = {"de": dict(txt="de", st="st", title="de", kap="Kapitel", aloud=read_aloud),
+         "en": dict(txt="en", st="ste", title="en", kap="Chapter", aloud=read_aloud_en)}
 
 
 def sha(s: str) -> str:
@@ -117,25 +176,26 @@ def sha(s: str) -> str:
     return hashlib.sha1(s.encode()).hexdigest()[:12]
 
 
-def build(hits=None):
+def build(hits=None, lang="de"):
+    L = LANGS[lang]
     verses = json.loads((CONTENT / "verses.json").read_text(encoding="utf-8"))
-    titles = {c["kap"]: c["de"] for c in json.loads((CONTENT / "chapters.json").read_text(encoding="utf-8"))}
+    titles = {c["kap"]: c[L["title"]] for c in json.loads((CONTENT / "chapters.json").read_text(encoding="utf-8"))}
     chapters = {}
     for v in verses:
         chapters.setdefault(v["kap"], []).append(v)
     out = []
     for i, (kap, vs) in enumerate(chapters.items()):
         title = titles.get(kap, "")
-        spoken = (f"Kapitel {kap}. " if kap[0].isdigit() else "") + re.sub(r"^\d+\.\s*", "", title)   # "1. Die Ware" ➡ "Kapitel 1. Die Ware"
-        rows = [dict(id=f"b:{kap}:t", text=spoken, lang="de", sha=sha(title), kind="b", kap=kap)]
+        spoken = (f"{L['kap']} {kap}. " if kap[0].isdigit() else "") + re.sub(r"^\d+\.\s*", "", title)   # "1. Die Ware" ➡ "Kapitel 1. Die Ware"
+        rows = [dict(id=f"b:{kap}:t", text=spoken, lang=lang, sha=sha(title), kind="b", kap=kap)]
         sec = None
         for v in vs:
             # 📑 section heading (`b:<kap>:s<sec>`) right b4 its 1st ¶ · app: ▶ fr that ¶ starts at th heading (BookPlayer.startAt)
-            if v.get("sec") and v["sec"] != sec and v.get("st"):
-                rows.append(dict(id=f"b:{kap}:s{v['sec']}", text=head_aloud(v["st"]), lang="de", sha=sha(v["st"]), kind="b", kap=kap))
+            if v.get("sec") and v["sec"] != sec and v.get(L["st"]):
+                rows.append(dict(id=f"b:{kap}:s{v['sec']}", text=head_aloud(v[L["st"]], lang), lang=lang, sha=sha(v[L["st"]]), kind="b", kap=kap))
             sec = v.get("sec")
-            if t := read_aloud(v["de"], hits):   # footnote-only ¶ ("[256]") = nothing 2 say ➡ no job (audio #473: 5 empty)
-                rows.append(dict(id=f"b:{v['id']}", text=t, lang="de", sha=sha(v["de"]), kind="b", kap=kap))
+            if t := L["aloud"](v[L["txt"]], hits):   # footnote-only ¶ ("[256]") = nothing 2 say ➡ no job (audio #473: 5 empty)
+                rows.append(dict(id=f"b:{v['id']}", text=t, lang=lang, sha=sha(v[L["txt"]]), kind="b", kap=kap))
         chars = sum(len(r["text"]) for r in rows)
         out.append(dict(n=i + 1, kap=kap, title=title, file=f"{i + 1:02d}_{kap}.jsonl", items=len(rows), chars=chars,
                         h=round(chars / CPS / 3600, 2), gpu_h=round(chars / CPS / 3600 * RTF, 2), rows=rows))
@@ -146,7 +206,8 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("-w", "--write", action="store_true", help="write th job files + index.json")
     ap.add_argument("-n", "--dry-run", action="store_true", help="print th table, write nothing")
-    ap.add_argument("-o", "--out", type=pathlib.Path, default=OUT, help="target dir (dflt: data/book_jobs/de)")
+    ap.add_argument("-o", "--out", type=pathlib.Path, help="target dir (dflt: data/book_jobs/<lang>)")
+    ap.add_argument("-l", "--lang", choices=sorted(LANGS), default="de", help="book lang (dflt de · en = v1.1 EN pack)")
     ap.add_argument("-s", "--show", metavar="ID", help="w -n: print 1 verse raw ⬄ read-aloud")
     ap.add_argument("-V", "--version", action="version", version=VERSION)
     argv = sys.argv[1:] if argv is None else argv
@@ -155,17 +216,19 @@ def main(argv=None):
     a = ap.parse_args(argv)
     if a.write == a.dry_run:
         ap.error("pick 1: -w (write) o -n (dry run)")
+    a.out = a.out or ROOT / "data/book_jobs" / a.lang
+    L = LANGS[a.lang]
     hits = {}
-    chs = build(hits)
+    chs = build(hits, a.lang)
     if a.show:
-        raw = next(v["de"] for v in json.loads((CONTENT / "verses.json").read_text(encoding="utf-8")) if v["id"] == a.show)
-        print(f"raw:  {raw}\n\nread: {read_aloud(raw)}"); return 0
+        raw = next(v[L["txt"]] for v in json.loads((CONTENT / "verses.json").read_text(encoding="utf-8")) if v["id"] == a.show)
+        print(f"raw:  {raw}\n\nread: {L['aloud'](raw)}"); return 0
     if a.write:
         a.out.mkdir(parents=True, exist_ok=True)
         for c in chs:
             (a.out / c["file"]).write_text("".join(json.dumps({k: r[k] for k in ("id", "text", "lang", "sha", "kind")},
                                            ensure_ascii=False) + "\n" for r in c["rows"]), encoding="utf-8")
-        idx = dict(v=1, lang="de", voice="scholar-lite", engine="voxr", cps=CPS, rtf=RTF,
+        idx = dict(v=1, lang=a.lang, voice="scholar-lite", engine="voxr", cps=CPS, rtf=RTF,
                    chapters=[{k: c[k] for k in ("n", "kap", "title", "file", "items", "chars", "h", "gpu_h")} for c in chs])
         (a.out / "index.json").write_text(json.dumps(idx, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print(f"{'n':>2} {'kap':4} {'items':>5} {'chars':>7} {'h':>5} {'GPU h':>5}  title")

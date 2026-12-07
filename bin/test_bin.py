@@ -771,6 +771,30 @@ class BookJobs(unittest.TestCase):
         ]:
             self.assertEqual(b.read_aloud(raw), want)
 
+    def test_read_aloud_en(self):
+        b = load("book_jobs")
+        for raw, want in [
+            ("worth £3 17s. 10 1/2d. In this way", "worth 3 pounds 17 shillings 10 and a half pence. In this way"),
+            ("from 1 ½d. to ¾d., i.e. 10 lbs tea &c. [12]", "from 1 and a half pence to three quarters pence, that is 10 pounds tea et cetera"),
+            ("8/10ths of 20 yds; 80/52 = 153 11/13%", "8 tenths of 20 yards; 80/52 = 153 11/13%"),   # odd denominators = math, left
+            ("C—M—C. M — C — M' in Book II, the 1840s", "C, M, C. M, C, M' in Book 2, the 1840s"),
+        ]:
+            self.assertEqual(b.read_aloud_en(raw), want)
+
+    def test_jobs_en(self):
+        b = load("book_jobs")
+        chs = b.build(None, "en")
+        rows = [r for c in chs for r in c["rows"]]
+        self.assertEqual(len(chs), 31)
+        self.assertEqual({r["lang"] for r in rows}, {"en"})
+        self.assertEqual(rows[0]["text"], "Preface to the First German Edition")
+        self.assertIn("Chapter 1. Commodities", [r["text"] for r in rows])
+        de_ids = [r["id"] for c in b.build() for r in c["rows"]]
+        self.assertEqual(len([i for i in (r["id"] for r in rows) if i not in de_ids]), 0, "EN ids ⊂ DE ids (same reader verses)")
+        txt = "".join(r["text"] for r in rows)
+        for bad in ("[1", "£", "½", "&c", "i.e.", "Mr.", " lbs"):
+            self.assertNotIn(bad, txt, bad)
+
     def test_jobs_cover_the_book(self):
         b = load("book_jobs")
         chs = b.build()

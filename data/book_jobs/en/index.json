@@ -1,0 +1,320 @@
+{
+ "v": 1,
+ "lang": "en",
+ "voice": "scholar-lite",
+ "engine": "voxr",
+ "cps": 16.9,
+ "rtf": 0.65,
+ "chapters": [
+  {
+   "n": 1,
+   "kap": "V1",
+   "title": "Preface to the First German Edition",
+   "file": "01_V1.jsonl",
+   "items": 15,
+   "chars": 9728,
+   "h": 0.16,
+   "gpu_h": 0.1
+  },
+  {
+   "n": 2,
+   "kap": "V2",
+   "title": "Afterword to the Second German Edition",
+   "file": "02_V2.jsonl",
+   "items": 32,
+   "chars": 21270,
+   "h": 0.35,
+   "gpu_h": 0.23
+  },
+  {
+   "n": 3,
+   "kap": "V3",
+   "title": "Preface and Afterword to the French Edition",
+   "file": "03_V3.jsonl",
+   "items": 8,
+   "chars": 2187,
+   "h": 0.04,
+   "gpu_h": 0.02
+  },
+  {
+   "n": 4,
+   "kap": "V4",
+   "title": "Preface to the Third German Edition (Engels)",
+   "file": "04_V4.jsonl",
+   "items": 10,
+   "chars": 5749,
+   "h": 0.09,
+   "gpu_h": 0.06
+  },
+  {
+   "n": 5,
+   "kap": "V5",
+   "title": "Preface to the English Edition (Engels)",
+   "file": "05_V5.jsonl",
+   "items": 9,
+   "chars": 9324,
+   "h": 0.15,
+   "gpu_h": 0.1
+  },
+  {
+   "n": 6,
+   "kap": "V6",
+   "title": "Preface to the Fourth German Edition (Engels)",
+   "file": "06_V6.jsonl",
+   "items": 23,
+   "chars": 13834,
+   "h": 0.23,
+   "gpu_h": 0.15
+  },
+  {
+   "n": 7,
+   "kap": "1",
+   "title": "1. Commodities",
+   "file": "07_1.jsonl",
+   "items": 162,
+   "chars": 105869,
+   "h": 1.74,
+   "gpu_h": 1.13
+  },
+  {
+   "n": 8,
+   "kap": "2",
+   "title": "2. Exchange",
+   "file": "08_2.jsonl",
+   "items": 18,
+   "chars": 17619,
+   "h": 0.29,
+   "gpu_h": 0.19
+  },
+  {
+   "n": 9,
+   "kap": "3",
+   "title": "3. Money, or the Circulation of Commodities",
+   "file": "09_3.jsonl",
+   "items": 109,
+   "chars": 102534,
+   "h": 1.69,
+   "gpu_h": 1.1
+  },
+  {
+   "n": 10,
+   "kap": "4",
+   "title": "4. The Transformation of Money into Capital",
+   "file": "10_4.jsonl",
+   "items": 82,
+   "chars": 60414,
+   "h": 0.99,
+   "gpu_h": 0.65
+  },
+  {
+   "n": 11,
+   "kap": "5",
+   "title": "5. The Labour-Process and the Process of Producing Surplus-Value",
+   "file": "11_5.jsonl",
+   "items": 61,
+   "chars": 48221,
+   "h": 0.79,
+   "gpu_h": 0.52
+  },
+  {
+   "n": 12,
+   "kap": "6",
+   "title": "6. Constant Capital and Variable Capital",
+   "file": "12_6.jsonl",
+   "items": 27,
+   "chars": 26447,
+   "h": 0.43,
+   "gpu_h": 0.28
+  },
+  {
+   "n": 13,
+   "kap": "7",
+   "title": "7. The Rate of Surplus-Value",
+   "file": "13_7.jsonl",
+   "items": 45,
+   "chars": 38858,
+   "h": 0.64,
+   "gpu_h": 0.42
+  },
+  {
+   "n": 14,
+   "kap": "8",
+   "title": "8. The Working-Day",
+   "file": "14_8.jsonl",
+   "items": 207,
+   "chars": 130575,
+   "h": 2.15,
+   "gpu_h": 1.4
+  },
+  {
+   "n": 15,
+   "kap": "9",
+   "title": "9. Rate and Mass of Surplus-Value",
+   "file": "15_9.jsonl",
+   "items": 23,
+   "chars": 20297,
+   "h": 0.33,
+   "gpu_h": 0.22
+  },
+  {
+   "n": 16,
+   "kap": "10",
+   "title": "10. The Concept of Relative Surplus-Value",
+   "file": "16_10.jsonl",
+   "items": 15,
+   "chars": 21631,
+   "h": 0.36,
+   "gpu_h": 0.23
+  },
+  {
+   "n": 17,
+   "kap": "11",
+   "title": "11. Co-operation",
+   "file": "17_11.jsonl",
+   "items": 30,
+   "chars": 29689,
+   "h": 0.49,
+   "gpu_h": 0.32
+  },
+  {
+   "n": 18,
+   "kap": "12",
+   "title": "12. Division of Labour and Manufacture",
+   "file": "18_12.jsonl",
+   "items": 66,
+   "chars": 64555,
+   "h": 1.06,
+   "gpu_h": 0.69
+  },
+  {
+   "n": 19,
+   "kap": "13",
+   "title": "13. Machinery and Modern Industry",
+   "file": "19_13.jsonl",
+   "items": 325,
+   "chars": 272811,
+   "h": 4.48,
+   "gpu_h": 2.91
+  },
+  {
+   "n": 20,
+   "kap": "14",
+   "title": "14. Absolute and Relative Surplus-Value",
+   "file": "20_14.jsonl",
+   "items": 36,
+   "chars": 23268,
+   "h": 0.38,
+   "gpu_h": 0.25
+  },
+  {
+   "n": 21,
+   "kap": "15",
+   "title": "15. Changes of Magnitude in the Price of Labour-Power and in Surplus-Value",
+   "file": "21_15.jsonl",
+   "items": 35,
+   "chars": 25668,
+   "h": 0.42,
+   "gpu_h": 0.27
+  },
+  {
+   "n": 22,
+   "kap": "16",
+   "title": "16. Various Formulae for the Rate of Surplus-Value",
+   "file": "22_16.jsonl",
+   "items": 18,
+   "chars": 6437,
+   "h": 0.11,
+   "gpu_h": 0.07
+  },
+  {
+   "n": 23,
+   "kap": "17",
+   "title": "17. The Transformation of the Value of Labour-Power into Wages",
+   "file": "23_17.jsonl",
+   "items": 21,
+   "chars": 15070,
+   "h": 0.25,
+   "gpu_h": 0.16
+  },
+  {
+   "n": 24,
+   "kap": "18",
+   "title": "18. Time-Wages",
+   "file": "24_18.jsonl",
+   "items": 19,
+   "chars": 14282,
+   "h": 0.23,
+   "gpu_h": 0.15
+  },
+  {
+   "n": 25,
+   "kap": "19",
+   "title": "19. Piece-Wages",
+   "file": "25_19.jsonl",
+   "items": 24,
+   "chars": 13686,
+   "h": 0.22,
+   "gpu_h": 0.15
+  },
+  {
+   "n": 26,
+   "kap": "20",
+   "title": "20. National Differences of Wages",
+   "file": "26_20.jsonl",
+   "items": 17,
+   "chars": 9464,
+   "h": 0.16,
+   "gpu_h": 0.1
+  },
+  {
+   "n": 27,
+   "kap": "21",
+   "title": "21. Simple Reproduction",
+   "file": "27_21.jsonl",
+   "items": 29,
+   "chars": 26934,
+   "h": 0.44,
+   "gpu_h": 0.29
+  },
+  {
+   "n": 28,
+   "kap": "22",
+   "title": "22. Conversion of Surplus-Value into Capital",
+   "file": "28_22.jsonl",
+   "items": 100,
+   "chars": 67141,
+   "h": 1.1,
+   "gpu_h": 0.72
+  },
+  {
+   "n": 29,
+   "kap": "23",
+   "title": "23. The General Law of Capitalist Accumulation",
+   "file": "29_23.jsonl",
+   "items": 259,
+   "chars": 200920,
+   "h": 3.3,
+   "gpu_h": 2.15
+  },
+  {
+   "n": 30,
+   "kap": "24",
+   "title": "24. The So-Called Primitive Accumulation",
+   "file": "30_24.jsonl",
+   "items": 121,
+   "chars": 95006,
+   "h": 1.56,
+   "gpu_h": 1.02
+  },
+  {
+   "n": 31,
+   "kap": "25",
+   "title": "25. The Modern Theory of Colonisation",
+   "file": "31_25.jsonl",
+   "items": 35,
+   "chars": 20359,
+   "h": 0.33,
+   "gpu_h": 0.22
+  }
+ ]
+}
