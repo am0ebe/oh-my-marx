@@ -20,6 +20,13 @@ _SDD: code says **wh** · th file says **y** · drift = a bug · fmt ➡ `pr/vib
 ## 🧾 decisions (newest on top)
 _Template v2.1 since 20 Nov (converted via `pr/vibe++/adr_convert.md`). Field names: Y = why · Ctx = what forced it · Scope = what it covers · Ck = how to check._
 
+### D-104 @1211 · 🇬🇧 EN audiobook = 2nd book pack, picked by UI lang · Accepted (🦠 @1210 via M8 #568: "is voice finished? then we can add English lang pack to omm")
+- **ctx**: D-098 = DE + EN th dflt voice · EN render done (omm-en-d, 1981/1981, 🦠's voice pick) · app + pack were DE-hardcoded
+- **dc**: UI lang DE ➡ `voice/book/de/` · EN ➡ `voice/book/en/` · oth langs ➡ wish mail (as b4) · 1 `AudioBook` per lang (`files/book/<lang>/`) · lang flip = player stops + oth manifest loads · stale guard = sha12 o th `en` ¶ · flagged takes = gaps (110 EN: 35 headings + 75 ¶, garbled tables / noise) same rule as DE
+- **y**: same ids as DE ➡ page sync, bar, plan voice all reuse · UI lang = wh th reader shows (EN fallback 4 oth langs is text only, no voice pick asked)
+- **alt**: ⚙️ book-lang picker (rejected: 1 more setting, nobody asked) · EN 4 all non-DE langs (rejected: oth-lang readers keep th wish path, D-097)
+- **ck**: `curl scagent.de/oh-my-marx/voice/book/en/manifest.json` = lang en · 31 chapters · BookUiTest `english_ownBook_asks` · `english_noChipWithGermanPackOnly`
+
 ### D-103 @1206 · 🛠️ v1.0.0 = done ➡ maintenance mode: change only on feedback · Accepted (🦠 @1206 via M8 #544: "get it off my back · app = good enough = done · prototype-MVP-usable · only change once i a while on feedback")
 - **ctx**: v1 gates (v1_checks ①) passed on 🦠's fon @1205-06 · open: v1.1 picks (avatars · EN voice · leveling A/B) · "Ware" re-render · DE quote pack upload · public chat (waits ops #532)
 - **dc**: ship 1.0.0 fr th DEV line w all current dflts · no roadmap aftr · 🐛 ➡ 🔵 ➡ patch · 💡 ➡ 💭, pulled up only on repeated asks o 🦠 · frozen list + patch path ➡ [maintenance.md](maintenance.md) · public chat = 1.1 once ops #532 lands (`PUB_ON = true`) · 🦠 v1_checks boxes = optional
