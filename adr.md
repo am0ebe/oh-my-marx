@@ -25,7 +25,8 @@ _Template v2.1 since 20 Nov (converted via `pr/vibe++/adr_convert.md`). Field na
 - **dc**: UI lang DE ➡ `voice/book/de/` · EN ➡ `voice/book/en/` · oth langs ➡ wish mail (as b4) · 1 `AudioBook` per lang (`files/book/<lang>/`) · lang flip = player stops + oth manifest loads · stale guard = sha12 o th `en` ¶ · flagged takes = gaps (110 EN: 35 headings + 75 ¶, garbled tables / noise) same rule as DE
 - **y**: same ids as DE ➡ page sync, bar, plan voice all reuse · UI lang = wh th reader shows (EN fallback 4 oth langs is text only, no voice pick asked)
 - **alt**: ⚙️ book-lang picker (rejected: 1 more setting, nobody asked) · EN 4 all non-DE langs (rejected: oth-lang readers keep th wish path, D-097)
-- **ck**: `curl scagent.de/oh-my-marx/voice/book/en/manifest.json` = lang en · 31 chapters · BookUiTest `english_ownBook_asks` · `english_noChipWithGermanPackOnly`
+- **ck**: `curl scagent.de/oh-my-marx/voice/book/en/manifest.json` = lang en · 31 chapters · BookUiTest `english_ownBook_asks` (EN manifest present ➡ chip ➡ ask "in English") · `english_noChipWithGermanPackOnly`
+- ❓ 🦠: pick by UI lang = crew's reading o "add English lang pack" (no ⚙️ picker) · ok, o want DE audio while reading EN ❓
 
 ### D-103 @1206 · 🛠️ v1.0.0 = done ➡ maintenance mode: change only on feedback · Accepted (🦠 @1206 via M8 #544: "get it off my back · app = good enough = done · prototype-MVP-usable · only change once i a while on feedback")
 - **ctx**: v1 gates (v1_checks ①) passed on 🦠's fon @1205-06 · open: v1.1 picks (avatars · EN voice · leveling A/B) · "Ware" re-render · DE quote pack upload · public chat (waits ops #532)

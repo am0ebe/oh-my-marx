@@ -5,10 +5,10 @@ import kotlinx.serialization.json.Json
 import java.io.File
 
 /**
- * 🎧 DE audiobook (D-096 · D-097 · D-098): whole Kapital i th AI voice, opt-in DL, 1 zip per chapter
- *  scagent.de/oh-my-marx/voice/book/de/manifest.json (built by bin/book_pack.py) ➡ chapters[] (file · bytes · sha256 · items · sec)
+ * 🎧 audiobook (D-096 · D-097 · D-098 · D-104): whole Kapital i th AI voice, opt-in DL, 1 zip per chapter · 1 instance per book lang (DE · EN)
+ *  scagent.de/oh-my-marx/voice/book/<lang>/manifest.json (built by bin/book_pack.py -l <lang>) ➡ chapters[] (file · bytes · sha256 · items · sec)
  *  zip = th quote-pack fmt (index.json + <hex>.opus) · ids `b:<verse id>` + `b:<kap>:t` (chapter title, read 1st) · `order` = play order
- *  stale guard = same as quotes: item sha = sha12(verse.de) ➡ txt changed since th render = that verse is skipped (gap, plain player v1)
+ *  stale guard = same as quotes: item sha = sha12(verse.de · verse.en 4 EN) ➡ txt changed since th render = that verse is skipped (gap, plain player v1)
  *  APK ships 0 audio bytes · nothing loads by itself (1st 🎧 ▶ asks)
  */
 @Serializable data class BookManifest(val v: Int = 0, val lang: String = "", val persona: String = "", val label: String = "",
