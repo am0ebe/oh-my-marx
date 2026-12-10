@@ -16,6 +16,13 @@ _Code says **what**, this file says **why**. If code and a decision disagree, th
 ## 🧾 Decisions
 _Newest on top. Append only: never delete, supersede instead. Rules below the examples._
 
+### D-008 @1210 · No Obtainium anywhere in shipped kit files, kit versions are git tags · Accepted (🦠 @1210 via M8 #567)
+- **Y:** 🦠: "no obtainium anywhere (not in Cali/omm normal or Dev)". D-007 removed the code paths, but the word stayed in template comments, the README and test fixtures, so apps copying a template still carried it.
+- **Ctx:** apps pull the kit by subtree and had no fixed kit version to name; `apptool -V` was still 0.2.1 although D-007 removed `oblink` and `Via.OBTAINIUM` (an API break for any app that still calls them).
+- **Dc:** the word is gone from everything an app copies or runs (`templates/` · `core/` · `tool/` · README). History keeps it (adr, lessons, eos). `tool/test_apptool.sh` keeps `hasnt "obtainium"` as the guard that the page never shows it again. apptool 0.3.0 + git tag `v0.3.0` = the version apps pull.
+- **Alt:** scrub history too (rejected: append-only adr, lessons cite the real cause). No tag, only `-V` (rejected: M8 needs one name to relay, `git subtree pull … v0.3.0` pins it).
+- **Ck:** `grep -rniI obtainium core templates tool README.md` = only the test guard · `test_apptool.sh` 110 ✔️ · tag `v0.3.0` on origin.
+
 ### D-007 @1205 · Obtainium dropped, the in-app updater is the only update path · Accepted (🦠 @1205)
 - **Y:** 🦠 finds the in-app updater enough and simpler. Obtainium needed a version-regex link (`oblink`), a 1st-KiB hash guard in `deploy`, a special `Via.OBTAINIUM` branch and extra page + README sections.
 - **Ctx:** #327-era order was "APK + in-app update 1st, Obtainium 2nd". Pages keep both channels: stable and DEV.

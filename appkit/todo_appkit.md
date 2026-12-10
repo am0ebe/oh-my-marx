@@ -9,6 +9,7 @@
 
 ## 🔵
 - ⏳ later items (README § 📋): update-dialog UI skin slot · 💬 chat `core/matrix` (sketch) · `:testrig` · i18n kit · release-notes fmt
+    - trigger re-ck @1210: unchanged (cali: 0 `values-*` · 0 release notes · omm chat = 1.1, still 1 app)
     - trigger ck @1128: i18n + release notes = cali still hs none (no 2nd user) · chat = open Qs 4 🦠 · dialog = skin slot = design call · `:testrig` = omm `ShotsTest` + cali `ShotTest` both exist, shared part = ~10-line `shot()` ➡ extract now o wait 4 app #3 ❓
     - 🦠 Qs (testrig · chat · dialog · public · cali relay) ➡ [dc_1129.md](dc_1129.md) @1129
 

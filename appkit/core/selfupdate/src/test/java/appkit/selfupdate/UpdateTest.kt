@@ -77,7 +77,7 @@ class UpdateTest {
     }
 
     @Test fun whoBringsTheUpdate() {
-        assertEquals(Update.Via.SELF, Update.via("dev.imranr.obtainium"))                 // any non-store installer = we update ourselves
+        assertEquals(Update.Via.SELF, Update.via("org.example.installer"))                // any non-store installer = we update ourselves
         assertEquals(Update.Via.STORE, Update.via("com.android.vending"))
         assertEquals(Update.Via.STORE, Update.via("org.fdroid.fdroid"))
         assertEquals(Update.Via.SELF, Update.via(null))                                   // adb / unknown
@@ -92,7 +92,7 @@ class UpdateTest {
         assertFalse(Update.silentOk(me, me, 30))
         assertFalse(Update.silentOk("com.google.android.packageinstaller", me, 35))
         assertFalse(Update.silentOk(null, me, 35))
-        assertFalse(Update.silentOk("dev.imranr.obtainium", me, 35))
+        assertFalse(Update.silentOk("org.example.installer", me, 35))
     }
 
     @Test fun nagRule() {
