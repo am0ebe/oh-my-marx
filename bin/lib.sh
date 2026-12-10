@@ -140,7 +140,7 @@ EOF
     # 📣 share: native sheet 1st (phone) · then 1-tap links · prefilled txt = th hook · OG card = th preview evy messenger shows
     local u t
     u=$(enc "$SHORT"); t=$(enc "Read Das Kapital like the Bible $EMO a daily verse, the whole book, free & open source: $SHORT")
-    # order (strix @1105/06 · #327 @1122): APK + in-app update 1st (Stable | 🧪 Dev; Obtainium dropped @1205) · build-it-urself 3rd (GitHub | Forgejo) · what's new · footer = share + feedback
+    # order (strix @1105/06 · #327 @1122): APK + in-app update 1st (Stable | 🧪 Dev · D-102) · build-it-urself 3rd (GitHub | Forgejo) · what's new · footer = share + feedback
     cat > "$out/index.html" <<EOF
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>$APP $EMO</title>

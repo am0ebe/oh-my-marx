@@ -56,7 +56,7 @@ val RELEASES = listOf(
     // 0.13.1 = #327-#333: auto-update dflt ON (D-078) · install order APK 1st (page) · updater fr th shared kit (D-079)
     Release("0.13.1", "2026-11-22", listOf(
         T("🆕 Updates installieren sich jetzt von selbst (Android 12+) · ⚙️ „Automatisch aktualisieren“ ausgeschaltet? Bleibt aus", "🆕 Updates now install by themselves (Android 12+) · turned ⚙️ “Update automatically” off? It stays off"),
-        T("⬇️ Download-Seite: zuerst die APK mit eingebautem Update, Obtainium als zweiter Weg", "⬇️ Download page: the APK with built-in updates comes first, Obtainium second"),
+        T("⬇️ Download-Seite: zuerst die APK mit eingebautem Update", "⬇️ Download page: the APK with built-in updates comes first"),
         T("🧰 Unter der Haube: das Update kommt jetzt aus unserem App-Baukasten, gleiches Verhalten", "🧰 Under the hood: the updater now comes from our shared app kit, same behaviour"),
     )),
     // 0.13.0 = C-lanes (C1-C7) · eggs · Matrix fixes (D-075/076/077) · #325 stable 4 th updater tst
@@ -120,7 +120,7 @@ val RELEASES = listOf(
     Release("0.8.0", "2026-11-06", listOf(
         T("📖 Das ganze Kapital jetzt auch auf Italienisch, Spanisch, Portugiesisch, Chinesisch und Arabisch — samt Fußnoten", "📖 The whole of Capital now also in Italian, Spanish, Portuguese, Chinese and Arabic — footnotes included"),
         T("🔊 Vorlesen liest den Absatz in deiner Sprache", "🔊 Read aloud reads the paragraph in your language"),
-        T("🆕 Update-Hinweis nur noch, wenn du die APK selbst installiert hast — Obtainium sagt es dir sowieso", "🆕 Update notice only if you installed the APK yourself — Obtainium tells you anyway"),
+        T("🆕 Update-Hinweis nur noch, wenn du die APK selbst installiert hast", "🆕 Update notice only if you installed the APK yourself"),
         T("🤖 Übersetzt von einem lokalen LLM aus dem Deutschen — keine veröffentlichte Ausgabe (⚙️ ➡ Über ➡ Quellen)", "🤖 Translated from German by a local LLM — not a published edition (⚙️ ➡ About ➡ Sources)"),
     )),
     Release("0.7.0", "2026-11-04", listOf(

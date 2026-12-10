@@ -194,7 +194,10 @@ def export(lang, cache):
     out = {"q": {}, "a": {}, "x": {}, "plan": {}, "chap": {}, "sec": {}, "ui": {}}
     f = CACHE / "hand_fix.json"
     fixes = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
+    live = {en for _, en, _, _ in ui_strings()}   # #568: ui = only strings still i th source (cache keeps old ones 4 reuse, assets don't ship them)
     for (kind, k), x in cache.items():
+        if kind == "ui" and k not in live:
+            continue
         out[kind][k] = hand_fix(lang, x["t"], fixes)
     plans = {}
     for k, t in out["plan"].items():

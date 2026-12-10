@@ -83,8 +83,8 @@ class UpdateWorkerTest {
 
     @Test fun oldAndroidAsks() = assertEquals(Outcome.NOTIFIED, run(newer, me, sdk = 30))
 
-    @Test fun anyOtherInstallerUpdatesItself() {   // 🦠 @1205: Obtainium dropped ➡ an old Obtainium install = a hand install
-        assertEquals(Outcome.NOTIFIED, run(newer, "dev.imranr.obtainium", now = 0L))
+    @Test fun anyOtherInstallerUpdatesItself() {   // D-102 (🦠 @1205): only SELF / STORE ➡ any oth installer = a hand install
+        assertEquals(Outcome.NOTIFIED, run(newer, "org.example.otherinstaller", now = 0L))
         assertEquals("update", shadowOf(notif.contentIntent).savedIntent.getStringExtra(MainActivity.EXTRA_POP))   // tap = UpdateDialog
         assertEquals(0, silentRuns)
     }
