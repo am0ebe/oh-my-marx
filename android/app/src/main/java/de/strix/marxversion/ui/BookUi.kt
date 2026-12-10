@@ -55,9 +55,9 @@ fun BookAskDialog(m: BookManifest, onLoad: () -> Unit, onLater: () -> Unit) =
     MarxDialog(onLater, title = tr("🎧 Hörbuch laden?", "🎧 Load the audiobook?"),
         primary = DialogAction(tr("Laden · %d MB", "Load · %d MB").f(mb(m.bytes)), onLoad),
         defer = DialogAction(tr("Später", "Later"), onLater)) {
-        // %1$s = th pack's lang i th UI lang ("Englisch" · "English" · "Deutsch" …) · #568 DE + EN
-        Text(tr("Das ganze Kapital Band 1 auf %1\$s, %2\$d Stunden, einmal laden, dann offline. Dein Kapitel kommt zuerst. Am besten im WLAN.",
-            "All of Capital Volume 1 in %1\$s, %2\$d hours: load it once, then it works offline. Your chapter comes first. Best on Wi-Fi.")
+        // %s = th pack's lang i th UI lang ("Englisch" · "English" · "Deutsch" …) · #568 DE + EN · no `%1$s`: translate.py's extractor skips `\$`
+        Text(tr("Das ganze Kapital Band 1 auf %s, %d Stunden, einmal laden, dann offline. Dein Kapitel kommt zuerst. Am besten im WLAN.",
+            "All of Capital Volume 1 in %s, %d hours: load it once, then it works offline. Your chapter comes first. Best on Wi-Fi.")
             .f(java.util.Locale(m.lang.ifBlank { "de" }).getDisplayLanguage(LocalLang.current.locale), ((m.sec + 1800) / 3600).toInt()),
             style = MaterialTheme.typography.bodyMedium, color = Ds.ink)
         Text(aiVoice(m.label.substringAfterLast('·').trim().ifBlank { m.persona }), style = MaterialTheme.typography.bodySmall,
