@@ -26,7 +26,7 @@ _Template v2.1 since 20 Nov (converted via `pr/vibe++/adr_convert.md`). Field na
 - **y**: same ids as DE ➡ page sync, bar, plan voice all reuse · UI lang = wh th reader shows (EN fallback 4 oth langs is text only, no voice pick asked)
 - **alt**: ⚙️ book-lang picker (rejected: 1 more setting, nobody asked) · EN 4 all non-DE langs (rejected: oth-lang readers keep th wish path, D-097)
 - **ck**: `curl scagent.de/oh-my-marx/voice/book/en/manifest.json` = lang en · 31 chapters · BookUiTest `english_ownBook_asks` (EN manifest present ➡ chip ➡ ask "in English") · `english_noChipWithGermanPackOnly` · ⚠️ lang flip ➡ player stop + oth manifest = no tst (Robolectric lang-flip race, see BookUiTest.tapRule) ➡ 🦠🧪 box covers it
-- ❓ 🦠: pick by UI lang = crew's reading o "add English lang pack" (no ⚙️ picker) · ok, o want DE audio while reading EN ❓
+- ✔️ 🦠 @1211 (via M8): "auto-pick ok" ➡ book by UI lang, no ⚙️ picker
 
 ### D-103 @1206 · 🛠️ v1.0.0 = done ➡ maintenance mode: change only on feedback · Accepted (🦠 @1206 via M8 #544: "get it off my back · app = good enough = done · prototype-MVP-usable · only change once i a while on feedback")
 - **ctx**: v1 gates (v1_checks ①) passed on 🦠's fon @1205-06 · open: v1.1 picks (avatars · EN voice · leveling A/B) · "Ware" re-render · DE quote pack upload · public chat (waits ops #532)

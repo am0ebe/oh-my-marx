@@ -3,7 +3,7 @@ _1 block per /eos · written by /eos § 3 · todo keeps 1 line: `▶ resume ➡ 
 
 ## 261211 00:2x · #568 (M8): 🇬🇧 EN audiobook live + Obtainium out
 - **at** · `book_jobs.py -l en` (lexicon £ s. d. · fractions · i.e. &c.) ➡ 🦠 rendered omm-en-d 1981/1981 ➡ `book_pack.py -l en` ➡ vps `voice/book/en/` 297 MB (deploylog 00:04) · app: 1 `AudioBook` per lang, UI lang picks ([D-104](adr.md)) · appkit 0.3.0 pulled · i18n export ships live ui strings only (830 ➡ 621) · **DEV 1.1.0-dev.1211.0022** (CI 1521 ✅)
-- **▶ NEXT** · 🦠🧪 👀 EN book box (todo) · D-104 ❓ UI-lang pick · 🔵 110 EN gaps re-roll (audio)
+- **▶ NEXT** · 🦠🧪 👀 EN book box (todo) · D-104 UI-lang pick ✔️ 🦠 @1211 · 🔵 110 EN gaps re-roll (audio)
 - **🦠 3 Qs** · ① iPhone wo App Store = answer only (PWA = th real path, no item) · ② search ➡ 💭 🔍 FTS5 · ③ AI Marx ➡ 💭 Ask Marx (grounded + cited)
 - **i18n prune** · dropped keys = old `T()`/`tr()` literals no longer i `android/app/src/main/java` (th only scan src) ➡ no runtime caller can reach them
 - **⚠️** · `%1\$s` i tr() = skipped by translate.py's extractor (`$` guard) ➡ use plain `%s %d` · CI ignores `**.md` pushes ➡ a flaked run needs a code commit o Forgejo "Run workflow" · DEV APK 33 MB
