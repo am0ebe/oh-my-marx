@@ -44,6 +44,7 @@ import de.strix.marxversion.logic.plansDone
 import de.strix.marxversion.logic.readingDays
 import de.strix.marxversion.data.Plan
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
@@ -358,6 +359,11 @@ class AppVm(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             settings.map { it.lang }.distinctUntilChanged().collectLatest { l -> loadFull(l) }
         }
+        // 🎧 #568 DE ⬄ EN book: lang flip ➡ th oth lang's voice stops + its manifest loads (1st emit = app start, no stop)
+        viewModelScope.launch {
+            settings.map { bookOf(it.lang).lang }.distinctUntilChanged().drop(1).collect {
+                if (book.value.manifest != null) bookPlayer.stop(); bookWant.value = null; refreshBook() }
+        }
         viewModelScope.launch { update.value = Update.check(app) }
     }
 
@@ -511,7 +517,12 @@ class AppVm(app: Application) : AndroidViewModel(app) {
     private val bookLoading = java.util.concurrent.atomic.AtomicBoolean(false)
     /** chapters i book order (V1 … V6, 1 … 25) ➡ "nxt chapter" 4 th player */
     private fun kapAfter(kap: String) = content.chapters.map { it.kap }.let { ks -> ks.getOrNull(ks.indexOf(kap) + 1) }
-    private fun bookQueue(kap: String, from: String?) = marx.book.queue(kap, from) { content.verse(it)?.de }
+    /** 🎧 th book 4 th cur UI lang (DE · EN #568 · oth = DE, their 🎧 = wish) */
+    private fun bookOf(l: Lang) = marx.book(l)
+    private val bk get() = bookOf(settings.value.lang)
+    /** stale guard: clip sha = sha12 o th txt it was rendered fr (DE ¶ 4 de · EN ¶ 4 en) */
+    private fun bookQueue(kap: String, from: String?) = bk.let { b ->
+        b.queue(kap, from) { id -> content.verse(id)?.let { v -> if (b.lang == "en") v.en else v.de } } }
     /** 🎧 Leseplan voice (🦠 @1205, ui/PlanToday.kt): th book clips 4 exactly these verses, i order · not on th fon / stale = left out */
     fun planClips(ids: List<String>): List<Pair<String, java.io.File>> {
         val byKap = ids.mapNotNull { content.verse(it)?.kap }.distinct().associateWith { k -> bookQueue(k, null).toMap() }
@@ -519,14 +530,16 @@ class AppVm(app: Application) : AndroidViewModel(app) {
     }
     val bookPlayer by lazy {
         de.strix.marxversion.playback.BookPlayer(getApplication(),
-            title = { k -> content.chapters.firstOrNull { it.kap == k }?.de ?: k },
+            title = { k -> content.chapters.firstOrNull { it.kap == k }?.let { c -> if (bk.lang == "en") c.en else c.de } ?: k },
+            album = { book.value.manifest?.label ?: "KI-Stimme · scholar-lite" },
             next = { k -> kapAfter(k)?.let { bookQueue(it, null) }.orEmpty() },
             onSpeed = { s -> viewModelScope.launch { marx.prefs.setBookSpeed(s) } })   // 🔒 lock-screen ⏩ ➡ same pref as th bar
     }
     fun refreshBook(force: Boolean = false) = viewModelScope.launch(Dispatchers.IO) {
-        val m = marx.book.manifest(System.currentTimeMillis(), force)?.takeIf { android.os.Build.VERSION.SDK_INT >= 29 }
-        val loaded = m?.chapters.orEmpty().filter { marx.book.installed(it.kap) != null }.map { it.kap }.toSet()
-        book.update { it.copy(manifest = m, loaded = loaded, bytes = marx.book.bytes()) }
+        val b = bk
+        val m = b.manifest(System.currentTimeMillis(), force)?.takeIf { android.os.Build.VERSION.SDK_INT >= 29 }
+        val loaded = m?.chapters.orEmpty().filter { b.installed(it.kap) != null }.map { it.kap }.toSet()
+        book.update { it.copy(manifest = m, loaded = loaded, bytes = b.bytes()) }
     }
     /** "Laden" = all chapters, `first` 1st (th one u wanted 2 hear) · app scope: leaving th reader doesn't stop it ·
      *  killed mid-way ➡ nxt "Laden" skips th done ones (resume per chapter) · 1 failure = stop + "nochmal" */
@@ -534,13 +547,15 @@ class AppVm(app: Application) : AndroidViewModel(app) {
         if (!bookLoading.compareAndSet(false, true)) return@launch
         try {
             val m = book.value.manifest ?: return@launch
+            val ab = bk.takeIf { it.lang == m.lang } ?: return@launch   // lang flipped since th manifest loaded ➡ nothing
             book.update { it.copy(failed = false) }
-            for (c in marx.book.todo(m, first)) {
+            for (c in ab.todo(m, first)) {
+                if (bk !== ab) break   // lang flip mid-load ➡ stop, th oth lang's state is showing now
                 book.update { it.copy(loading = c.kap, progress = 0f) }
-                val ok = marx.book.install(c, m.base.takeIf { b -> b.startsWith("https://") } ?: de.strix.marxversion.data.AudioBook.BASE) { f ->
+                val ok = ab.install(c, m.base.takeIf { b -> b.startsWith("https://") } ?: ab.base) { f ->
                     book.update { it.copy(progress = f) } }
                 if (!ok) { book.update { it.copy(failed = true) }; break }
-                book.update { it.copy(loaded = it.loaded + c.kap, bytes = marx.book.bytes()) }
+                book.update { it.copy(loaded = it.loaded + c.kap, bytes = ab.bytes()) }
                 bookWant.value?.takeIf { it.first == c.kap }?.let { w -> bookWant.value = null; playBook(w.first, w.second) }
             }
         } finally { bookLoading.set(false); book.update { it.copy(loading = null) } }
@@ -565,7 +580,7 @@ class AppVm(app: Application) : AndroidViewModel(app) {
     fun bookSleepNext() = bookPlayer.sleep(de.strix.marxversion.playback.BookPlayer.nextSleep(bookPlayer.sleep.value))
     fun deleteBook() = viewModelScope.launch(Dispatchers.IO) {
         kotlinx.coroutines.withContext(Dispatchers.Main) { bookPlayer.stop() }
-        marx.book.delete(); refreshBook().join()
+        bk.delete(); refreshBook().join()
     }
     override fun onCleared() { if (book.value.manifest != null) bookPlayer.release(); super.onCleared() }
     fun deleteVoice(lang: Lang) =viewModelScope.launch(Dispatchers.IO) { marx.voice.delete(lang.code); refreshVoice(lang).join() }

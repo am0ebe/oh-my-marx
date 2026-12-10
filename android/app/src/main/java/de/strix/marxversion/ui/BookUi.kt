@@ -41,9 +41,9 @@ import de.strix.marxversion.ui.ds.TextBtn
 // ── 🎧 DE audiobook UI (D-097 plain player v1 · Fable's UX pass = later, fable_audiobook_brief.md) ──
 
 enum class BookTap { WISH, PLAY, WAIT, ASK }
-/** wh a 🎧 tap does: non-DE = wish (mail) · chapter on th fon = play · a load is running = wait 4 it · else ask 1st (D-097) */
+/** wh a 🎧 tap does: no book i this lang (not DE / EN, #568) = wish (mail) · chapter on th fon = play · a load is running = wait 4 it · else ask 1st (D-097) */
 fun bookTap(lang: Lang, kap: String, b: AppVm.BookUi): BookTap = when {
-    lang != Lang.DE -> BookTap.WISH
+    lang.code.lowercase() !in de.strix.marxversion.data.AudioBook.LANGS -> BookTap.WISH
     kap in b.loaded -> BookTap.PLAY
     b.loading != null -> BookTap.WAIT
     else -> BookTap.ASK
@@ -55,8 +55,10 @@ fun BookAskDialog(m: BookManifest, onLoad: () -> Unit, onLater: () -> Unit) =
     MarxDialog(onLater, title = tr("🎧 Hörbuch laden?", "🎧 Load the audiobook?"),
         primary = DialogAction(tr("Laden · %d MB", "Load · %d MB").f(mb(m.bytes)), onLoad),
         defer = DialogAction(tr("Später", "Later"), onLater)) {
-        Text(tr("Das ganze Kapital Band 1 auf Deutsch, %d Stunden, einmal laden, dann offline. Dein Kapitel kommt zuerst. Am besten im WLAN.",
-            "All of Capital Volume 1 in German, %d hours: load it once, then it works offline. Your chapter comes first. Best on Wi-Fi.").f(((m.sec + 1800) / 3600).toInt()),
+        // %1$s = th pack's lang i th UI lang ("Englisch" · "English" · "Deutsch" …) · #568 DE + EN
+        Text(tr("Das ganze Kapital Band 1 auf %1\$s, %2\$d Stunden, einmal laden, dann offline. Dein Kapitel kommt zuerst. Am besten im WLAN.",
+            "All of Capital Volume 1 in %1\$s, %2\$d hours: load it once, then it works offline. Your chapter comes first. Best on Wi-Fi.")
+            .f(java.util.Locale(m.lang.ifBlank { "de" }).getDisplayLanguage(LocalLang.current.locale), ((m.sec + 1800) / 3600).toInt()),
             style = MaterialTheme.typography.bodyMedium, color = Ds.ink)
         Text(aiVoice(m.label.substringAfterLast('·').trim().ifBlank { m.persona }), style = MaterialTheme.typography.bodySmall,
             color = Ds.inkMuted, modifier = Modifier.padding(top = 6.dp))
@@ -106,8 +108,8 @@ fun BookWishDialog(lang: Lang, onDone: () -> Unit) {
             onDone()
         },
         defer = DialogAction(tr("Ok", "Ok"), onDone)) {
-        Text(tr("Das Hörbuch gibt es bisher nur auf Deutsch. Wenn viele es wollen, machen wir es in deiner Sprache.",
-            "The audiobook is only in German so far. If enough people ask, we'll make it in your language."),
+        Text(tr("Das Hörbuch gibt es bisher nur auf Deutsch und Englisch. Wenn viele es wollen, machen wir es in deiner Sprache.",
+            "The audiobook is only in German and English so far. If enough people ask, we'll make it in your language."),
             style = MaterialTheme.typography.bodyMedium, color = Ds.ink)
     }
 }

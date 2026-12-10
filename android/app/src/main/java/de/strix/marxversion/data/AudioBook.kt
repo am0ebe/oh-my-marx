@@ -24,17 +24,22 @@ class AudioBook(
     private val fetchText: (String) -> String = VoicePacks::httpText,
     private val fetchTo: (String, File, (Float) -> Unit) -> Unit = VoicePacks::httpTo,
     private val dev: Boolean = false,
+    /** book lang = th pack (#568): DE (scholar-lite) · EN (omm-en-d) · oth UI langs = wish mail */
+    val lang: String = "de",
 ) {
     companion object {
         const val BASE = "https://scagent.de/oh-my-marx/voice/book/de/"
         const val FORMAT = 1
-        const val LANG = "de"   // D-097: DE only · oth langs = on request (wish mail)
+        /** langs w a book pack online (D-098: DE + EN = th dflt voice · oth = on request) */
+        val LANGS = listOf("de", "en")
+        fun baseOf(lang: String) = "https://scagent.de/oh-my-marx/voice/book/$lang/"
         private val ZIP_NAME = Regex("[A-Za-z0-9._-]{1,80}\\.zip")
         private val KAP = Regex("[A-Za-z0-9]{1,4}")   // "1" · "13" · "V1" ➡ also th dir name, so no paths
         fun titleId(kap: String) = "b:$kap:t"
         fun verseId(verse: String) = "b:$verse"
     }
 
+    val base = baseOf(lang)
     private val json = Json { ignoreUnknownKeys = true }
     private val swap = Any()
     private val busy = Any()
@@ -48,10 +53,10 @@ class AudioBook(
         val every = if (dev) VoicePacks.DEV_MS else if (manifestFile.exists()) VoicePacks.RECHECK_MS else VoicePacks.RETRY_MS
         if (force || !tried.exists() || now - tried.lastModified() > every) {
             root.mkdirs(); tried.writeText(""); tried.setLastModified(now)
-            runCatching { val t = fetchText(BASE + "manifest.json"); json.decodeFromString<BookManifest>(t); manifestFile.writeText(t) }
+            runCatching { val t = fetchText(base + "manifest.json"); json.decodeFromString<BookManifest>(t); manifestFile.writeText(t) }
         }
         return runCatching { json.decodeFromString<BookManifest>(manifestFile.readText()) }.getOrNull()
-            ?.takeIf { it.v == FORMAT && it.lang == LANG }
+            ?.takeIf { it.v == FORMAT && it.lang == lang }
             ?.let { m -> m.copy(chapters = m.chapters.filter { KAP.matches(it.kap) && ZIP_NAME.matches(it.file) && it.sha256.length == 64 && it.bytes > 0 }) }
     }
 
@@ -78,9 +83,9 @@ class AudioBook(
     }
 
     /** download + check + unzip 1 chapter · failure = nothing changes */
-    fun install(c: BookChapter, base: String = BASE, progress: (Float) -> Unit = {}): Boolean = synchronized(busy) {
+    fun install(c: BookChapter, from: String = base, progress: (Float) -> Unit = {}): Boolean = synchronized(busy) {
         if (!KAP.matches(c.kap) || !ZIP_NAME.matches(c.file)) return false
-        installZip(root, c.kap, base.ifBlank { BASE }.trimEnd('/') + "/" + c.file, c.sha256, fetchTo, progress, swap,
+        installZip(root, c.kap, from.ifBlank { base }.trimEnd('/') + "/" + c.file, c.sha256, fetchTo, progress, swap,
             ok = { d -> runCatching { json.decodeFromString<BookIndex>(File(d, "index.json").readText()) }.getOrNull()
                 ?.let { it.v == FORMAT && it.kap == c.kap } == true },
             swapped = { cache.remove(c.kap) })

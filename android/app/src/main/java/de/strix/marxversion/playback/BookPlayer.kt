@@ -27,6 +27,8 @@ class BookPlayer(
     private val next: (kap: String) -> List<Pair<String, File>>,
     /** ⏩ speed changed outside th app (lock screen btn) ➡ th app saves it as th pref */
     private val onSpeed: (Float) -> Unit = {},
+    /** lock-screen "album" line = th pack's voice label (DE "KI-Stimme · scholar-lite" · EN "AI voice · omm-en-d") */
+    private val album: () -> String = { "KI-Stimme · scholar-lite" },
 ) {
     private val _now = MutableStateFlow<String?>(null)
     private val _playing = MutableStateFlow(false)
@@ -85,7 +87,7 @@ class BookPlayer(
         val kap = kapOf(p.first)
         return MediaItem.Builder().setMediaId(p.first).setUri(Uri.fromFile(p.second))
             .setMediaMetadata(MediaMetadata.Builder().setTitle(title(kap)).setArtist("Karl Marx · Das Kapital")
-                .setAlbumTitle("KI-Stimme · scholar-lite").build()).build()
+                .setAlbumTitle(album()).build()).build()
     }
 
     /** connect once, then run `f` on th main thread · a 2nd call while connecting queues behind th same future */

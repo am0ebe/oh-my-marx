@@ -16,8 +16,11 @@ open class MarxApp : Application() {  // open: test/ShotsTest's ShotsApp inits W
     val prefs by lazy { Prefs(this) }
     /** 🔊 AI voice packs (D-085) · files/voice/<lang>/ */
     open val voice by lazy { de.strix.marxversion.data.VoicePacks(java.io.File(filesDir, "voice"), dev = BuildConfig.APPLICATION_ID.endsWith(".dev")) }
-    /** 🎧 DE audiobook (D-097) · files/book/de/<kap>/ · opt-in DL per chapter */
-    open val book by lazy { de.strix.marxversion.data.AudioBook(java.io.File(filesDir, "book/de"), dev = BuildConfig.APPLICATION_ID.endsWith(".dev")) }
+    /** 🎧 audiobook (D-097) · 1 per book lang (DE · EN #568) · files/book/<lang>/<kap>/ · opt-in DL per chapter */
+    open val books by lazy { de.strix.marxversion.data.AudioBook.LANGS.associateWith { l ->
+        de.strix.marxversion.data.AudioBook(java.io.File(filesDir, "book/$l"), dev = BuildConfig.APPLICATION_ID.endsWith(".dev"), lang = l) } }
+    /** th book 4 a UI lang: DE ➡ de · EN ➡ en · oth ➡ de (their 🎧 = wish mail, this only feeds ⚙️ "delete") */
+    fun book(lang: de.strix.marxversion.data.Lang) = books[lang.code.lowercase()] ?: books.getValue("de")
     /** fire-and-forget writes fr non-composable spots (shareCard counts 4 th 🎖️ Orden) */
     val scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.IO)
 

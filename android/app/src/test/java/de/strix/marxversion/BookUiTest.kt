@@ -15,6 +15,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.unit.dp
 import de.strix.marxversion.playback.BookPlayer
 import de.strix.marxversion.ui.BookAskDialog
+import de.strix.marxversion.ui.BookWishDialog
+import de.strix.marxversion.data.AudioBook
 import de.strix.marxversion.ui.BookBar
 import de.strix.marxversion.ui.speedLabel
 import de.strix.marxversion.ui.BookMobileDialog
@@ -48,7 +50,8 @@ class BookUiTest {
     /** 🐛 th VM's app, not th activity's: AndroidViewModelFactory keeps th 1st tst's Application static ➡ i a class run
      *  th VM reads ANOTHER filesDir than `rule.activity.application` (2nd reader tst saw no manifest) · 1 app on a fon */
     private val app get() = androidx.lifecycle.ViewModelProvider(rule.activity)[AppVm::class.java].getApplication<MarxApp>()
-    private val dir get() = File(app.filesDir, "book/de")
+    /** 1 dir per book lang (#568: EN UI ➡ book/en · DE ➡ book/de) */
+    private fun dir(l: String = "en") = File(app.filesDir, "book/$l")
 
     private fun has(t: String) = rule.onAllNodesWithText(t, substring = true).fetchSemanticsNodes().isNotEmpty()
     private fun tap(t: String, exact: Boolean = false) {
@@ -59,21 +62,21 @@ class BookUiTest {
     private fun settle() { rule.mainClock.advanceTimeBy(1500); rule.waitForIdle() }
 
     /** a cached manifest (as if fetched) · `tried` = now ➡ no network GET i th tst */
-    private fun manifest() {
-        dir.mkdirs()
-        File(dir, "manifest.json").writeText("""{"v":1,"lang":"de","persona":"scholar-lite","label":"KI-Stimme · scholar-lite","kbps":12,
-            "base":"https://scagent.de/oh-my-marx/voice/book/de/","bytes":138000000,"sec":88900,"chapters":[
+    private fun manifest(l: String = "en") {
+        val dir = dir(l).apply { mkdirs() }
+        File(dir, "manifest.json").writeText("""{"v":1,"lang":"$l","persona":"scholar-lite","label":"KI-Stimme · scholar-lite","kbps":12,
+            "base":"https://scagent.de/oh-my-marx/voice/book/$l/","bytes":138000000,"sec":88900,"chapters":[
             {"n":7,"kap":"1","title":"Die Ware","file":"07_1.zip","bytes":9100000,"sha256":"${"a".repeat(64)}","items":142,"sec":5844}]}""")
         File(dir, "manifest.tried").apply { writeText(""); setLastModified(System.currentTimeMillis()) }
     }
 
     /** files only: `runBlocking { prefs.setX() }` i @After = known test-JVM hang (mem robolectric_state_leak · prob. CI 1335's 3 h) */
-    @After fun reset() { dir.deleteRecursively() }
+    @After fun reset() { AudioBook.LANGS.forEach { dir(it).deleteRecursively() } }
     /** 🐛 CI 1331: a leftover dir fr an earlier tst (shared VM app) o a LIVE fetch (th book is online since @1203) showed th chip
      *  ➡ evy tst starts empty + "just tried" ➡ 0 network GETs i this class */
     @org.junit.Before fun clean() {
-        dir.deleteRecursively(); dir.mkdirs()
-        File(dir, "manifest.tried").apply { writeText(""); setLastModified(System.currentTimeMillis()) }
+        AudioBook.LANGS.forEach { l -> val dir = dir(l); dir.deleteRecursively(); dir.mkdirs()
+            File(dir, "manifest.tried").apply { writeText(""); setLastModified(System.currentTimeMillis()) } }
     }
 
     @Test fun noManifest_noChip() {
@@ -85,23 +88,24 @@ class BookUiTest {
     /** a lang flip mid-tst = Robolectric race (prefs DE, screen still EN) ➡ th tap rule = pure fn, th DE dialog = own composition */
     @Test fun tapRule() {
         val none = AppVm.BookUi()
-        assertEquals(BookTap.WISH, bookTap(Lang.EN, "1", none.copy(loaded = setOf("1"))))
+        assertEquals(BookTap.WISH, bookTap(Lang.FR, "1", none.copy(loaded = setOf("1"))))
         assertEquals(BookTap.ASK, bookTap(Lang.DE, "1", none))
+        assertEquals("#568 EN = own book", BookTap.ASK, bookTap(Lang.EN, "1", none))
         assertEquals(BookTap.WAIT, bookTap(Lang.DE, "1", none.copy(loading = "V1")))
         assertEquals(BookTap.PLAY, bookTap(Lang.DE, "1", none.copy(loaded = setOf("1"), loading = "2")))
     }
 
     @Test fun german_askDialog_sizeFromManifest_laterLoadsNothing() {
-        manifest()
-        val m = app.book.manifest(System.currentTimeMillis())!!
+        manifest("de")
+        val m = app.book(Lang.DE).manifest(System.currentTimeMillis())!!
         var later = 0; var load = 0
         rule.activity.setContent { MarxTheme(Lang.DE, null) { BookAskDialog(m, { load++ }) { later++ } } }
         rule.waitUntil(10_000) { has("Hörbuch laden?") }
         assert(has("Laden · 138 MB")) { "size = manifest bytes" }
-        assert(has("25 Stunden"))
+        assert(has("Band 1 auf Deutsch, 25 Stunden")) { "pack lang i th UI lang (#568)" }
         tap("Später", true); settle()
         assertEquals(1 to 0, later to load)
-        assertFalse("0 audio bytes on th fon", dir.walkTopDown().any { it.extension == "opus" })
+        assertFalse("0 audio bytes on th fon", dir("de").walkTopDown().any { it.extension == "opus" })
     }
 
     /** 📶 🦠 #481: not on Wi-Fi ➡ "sure?" w MB · "nicht mehr fragen" ➡ onLoad(remember = true) · "Später" = nothing */
@@ -116,14 +120,30 @@ class BookUiTest {
         assertEquals(0, later)
     }
 
-    @Test fun otherLanguage_wishInsteadOfDownload() {
-        manifest()
+    /** #568: EN reader = EN book (own manifest, book/en) ➡ ask dialog "in English", no wish */
+    @Test fun english_ownBook_asks() {
+        manifest("en")
         tap("Read", true); tap("p. 49"); settle()
         rule.waitUntil(10_000) { chip() }
         rule.onAllNodesWithTag("bookChip").onFirst().performClick(); settle()
-        rule.waitUntil(10_000) { has("only in German so far") }
-        assert(has("Ask for it in English"))
-        assertFalse("no download offer i EN", has("Load the audiobook"))
+        rule.waitUntil(10_000) { has("Load the audiobook") }
+        assert(has("Volume 1 in English, 25 hours"))
+        assertFalse("EN has its book, no wish", has("If enough people ask"))
+    }
+
+    /** a DE pack only (EN not online) ➡ EN reader sees no 🎧 (manifest = per lang) */
+    @Test fun english_noChipWithGermanPackOnly() {
+        manifest("de")
+        tap("Read", true); tap("p. 49"); settle()
+        rule.waitUntil(10_000) { has("wealth of those societies") }
+        assertFalse(chip())
+    }
+
+    /** oth langs: no book ➡ wish dialog (mail) */
+    @Test fun otherLanguage_wishInsteadOfDownload() {
+        rule.activity.setContent { MarxTheme(Lang.FR, null) { BookWishDialog(Lang.FR) {} } }
+        rule.waitUntil(10_000) { has("Français") }
+        assertFalse("no download offer", has("Load the audiobook"))
     }
 
     /** ⏩ 🌙 UX r1 (#490): cycles wrap · unknown stored speed ➡ back 2 1× */
@@ -240,14 +260,14 @@ class BookUiTest {
         rule.waitUntil(10_000) { has("Note") }
     }
 
-    /** D-101 (🦠 @1205 "no Android TTS ANYwhere"): ¶ menu "Listen" = th audiobook's door (here EN ➡ wish), nvr th phone voice */
+    /** D-101 (🦠 @1205 "no Android TTS ANYwhere"): ¶ menu "Listen" = th audiobook's door (here EN ➡ ask, #568), nvr th phone voice */
     @Test fun passageListen_goesToTheBook() {
         manifest()
         tap("Read", true); tap("p. 49"); settle()
         rule.waitUntil(10_000) { chip() }
         openMenu()
         tap("Listen", true); settle()
-        rule.waitUntil(10_000) { has("only in German so far") }
+        rule.waitUntil(10_000) { has("Load the audiobook") }   // #568 EN = own book ➡ ask (was: wish)
     }
 
     /** no book online ➡ no "Listen" i th ¶ menu (nothing 2 play, no TTS fallback) */
