@@ -1,6 +1,11 @@
 # eos omm — resume log · newest on TOP
 _1 block per /eos · written by /eos § 3 · todo keeps 1 line: `▶ resume ➡ eos.md`_
 
+## 261211 00:2x · #568 (M8): 🇬🇧 EN audiobook live + Obtainium out
+- **at** · `book_jobs.py -l en` (lexicon £ s. d. · fractions · i.e. &c.) ➡ 🦠 rendered omm-en-d 1981/1981 ➡ `book_pack.py -l en` ➡ vps `voice/book/en/` 297 MB (deploylog 00:04) · app: 1 `AudioBook` per lang, UI lang picks ([D-104](adr.md)) · appkit 0.3.0 pulled · i18n export ships live ui strings only (830 ➡ 621) · **DEV 1.1.0-dev.1211.0022** (CI 1521 ✅)
+- **▶ NEXT** · 🦠🧪 👀 EN book box (todo) · D-104 ❓ UI-lang pick · 🔵 110 EN gaps re-roll (audio)
+- **⚠️** · `%1\$s` i tr() = skipped by translate.py's extractor (`$` guard) ➡ use plain `%s %d` · CI ignores `**.md` pushes ➡ a flaked run needs a code commit o Forgejo "Run workflow" · DEV APK 33 MB
+
 ## 261206 14:5x · #544 (M8): 🚀 v1.0.0 stable shipped ➡ maintenance mode (D-103)
 - **at** · v1.0.0 live (a5cce59 · CI 1467 ✅ · version.json 1.0.0 · GH release · deploylog 14:41) · all dflts kept · chat `PUB_ON = IS_DEV` · [maintenance.md](maintenance.md) = feedback doors + patch path + frozen list · todo 🔵 = bugs/infra only, rest ➡ 💭
 - **▶ NEXT** · nothing planned · feedback in ➡ 🐛 🔵 ➡ `bin/ship.sh patch` (maintenance.md § 🩹) · ops #532 live ➡ `PUB_ON = true` ➡ `ship.sh minor` = 1.1.0

@@ -37,8 +37,8 @@ _✂️ rule (🦠 @1113): drop candidate ➡ flag `✂️` on its line, nvr rm 
 - _🦠 boxes below + [v1_checks](v1_checks.md) = optional, not a gate (maintenance @1206 · #544)_
 - 🇬🇧 **EN audiobook** (#568 · [D-104](adr.md)) · pack live `voice/book/en/` (297 MB · deploylog 261211 00:04) · app picks DE / EN by UI lang
   - [x] 🤖 `book_pack.py -l en` 31 zips + manifest · curl manifest = en · 31 ch · BookUiTest 16 ✅ · CI 1514 ✅
-  - [ ] 🤖 DEV deploy aftr CI green (Obtainium-out run 1519 = JVM flake) + deploylog
-  - [ ] 🦠🧪 fon (~4 min, DEV): ⚙️ lang English ➡ 📖 Kap 1 ➡ 🎧 ➡ "Load · 297 MB … in English" ➡ plays "Chapter 1. Commodities" · lock screen = "AI voice · omm-en-d" · ⚙️ back 2 Deutsch ➡ voice stops, 🎧 = DE book · voice ok 4 1 h? ❓
+  - [x] 🤖 DEV **1.1.0-dev.1211.0022** (CI 1521 ✅ · 1519 = JVM flake) + deploylog 261211 00:22
+  - [ ] 🦠🧪 fon (~4 min, DEV 1211.0022): ⚙️ lang English ➡ 📖 Kap 1 ➡ 🎧 ➡ "Load · 297 MB … in English" ➡ plays "Chapter 1. Commodities" · lock screen = "AI voice · omm-en-d" · ⚙️ back 2 Deutsch ➡ voice stops, 🎧 = DE book · voice ok 4 1 h? ❓
 - 🦠 **v1 gates = 1 page** ➡ [v1_checks.md](v1_checks.md) (12 lines · 15 min sesh + 2 own slots ≈ 31 min · #515 · #524 · #528) · supersedes th v1 boxes below
 - 🦠 **all open picks + boxes = 1 page** ➡ [dc_1129.md](dc_1129.md) (7 items · ~22 min · ranked by unblocks most · #420) · @1129 #424: 3 ✔️ · rest open
 - 📱 **DEV 0.15.0-dev.1129.2258 = 3 checks, ~2 min** (batched @1130: 🔢 fractions [D-094](adr.md) · 🎉 holiday preview [D-095](adr.md) · 🔊 sounds [D-035](adr.md)) · all 🤖 boxes ✔️ (tsts + CI 1278 · 1284 · 1297 + deploylog) · built details ➡ git `64c8936` `0f69a54` `bc4b4c6`
