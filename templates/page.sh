@@ -1,6 +1,6 @@
 # 📄 appkit page template — th default download page (apptool sources it when th app's bin/lib.sh hs no page())
 #   own look? copy this page() into bin/lib.sh + change it (it must keep `version_json` + 1 apk link per page)
-#   order (🦠 #327 @1122, Obtainium dropped @1205): 1. APK + in-app update (only update path) · build it yourself · what's new · feedback
+#   order (🦠 #327 @1122 · D-008): 1. APK + in-app update (th only update path) · build it yourself · what's new · feedback
 #   uses: APP FILE PKG WEB SRC · optional: TAGLINE · FGJ (2nd git host) · MAIL · NOTES · COLORS (BG FG ACCENT BTN)
 #   page OUTDIR VERSION APKNAME [dev]
 # shellcheck shell=bash

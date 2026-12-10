@@ -1,6 +1,12 @@
 # eos appkit — resume log · newest on TOP
 _1 block per /eos · written by /eos § 3 · todo keeps 1 line: `▶ resume ➡ eos.md`_
 
+## 261210 14:01 · #559 burn round = dry
+- **limit cut** · sesh started @1209 ~19:4x, cut aftr 1st cmd (eos re) · limit txt not visible 2 crew · resume msg @1210 14:01: "Your claude.ai usage limit has reset. Continue the task you were working on when the limit was reached; do not repeat work that is already complete."
+- **at** · 🔵 = all 🦠-gated (dc_1129 Q1-4) · Obtainium grep clean (only D-007 notes + tst asserts) · `test_apptool.sh` 110 ✔️
+- **▶ NEXT** · same: wait 4 🦠 on dc Q1-4
+- **#560 @1210 15:xx** · dry again · trigger re-ck = unchanged (todo 🔵) · GPU-wait: 0 items (appkit hs none)
+
 ## 261129 18:xx · #420-425 dc_1129 + BL + 🦠 overview
 - **at** · `dc_1129.md` = 4 open Qs + § 💬 kit overview (🦠 asked) · D-005 repo private til 🦠 cks · README § bin ➡ cli_lint 0/0 · lessons +2 § 🔄 · 118 ✔️
 - **▶ NEXT** · wait 4 🦠 on dc Q1-4 · Q1 ok ➡ M8 order cali (subtree pull fr Forgejo url + tsts) + omm eos line

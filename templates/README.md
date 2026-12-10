@@ -1,7 +1,7 @@
 # {{APP}}
 
 <!-- 📄 appkit README template · copy 2 th app root, fill evy {{…}}, drop sections u don't need
-     order (🦠 #327 @1122, Obtainium dropped @1205): install = APK + in-app update · build it yourself -->
+     order (🦠 #327 @1122 · kit D-008): install = APK + in-app update (th only update path) · build it yourself -->
 
 {{ONE_LINE: what it is, for whom}}
 

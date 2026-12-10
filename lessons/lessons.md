@@ -13,7 +13,7 @@ _🔄 grows like refl ➡ distill: new lesson ➡ 1 line i § 📥 inbox w src �
 8. 🐢 **LLM batch jobs = bg + guarded**: 56 min i th foreground (600 s cap) · short GPU job queued behind th night job · tok/s meter counted only successes `omm translate`
 
 ## 🔄 do differently next time
-- 🆕 **updater i P1 + fon-tst it once end 2 end** (omm: "phone test pending" 4 days, 1st real browser-APK update only @1122) · 🦠 #327: in-app update = main path, Obtainium 2nd
+- 🆕 **updater i P1 + fon-tst it once end 2 end** (omm: "phone test pending" 4 days, 1st real browser-APK update only @1122) · 🦠 #327: in-app update = main path · @1205/@1210: th only path (kit D-007 · D-008)
 - 🛠️ **env i 1 place**: bare `./gradlew` failed ≥ 5 seshs on JAVA_HOME ➡ appkit `tool/apptool.sh` exports it · also set `org.gradle.java.home` o a `bin/gw` wrapper fr day 1
 - 🧪 **glue tsts early**: updater · notes · page() had 0 tsts at first ➡ a page bug caught by curl only `omm test_bin.py · UpdateWorkerTest`
 - 🧪 **Robolectric hygiene**: prefs + statics leak betw methods ➡ 1 red = 3 more red · reset prefs i `@Before` fr th start

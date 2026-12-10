@@ -17,7 +17,7 @@ Reference app: omm (`bin/lib.sh` · `android/…/notify/UpdateWorker.kt` = its w
 ---
 
 ## 🧩 core/selfupdate — APK self-update (Android lib module `:selfupdate`, pkg `appkit.selfupdate`)
-- **wh:** stable app ➡ `<web>/version.json` · DEV app ➡ `<web>/dev/version.json` · on app start + daily (WorkManager) · by installer: browser/adb ➡ notification ➡ th app's dialog ➡ download (sha256) ➡ PackageInstaller (1st update 1 confirm, then silent on 12+ if `auto`) · store ➡ nothing · Obtainium dropped @1205 (adr D-007): any non-store installer = SELF
+- **wh:** stable app ➡ `<web>/version.json` · DEV app ➡ `<web>/dev/version.json` · on app start + daily (WorkManager) · by installer: browser/adb ➡ notification ➡ th app's dialog ➡ download (sha256) ➡ PackageInstaller (1st update 1 confirm, then silent on 12+ if `auto`) · store ➡ nothing · any oth installer = SELF · in-app updater = th only update path (adr D-007 · D-008)
 - **app gives** `UpdateConfig`: `web` · `versionCode/Name` · `dev` · `appName` · `icon` · `worker` (own subclass = own class name, WorkManager keeps finding th job) · `openUpdate/openApp` intents · `de` / `auto` (read th app's settings) · `onReplaced` hook · `prefs/work/sessionName` (🔒 keep once shipped)
 - **kit gives** `Update` (check · download · installSession · via · silentOk · devLatest · installError) · `checkAndNotify` · `scheduleUpdate` · `InstallReceiver` + `UpdatedReceiver` + perms (manifest merge)
 - **app keeps** th dialog / banner (its design system) · tsts: kit `UpdateTest` (pure JVM) · app `UpdateWorkerTest` (Robolectric, its config)
