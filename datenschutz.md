@@ -20,7 +20,7 @@ Lesezeichen, Notizen, Stempel, Leseplan und Einstellungen. Die App schickt sie n
    - die App legt ein Konto an: zufälliger Name `@name-ab12:scagent.de` + Passwort, beides nur auf deinem Handy
    - gespeichert: dein Anzeigename, deine Nachrichten, deine Amen, wem du folgst / wen du ausblendest (Ignorier-Liste)
    - **1 IP-Adresse pro Gerät**: die zuletzt gesehene, bei jeder Nutzung überschrieben, keine Historie, kein Zeitlimit (weg, wenn das Gerät auf dem Server gelöscht wird)
-   - der Webserver davor loggt eine IP nur bei der Konto-Anlage, höchstens 48 Stunden (Schutz vor Massen-Anmeldungen) ⚠️ M8 @1211 read th Caddyfile: register log = **14 d** ⬄ README "48 h" ➡ ops live ck: which is true? fix README o th log
+   - der Webserver davor loggt eine IP nur bei der Konto-Anlage, höchstens 48 Stunden (Schutz vor Massen-Anmeldungen) ⚠️ M8 @1211 (corrected): Caddyfile matrix_reg = roll 24 h + keep 48 h ➡ worst case **~72 h** ⬄ README "48 h" ➡ ops live ck + choice (keep 24 h ➡ max 48 h = README true) · README unchanged til then (M8 routes)
    - **nicht Ende-zu-Ende-verschlüsselt** · Stammtisch + Lesesaal = öffentlich für alle App-Leser:innen · Kreise = für Mitglieder
    - Moderation: ein Bot (Genosse Bot) sieht den Stammtisch und sperrt bei Flut · Meldungen sehen die Betreiber
 
