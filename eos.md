@@ -1,6 +1,12 @@
 # eos omm — resume log · newest on TOP
 _1 block per /eos · written by /eos § 3 · todo keeps 1 line: `▶ resume ➡ eos.md`_
 
+## 261211 19:xx · #596 #597 (M8): Matrix chat 🤖 pieces done + appkit 0.4.1 update DL
+- **at** · DEV 1.1.0-dev.1211.1801 live (CI 1548 ✅, deploylog 18:02): 🙈 block = Matrix ignore list (D-105) · ⚙️ "Hidden: N" + Show again · buddy bot answers Lesesaal notes · update dialog on kit 0.4.1 (D-106: bar + MB/ETA · Retry resumes) · 17 strings × 11 langs hand-written · report sent 2 M8
+- **▶ NEXT** · nothing ordered · aftr 🦠 picks: wire [datenschutz.md](datenschutz.md) ➡ web `/datenschutz` + app ⓘ links (EN + DE) ➡ 🦠 "flip" ➡ ops `omm_chat flip --go` + `PUB_ON = true` + `bin/ship.sh minor`
+- **👤 🦠** · 🦠🧪 10-min chat card i todo 🏔️ 1.1 (2 sides, bot = `bin/matrix_e2e.py -b CODE`) · 4 picks w recs: block keep · chat_mod pings · reports ping only · Impressum b (c/o service)
+- **⚠️** · datenschutz.md = DRAFT, not wired, not legal advice · register IP log worst ~72 h ⬄ README "48 h" ➡ ops live ck + choice (M8 routes), don't touch README · GPU translate gated by 2m q swap gate (stale swap) ➡ new strings = hand-write + check_langs
+
 ## 261211 06:1x · #591 (M8): EN book re-pack live (110 ➡ 15 gaps)
 - **at** · audio's re-roll ➡ `book_pack.py -l en` ➡ rsync zips, manifest last ➡ live `voice/book/en/` 312 MB · 28.9 h (deploylog 06:05) · curl manifest ✔️ · DEV 1211.0022 unchanged (app reads manifest, no rebuild)
 - **▶ NEXT** · nothing ordered · top 🤖 🔵 = lang-flip tst · then SBOM (CycloneDX)
