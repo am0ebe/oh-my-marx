@@ -2,7 +2,23 @@
 _✂️ rule (🦠 @1113): drop candidate ➡ flag `✂️` on its line, nvr rm wo 🦠 ok · dropped @1113 ➡ [notes.md § 🗃️](notes.md)_
 
 ## 🏔️
-- 💬 **1.1 = public chat on stable** (no date · gate = ops #532 Draupnir + MON live) ➡ `PUB_ON = true` ➡ `bin/ship.sh minor` · all else optional ➡ [maintenance.md](maintenance.md) § ❄️
+- 💬 **1.1 = public chat on stable** (no date · gate = ops #532 Draupnir + MON live ✔️ @1206) ➡ `PUB_ON = true` ➡ `bin/ship.sh minor` · all else optional ➡ [maintenance.md](maintenance.md) § ❄️
+  - ✔️ 🤖 #596 all app pieces built: 🙈 block ([D-105](adr.md)) · Datenschutz draft [datenschutz.md](datenschutz.md) · buddy bot answers Lesesaal notes · #597 update DL retry + ETA ([D-106](adr.md))
+  - [ ] 🦠🧪 **chat card ~10 min** (DEV ≥ 1.1.0-dev.1211.1xxx · side 2 = bot on tow)
+    0. ⬇️ fon: banner / ⚙️ ➡ Update ➡ bar shows "N / 33 MB · ~X s left" (#597) · optional: flight mode mid-DL ➡ "Connection lost" + **Retry** ➡ goes on
+    1. 👥 ➡ Kreis ➡ Gründen ➡ Einladen ➡ code ➡ tow: `cd ~/gopro/go/pr/omm && bin/matrix_e2e.py -b CODE` (o tell crew th code)
+    2. Kreis ➡ „Aktualisieren" ➡ bot's hello + Amen ✔️ · write "hallo" ➡ Aktualisieren ➡ bot's „angekommen" ✔️
+    3. Today ☭ Amen ➡ bot terminal prints 🙏
+    4. 📖 Kap 8 any page ➡ Note w „👥 auch im Lesesaal" ➡ bot prints 📖 + answers on th same page ➡ 💬 Lesesaal sheet ➡ bot's note ✔️
+    5. hold bot's note ➡ dialog ➡ **🙈 Hide everything from Genosse Testbot** ➡ note gone · ⚙️ Mine „🙈 1 people hidden" ➡ Show again ➡ back ❓ wording ok?
+    6. 👥 🍺 Stammtisch ➡ "Can't reach" = expected (room closed til flip)
+    7. done ➡ `bin/matrix_e2e.py --cleanup buddy`
+  - 🦠 4 open picks b4 th flip (rec = 1st)
+    - block (chat_public ❓6) = built as D-105 (Stammtisch + Lesesaal, not Kreise) ➡ keep ⬄ drop ❓
+    - chat_mod ❓2 pings = as § 📡 table (1st msg o a new usr · bot acted · report · join wave · > 50/h · 20:00 digest) ⬄ digest only ❓
+    - chat_mod ❓3 reports = ping only, 🦠 decides ⬄ ≥ 2 reporters ➡ Draupnir redacts ❓ · + ops Q "Caddy report route live?" = yes (else reports nvr reach ntfy)
+    - Datenschutz + Impressum (❓8) = Impressum b c/o address svc (~5-10 €/m) ⬄ a own name + address ⬄ c none ❓ · then read [datenschutz.md](datenschutz.md) ½ min ➡ 🤖 wires web `/datenschutz` + app ⓘ
+  - [ ] 🤖 aftr picks: wire Datenschutz ➡ 🦠 "flip" ➡ ops `omm_chat flip --go` + `PUB_ON = true` + `bin/ship.sh minor` = 1.1.0
   - [x] 🦠🧪 @1203 19:55 Kreis EAWDK5 ⬄ bot: 🦠 wrote „Hey testbot, was geht?" ➡ bot got it live + answered ➡ 🦠 saw th reply (🦠: "wrote in kreis. and bot replied") · Amen + 📖 Note w 👥 = not sent (bot saw none) ➡ fold into th friend tst
   - [ ] 🦠🧪 ➡ [v1_checks](v1_checks.md) 11 · **friend tst** (🦠 @1203 "still need to try chat with friend"): 2 real fons · Kreis code ➡ chat both ways · Amen · 📖 Note w 👥 ➡ friend sees it i th Lesesaal
   - ✂️ ~~🦠🧪 chat tst~~ (= v1_checks 11 now · old recipe kept 4 ref): fon DEV ➡ 👥 Kreis ➡ Gründen ➡ Einladen ➡ code 2 omm ➡ `bin/matrix_e2e.py --buddy CODE` = bot = side 2 (joins · hi + Amen · answers evy msg) ➡ tap „Aktualisieren" ➡ write · Amen · 📖 Note w „👥 auch im Lesesaal" ➡ bot prints it live · recipe [dc_1129.md](dc_1129.md) § 2
@@ -10,7 +26,7 @@ _✂️ rule (🦠 @1113): drop candidate ➡ flag `✂️` on its line, nvr rm 
     - ✔️ 🦠 @1205 direct: "sure go ahead w bot · also add the public matrix room" ➡ recs taken 4 ❓1-3 + 7 (1 room · 🍺 Stammtisch / EN Common room · feedback same room · no notif) · still ❓: block (6) · Datenschutz/Impressum (8) · chat_mod name / pings / reports
     - [x] 🤖 app: 👥 tab top Panel ➡ `ui/Stammtisch.kt` (joins `#omm-stammtisch`, nvr creates · 🛡️ squat guard: room counts only if `@ommadmin` made it · house rules · hold = report / own = delete · 1 msg / 5 s · ≤ 500 chars) · **DEV only** (`PUB_ON = IS_DEV`, stable = aftr th D-100 gate) · `StammtischTest` 6 + `MatrixTest` 2 (creator · `joinPub` leaves a squatted room) · join only on opening th Stammtisch, nvr on th 👥 tab · 193 unit + lint ✔️ · ⏳ CI + DEV deploy = nxt · translate 11 langs ✔️ (check_langs)
     - [ ] 👤 ops (sent 2 M8 @1205): create `#omm-stammtisch` **as `@ommadmin`** (public join, world-readable, not i directory, not federated · ⚠️ soon: any usr cd claim th alias 1st ➡ app's guard says "closed", ops wd then rm th squatter's alias) + Draupnir ➡ [chat_mod.md](chat_mod.md) § 👤 1-5 · til then DEV says "can't reach th common room"
-    - [ ] 🤖 stable gate (🦠 @1205 ✔️): ops #532 makes th room public once Draupnir + MON alerts r live ➡ then `PUB_ON = true` + ship · bot = **Genosse Bot** · ❓6 block + ❓8 Datenschutz/Impressum ➡ on M8's brief 4 🦠
+    - [ ] 🤖 stable gate (🦠 @1205 ✔️): ops #532 makes th room public once Draupnir + MON alerts r live ➡ then `PUB_ON = true` + ship · bot = **Genosse Bot** · ❓6 block ✔️ built D-105 · ❓8 Datenschutz/Impressum ➡ picks above (#596)
     - [ ] 🦠🧪 DEV aftr ops' room: 👥 ➡ 🍺 Stammtisch ➡ rules box reads ok? ➡ write "hallo" ➡ shows · 2nd fon (friend tst) sees it + hold = report ❓
   - ✂️ 🦠 D-092 3 ❓ = folded into D-100 (#515): ❓1 ➡ chat_public ❓1 (Kreis + public room) · ❓2 ➡ chat_public ❓4 · ❓3 overturned · old txt: in-app chat = Kreis as is (rec) · per-install signup token = aftr v1, b4 strangers (rec) · v1 audience = friends only, D-073 gate stays (rec)
   - [ ] 🦠 ➡ [v1_checks](v1_checks.md) 4-6 · ½ min × 3 reads (👀 § 💬 Matrix): delete-account dialog txt · grey id PNG · report PNGs ➡ D-072 · D-076 · D-077 · D-088 Accepted
@@ -103,6 +119,7 @@ _✂️ rule (🦠 @1113): drop candidate ➡ flag `✂️` on its line, nvr rm 
 
 ## 🔵
 _maintenance @1206 (#544): 🔵 = bugs + infra only · rest moved ➡ `## 💭` (bottom)_
+- 🐛 🤖 **audiobook re-pack nvr reaches fons that alr loaded it** (#596): `book_pack.py` `created` = date only ➡ 00:04 + 06:05 EN packs both "2026-12-11" ➡ `AudioBook.todo()` sees them as fresh · + no UI offers an update once all chapters r loaded (⚙️ "Rest laden" only if < all) ➡ fix: `created` = `%Y-%m-%dT%H:%M` + ⚙️ "Update · N MB" when `todo()` ≠ empty + tst · only hits fons w th 00:04 EN pack (🦠?) o th 1206 DE pack
 - 🐛 🤖 EN book gaps: 110 ➡ **15** aftr audio's re-roll (#591, live 261211 06:05) · left = 8 headings + 7 ¶ (13,17 · 13,185 · 13,305 · 23,197 · 23,207 · 23,210 · 23,231 = tables / long ¶) ➡ stay gaps (D-101: no system TTS) · optional: respell tables as prose 4 th voice ([audiobook_en.md](audiobook_en.md))
 - 🧪 🤖 tst: UI lang flip DE ⬄ EN ➡ `AppVm` collector stops th player + swaps book (D-104 · now only th 🦠🧪 box covers it)
 - 🏗️ 🤖 **SBOM 4 th public repo** (aa #588 DevSecOps showcase) · CycloneDX: gradle plugin `org.cyclonedx.bom` (app deps) + `cyclonedx-py` (server/) ➡ CI artifact + attached 2 th GH release · ck: `bom.json` i release assets

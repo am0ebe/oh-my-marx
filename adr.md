@@ -20,6 +20,20 @@ _SDD: code says **wh** · th file says **y** · drift = a bug · fmt ➡ `pr/vib
 ## 🧾 decisions (newest on top)
 _Template v2.1 since 20 Nov (converted via `pr/vibe++/adr_convert.md`). Field names: Y = why · Ctx = what forced it · Scope = what it covers · Ck = how to check._
 
+### D-106 @1211 · ⬇️ In-app update download = appkit 0.4.1 (retry + resume + Retry btn + MB/ETA) · Accepted (🦠 via M8 #597 add-on: "pull kit 0.4.1 … wire Retry + progress/ETA")
+- **ctx**: 🦠's fons: in-app update DL failed (cali + omm) · old kit = 1 plain GET, no retry · cut file = sha fail · 404 when th server dropped th old apk ➡ dialog jumped 2 "Open web page"
+- **dc**: UpdateDialog draws `Update.load` (kit process scope, not th screen's) · Install = `Update.start` · Running = bar + "12 / 33 MB · ~40 s left" · Failed OFFLINE / SERVER / CHECKSUM / SPACE = th y + **Retry** (resumes) · GONE / NO_APK / install-session error = web page · Later mid-DL = `Update.stop()` (part kept) · Ready ➡ install wo a tap
+- **y**: kit = th fix (appkit D-009) · omm keeps only its skin · txts = omm `tr()` (13 langs), not th kit's DE/EN `failText`
+- **alt**: kit's `progressText`/`failText` (rejected: DE/EN only)
+- **ck**: `UpdateStepTest` 4 (Retry vs web) · kit `DownloadTest` · 🦠🧪 nxt DEV update on th fon: bar + ETA · flight mode mid-DL ➡ "Connection lost" + Retry ➡ resumes
+
+### D-105 @1211 · 🙈 Block = Matrix ignore list, hides a person i Stammtisch + Lesesaal (not i Kreise) · Proposed (D-100 ❓6, rec "build now" · #596 M8 "Matrix chat 2 done")
+- **ctx**: public chat 4 strangers (D-100) · report (D-088) = admins act · usr had no "I act" btn
+- **dc**: hold a stranger's msg / comment ➡ th report dialog also offers "🙈 Hide everything from X" ➡ user id added 2 account data `m.ignored_user_list` (synced 2 Element + oth devices) ➡ app filters them out · ⚙️ Mine "🙈 N people hidden · Show again" = clear all · Kreise unfiltered (friends by code, shared days count evy member)
+- **y**: Matrix-native = 0 server work · user id, not name (names r spoofable, D-077) · read list b4 write (no blind PUT ➡ offline = refuse, else th synced list gets wiped)
+- **alt**: own local-only list (rejected: lost on reinstall, not synced) · per-person unhide list (rejected: a handful o hides, 1 btn enough) · also i Kreise (rejected: friends; leave th Kreis instead)
+- **ck**: `MatrixTest.ignoreListReadsAndWritesAccountData` · `StammtischTest.holdStrangerCanHideThem` + `hideFailureSaysSo` · `CommentReportTest.holdStrangerCanHideThem` · 🦠🧪 buddy bot's Lesesaal reply ➡ hold ➡ hide ➡ gone
+
 ### D-104 @1211 · 🇬🇧 EN audiobook = 2nd book pack, picked by UI lang · Accepted (🦠 @1210 via M8 #568: "is voice finished? then we can add English lang pack to omm")
 - **ctx**: D-098 = DE + EN th dflt voice · EN render done (omm-en-d, 1981/1981, 🦠's voice pick) · app + pack were DE-hardcoded
 - **dc**: UI lang DE ➡ `voice/book/de/` · EN ➡ `voice/book/en/` · oth langs ➡ wish mail (as b4) · 1 `AudioBook` per lang (`files/book/<lang>/`) · lang flip = player stops + oth manifest loads · stale guard = sha12 o th `en` ¶ · flagged takes = gaps (110 EN: 35 headings + 75 ¶, garbled tables / noise) same rule as DE

@@ -9,27 +9,29 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import de.strix.marxversion.BuildConfig
 import appkit.selfupdate.Update
+import appkit.selfupdate.Update.Load
+import de.strix.marxversion.BuildConfig
 import de.strix.marxversion.data.f
 import de.strix.marxversion.ui.ds.Ds
 import de.strix.marxversion.ui.ds.Space
-import kotlinx.coroutines.launch
 import java.io.File
 
 /**
- * 🆕 update: 1 tap ➡ download (progress) ➡ Android's install dialog · 1st time Android asks "allow installs fr this app?"
- * ➡ we send th usr there + carry on by ourselves when they come back (resume) · any failure ➡ fallback = th download page
+ * 🆕 update: 1 tap ➡ download (bar + MB + ETA) ➡ Android's install dialog · 1st time Android asks "allow installs fr this app?"
+ * ➡ we send th usr there + carry on by ourselves when they come back (resume)
+ * ⬇️ appkit 0.4.1 (#597, kit D-009): download runs i th kit's PROCESS scope (`Update.start` ➡ `Update.load`) · retry ×6 + resume ·
+ *   fail ➡ th y + "Retry" (resumes) · only GONE / NO_APK / install error ➡ web page
  * look (design_system.md § 10, L5 @1114): reward-dialog pattern = 1 Primary-L (whatever th nxt step is) + Text "Later"
  * stacked · body-m lines + changelog list · 📳 Confirm on th Primary
  */
@@ -37,54 +39,45 @@ import java.io.File
 fun UpdateDialog(vm: AppVm, onDismiss: () -> Unit) {
     val ctx = LocalContext.current
     val l by vm.update.collectAsStateWithLifecycle()
-    val scope = rememberCoroutineScope()
+    val load by Update.load.collectAsStateWithLifecycle()
     val haptics = rememberHaptics()
-    var progress by remember { mutableStateOf<Float?>(null) }   // null = not started · -1 = size unknown
-    var apk by remember { mutableStateOf<File?>(null) }
-    var failed by remember { mutableStateOf(false) }
     var waitAllow by remember { mutableStateOf(false) }
+    var sessionFailed by remember { mutableStateOf(false) }
     val openPage = { runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, Update.page.toUri())) }; onDismiss() }
 
     // ❌ session failed (notify/InstallReceiver) ➡ web fallback
     val err by Update.installError.collectAsStateWithLifecycle()
-    androidx.compose.runtime.LaunchedEffect(Unit) { Update.installError.value = null }   // fresh dialog = no stale error
+    LaunchedEffect(Unit) { Update.installError.value = null }   // fresh dialog = no stale error
 
     fun install(f: File) {
         if (!Update.canInstall(ctx)) { waitAllow = true; runCatching { ctx.startActivity(Update.allowIntent(ctx)) }; return }
         waitAllow = false
         // session (not ACTION_VIEW) ➡ we become installer o record ➡ nxt updates silent (Android 12+)
         Update.installError.value = null
-        if (runCatching { Update.installSession(ctx, f, bg = false) }.isFailure) failed = true
+        if (runCatching { Update.installSession(ctx, f, bg = false) }.isFailure) sessionFailed = true
     }
+    // download landed ➡ install wo another tap (once per Ready)
+    val ready = (load as? Load.Ready)?.apk
+    LaunchedEffect(ready) { ready?.let { install(it) } }
     // back fr "allow installs" ➡ go on wo another tap
     LifecycleResumeEffect(waitAllow) {
-        if (waitAllow && Update.canInstall(ctx)) apk?.let { install(it) }
+        if (waitAllow && Update.canInstall(ctx)) ready?.let { install(it) }
         onPauseOrDispose {}
     }
 
     val u = l
-    val p = progress
-    val broken = failed || err != null
+    val step = updateStep(hasUpdate = u != null, hasApk = u?.apk != null, load = load, broken = sessionFailed || err != null, waitAllow = waitAllow)
     /** Primary = 📳 Confirm (§ 8) */
     fun act(label: String, run: () -> Unit) = DialogAction(label) { haptics.confirm(); run() }
-    // th 1 nxt step · same order + calls as b4 (look-only lane)
-    val primary: DialogAction? = when {
-        u == null -> null
-        broken -> act(tr("Webseite öffnen", "Open web page"), openPage)
-        waitAllow -> act(tr("Erlauben", "Allow")) { runCatching { ctx.startActivity(Update.allowIntent(ctx)) } }
-        apk != null -> act(tr("Installieren", "Install")) { apk?.let { install(it) } }
-        p != null -> null                                                  // downloading: th bar is th feedback
-        u.apk == null -> act(tr("Zur Download-Seite", "To the download page"), openPage)
-        else -> act(tr("Installieren", "Install")) {
-            progress = 0f
-            scope.launch {
-                runCatching { Update.download(ctx, u) { progress = it } }
-                    .onSuccess { apk = it; install(it) }
-                    .onFailure { failed = true }
-            }
-        }
+    val primary: DialogAction? = when (step) {
+        UpStep.NONE, UpStep.LOADING -> null                                   // newest / downloading: th bar is th feedback
+        UpStep.WEB -> act(tr("Webseite öffnen", "Open web page"), openPage)
+        UpStep.ALLOW -> act(tr("Erlauben", "Allow")) { runCatching { ctx.startActivity(Update.allowIntent(ctx)) } }
+        UpStep.INSTALL -> act(tr("Installieren", "Install")) { ready?.let { install(it) } ?: u?.let { Update.start(ctx, it) } }
+        UpStep.RETRY -> act(tr("Nochmal", "Retry")) { u?.let { Update.start(ctx, it) } }
     }
-    val defer = if (u != null && !broken && p == null) DialogAction(tr("Später", "Later"), onDismiss) else null
+    // "Later" mid-download = stop (th part stays, nxt Install resumes · kit README § selfupdate)
+    val defer = if (u != null && step != UpStep.WEB) DialogAction(tr("Später", "Later")) { if (load is Load.Running) Update.stop(); onDismiss() } else null
     val body = MaterialTheme.typography.bodyMedium
 
     MarxDialog(onDismiss, title = tr("Neue Version", "New version"), primary = primary, defer = defer) {
@@ -92,7 +85,7 @@ fun UpdateDialog(vm: AppVm, onDismiss: () -> Unit) {
             when {
                 u == null -> Text(tr("Du hast die neueste Version (%s). ✔️", "You have the newest version (%s). ✔️").f(BuildConfig.VERSION_NAME),
                     style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
-                broken -> {
+                sessionFailed || err != null -> {
                     Text(tr("Ging nicht — Internet? Lade sie auf der Webseite.", "Didn't work — internet? Get it on the web page."),
                         style = MaterialTheme.typography.bodyLarge)
                     err?.let { Text(it, style = body, color = Ds.redDeep, modifier = Modifier.padding(top = Space.xs)) }
@@ -109,14 +102,52 @@ fun UpdateDialog(vm: AppVm, onDismiss: () -> Unit) {
                     if (waitAllow) Text(tr("Einmalig: erlaube „Apps aus dieser Quelle installieren“ für Oh My Marx, dann zurück.",
                         "One time: allow “install apps from this source” for Oh My Marx, then come back."),
                         style = body, modifier = Modifier.padding(top = Space.m))
-                    if (p != null && apk == null && !waitAllow) {
-                        if (p < 0f) LinearProgressIndicator(Modifier.fillMaxWidth().padding(top = Space.l))
-                        else LinearProgressIndicator(progress = { p }, modifier = Modifier.fillMaxWidth().padding(top = Space.l))
-                        Text(tr("lädt …", "downloading …"), style = MaterialTheme.typography.labelMedium, color = Ds.inkMuted,
-                            modifier = Modifier.padding(top = Space.xs))
+                    when (val s = load) {
+                        is Load.Running -> {
+                            val f = s.dl.frac
+                            if (f < 0f) LinearProgressIndicator(Modifier.fillMaxWidth().padding(top = Space.l))
+                            else LinearProgressIndicator(progress = { f }, modifier = Modifier.fillMaxWidth().padding(top = Space.l))
+                            Text(dlText(s.dl), style = MaterialTheme.typography.labelMedium, color = Ds.inkMuted, modifier = Modifier.padding(top = Space.xs))
+                        }
+                        is Load.Failed -> Text(failText(s.why), style = body, color = Ds.redDeep, modifier = Modifier.padding(top = Space.m))
+                        else -> {}
                     }
                 }
             }
         }
     }
+}
+
+/** th dialog's 1 nxt step (pure, UpdateStepTest) · order = wh wins when 2 hold */
+enum class UpStep { NONE, WEB, ALLOW, INSTALL, LOADING, RETRY }
+
+fun updateStep(hasUpdate: Boolean, hasApk: Boolean, load: Load, broken: Boolean, waitAllow: Boolean): UpStep = when {
+    !hasUpdate -> UpStep.NONE
+    broken || !hasApk -> UpStep.WEB
+    load is Load.Failed && (load.why == Update.Why.GONE || load.why == Update.Why.NO_APK) -> UpStep.WEB
+    waitAllow -> UpStep.ALLOW
+    load is Load.Running -> UpStep.LOADING
+    load is Load.Failed -> UpStep.RETRY
+    else -> UpStep.INSTALL   // Idle = start · Ready = install again (usr closed Android's dialog)
+}
+
+/** "12 / 33 MB · noch ~40 s" · tr() = 13 langs (kit's progressText = DE/EN only) */
+@Composable
+private fun dlText(d: Update.Dl): String {
+    fun mb(b: Long) = (b + (1L shl 19)) shr 20
+    if (d.total <= 0) return tr("lädt … %d MB", "downloading … %d MB").f(mb(d.done))
+    if (d.etaSec < 0) return "%d / %d MB".f(mb(d.done), mb(d.total))
+    val left = if (d.etaSec < 60) "~${d.etaSec} s" else "~${(d.etaSec + 59) / 60} min"
+    return tr("%d / %d MB · noch %s", "%d / %d MB · %s left").f(mb(d.done), mb(d.total), left)
+}
+
+/** y it failed ➡ 1 line · Retry resumes (kit) · tr() = 13 langs */
+@Composable
+private fun failText(w: Update.Why): String = when (w) {
+    Update.Why.OFFLINE -> tr("Verbindung weg — „Nochmal“ lädt weiter, wo es war.", "Connection lost — Retry picks up where it stopped.")
+    Update.Why.SERVER -> tr("Server hakt gerade — gleich „Nochmal“.", "Server trouble — Retry in a minute.")
+    Update.Why.CHECKSUM -> tr("Datei kam kaputt an — „Nochmal“ lädt sie neu.", "File arrived damaged — Retry loads it fresh.")
+    Update.Why.SPACE -> tr("Handy-Speicher voll — Platz schaffen, dann „Nochmal“.", "Phone storage full — free some space, then Retry.")
+    Update.Why.GONE -> tr("Datei nicht (mehr) auf dem Server — hol sie auf der Webseite.", "File not on the server (any more) — get it on the web page.")
+    Update.Why.NO_APK -> tr("Keine App-Datei für diese Version — hol sie auf der Webseite.", "No app file for this version — get it on the web page.")
 }
