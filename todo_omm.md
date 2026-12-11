@@ -38,7 +38,8 @@ _✂️ rule (🦠 @1113): drop candidate ➡ flag `✂️` on its line, nvr rm 
 - 🇬🇧 **EN audiobook** (#568 · [D-104](adr.md)) · pack live `voice/book/en/` (297 MB · deploylog 261211 00:04) · app picks DE / EN by UI lang
   - [x] 🤖 `book_pack.py -l en` 31 zips + manifest · curl manifest = en · 31 ch · BookUiTest 16 ✅ · CI 1514 ✅
   - [x] 🤖 DEV **1.1.0-dev.1211.0022** (CI 1521 ✅ · 1519 = JVM flake) + deploylog 261211 00:22
-  - [ ] 🦠🧪 fon (~4 min, DEV 1211.0022): ⚙️ lang English ➡ 📖 Kap 1 ➡ 🎧 ➡ "Load · 297 MB … in English" ➡ plays "Chapter 1. Commodities" · lock screen = "AI voice · omm-en-d" · ⚙️ back 2 Deutsch ➡ voice stops, 🎧 = DE book · voice ok 4 1 h? ❓
+  - [ ] 🦠🧪 fon (~4 min, DEV 1211.0022): ⚙️ lang English ➡ 📖 Kap 1 ➡ 🎧 ➡ "Load · 312 MB … in English" ➡ plays "Chapter 1. Commodities" · lock screen = "AI voice · omm-en-d" · ⚙️ back 2 Deutsch ➡ voice stops, 🎧 = DE book · voice ok 4 1 h? ❓
+  - [ ] 🦠 👂 re-rolled short headings (#591, audio's 12): play `~/gopro/go/pr/omm/priv/book/en/` Kap 3 + 13 + 23 heading clips (`*_p.opus` i th zips) ➡ clear? ❓
 - 🦠 **v1 gates = 1 page** ➡ [v1_checks.md](v1_checks.md) (12 lines · 15 min sesh + 2 own slots ≈ 31 min · #515 · #524 · #528) · supersedes th v1 boxes below
 - 🦠 **all open picks + boxes = 1 page** ➡ [dc_1129.md](dc_1129.md) (7 items · ~22 min · ranked by unblocks most · #420) · @1129 #424: 3 ✔️ · rest open
 - 📱 **DEV 0.15.0-dev.1129.2258 = 3 checks, ~2 min** (batched @1130: 🔢 fractions [D-094](adr.md) · 🎉 holiday preview [D-095](adr.md) · 🔊 sounds [D-035](adr.md)) · all 🤖 boxes ✔️ (tsts + CI 1278 · 1284 · 1297 + deploylog) · built details ➡ git `64c8936` `0f69a54` `bc4b4c6`
@@ -102,7 +103,8 @@ _✂️ rule (🦠 @1113): drop candidate ➡ flag `✂️` on its line, nvr rm 
 
 ## 🔵
 _maintenance @1206 (#544): 🔵 = bugs + infra only · rest moved ➡ `## 💭` (bottom)_
-- 🐛 🤖 EN book: 110 gaps (35 headings + 75 ¶ flagged after 3 rolls: tables, garbled) ➡ 👤 audio re-roll w `2m q` ➡ `bin/book_pack.py -l en` ➡ rsync zips, manifest last ([audiobook_en.md](audiobook_en.md))
+- 🐛 🤖 EN book gaps: 110 ➡ **15** aftr audio's re-roll (#591, live 261211 06:05) · left = 8 headings + 7 ¶ (13,17 · 13,185 · 13,305 · 23,197 · 23,207 · 23,210 · 23,231 = tables / long ¶) ➡ stay gaps (D-101: no system TTS) · optional: respell tables as prose 4 th voice ([audiobook_en.md](audiobook_en.md))
+- 🏗️ 🤖 **SBOM 4 th public repo** (aa #588 DevSecOps showcase) · CycloneDX: gradle plugin `org.cyclonedx.bom` (app deps) + `cyclonedx-py` (server/) ➡ CI artifact + attached 2 th GH release · ck: `bom.json` i release assets
 - 🐛 🤖 **flaky `ReaderGestureTest.modeFlipsBeforeStored`** (CI 1452 · 1458: held write nvr reached i 30 s) ➡ 35114b3 = skip when th race isn't staged · ⚠️ CI 1467 = SKIPPED too ➡ on CI it may alw skip = no coverage there (local runs it, 5/5 staged) · ck: `cilog <run> -f | grep modeFlips` · root cause open: an earlier DataStore write still queued (DataStore runs th transform on th caller's ctx?) · local nvr repro'd
 - 🐛 🤖 app txt Kap 1.2 heading cut off ("…dargestellten Arbei") + "Wert(Wertsubstanz" ([v1_checks](v1_checks.md) ⓪ · fixed i th voice only) ➡ fix i split/build data
 - 🔊 🦠 DE quote pack upload = newly public dir (`bin/voice_up.py -u -y`) · 🦠 ok 1st ❓ (stays 🔵, M8 #544)
