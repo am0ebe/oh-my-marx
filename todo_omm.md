@@ -4,7 +4,8 @@ _✂️ rule (🦠 @1113): drop candidate ➡ flag `✂️` on its line, nvr rm 
 ## 🏔️
 - 💬 **1.1 = public chat on stable** (no date · gate = ops #532 Draupnir + MON live ✔️ @1206) ➡ `PUB_ON = true` ➡ `bin/ship.sh minor` · all else optional ➡ [maintenance.md](maintenance.md) § ❄️
   - ✔️ 🤖 #596 all app pieces built: 🙈 block ([D-105](adr.md)) · Datenschutz draft [datenschutz.md](datenschutz.md) · buddy bot answers Lesesaal notes · #597 update DL retry + ETA ([D-106](adr.md))
-  - [ ] 🦠🧪 **chat card ~10 min** (DEV ≥ 1.1.0-dev.1211.1xxx · side 2 = bot on tow)
+  - [x] 🤖 CI 1548 ✅ · **DEV 1.1.0-dev.1211.1801** live (deploylog 18:02)
+  - [ ] 🦠🧪 **chat card ~10 min** (DEV 1.1.0-dev.1211.1801 · side 2 = bot on tow)
     0. ⬇️ fon: banner / ⚙️ ➡ Update ➡ bar shows "N / 33 MB · ~X s left" (#597) · optional: flight mode mid-DL ➡ "Connection lost" + **Retry** ➡ goes on
     1. 👥 ➡ Kreis ➡ Gründen ➡ Einladen ➡ code ➡ tow: `cd ~/gopro/go/pr/omm && bin/matrix_e2e.py -b CODE` (o tell crew th code)
     2. Kreis ➡ „Aktualisieren" ➡ bot's hello + Amen ✔️ · write "hallo" ➡ Aktualisieren ➡ bot's „angekommen" ✔️
