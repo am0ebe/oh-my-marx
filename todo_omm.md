@@ -10,7 +10,7 @@ _✂️ rule (🦠 @1113): drop candidate ➡ flag `✂️` on its line, nvr rm 
     2. Kreis ➡ „Aktualisieren" ➡ bot's hello + Amen ✔️ · write "hallo" ➡ Aktualisieren ➡ bot's „angekommen" ✔️
     3. Today ☭ Amen ➡ bot terminal prints 🙏
     4. 📖 Kap 8 any page ➡ Note w „👥 auch im Lesesaal" ➡ bot prints 📖 + answers on th same page ➡ 💬 Lesesaal sheet ➡ bot's note ✔️
-    5. hold bot's note ➡ dialog ➡ **🙈 Hide everything from Genosse Testbot** ➡ note gone · ⚙️ Mine „🙈 1 people hidden" ➡ Show again ➡ back ❓ wording ok?
+    5. hold bot's note ➡ dialog ➡ **🙈 Hide everything from Genosse Testbot** ➡ note gone · ⚙️ Settings „🙈 Hidden: 1" ➡ Show again ➡ back ❓ wording ok?
     6. 👥 🍺 Stammtisch ➡ "Can't reach" = expected (room closed til flip)
     7. done ➡ `bin/matrix_e2e.py --cleanup buddy`
   - 🦠 4 open picks b4 th flip (rec = 1st)

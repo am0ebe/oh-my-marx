@@ -91,7 +91,7 @@ internal fun BlockBtn(name: String, onClick: () -> Unit) {
 /** result line aftr 🙈 · null = nothing 2 say */
 @Composable
 internal fun BlockedLine(ok: Boolean?) = ok?.let {
-    Text(if (it) tr("🙈 Ausgeblendet. Wieder zeigen: ⚙️ Mein Bereich.", "🙈 Hidden. Show again: ⚙️ Mine.")
+    Text(if (it) tr("🙈 Ausgeblendet. Wieder zeigen: ⚙️ Einstellungen.", "🙈 Hidden. Show again: ⚙️ Settings.")
         else tr("⚠️ Ausblenden ging nicht — Internet? Nochmal lange drücken.", "⚠️ Hiding didn't work — internet? Hold it again."),
         style = MaterialTheme.typography.bodyMedium, color = if (it) Ds.inkMuted else Ds.redDeep, modifier = Modifier.padding(bottom = Space.s))
 }

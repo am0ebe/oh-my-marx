@@ -39,7 +39,10 @@ import java.io.File
 fun UpdateDialog(vm: AppVm, onDismiss: () -> Unit) {
     val ctx = LocalContext.current
     val l by vm.update.collectAsStateWithLifecycle()
-    val load by Update.load.collectAsStateWithLifecycle()
+    val kitLoad by Update.load.collectAsStateWithLifecycle()
+    var started by remember { mutableStateOf(false) }   // Install / Retry tapped i THIS dialog
+    // 🦊 #596: kit state = process-wide ➡ a Ready / Failed left fr an earlier dialog must not act o scold b4 a tap
+    val load = shownLoad(kitLoad, started, l?.apk)
     val haptics = rememberHaptics()
     var waitAllow by remember { mutableStateOf(false) }
     var sessionFailed by remember { mutableStateOf(false) }
@@ -56,9 +59,9 @@ fun UpdateDialog(vm: AppVm, onDismiss: () -> Unit) {
         Update.installError.value = null
         if (runCatching { Update.installSession(ctx, f, bg = false) }.isFailure) sessionFailed = true
     }
-    // download landed ➡ install wo another tap (once per Ready)
+    // download landed ➡ install wo another tap (once per Ready · only fr a tap i this dialog, else th Install btn)
     val ready = (load as? Load.Ready)?.apk
-    LaunchedEffect(ready) { ready?.let { install(it) } }
+    LaunchedEffect(ready) { if (started) ready?.let { install(it) } }
     // back fr "allow installs" ➡ go on wo another tap
     LifecycleResumeEffect(waitAllow) {
         if (waitAllow && Update.canInstall(ctx)) ready?.let { install(it) }
@@ -73,8 +76,8 @@ fun UpdateDialog(vm: AppVm, onDismiss: () -> Unit) {
         UpStep.NONE, UpStep.LOADING -> null                                   // newest / downloading: th bar is th feedback
         UpStep.WEB -> act(tr("Webseite öffnen", "Open web page"), openPage)
         UpStep.ALLOW -> act(tr("Erlauben", "Allow")) { runCatching { ctx.startActivity(Update.allowIntent(ctx)) } }
-        UpStep.INSTALL -> act(tr("Installieren", "Install")) { ready?.let { install(it) } ?: u?.let { Update.start(ctx, it) } }
-        UpStep.RETRY -> act(tr("Nochmal", "Retry")) { u?.let { Update.start(ctx, it) } }
+        UpStep.INSTALL -> act(tr("Installieren", "Install")) { started = true; ready?.let { install(it) } ?: u?.let { Update.start(ctx, it) } }
+        UpStep.RETRY -> act(tr("Nochmal", "Retry")) { started = true; u?.let { Update.start(ctx, it) } }
     }
     // "Later" mid-download = stop (th part stays, nxt Install resumes · kit README § selfupdate)
     val defer = if (u != null && step != UpStep.WEB) DialogAction(tr("Später", "Later")) { if (load is Load.Running) Update.stop(); onDismiss() } else null
@@ -129,6 +132,15 @@ fun updateStep(hasUpdate: Boolean, hasApk: Boolean, load: Load, broken: Boolean,
     load is Load.Running -> UpStep.LOADING
     load is Load.Failed -> UpStep.RETRY
     else -> UpStep.INSTALL   // Idle = start · Ready = install again (usr closed Android's dialog)
+}
+
+/** wh th dialog shows o th kit's process-wide state (pure, UpdateStepTest) · own tap ➡ as is · running ➡ as is (bar) ·
+ *  else a leftover Failed = Idle (no scolding b4 a tap) · leftover Ready o anoth version = Idle (kit drops old apks on start) */
+fun shownLoad(kit: Load, started: Boolean, apk: String?): Load = when {
+    started || kit is Load.Running -> kit
+    kit is Load.Failed -> Load.Idle
+    kit is Load.Ready && kit.apk.name != apk -> Load.Idle
+    else -> kit
 }
 
 /** "12 / 33 MB · noch ~40 s" · tr() = 13 langs (kit's progressText = DE/EN only) */

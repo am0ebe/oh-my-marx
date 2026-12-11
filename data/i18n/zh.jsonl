@@ -2679,3 +2679,37 @@
 {"kind": "ui", "k": "All of Capital Volume 1 in %s, %d hours: load it once, then it works offline. Your chapter comes first. Best on Wi-Fi.", "src": "Das ganze Kapital Band 1 auf %s, %d Stunden, einmal laden, dann offline. Dein Kapitel kommt zuerst. Am besten im WLAN.\u0000All of Capital Volume 1 in %s, %d hours: load it once, then it works offline. Your chapter comes first. Best on Wi-Fi.", "t": "《资本论》第一卷全本，%s，%d小时，一键加载，离线也能用。你的章节优先送达。建议在Wi-Fi下使用。"}
 {"kind": "ui", "k": "⬇️ Download page: the APK with built-in updates comes first", "src": "⬇️ Download-Seite: zuerst die APK mit eingebautem Update\u0000⬇️ Download page: the APK with built-in updates comes first", "t": "⬇️ 下载页面：优先下载内置更新的APK"}
 {"kind": "ui", "k": "🆕 Update notice only if you installed the APK yourself", "src": "🆕 Update-Hinweis nur noch, wenn du die APK selbst installiert hast\u0000🆕 Update notice only if you installed the APK yourself", "t": "🆕 仅当你自行安装APK时才提示更新"}
+{"kind": "ui", "k": "Hold someone else's comment = report or hide.", "src": "Fremden Kommentar lange drücken = melden oder ausblenden.\u0000Hold someone else's comment = report or hide.", "t": "长按他人评论 = 举报或隐藏。"}
+{"kind": "ui", "k": "🙈 %d people hidden", "src": "🙈 %d Person(en) ausgeblendet\u0000🙈 %d people hidden", "t": "🙈 已隐藏 %d 人"}
+{"kind": "ui", "k": "Show again", "src": "Wieder zeigen\u0000Show again", "t": "重新显示"}
+{"kind": "ui", "k": "Or just hide them for you — %s won't know.", "src": "Oder nur für dich ausblenden — %s merkt nichts davon.\u0000Or just hide them for you — %s won't know.", "t": "或仅对你隐藏 — %s 一点也不知道。"}
+{"kind": "ui", "k": "🙈 Hide everything from %s", "src": "🙈 Alles von %s ausblenden\u0000🙈 Hide everything from %s", "t": "🙈 隐藏来自 %s 的一切"}
+{"kind": "ui", "k": "🙈 Hidden. Show again: ⚙️ Mine.", "src": "🙈 Ausgeblendet. Wieder zeigen: ⚙️ Mein Bereich.\u0000🙈 Hidden. Show again: ⚙️ Mine.", "t": "🙈 已隐藏。重新显示：⚙️ 我的区域。"}
+{"kind": "ui", "k": "⚠️ Hiding didn't work — internet? Hold it again.", "src": "⚠️ Ausblenden ging nicht — Internet? Nochmal lange drücken.\u0000⚠️ Hiding didn't work — internet? Hold it again.", "t": "⚠️ 隐藏失败 — 网络问题？再长按一次。"}
+{"kind": "ui", "k": "Be kind. No ads. Hold someone else's message = report or hide, your own = delete. Not encrypted.", "src": "Sei nett. Keine Werbung. Fremde Nachricht lange drücken = melden oder ausblenden, eigene = löschen. Nicht verschlüsselt.\u0000Be kind. No ads. Hold someone else's message = report or hide, your own = delete. Not encrypted.", "t": "友善一点。无广告。长按他人消息 = 举报或隐藏，自己消息 = 删除。未加密。"}
+{"kind": "ui", "k": "Retry", "src": "Nochmal\u0000Retry", "t": "重试"}
+{"kind": "ui", "k": "downloading … %d MB", "src": "lädt … %d MB\u0000downloading … %d MB", "t": "下载中 … %d MB"}
+{"kind": "ui", "k": "%d / %d MB · %s left", "src": "%d / %d MB · noch %s\u0000%d / %d MB · %s left", "t": "%d / %d MB · 还剩 %s"}
+{"kind": "ui", "k": "Connection lost — Retry picks up where it stopped.", "src": "Verbindung weg — „Nochmal“ lädt weiter, wo es war.\u0000Connection lost — Retry picks up where it stopped.", "t": "连接中断 — 点“重试”可继续下载。"}
+{"kind": "ui", "k": "Server trouble — Retry in a minute.", "src": "Server hakt gerade — gleich „Nochmal“.\u0000Server trouble — Retry in a minute.", "t": "服务器正在卡顿 — 一分钟后再试。"}
+{"kind": "ui", "k": "File arrived damaged — Retry loads it fresh.", "src": "Datei kam kaputt an — „Nochmal“ lädt sie neu.\u0000File arrived damaged — Retry loads it fresh.", "t": "文件损坏 — 点“重试”重新下载。"}
+{"kind": "ui", "k": "Phone storage full — free some space, then Retry.", "src": "Handy-Speicher voll — Platz schaffen, dann „Nochmal“.\u0000Phone storage full — free some space, then Retry.", "t": "手机存储已满 — 清理空间后重试。"}
+{"kind": "ui", "k": "File not on the server (any more) — get it on the web page.", "src": "Datei nicht (mehr) auf dem Server — hol sie auf der Webseite.\u0000File not on the server (any more) — get it on the web page.", "t": "文件已不在服务器上 — 请在网页上下载。"}
+{"kind": "ui", "k": "No app file for this version — get it on the web page.", "src": "Keine App-Datei für diese Version — hol sie auf der Webseite.\u0000No app file for this version — get it on the web page.", "t": "此版本无应用文件 — 请在网页上下载。"}
+{"kind": "ui", "k": "Hold someone else's comment = report or hide.", "src": "Fremden Kommentar lange drücken = melden oder ausblenden.\u0000Hold someone else's comment = report or hide.", "t": "长按他人评论 = 举报或隐藏。"}
+{"kind": "ui", "k": "🙈 Hidden: %d", "src": "🙈 Ausgeblendet: %d\u0000🙈 Hidden: %d", "t": "🙈 已隐藏：%d"}
+{"kind": "ui", "k": "Show again", "src": "Wieder zeigen\u0000Show again", "t": "重新显示"}
+{"kind": "ui", "k": "Or just hide them for you — %s won't know.", "src": "Oder nur für dich ausblenden — %s merkt nichts davon.\u0000Or just hide them for you — %s won't know.", "t": "或者只对你隐藏 — %s 不会知道。"}
+{"kind": "ui", "k": "🙈 Hide everything from %s", "src": "🙈 Alles von %s ausblenden\u0000🙈 Hide everything from %s", "t": "🙈 隐藏 %s 的所有内容"}
+{"kind": "ui", "k": "🙈 Hidden. Show again: ⚙️ Settings.", "src": "🙈 Ausgeblendet. Wieder zeigen: ⚙️ Einstellungen.\u0000🙈 Hidden. Show again: ⚙️ Settings.", "t": "🙈 已隐藏。重新显示：⚙️ 设置。"}
+{"kind": "ui", "k": "⚠️ Hiding didn't work — internet? Hold it again.", "src": "⚠️ Ausblenden ging nicht — Internet? Nochmal lange drücken.\u0000⚠️ Hiding didn't work — internet? Hold it again.", "t": "⚠️ 隐藏失败 — 网络问题？请再次长按。"}
+{"kind": "ui", "k": "Be kind. No ads. Hold someone else's message = report or hide, your own = delete. Not encrypted.", "src": "Sei nett. Keine Werbung. Fremde Nachricht lange drücken = melden oder ausblenden, eigene = löschen. Nicht verschlüsselt.\u0000Be kind. No ads. Hold someone else's message = report or hide, your own = delete. Not encrypted.", "t": "请友善。禁止广告。长按他人消息 = 举报或隐藏，长按自己消息 = 删除。未加密。"}
+{"kind": "ui", "k": "Retry", "src": "Nochmal\u0000Retry", "t": "重试"}
+{"kind": "ui", "k": "downloading … %d MB", "src": "lädt … %d MB\u0000downloading … %d MB", "t": "正在下载 … %d MB"}
+{"kind": "ui", "k": "%d / %d MB · %s left", "src": "%d / %d MB · noch %s\u0000%d / %d MB · %s left", "t": "%d / %d MB · 还剩 %s"}
+{"kind": "ui", "k": "Connection lost — Retry picks up where it stopped.", "src": "Verbindung weg — „Nochmal“ lädt weiter, wo es war.\u0000Connection lost — Retry picks up where it stopped.", "t": "连接中断 — 点“重试”从中断处继续。"}
+{"kind": "ui", "k": "Server trouble — Retry in a minute.", "src": "Server hakt gerade — gleich „Nochmal“.\u0000Server trouble — Retry in a minute.", "t": "服务器出了点问题 — 一分钟后点“重试”。"}
+{"kind": "ui", "k": "File arrived damaged — Retry loads it fresh.", "src": "Datei kam kaputt an — „Nochmal“ lädt sie neu.\u0000File arrived damaged — Retry loads it fresh.", "t": "文件已损坏 — 点“重试”重新下载。"}
+{"kind": "ui", "k": "Phone storage full — free some space, then Retry.", "src": "Handy-Speicher voll — Platz schaffen, dann „Nochmal“.\u0000Phone storage full — free some space, then Retry.", "t": "手机存储已满 — 腾出空间后点“重试”。"}
+{"kind": "ui", "k": "File not on the server (any more) — get it on the web page.", "src": "Datei nicht (mehr) auf dem Server — hol sie auf der Webseite.\u0000File not on the server (any more) — get it on the web page.", "t": "服务器上没有（或已没有）此文件 — 请在网页上下载。"}
+{"kind": "ui", "k": "No app file for this version — get it on the web page.", "src": "Keine App-Datei für diese Version — hol sie auf der Webseite.\u0000No app file for this version — get it on the web page.", "t": "此版本没有应用文件 — 请在网页上下载。"}

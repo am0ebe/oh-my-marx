@@ -241,7 +241,7 @@ fun SettingsScreen(vm: AppVm, askNotifPermission: () -> Unit) {
             var msg by remember { mutableStateOf<String?>(null) }
             val failed = tr("⚠️ Ging nicht — Internet? Nochmal versuchen.", "⚠️ Didn't work — internet? Try again.")
             if (blocked.isNotEmpty()) {
-                Text(tr("🙈 %d Person(en) ausgeblendet", "🙈 %d people hidden").f(blocked.size), style = MaterialTheme.typography.bodyMedium, color = Ds.ink)
+                Text(tr("🙈 Ausgeblendet: %d", "🙈 Hidden: %d").f(blocked.size), style = MaterialTheme.typography.bodyMedium, color = Ds.ink)
                 TextBtn(tr("Wieder zeigen", "Show again"), { vm.unblockAll { ok -> msg = if (ok) null else failed } })
             }
             msg?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = Ds.redDeep) }
