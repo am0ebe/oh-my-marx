@@ -6,6 +6,9 @@
 ## ⏳
 
 ## 👀
+- 🩹 #597 @1211 apk download survives a bad link ([adr D-009](adr.md#d-009)) · kit `v0.4.1` (0.4.0 = w/o th stop race fix, skip it) · apps wire `Update.start/load/failText/progressText` (Retry + bar + ETA) = omm + cali crews via M8
+    - [x] 🤖 `DownloadTest` 20 + `UpdateTest` 17 green · cali 371 + omm 229 unit tsts green on th new kit (scratch clones)
+    - [ ] 🦠 DEV app aftr its pull: Install ➡ at ~30 % wifi off (mobile data on) ➡ bar keeps going o "Connection lost — Retry" ➡ Retry = goes on fr ~30 %, not 0
 
 ## 🔵
 - ⏳ later items (README § 📋): update-dialog UI skin slot · 💬 chat `core/matrix` (sketch) · `:testrig` · i18n kit · release-notes fmt
