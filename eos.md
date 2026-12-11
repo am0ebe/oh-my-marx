@@ -1,6 +1,12 @@
 # eos omm — resume log · newest on TOP
 _1 block per /eos · written by /eos § 3 · todo keeps 1 line: `▶ resume ➡ eos.md`_
 
+## 261211 06:1x · #591 (M8): EN book re-pack live (110 ➡ 15 gaps)
+- **at** · audio's re-roll ➡ `book_pack.py -l en` ➡ rsync zips, manifest last ➡ live `voice/book/en/` 312 MB · 28.9 h (deploylog 06:05) · curl manifest ✔️ · DEV 1211.0022 unchanged (app reads manifest, no rebuild)
+- **▶ NEXT** · nothing ordered · top 🤖 🔵 = lang-flip tst · then SBOM (CycloneDX)
+- **👤 🦠** · 🦠🧪 EN book on fon + 👂 re-rolled headings (2 boxes i todo 👀)
+- **⚠️** · 15 gaps = 8 headings + 7 ¶ (tables / long ¶) ➡ skipped by dc (D-101 no system TTS), not a 🐛 · re-pack again = same cmd, `priv/book/en/` = local copy
+
 ## 261211 00:2x · #568 (M8): 🇬🇧 EN audiobook live + Obtainium out
 - **at** · `book_jobs.py -l en` (lexicon £ s. d. · fractions · i.e. &c.) ➡ 🦠 rendered omm-en-d 1981/1981 ➡ `book_pack.py -l en` ➡ vps `voice/book/en/` 297 MB (deploylog 00:04) · app: 1 `AudioBook` per lang, UI lang picks ([D-104](adr.md)) · appkit 0.3.0 pulled · i18n export ships live ui strings only (830 ➡ 621) · **DEV 1.1.0-dev.1211.0022** (CI 1521 ✅)
 - **▶ NEXT** · 🦠🧪 👀 EN book box (todo) · D-104 UI-lang pick ✔️ 🦠 @1211 · 🔵 110 EN gaps re-roll (audio)

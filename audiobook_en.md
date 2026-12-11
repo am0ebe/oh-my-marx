@@ -1,6 +1,6 @@
 # 🇬🇧 EN audiobook pack — 🦠 runbook (@1207 "lez start english lang pack")
 _same pipeline as [audiobook_de.md](audiobook_de.md) · ✔️ @1211 (#568, D-104): render omm-en-d 1981/1981 ➡ `book_pack.py -l en` (297 MB · 27.6 h · 110 gaps) ➡ live `voice/book/en/` (deploylog) ➡ app picks DE / EN by UI lang_
-- 🔵 re-roll th 110 flagged takes (35 headings + 75 ¶, mostly tables / garbled) ➡ `book_pack.py -l en` ➡ rsync zips, manifest last
+- ✔️ #591 @1211 06:05: audio re-rolled ➡ re-pack 312 MB · 28.9 h · **15 gaps** left (8 headings + 7 ¶ = tables / long ¶) ➡ stay gaps (D-101) · redo: `nice python3 bin/book_pack.py -l en` ➡ `rsync priv/book/en/*.zip` then `manifest.json` ➡ `vps:/srv/www/oh-my-marx/voice/book/en/` ➡ deploylog
 
 - ✔️ **jobs**: `data/book_jobs/en/NN_<kap>.jsonl` × 31 · **1981 items · 1.52 M chars · ~25 h audio · ~16 GPU h** (DE rates, EN unmeasured)
   - ids = DE ids (`b:<verse>`) ➡ page sync works as-is · txt = `en` field · headings = `ste`

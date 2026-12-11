@@ -35,7 +35,7 @@ _✂️ rule (🦠 @1113): drop candidate ➡ flag `✂️` on its line, nvr rm 
 
 ## 👀
 - _🦠 boxes below + [v1_checks](v1_checks.md) = optional, not a gate (maintenance @1206 · #544)_
-- 🇬🇧 **EN audiobook** (#568 · [D-104](adr.md)) · pack live `voice/book/en/` (297 MB · deploylog 261211 00:04) · app picks DE / EN by UI lang
+- 🇬🇧 **EN audiobook** (#568 · [D-104](adr.md)) · pack live `voice/book/en/` (297 MB · deploylog 261211 00:04) · app picks DE / EN by UI lang · re-pack #591: 312 MB · 15 gaps (deploylog 06:05)
   - [x] 🤖 `book_pack.py -l en` 31 zips + manifest · curl manifest = en · 31 ch · BookUiTest 16 ✅ · CI 1514 ✅
   - [x] 🤖 DEV **1.1.0-dev.1211.0022** (CI 1521 ✅ · 1519 = JVM flake) + deploylog 261211 00:22
   - [ ] 🦠🧪 fon (~4 min, DEV 1211.0022): ⚙️ lang English ➡ 📖 Kap 1 ➡ 🎧 ➡ "Load · 312 MB … in English" ➡ plays "Chapter 1. Commodities" · lock screen = "AI voice · omm-en-d" · ⚙️ back 2 Deutsch ➡ voice stops, 🎧 = DE book · voice ok 4 1 h? ❓
@@ -104,6 +104,7 @@ _✂️ rule (🦠 @1113): drop candidate ➡ flag `✂️` on its line, nvr rm 
 ## 🔵
 _maintenance @1206 (#544): 🔵 = bugs + infra only · rest moved ➡ `## 💭` (bottom)_
 - 🐛 🤖 EN book gaps: 110 ➡ **15** aftr audio's re-roll (#591, live 261211 06:05) · left = 8 headings + 7 ¶ (13,17 · 13,185 · 13,305 · 23,197 · 23,207 · 23,210 · 23,231 = tables / long ¶) ➡ stay gaps (D-101: no system TTS) · optional: respell tables as prose 4 th voice ([audiobook_en.md](audiobook_en.md))
+- 🧪 🤖 tst: UI lang flip DE ⬄ EN ➡ `AppVm` collector stops th player + swaps book (D-104 · now only th 🦠🧪 box covers it)
 - 🏗️ 🤖 **SBOM 4 th public repo** (aa #588 DevSecOps showcase) · CycloneDX: gradle plugin `org.cyclonedx.bom` (app deps) + `cyclonedx-py` (server/) ➡ CI artifact + attached 2 th GH release · ck: `bom.json` i release assets
 - 🐛 🤖 **flaky `ReaderGestureTest.modeFlipsBeforeStored`** (CI 1452 · 1458: held write nvr reached i 30 s) ➡ 35114b3 = skip when th race isn't staged · ⚠️ CI 1467 = SKIPPED too ➡ on CI it may alw skip = no coverage there (local runs it, 5/5 staged) · ck: `cilog <run> -f | grep modeFlips` · root cause open: an earlier DataStore write still queued (DataStore runs th transform on th caller's ctx?) · local nvr repro'd
 - 🐛 🤖 app txt Kap 1.2 heading cut off ("…dargestellten Arbei") + "Wert(Wertsubstanz" ([v1_checks](v1_checks.md) ⓪ · fixed i th voice only) ➡ fix i split/build data
