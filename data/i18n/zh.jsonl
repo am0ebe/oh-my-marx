@@ -2481,15 +2481,15 @@
 {"kind": "ui", "k": "New: in Circles your rank shows next to “you”", "src": "Neu: in Kreisen steht dein Rang neben „du“\u0000New: in Circles your rank shows next to “you”", "t": "新功能：在圈子中，你的等级紧挨着“你”显示"}
 {"kind": "ui", "k": "at level %d", "src": "ab Level %d\u0000at level %d", "t": "等级 %d 起"}
 {"kind": "ui", "k": "Read by %s — classic status", "src": "Gelesen von %s — Klassiker-Status\u0000Read by %s — classic status", "t": "由 %s 阅读 — 经典地位"}
-{"kind": "sec", "k": "1. Die zwei Faktoren der Ware: Gebrauchswert und Wert(Wertsubstanz, Wertgröße)", "src": "1. Die zwei Faktoren der Ware: Gebrauchswert und Wert(Wertsubstanz, Wertgröße)\u00001. The Two Factors of a Commodity: Use-Value and Value (the Substance of Value and the Magnitude of Value)", "t": "1. 商品的二重性：使用價值與價值（價值實體、價值量）"}
-{"kind": "sec", "k": "2. Doppelcharakter der in den Waren dargestellten Arbei", "src": "2. Doppelcharakter der in den Waren dargestellten Arbei\u00002. The Two-Fold Character of the Labour Embodied in Commodities", "t": "2. 商品所體現的勞動的二重性"}
+{"kind": "sec", "k": "1. Die zwei Faktoren der Ware: Gebrauchswert und Wert (Wertsubstanz, Wertgröße)", "src": "1. Die zwei Faktoren der Ware: Gebrauchswert und Wert (Wertsubstanz, Wertgröße)\u00001. The Two Factors of a Commodity: Use-Value and Value (the Substance of Value and the Magnitude of Value)", "t": "1. 商品的二重性：使用價值與價值（價值實體、價值量）"}
+{"kind": "sec", "k": "2. Doppelcharakter der in den Waren dargestellten Arbeit", "src": "2. Doppelcharakter der in den Waren dargestellten Arbeit\u00002. The Two-Fold Character of the Labour Embodied in Commodities", "t": "2. 商品所體現的勞動的二重性"}
 {"kind": "sec", "k": "3. Die Wertform oder der Tauschwert", "src": "3. Die Wertform oder der Tauschwert\u00003. The Form of Value or Exchange Value", "t": "3. 价值形式或交換價值"}
 {"kind": "sec", "k": "A) Einfache, einzelne oder zufällige Wertform", "src": "A) Einfache, einzelne oder zufällige Wertform\u0000A. Elementary or Accidental Form Of Value", "t": "A) 簡單的、個別的或偶然的價值形式"}
 {"kind": "sec", "k": "1. Die beiden Pole des Wertausdrucks: Relative Wertform und Äquivalentform", "src": "1. Die beiden Pole des Wertausdrucks: Relative Wertform und Äquivalentform\u00001. The two poles of the expression of value. Relative form and Equivalent form", "t": "1. 價值表達的兩個極：相對價值形式與等價形式"}
 {"kind": "sec", "k": "a) Gehalt der relativen Wertform", "src": "a) Gehalt der relativen Wertform\u0000a. The nature and import of this form", "t": "a) 相對價值形式的內容"}
 {"kind": "sec", "k": "b) Quantitative Bestimmtheit der relativen Wertform", "src": "b) Quantitative Bestimmtheit der relativen Wertform\u0000b. Quantitative determination of Relative value", "t": "b) 相對價值形式的量的規定性"}
 {"kind": "sec", "k": "3. Die Äquivalentform", "src": "3. Die Äquivalentform\u00003. The Equivalent form of value", "t": "3. 等價形式"}
-{"kind": "sec", "k": "4. Das Ganze der einfache Wertform", "src": "4. Das Ganze der einfache Wertform\u00004. The Elementary Form of value considered as a whole", "t": "4. 簡單價值形式的整體"}
+{"kind": "sec", "k": "4. Das Ganze der einfachen Wertform", "src": "4. Das Ganze der einfachen Wertform\u00004. The Elementary Form of value considered as a whole", "t": "4. 簡單價值形式的整體"}
 {"kind": "sec", "k": "B) Totale oder entfaltete Wertform", "src": "B) Totale oder entfaltete Wertform\u0000B. Total or Expanded Form of value", "t": "B) 總體的或擴展的價值形式"}
 {"kind": "sec", "k": "1. Die entfaltete relative Wertform", "src": "1. Die entfaltete relative Wertform\u00001. The Expanded Relative form of value", "t": "1. 擴展的相對價值形式"}
 {"kind": "sec", "k": "2. Die besondre Äquivalentform", "src": "2. Die besondre Äquivalentform\u00002. The particular Equivalent form", "t": "2. 特殊的等價形式"}
@@ -2713,3 +2713,4 @@
 {"kind": "ui", "k": "Phone storage full — free some space, then Retry.", "src": "Handy-Speicher voll — Platz schaffen, dann „Nochmal“.\u0000Phone storage full — free some space, then Retry.", "t": "手机存储已满 — 腾出空间后点“重试”。"}
 {"kind": "ui", "k": "File not on the server (any more) — get it on the web page.", "src": "Datei nicht (mehr) auf dem Server — hol sie auf der Webseite.\u0000File not on the server (any more) — get it on the web page.", "t": "服务器上没有（或已没有）此文件 — 请在网页上下载。"}
 {"kind": "ui", "k": "No app file for this version — get it on the web page.", "src": "Keine App-Datei für diese Version — hol sie auf der Webseite.\u0000No app file for this version — get it on the web page.", "t": "此版本没有应用文件 — 请在网页上下载。"}
+{"kind": "ui", "k": "Update · %d MB", "src": "Update · %d MB\u0000Update · %d MB", "t": "更新 · %d MB"}

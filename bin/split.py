@@ -34,6 +34,8 @@ ORDINALS = ["ERSTES", "ZWEITES", "DRITTES", "VIERTES", "FÜNFTES", "SECHSTES", "
             "SECHZEHNTES", "SIEBZEHNTES", "ACHTZEHNTES", "NEUNZEHNTES", "ZWANZIGSTES", "EINUNDZWANZIGSTES",
             "ZWEIUNDZWANZIGSTES", "DREIUNDZWANZIGSTES", "VIERUNDZWANZIGSTES", "FÜNFUNDZWANZIGSTES"]
 TYPOS = {"FÜFNZEHNTES": "FÜNFZEHNTES"}   # mlwerke source typos i chapter heads (me23 Kap 15)
+# mlwerke section-head typos vs MEW 23 print (+ its own TOC me23_000) · v1_checks ⓪ (fixed i th voice only til #610)
+SEC_TYPOS = {"Wert(Wertsubstanz": "Wert (Wertsubstanz", "Das Ganze der einfache Wertform": "Das Ganze der einfachen Wertform"}
 KAP_HEAD = re.compile(r"\b(" + "|".join(ORDINALS + list(TYPOS)) + r")\s+KAPITEL\b")
 SEC_ANCHOR = re.compile(r'<A NAME="Kap_(\d+)((?:_[A-Za-z0-9]+)*)">(.*?)(?:</A>|$)', re.S | re.I)  # </A> sometimes missing
 PAGE = re.compile(r"<(\d{1,3})>")
@@ -97,7 +99,11 @@ def main():
                     n = 0   # guard: a missed chapter head must not carry th Absatz count into th nxt Kap (was 15,40…)
                 kap = m.group(1)
                 sec = kap + m.group(2).replace("_", ".")
-                sec_title = clean(m.group(3))
+                # mlwerke closes </A> early sometimes ("…dargestellten Arbei</A>t</P>", Kap 1.2) ➡ title = whole line up 2 </P>
+                end = re.search(r"</P>", chunk[m.start(3):], re.I)
+                sec_title = clean(chunk[m.start(3):m.start(3) + end.start()] if end else m.group(3))
+                for bad, good in SEC_TYPOS.items():
+                    sec_title = sec_title.replace(bad, good)
                 continue
             pages = PAGE.findall(html.unescape(chunk))
             txt = PAGE.sub("", clean(chunk))

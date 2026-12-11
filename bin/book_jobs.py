@@ -150,7 +150,7 @@ def read_aloud(raw: str, hits: dict | None = None) -> str:
 
 NUM = {1: "Eins", 2: "Zwei", 3: "Drei", 4: "Vier", 5: "Fünf", 6: "Sechs", 7: "Sieben", 8: "Acht", 9: "Neun", 10: "Zehn",
        11: "Elf", 12: "Zwölf", 13: "Dreizehn", 14: "Vierzehn", 15: "Fünfzehn"}
-HEAD_FIX = [(r"(\w)\(", r"\1 ("), (r"\bArbei$", "Arbeit")]   # mlwerke src: "Wert(Wertsubstanz" · Kap 1.2 cut off ("Arbei")
+HEAD_FIX = [(r"(\w)\(", r"\1 ("), (r"\bArbei$", "Arbeit")]   # mlwerke src: "Wert(Wertsubstanz" · Kap 1.2 cut off ("Arbei") · split.py fixes both since #610 ➡ no-op now, kept 4 old data
 
 
 def head_aloud(st: str, lang: str = "de") -> str:

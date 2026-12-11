@@ -757,6 +757,19 @@ class Fractions(unittest.TestCase):
         self.assertNotIn("21/2 Arbeitstage", de)
 
 
+class SecTitles(unittest.TestCase):
+    """#610 (v1_checks ⓪): mlwerke closes </A> 1 char early i Kap 1.2 ("…Arbei</A>t") + 2 src typos ➡ split.py fixes at th src"""
+    def test_data_titles_whole(self):
+        de = ROOT / "data" / "de.jsonl"
+        if not de.exists(): self.skipTest("no data")
+        titles = {json.loads(l)["sec_title"] for l in de.read_text(encoding="utf-8").splitlines() if l.strip()}
+        for want in ("2. Doppelcharakter der in den Waren dargestellten Arbeit",
+                     "1. Die zwei Faktoren der Ware: Gebrauchswert und Wert (Wertsubstanz, Wertgröße)",
+                     "4. Das Ganze der einfachen Wertform"):
+            self.assertIn(want, titles)
+        self.assertFalse([t for t in titles if t.endswith(" Arbei")])
+
+
 class BookJobs(unittest.TestCase):
     """#450 · D-097: whole-book DE jobs 4 audio · read-aloud lexicon · ids = reader verse ids · sha = quote-clip rule"""
     def test_read_aloud(self):
@@ -858,6 +871,10 @@ class BookPack(unittest.TestCase):
             self.assertEqual(r2["items"], 3, "--keep-bad fills th flagged one, nvr th stale one")
             m = bp.manifest([r], 12)
             self.assertEqual((m["v"], m["lang"], m["bytes"]), (1, "de", r["bytes"]))
+            # #596: 2 packs on 1 day must differ ➡ minute stamp, same i zip + manifest row · sorts aftr a date-only install
+            self.assertRegex(r["created"], r"^\d{4}-\d\d-\d\dT\d\d:\d\d$")
+            self.assertEqual(ix["created"], r["created"])
+            self.assertGreater(r["created"], r["created"][:10])
 
     def test_norm_chain(self):
         """🦠 @1206 'voice same': 1 static gain per clip 2 target · capped · limiter only when gain · pad last"""
