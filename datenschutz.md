@@ -13,12 +13,14 @@ Lesezeichen, Notizen, Stempel, Leseplan und Einstellungen. Die App schickt sie n
 ## Was mit scagent.de spricht (Server in Deutschland)
 1. **Update-Check** · liest `version.json` · keine Daten von dir.
 2. **Mitlesen-Zähler** · anonym: Seitenschlüssel + ein zufälliger Tages-Token, keine IP, kein Konto.
-3. **Stimmen + Hörbuch** · Download von Audio-Dateien, nur wenn du sie lädst. ❓ ops: loggt der Webserver diese Abrufe (IP)? ➡ 1 Zeile
+3. **Stimmen + Hörbuch** · Download von Audio-Dateien, nur wenn du sie lädst · der Webserver protokolliert diese Abrufe nicht.
+   - App-Download (APK) + Seitenaufrufe: gezählt ohne IP-Adresse, 14 Tage
+   - _src: ops Caddyfile read by M8 @1211 #596, not live-ckd ➡ ops live ck at its nxt order_
 4. **Kommentare, Lesekreise, Stammtisch** (Matrix-Server) · erst wenn du etwas schreibst oder einem Kreis beitrittst:
    - die App legt ein Konto an: zufälliger Name `@name-ab12:scagent.de` + Passwort, beides nur auf deinem Handy
    - gespeichert: dein Anzeigename, deine Nachrichten, deine Amen, wem du folgst / wen du ausblendest (Ignorier-Liste)
    - **1 IP-Adresse pro Gerät**: die zuletzt gesehene, bei jeder Nutzung überschrieben, keine Historie, kein Zeitlimit (weg, wenn das Gerät auf dem Server gelöscht wird)
-   - der Webserver davor loggt eine IP nur bei der Konto-Anlage, höchstens 48 Stunden (Schutz vor Massen-Anmeldungen)
+   - der Webserver davor loggt eine IP nur bei der Konto-Anlage, höchstens 48 Stunden (Schutz vor Massen-Anmeldungen) ⚠️ M8 @1211 read th Caddyfile: register log = **14 d** ⬄ README "48 h" ➡ ops live ck: which is true? fix README o th log
    - **nicht Ende-zu-Ende-verschlüsselt** · Stammtisch + Lesesaal = öffentlich für alle App-Leser:innen · Kreise = für Mitglieder
    - Moderation: ein Bot (Genosse Bot) sieht den Stammtisch und sperrt bei Flut · Meldungen sehen die Betreiber
 
