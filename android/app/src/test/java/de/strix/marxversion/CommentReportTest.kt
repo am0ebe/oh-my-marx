@@ -36,8 +36,19 @@ class CommentReportTest {
     private fun panel() = rule.setContent {
         MarxTheme(Lang.EN, null) {
             CommentsPanel(page = 49, list = list, me = "@me", writer = "Rosa", draft = "", onDraft = {}, canSend = false, busy = false, failed = false,
-                onSend = {}, onDelete = { deletes += it }, onClose = {}, onReport = { id, done -> reports += id; done(answer) })
+                onSend = {}, onDelete = { deletes += it }, onClose = {}, onReport = { id, done -> reports += id; done(answer) },
+                onBlock = { u, done -> blocks += u; done(true) })
         }
+    }
+    private val blocks = mutableListOf<String>()
+
+    /** 🙈 D-105: Lesesaal = same hide as th Stammtisch · user id, no report */
+    @Test fun holdStrangerCanHideThem() {
+        panel()
+        hold("buy cheap watches"); rule.onNodeWithText("Hide everything from Clara", substring = true).performClick(); rule.waitForIdle()
+        assertEquals(listOf("@clara"), blocks)
+        assertEquals(emptyList<String>(), reports)
+        rule.onNodeWithText("Hidden. Show again", substring = true).assertExists()
     }
     private fun hold(t: String) = rule.onNodeWithText(t).performTouchInput { longClick() }
 

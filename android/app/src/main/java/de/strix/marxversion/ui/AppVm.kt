@@ -160,8 +160,36 @@ class AppVm(app: Application) : AndroidViewModel(app) {
     fun loadComments(kap: String) = viewModelScope.launch {
         if (!on || !commentsAvailable) return@launch
         val s = session() ?: return@launch
+        loadBlocked(s)
         val r = room(s, kap) ?: return@launch
         refreshComments(s, r, kap)
+    }
+
+    // ── 🙈 block (D-100 ❓6 · D-105): Matrix ignore list, synced 2 th account · hides i Stammtisch + Lesesaal, not i Kreise (friends by code) ──
+    /** user ids I hid · filtered at th screens (server may still send them: continuwuity's /messages = unverified) */
+    val blocked = MutableStateFlow<Set<String>>(emptySet())
+    private var blockedLoaded = false
+    /** once per app run · offline = stays unloaded ➡ [block] refuses (else a blind write wd wipe th synced list) */
+    private suspend fun loadBlocked(s: Matrix.Session) {
+        if (blockedLoaded) return
+        Matrix.ignored(s)?.let { blocked.value = it; blockedLoaded = true }
+    }
+    /** hide all o [user]'s msgs 4 me ➡ done(ok) · no account = nothing 2 hide fr (a stranger's msg needs a read ➡ needs an account) */
+    fun block(user: String, done: (Boolean) -> Unit) = viewModelScope.launch {
+        val s = session() ?: return@launch done(false)
+        loadBlocked(s)
+        if (!blockedLoaded || user == s.userId) return@launch done(false)
+        val want = blocked.value + user
+        val ok = Matrix.setIgnored(s, want)
+        if (ok) blocked.value = want
+        done(ok)
+    }
+    /** ⚙️ "show again" = clear th whole list (1 btn, no per-person list 4 a handful o hides) */
+    fun unblockAll(done: (Boolean) -> Unit) = viewModelScope.launch {
+        val s = session() ?: return@launch done(false)
+        val ok = Matrix.setIgnored(s, emptySet())
+        if (ok) { blocked.value = emptySet(); blockedLoaded = true }
+        done(ok)
     }
 
     /** post ➡ done(ok) · 1st post w a name ➡ makes th account */
@@ -211,7 +239,7 @@ class AppVm(app: Application) : AndroidViewModel(app) {
         if (!Matrix.deactivate(s, pw)) return@launch done(false)
         marx.prefs.forgetMx()
         rooms.clear(); comments.value = emptyMap(); commentsOlder.value = emptyMap(); paged.clear(); kreisMembers.value = emptyMap(); kreisTimeline.value = emptyMap()
-        pub.value = emptyList()
+        pub.value = emptyList(); blocked.value = emptySet(); blockedLoaded = false
         done(true)
     }
 
@@ -279,6 +307,7 @@ class AppVm(app: Application) : AndroidViewModel(app) {
     /** no account yet = nothing 2 load (an account nvr appears on a mere read) ➡ th 1st send makes it */
     fun loadPub() = viewModelScope.launch {
         val s = session() ?: return@launch
+        loadBlocked(s)
         val r = pubRoom(s)
         pubClosed.value = r == null
         if (r != null) pub.value = Matrix.timeline(s, r).filter { it.type == "m.room.message" }

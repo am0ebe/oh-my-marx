@@ -235,6 +235,17 @@ fun SettingsScreen(vm: AppVm, askNotifPermission: () -> Unit) {
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Done),
                 keyboardActions = KeyboardActions(onDone = { focus.clearFocus() }))
         }
+        // 🙈 D-105: only while someone is hidden · 1 btn = show all again (a handful o hides ➡ no per-person list)
+        run {
+            val blocked by vm.blocked.collectAsStateWithLifecycle()
+            var msg by remember { mutableStateOf<String?>(null) }
+            val failed = tr("⚠️ Ging nicht — Internet? Nochmal versuchen.", "⚠️ Didn't work — internet? Try again.")
+            if (blocked.isNotEmpty()) {
+                Text(tr("🙈 %d Person(en) ausgeblendet", "🙈 %d people hidden").f(blocked.size), style = MaterialTheme.typography.bodyMedium, color = Ds.ink)
+                TextBtn(tr("Wieder zeigen", "Show again"), { vm.unblockAll { ok -> msg = if (ok) null else failed } })
+            }
+            msg?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = Ds.redDeep) }
+        }
         // 🗑️ D-072 (GDPR): only once an account exists (made w th 1st comment / Kreis) · danger TextBtn ➡ confirm, like "Leave circle"
         run {
             val user by vm.mxUser.collectAsStateWithLifecycle()

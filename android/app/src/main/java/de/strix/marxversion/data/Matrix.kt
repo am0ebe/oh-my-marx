@@ -220,6 +220,26 @@ object Matrix {
             .getOrDefault(false)
     }
 
+    /** 🙈 D-100 ❓6 block = Matrix ignore list (account data `m.ignored_user_list`) · synced 2 evy device o th account (Element too)
+     *  · null = can't tell (offline / error) · 404 = none set yet = empty */
+    suspend fun ignored(s: Session): Set<String>? = withContext(Dispatchers.IO) {
+        runCatching {
+            val (code, r) = call("GET", "/user/${enc(s.userId)}/account_data/$IGNORED", null, s.token)
+            when (code) {
+                200 -> r.optJSONObject("ignored_users")?.keys()?.asSequence()?.toSet().orEmpty()
+                404 -> emptySet()
+                else -> null
+            }
+        }.getOrNull()
+    }
+    /** write th whole list (Matrix has no add/remove, last write wins) */
+    suspend fun setIgnored(s: Session, users: Set<String>): Boolean = withContext(Dispatchers.IO) {
+        val m = JSONObject().also { o -> users.forEach { o.put(it, JSONObject()) } }
+        runCatching { call("PUT", "/user/${enc(s.userId)}/account_data/$IGNORED", JSONObject().put("ignored_users", m), s.token).first == 200 }
+            .getOrDefault(false)
+    }
+    const val IGNORED = "m.ignored_user_list"
+
     private val txn = java.util.concurrent.atomic.AtomicInteger()
     /** blocking redact · 429 ➡ wait `retry_after_ms` (≤ 10 s) + retry, 3 tries */
     private fun redactNow(s: Session, room: String, eventId: String): Boolean = runCatching {

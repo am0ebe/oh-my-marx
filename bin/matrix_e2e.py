@@ -347,6 +347,12 @@ def buddy(code, minutes):
                     p = e["content"].get("de.ohmymarx.page")
                     print(f"{at} 📖 Kap {kap_of.get(room, '?')}" + (f" S. {p}" if p else "") +
                           f" · {who}: {e['content'].get('body', '')}", flush=True)
+                    # #596: answer on th same page ➡ 🦠 sees a stranger's Note i th Lesesaal ➡ hold ➡ 🙈 hide (D-105) = it's gone
+                    reply = {"msgtype": "m.text", "body": f"🤖 gelesen ({at}) · halt mich gedrückt ➡ 🙈 ausblenden",
+                             "de.ohmymarx.name": "Genosse Testbot"}
+                    if p is not None:
+                        reply["de.ohmymarx.page"] = p
+                    send(T, room, reply)
     print(f"\n⏱️ {minutes} min up · account {me['user_id']} stays ➡ bin/matrix_e2e.py --cleanup {stamp}")
     return 0
 

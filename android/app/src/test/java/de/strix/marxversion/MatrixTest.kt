@@ -317,6 +317,25 @@ class MatrixTest {
         assertFalse(runBlocking { Matrix.report(S, "!r:scagent.de", "\$e1", "spam") })
     }
 
+    /** 🙈 D-105: block = account data m.ignored_user_list · GET 404 = none yet (empty, not "can't tell") · 5xx = null · PUT = whole list */
+    @Test fun ignoreListReadsAndWritesAccountData() {
+        val path = "$P/user/%40leo-ab12%3Ascagent.de/account_data/m.ignored_user_list"
+        routes["$P/user/"] = { 200 to JSONObject().put("ignored_users", JSONObject().put("@spam-1:scagent.de", JSONObject())) }
+        assertEquals(setOf("@spam-1:scagent.de"), runBlocking { Matrix.ignored(S) })
+        assertEquals(path, seen.single().path)
+        routes["$P/user/"] = { 404 to JSONObject().put("errcode", "M_NOT_FOUND") }
+        assertEquals(emptySet<String>(), runBlocking { Matrix.ignored(S) })
+        routes["$P/user/"] = { 500 to JSONObject() }
+        assertNull("server error ≠ empty ➡ else a blind write wipes th synced list", runBlocking { Matrix.ignored(S) })
+        seen.clear(); routes["$P/user/"] = { 200 to JSONObject() }
+        assertTrue(runBlocking { Matrix.setIgnored(S, setOf("@a:scagent.de", "@b:matrix.org")) })
+        val r = seen.single()
+        assertEquals("PUT", r.method); assertEquals(path, r.path); assertEquals("Bearer tok123", r.auth)
+        assertEquals(setOf("@a:scagent.de", "@b:matrix.org"), r.body.getJSONObject("ignored_users").keys().asSequence().toSet())
+        routes["$P/user/"] = { 403 to JSONObject() }
+        assertFalse(runBlocking { Matrix.setIgnored(S, emptySet()) })
+    }
+
     /** 🍺 D-100 squat guard: Stammtisch counts only if ops' admin made it · m.room.create sender, fr th `/state` array */
     @Test fun roomCreatorIsTheCreateEventsSender() {
         routes["$P/rooms/"] = { 200 to JSONObject().put("__array", JSONArray()

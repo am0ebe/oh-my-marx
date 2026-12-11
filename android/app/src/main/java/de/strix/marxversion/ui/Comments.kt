@@ -78,7 +78,8 @@ fun CommentsSheet(vm: AppVm, kap: String, page: Int?, onDismiss: () -> Unit) {
     val older by vm.commentsOlder.collectAsStateWithLifecycle()
     val name by vm.mxName.collectAsStateWithLifecycle()
     val me by produceState<String?>(null, name) { value = vm.myUserId() }
-    val list = all[kap].orEmpty().filter { it.page == page }
+    val blocked by vm.blocked.collectAsStateWithLifecycle()
+    val list = all[kap].orEmpty().filter { it.page == page && it.sender !in blocked }   // 🙈 D-105
     var draft by remember { mutableStateOf("") }
     val newName = vm.suggestedName
     var busy by remember { mutableStateOf(false) }
@@ -97,6 +98,7 @@ fun CommentsSheet(vm: AppVm, kap: String, page: Int?, onDismiss: () -> Unit) {
             },
             onDelete = { vm.deleteComment(kap, it) }, onClose = onDismiss,
             onReport = { id, done -> vm.reportComment(kap, id, done) },
+            onBlock = vm::block,
             onOlder = if (older[kap] != null) ({ vm.loadOlderComments(kap) }) else null,
         )
     }
@@ -114,10 +116,12 @@ fun CommentsPanel(
     canSend: Boolean, busy: Boolean, failed: Boolean, onSend: () -> Unit, onDelete: (String) -> Unit, onClose: () -> Unit,
     onOlder: (() -> Unit)? = null,   // night F5: room hs more back ➡ "older comments" on top · null = all loaded
     onReport: ((String, (Boolean) -> Unit) -> Unit)? = null,   // 🚩 D-088: hold a stranger's comment ➡ confirm ➡ report · null = off
+    onBlock: ((String, (Boolean) -> Unit) -> Unit)? = null,   // 🙈 D-105: same dialog, hide all fr that user · null = no btn
 ) {
     val typo = MaterialTheme.typography
     var legal by remember { mutableStateOf(false) }
-    var reportId by remember { mutableStateOf<String?>(null) }
+    var held by remember { mutableStateOf<Matrix.Comment?>(null) }
+    var hidden by remember { mutableStateOf<Boolean?>(null) }
     var reported by remember { mutableStateOf<Boolean?>(null) }   // result line under th list · null = nothing 2 say
     Column(Modifier.fillMaxWidth().padding(horizontal = Space.gutter).imePadding().navigationBarsPadding()) {
         // ★ close top-end, like evy window (MarxDialog)
@@ -139,7 +143,7 @@ fun CommentsPanel(
                 val time = DateUtils.getRelativeTimeSpanString(c.ts).toString()
                     .let { t -> if (mine) t else Matrix.handle(c.sender, c.name)?.let { "$it · $t" } ?: t }   // D-077: real id, can't be spoofed
                 // hold ur own = delete · hold a stranger's = report (D-088) · own = end-aligned blue ("me" voice, same as margin notes) · others = paperDeep bubble
-                val hold = Modifier.combinedClickable(onClick = {}, onLongClick = { if (mine) onDelete(c.id) else if (onReport != null) reportId = c.id })
+                val hold = Modifier.combinedClickable(onClick = {}, onLongClick = { if (mine) onDelete(c.id) else if (onReport != null) held = c })
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = if (mine) Arrangement.End else Arrangement.Start) {
                     if (mine) Spacer(Modifier.width(Space.xxxl))
                     // C5 · D-054 b: mine = th same NoteCard as margin notes (blue ruler) · others = same shape i paperDeep
@@ -167,21 +171,23 @@ fun CommentsPanel(
                 else tr("⚠️ Melden ging nicht — Internet? Nochmal lange drücken.", "⚠️ Report didn't go through — internet? Hold it again."),
                 style = typo.bodyMedium, color = if (ok) Ds.inkMuted else Ds.redDeep, modifier = Modifier.padding(bottom = Space.s))
         }
+        BlockedLine(hidden)
     }
-    reportId?.let { id ->
-        MarxDialog({ reportId = null }, title = tr("🚩 Kommentar melden?", "🚩 Report this comment?"),
-            primary = DialogAction(tr("Melden", "Report")) { reportId = null; onReport?.invoke(id) { reported = it } },
-            defer = DialogAction(tr("Abbrechen", "Cancel")) { reportId = null }) {
+    held?.let { c ->
+        MarxDialog({ held = null }, title = tr("🚩 Kommentar melden?", "🚩 Report this comment?"),
+            primary = DialogAction(tr("Melden", "Report")) { held = null; onReport?.invoke(c.id) { reported = it } },
+            defer = DialogAction(tr("Abbrechen", "Cancel")) { held = null }) {
             Text(tr("Spam, Hass oder Beleidigung? Die Betreiber von scagent.de sehen die Meldung. Der Kommentar bleibt, bis sie entscheiden.",
                 "Spam, hate or abuse? The scagent.de admins see the report. The comment stays until they decide."),
                 style = typo.bodyMedium, color = Ds.ink)
+            if (onBlock != null) BlockBtn(c.name) { held = null; onBlock(c.sender) { hidden = it } }
         }
     }
     if (legal) MarxDialog({ legal = false }, title = tr("Lesesaal", "Reading room")) {
         Text(tr("Öffentlich für alle Mitlesenden.", "Public to everyone reading along."), style = typo.bodyMedium, color = Ds.ink)
         Text(tr("Eigenen Kommentar lange drücken = löschen.", "Hold your own comment = delete."), style = typo.bodyMedium, color = Ds.ink,
             modifier = Modifier.padding(top = Space.s))
-        Text(tr("Fremden Kommentar lange drücken = melden.", "Hold someone else's comment = report."), style = typo.bodyMedium, color = Ds.ink,
+        Text(tr("Fremden Kommentar lange drücken = melden oder ausblenden.", "Hold someone else's comment = report or hide."), style = typo.bodyMedium, color = Ds.ink,
             modifier = Modifier.padding(top = Space.s))
     }
 }

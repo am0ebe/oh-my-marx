@@ -36,12 +36,32 @@ class StammtischTest {
     private val reports = mutableListOf<String>()
     private val deletes = mutableListOf<String>()
     private var sends = 0
+    private val blocks = mutableListOf<String>()
 
-    private fun chat(closed: Boolean = false, l: List<Matrix.Event> = list, draft: String = "") = rule.setContent {
+    private fun chat(closed: Boolean = false, l: List<Matrix.Event> = list, draft: String = "", blockOk: Boolean = true) = rule.setContent {
         MarxTheme(Lang.EN, null) {
             StammtischChat(l, me = "@me", writer = "Rosa", draft = draft, onDraft = {}, canSend = true, busy = false, failed = false,
-                closed = closed, onSend = { sends++ }, onDelete = { deletes += it }, onReport = { id, done -> reports += id; done(true) }, onRefresh = {})
+                closed = closed, onSend = { sends++ }, onDelete = { deletes += it }, onReport = { id, done -> reports += id; done(true) }, onRefresh = {},
+                onBlock = { u, done -> blocks += u; done(blockOk) })
         }
+    }
+
+    /** 🙈 D-105: hold stranger ➡ same dialog ➡ "Hide everything from Clara" = their user id (not th event, not th spoofable name) · no report sent */
+    @Test fun holdStrangerCanHideThem() {
+        chat()
+        hold("buy cheap watches")
+        rule.onNodeWithText("Hide everything from Clara", substring = true).performClick(); rule.waitForIdle()
+        assertEquals(listOf("@clara-ab12:scagent.de"), blocks)
+        assertTrue(reports.isEmpty())
+        rule.onNodeWithText("Hidden. Show again", substring = true).assertExists()
+        rule.onNodeWithText("Report this message?").assertDoesNotExist()
+    }
+
+    @Test fun hideFailureSaysSo() {
+        chat(blockOk = false)
+        hold("buy cheap watches")
+        rule.onNodeWithText("Hide everything from", substring = true).performClick(); rule.waitForIdle()
+        rule.onNodeWithText("Hiding didn't work", substring = true).assertExists()
     }
     private fun hold(t: String) = rule.onNodeWithText(t).performTouchInput { longClick() }
 
