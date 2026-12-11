@@ -191,6 +191,22 @@ class BookUiTest {
         File(d, "book_tint_bar_de.png").outputStream().use { b.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
     }
 
+    /** #610: AppVm wiring ➡ a chapter on th fon older than th manifest's `created` = todo 1 (feeds th ⚙️ Update btn below) */
+    @Test fun refresh_countsRepackedChapterAsTodo() {
+        app.book(Lang.EN).delete()   // th app's AudioBook outlives tsts ➡ its installed() cache too
+        val dir = dir("en").apply { mkdirs() }
+        File(dir, "manifest.tried").apply { writeText(""); setLastModified(System.currentTimeMillis()) }   // no live GET
+        File(dir, "manifest.json").writeText("""{"v":1,"lang":"en","chapters":[{"n":7,"kap":"1","file":"07_1.zip",
+            "bytes":9100000,"sha256":"${"a".repeat(64)}","created":"2026-12-11T06:05"}]}""")
+        File(dir, "1").mkdirs(); File(dir, "1/index.json").writeText("""{"v":1,"kap":"1","created":"2026-12-11"}""")
+        val vm = androidx.lifecycle.ViewModelProvider(rule.activity)[AppVm::class.java]
+        try {
+            vm.refreshBook()
+            rule.waitUntil(30_000) { rule.mainClock.advanceTimeBy(500); vm.book.value.manifest != null }
+            assertEquals(setOf("1") to (1 to 9_100_000L), vm.book.value.let { it.loaded to (it.todo to it.todoBytes) })
+        } finally { app.book(Lang.EN).delete(); vm.refreshBook() }   // cache would make "1" look loaded i later tsts
+    }
+
     /** #596: all chapters on th fon but re-packed ➡ ⚙️ "Update · N MB" (was: no btn once all loaded) · header = pack lang (#568) */
     @Test fun mineRow_offersUpdateWhenRepacked() {
         val vm = androidx.lifecycle.ViewModelProvider(rule.activity)[AppVm::class.java]
