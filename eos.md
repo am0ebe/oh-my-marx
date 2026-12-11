@@ -1,6 +1,12 @@
 # eos appkit — resume log · newest on TOP
 _1 block per /eos · written by /eos § 3 · todo keeps 1 line: `▶ resume ➡ eos.md`_
 
+## 261211 12:5x · #567 Obtainium out of shipped files ➡ v0.3.0
+- **at** · tag `v0.3.0` on origin (apptool 0.3.0, adr D-008) · `grep -rni obtainium core templates tool README.md` = only th `hasnt` page guard · test_apptool 110 ✔️ · cali alr pulled 0.3.0 (0 callers, per cali refl @1211)
+- **▶ NEXT** · wait 4 🦠 on dc_1129 Q1-4 · nothing 🤖 i 🔵
+- **👤 🦠** · dc Q1-4 · omm still shows Obtainium i `ui/Changelog.kt` + i18n (omm crew's, relayed via M8 #567 report)
+- **⚠️** · UpdateTest fixture (`org.example.installer`) not compiled i th kit itself (no gradle host) ➡ 1st app build aftr pull = th proof
+
 ## 261210 14:01 · #559 burn round = dry
 - **limit cut** · sesh started @1209 ~19:4x, cut aftr 1st cmd (eos re) · limit txt not visible 2 crew · resume msg @1210 14:01: "Your claude.ai usage limit has reset. Continue the task you were working on when the limit was reached; do not repeat work that is already complete."
 - **at** · 🔵 = all 🦠-gated (dc_1129 Q1-4) · Obtainium grep clean (only D-007 notes + tst asserts) · `test_apptool.sh` 110 ✔️

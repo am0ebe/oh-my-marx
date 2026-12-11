@@ -16,6 +16,13 @@ _Code says **what**, this file says **why**. If code and a decision disagree, th
 ## 🧾 Decisions
 _Newest on top. Append only: never delete, supersede instead. Rules below the examples._
 
+### D-009 @1211 · The apk download survives a bad fon link and the user always sees why it stopped · Accepted (appkit crew @1211, 🦠 order via M8 #597)
+- **Y:** 🦠: "DL in app new version failed a couple of times with Cali and omm (also worked once)". `Update.download` was 1 plain GET: no retry, no resume, no status or length check. A 33 MB apk over a phone link failed on any wifi ➡ mobile switch, stall or 503, and a body cut short counted as done ➡ sha256 mismatch. The apps showed one generic line and only the web page as a way out.
+- **Dc:** `Update.fetch` retries `TRIES` (6) times with backoff 1 · 2 · 4 · 8 · 15 s and resumes from `<apk>.part` with `Range` · done = byte count matches · 404 ➡ re-read version.json once and take the current build (apptool keeps 3 apks, a stale `latest` pointed at a deleted one) · one download at a time (worker + dialog share the dir) · `Update.start/stop/load` = state in the process scope (closing the dialog no longer kills it) · `Why` + `failText` + `progressText` (MB + ETA) = what the app shows, Retry resumes. `download(ctx, l, (Float) -> Unit)` stays for 0.3.x callers.
+- **Alt:** Android `DownloadManager` (rejected: needs a notification + public storage or extra perms, its resume rules are opaque, result file must still be copied for the PackageInstaller session). OkHttp (rejected: new dependency for the same 80 lines).
+- **Effects:** the apps' dialogs must switch to `start/load/failText/progressText` for the Retry + ETA part (omm + cali crews, routed by M8 #597). Until then the old `download` call already gets retry + resume.
+- **Ck:** `DownloadTest` (20, raw local server: cut · stall · 503 · 404 · no-Range · short body · cancel · 404 re-read · bad resumed part · sha · 2 at once · start/stop/load incl the stop race · ETA · texts) · red evidence @1211: the old loop copied 1:1 into `fetch` = 10 of the first 12 ✗ (cut-short body came back as "done") · `./gradlew :selfupdate:testDebugUnitTest` from an app · cali 371 + omm 229 unit tsts green on it.
+
 ### D-008 @1210 · No Obtainium anywhere in shipped kit files, kit versions are git tags · Accepted (🦠 @1210 via M8 #567)
 - **Y:** 🦠: "no obtainium anywhere (not in Cali/omm normal or Dev)". D-007 removed the code paths, but the word stayed in template comments, the README and test fixtures, so apps copying a template still carried it.
 - **Ctx:** apps pull the kit by subtree and had no fixed kit version to name; `apptool -V` was still 0.2.1 although D-007 removed `oblink` and `Via.OBTAINIUM` (an API break for any app that still calls them).

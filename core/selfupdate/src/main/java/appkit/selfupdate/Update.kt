@@ -9,7 +9,18 @@ import android.provider.Settings
 import androidx.core.content.FileProvider
 import androidx.core.net.toUri
 import androidx.work.ListenableWorker
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.intOrNull
@@ -167,26 +178,180 @@ object Update {
         hex(md.digest())
     }
 
-    /** ⬇️ th apk ➡ cache/update/ · progress 0..1 (-1 = size unknown) · wrong sha256 ➡ file deleted + IOException */
-    suspend fun download(ctx: Context, l: Latest, progress: (Float) -> Unit = {}): File = withContext(Dispatchers.IO) {
-        val name = l.apk ?: throw IOException("no apk in version.json")
-        val dir = File(ctx.cacheDir, "update").apply { mkdirs(); listFiles()?.forEach { it.delete() } }
-        val out = File(dir, name)
-        val c = open(base() + name)
-        val total = c.contentLengthLong
-        c.inputStream.use { inp ->
-            out.outputStream().use { o ->
-                val buf = ByteArray(1 shl 16); var done = 0L
-                while (true) {
-                    val n = inp.read(buf); if (n < 0) break
-                    o.write(buf, 0, n); done += n
-                    progress(if (total > 0) done.toFloat() / total else -1f)
-                }
+    // ── ⬇️ download (#597 @1211): 1 plain GET wo retry = a 33 MB apk over a fon link failed on evy net switch / stall /
+    //    503 + a cut-short body counted as done ➡ now: retry w backoff + resume (Range) + length ck + 1 at a ti + state 4 th UI
+
+    /** progress: bytes so far · total (-1 = unknown) · eta s (-1 = not known yet) */
+    data class Dl(val done: Long, val total: Long, val etaSec: Int = -1) { val frac get() = if (total > 0) done.toFloat() / total else -1f }
+
+    /** y a download failed ➡ `failText` = th line th usr sees */
+    enum class Why { OFFLINE, SERVER, GONE, CHECKSUM, SPACE, NO_APK }
+    class DownloadFailed(val why: Why, cause: Throwable? = null) : IOException(why.name + (cause?.message?.let { ": $it" } ?: ""), cause)
+
+    /** tries per download · waits betw = backoff: 1 · 2 · 4 · 8 · 15 s ≈ 30 s ➡ a net switch / short dead zone heals inside it */
+    const val TRIES = 6
+    fun backoff(n: Int): Long = minOf(15_000L, 1000L shl (n - 1).coerceIn(0, 4))
+
+    /** s left at th speed since this try started (`bytes` i `nanos`) · -1 = size unknown o < 1 s measured */
+    fun eta(done: Long, total: Long, bytes: Long, nanos: Long): Int =
+        if (total <= 0 || bytes <= 0 || nanos < 1_000_000_000L) -1
+        else kotlin.math.ceil((total - done).coerceAtLeast(0) / (bytes / (nanos / 1e9))).toInt()
+
+    /** "12 / 33 MB · ~40 s left" (🦠 rule: progress + ETA) · de = German */
+    fun progressText(d: Dl, de: Boolean): String {
+        fun mb(b: Long) = (b + (1L shl 19)) shr 20
+        if (d.total <= 0) return "${mb(d.done)} MB"
+        val left = when {
+            d.etaSec < 0 -> return "${mb(d.done)} / ${mb(d.total)} MB"
+            d.etaSec < 60 -> "~${d.etaSec} s"
+            else -> "~${(d.etaSec + 59) / 60} min"
+        }
+        return "${mb(d.done)} / ${mb(d.total)} MB · " + if (de) "noch $left" else "$left left"
+    }
+
+    /** th 1 line th usr sees on a failed download · Retry/Nochmal = th app's retry button (it resumes) */
+    fun failText(w: Why, de: Boolean): String = when (w) {
+        Why.OFFLINE -> if (de) "Verbindung weg — „Nochmal“ lädt weiter, wo es war." else "Connection lost — Retry picks up where it stopped."
+        Why.SERVER -> if (de) "Server hakt gerade — gleich „Nochmal“." else "Server trouble — Retry in a minute."
+        Why.CHECKSUM -> if (de) "Datei kam kaputt an — „Nochmal“ lädt sie neu." else "File arrived damaged — Retry loads it fresh."
+        Why.SPACE -> if (de) "Handy-Speicher voll — Platz schaffen, dann „Nochmal“." else "Phone storage full — free some space, then Retry."
+        Why.GONE -> if (de) "Datei nicht (mehr) auf dem Server — hol sie auf der Webseite." else "File not on the server (any more) — get it on the web page."
+        Why.NO_APK -> if (de) "Keine App-Datei für diese Version — hol sie auf der Webseite." else "No app file for this version — get it on the web page."
+    }
+
+    /**
+     * 🧪 seam (pure JVM): `url` ➡ `part` · resumes fr `part`'s length (Range) · retries a cut / stall / 5xx `tries` times ·
+     * 404 = GONE + full disk = SPACE: no retry · `alive` false ➡ CancellationException · th part stays on fail (nxt call resumes)
+     */
+    fun fetch(url: String, part: File, tries: Int = TRIES, readMs: Int = 30_000, pause: (Long) -> Unit = Thread::sleep,
+              alive: () -> Boolean = { true }, clock: () -> Long = System::nanoTime, progress: (Dl) -> Unit = {}) {
+        var why = Why.OFFLINE; var last: Throwable? = null
+        for (n in 1..tries) {
+            if (n > 1) { pause(backoff(n - 1)); if (!alive()) throw CancellationException("download stopped") }
+            try { if (once(url, part, readMs, alive, clock, progress)) return; why = Why.OFFLINE; last = null }
+            catch (e: DownloadFailed) { if (e.why == Why.GONE || e.why == Why.SPACE) throw e; why = e.why; last = e }
+            catch (e: IOException) {
+                if (e.message?.let { "ENOSPC" in it || "No space" in it } == true) throw DownloadFailed(Why.SPACE, e)
+                why = Why.OFFLINE; last = e
             }
         }
-        if (l.sha256 != null && sha256(out) != l.sha256) { out.delete(); throw IOException("sha256 mismatch") }
-        out
+        throw DownloadFailed(why, last)
     }
+
+    /** 1 GET · true = complete · false = short (link closed early) ➡ caller retries + resumes */
+    private fun once(url: String, part: File, readMs: Int, alive: () -> Boolean, clock: () -> Long, progress: (Dl) -> Unit): Boolean {
+        val have = if (part.exists()) part.length() else 0L
+        val c = open(url).apply {
+            connectTimeout = 15_000; readTimeout = readMs
+            setRequestProperty("Accept-Encoding", "identity")   // sizes + ranges = th file's bytes, not a gzip stream's
+            if (have > 0) setRequestProperty("Range", "bytes=$have-")
+        }
+        try {
+            val range = c.getHeaderField("Content-Range")
+            val append = when (val code = c.responseCode) {
+                200 -> false                                                     // fresh (o th server ignored Range ➡ start over)
+                206 -> range == null || range.startsWith("bytes $have-") || run { part.delete(); return false }
+                416 -> { part.delete(); return false }                           // part ≥ file (file changed) ➡ fresh
+                404, 410 -> throw DownloadFailed(Why.GONE, IOException("HTTP $code"))
+                else -> throw DownloadFailed(Why.SERVER, IOException("HTTP $code"))
+            }
+            val len = c.contentLengthLong
+            val total = if (!append) len else range?.substringAfterLast('/')?.toLongOrNull() ?: if (len >= 0) have + len else -1
+            var done = if (append) have else 0L
+            var got = 0L; val t0 = clock()
+            c.inputStream.use { inp ->
+                java.io.FileOutputStream(part, append).use { o ->
+                    val buf = ByteArray(1 shl 16)
+                    while (true) {
+                        if (!alive()) throw CancellationException("download stopped")
+                        val k = inp.read(buf); if (k < 0) break
+                        o.write(buf, 0, k); done += k; got += k
+                        progress(Dl(done, total, eta(done, total, got, clock() - t0)))
+                    }
+                }
+            }
+            if (total >= 0 && done > total) { part.delete(); return false }
+            return total < 0 || done == total
+        } finally { c.disconnect() }
+    }
+
+    private val dlLock = Mutex()
+
+    /**
+     * ⬇️ th apk ➡ cache/update/<apk> · retry + resume (fetch) · 1 at a ti (bg worker + dialog share th dir) · alr there + sha ok ➡ instant
+     * 404 = newer deploys pushed this build off th server (apptool keeps 3) ➡ re-read version.json + take th current one, once
+     * wrong sha256 ➡ part gone · 1 fresh go if it was a resume, else DownloadFailed(CHECKSUM) · evy fail = DownloadFailed(why)
+     */
+    suspend fun fetchApk(ctx: Context, l: Latest, progress: (Dl) -> Unit = {}): File = fetchApk(File(ctx.cacheDir, "update"), l, progress)
+
+    /** 🧪 seam: same, into `dir` (no Context) */
+    suspend fun fetchApk(dir: File, l: Latest, progress: (Dl) -> Unit = {}): File = withContext(Dispatchers.IO) {
+        dlLock.withLock {
+            try { get(dir, l, progress) }
+            catch (e: DownloadFailed) {
+                if (e.why != Why.GONE) throw e
+                val now = runCatching { parse(fetchText(base() + "version.json")) }.getOrNull()
+                if (now?.apk == null || now.apk == l.apk) throw e
+                get(dir, now, progress)
+            }
+        }
+    }
+
+    private suspend fun get(dir: File, l: Latest, progress: (Dl) -> Unit): File {
+        val name = l.apk ?: throw DownloadFailed(Why.NO_APK)
+        dir.mkdirs()
+        val out = File(dir, name); val part = File(dir, "$name.part")
+        dir.listFiles()?.forEach { if (it != out && it != part) it.delete() }   // older builds out · this one's part stays = resume
+        if (out.exists()) { if (l.sha256 == null || sha256(out) == l.sha256) return out; out.delete() }
+        val cc = currentCoroutineContext()
+        val resumed = part.length() > 0
+        fetch(base() + name, part, alive = { cc.isActive }, progress = progress)
+        if (l.sha256 != null && sha256(part) != l.sha256) {
+            part.delete()
+            if (resumed) return get(dir, l, progress)                          // old part = a dif upload ➡ 1 fresh go
+            throw DownloadFailed(Why.CHECKSUM)
+        }
+        if (!part.renameTo(out)) throw DownloadFailed(Why.SPACE)
+        return out
+    }
+
+    /** ⬇️ old entry (0.3.x apps): progress 0..1 (-1 = size unknown) · same retry + resume · throws DownloadFailed */
+    suspend fun download(ctx: Context, l: Latest, progress: (Float) -> Unit = {}): File = fetchApk(ctx, l) { progress(it.frac) }
+
+    /** 🖼️ download state 4 th app's dialog / card: Idle ➡ Running(bar + ETA) ➡ Ready(apk) o Failed(why ➡ failText + Retry) */
+    sealed interface Load {
+        data object Idle : Load
+        data class Running(val dl: Dl) : Load
+        data class Ready(val apk: File) : Load
+        data class Failed(val why: Why) : Load
+    }
+    private val _load = MutableStateFlow<Load>(Load.Idle)
+    val load: StateFlow<Load> = _load
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private var job: Job? = null
+
+    /**
+     * Install / Retry tap ➡ download i th PROCESS scope (not th screen's): closing th dialog, rotating, leaving th app
+     * don't kill it · alr running ➡ nothing (no 2nd download) · Retry resumes fr th part
+     */
+    fun start(ctx: Context, l: Latest) = start(File(ctx.applicationContext.cacheDir, "update"), l)
+
+    /** 🧪 seam: same, into `dir` */
+    @Synchronized fun start(dir: File, l: Latest) {
+        if (job?.isActive == true) return
+        _load.value = Load.Running(Dl(0, -1))
+        job = scope.launch {
+            // stop() cancels under th same lock ➡ a progress tick aftr it can't put Running back over Idle
+            fun put(s: Load) = synchronized(this@Update) { if (isActive) _load.value = s }
+            put(try { Load.Ready(fetchApk(dir, l) { put(Load.Running(it)) }) }
+                catch (e: CancellationException) { throw e }
+                catch (e: DownloadFailed) { Load.Failed(e.why) }
+                catch (e: Exception) { Load.Failed(Why.OFFLINE) })
+        }
+    }
+
+    /** "Later" mid-download ➡ stop (th part stays, nxt start resumes) */
+    @Synchronized fun stop() { job?.cancel(); job = null; _load.value = Load.Idle }
 
     /** th usr must allow "install unknown apps" 4 us once (minSdk 26 = alw asked) */
     fun canInstall(ctx: Context) = ctx.packageManager.canRequestPackageInstalls()
