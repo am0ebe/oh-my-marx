@@ -240,14 +240,19 @@ fun BookRow(vm: AppVm, b: AppVm.BookUi) {
     val m = b.manifest ?: return
     if (b.loaded.isEmpty() && b.loading == null) return   // nothing on th fon ➡ th reader's 🎧 is th only door (ask at 1st ▶)
     Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
-        Text(tr("🎧 Hörbuch (Deutsch)", "🎧 Audiobook (German)"))
+        // pack lang i th UI lang (#568: EN UI = EN book ➡ was "(German)" there)
+        Text(tr("🎧 Hörbuch", "🎧 Audiobook") + " (" + java.util.Locale(m.lang.ifBlank { "de" }).getDisplayLanguage(LocalLang.current.locale) + ")")
         if (b.loading != null) LinearProgressIndicator(progress = { b.progress.coerceIn(0f, 1f) }, color = Ds.gold, trackColor = Ds.paperDeep,
             modifier = Modifier.fillMaxWidth().padding(top = 8.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(tr("%d von %d Kapiteln · %d MB", "%d of %d chapters · %d MB").f(b.loaded.size, m.chapters.size, mb(b.bytes)),
                 style = MaterialTheme.typography.bodySmall, color = Ds.inkMuted, modifier = Modifier.weight(1f))
             val load = rememberBookLoad(vm)
-            if (b.loading == null && b.loaded.size < m.chapters.size) TextBtn(tr("Rest laden", "Load the rest"), { load(m.chapters.first().kap) })
+            // missing ➡ "Rest laden" · all there but re-packed (newer `created`, #596) ➡ "Update · N MB" · both via todo()
+            if (b.loading == null && b.todo > 0) TextBtn(
+                if (b.loaded.size < m.chapters.size) tr("Rest laden", "Load the rest")
+                else tr("Update · %d MB", "Update · %d MB").f(mb(b.todoBytes)), { load(m.chapters.first().kap) },
+                Modifier.testTag("bookTodo"))
             TextBtn(tr("Löschen", "Delete"), { vm.deleteBook() }, danger = true)
         }
         val s by vm.settings.collectAsStateWithLifecycle()

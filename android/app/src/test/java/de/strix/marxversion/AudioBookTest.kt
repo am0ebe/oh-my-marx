@@ -27,8 +27,8 @@ class AudioBookTest {
     private val opus = ByteArray(200) { 3 }
 
     /** Kap 1: title + 1,1 + 1,2 (1,3 = flagged ➡ not i th zip, still i `order`) */
-    private fun kap1(sha2: String = VoicePacks.sha12(txt.getValue("1,2"))) = zip(mapOf(
-        "index.json" to """{"v":1,"kap":"1","created":"2026-12-03","order":["b:1:t","b:1,1","b:1,2","b:1,3"],"items":{
+    private fun kap1(sha2: String = VoicePacks.sha12(txt.getValue("1,2")), created: String = "2026-12-03") = zip(mapOf(
+        "index.json" to """{"v":1,"kap":"1","created":"$created","order":["b:1:t","b:1,1","b:1,2","b:1,3"],"items":{
             "b:1:t":{"f":"aaaaaaaa00000001.opus","sec":2.0,"sha":"x"},
             "b:1,1":{"f":"aaaaaaaa00000002.opus","sec":9.0,"sha":"${VoicePacks.sha12(txt.getValue("1,1"))}"},
             "b:1,2":{"f":"aaaaaaaa00000003.opus","sec":7.0,"sha":"$sha2"}}}""".toByteArray(),
@@ -39,11 +39,11 @@ class AudioBookTest {
     private fun book(s: Server) = AudioBook(tmp.root,
         fetchText = { u -> s.gets++; s.files[u.substringAfterLast('/')]?.decodeToString() ?: throw IOException("404 $u") },
         fetchTo = { u, out, _ -> out.writeBytes(s.files[u.substringAfterLast('/')] ?: throw IOException("404 $u")) })
-    private fun serve(s: Server, z: ByteArray, sha: String = sha256(z)) {
+    private fun serve(s: Server, z: ByteArray, sha: String = sha256(z), created: String = "2026-12-03") {
         s.files["07_1.zip"] = z
         s.files["manifest.json"] = """{"v":1,"lang":"de","kbps":12,"chapters":[
             {"n":1,"kap":"V1","title":"Vorwort","file":"01_V1.zip","bytes":100,"sha256":"${"0".repeat(64)}","items":15,"sec":540},
-            {"n":7,"kap":"1","title":"Die Ware","file":"07_1.zip","bytes":${z.size},"sha256":"$sha","items":3,"sec":18,"created":"2026-12-03"},
+            {"n":7,"kap":"1","title":"Die Ware","file":"07_1.zip","bytes":${z.size},"sha256":"$sha","items":3,"sec":18,"created":"$created"},
             {"n":8,"kap":"../x","title":"evil","file":"x.zip","bytes":1,"sha256":"${"0".repeat(64)}"}]}""".toByteArray()
     }
 
@@ -84,6 +84,20 @@ class AudioBookTest {
         assertEquals(listOf("1", "V1"), b.todo(m, "1").map { it.kap })
         b.install(b.chapter(m, "1")!!)
         assertEquals(listOf("V1"), b.todo(m, "1").map { it.kap })
+    }
+
+    /** #596 🐛: 2 packs on 1 day (EN 00:04 + 06:05) both said "2026-12-11" ➡ fons kept th 1st · minute stamp ➡ re-load */
+    @Test fun repackSameDay_isTodoAgain_thenDone() {
+        val s = Server(); serve(s, kap1())
+        val b = book(s)
+        assertTrue(b.install(b.chapter(b.manifest(0L), "1")!!))   // old date-only pack on th fon
+        val z = kap1(created = "2026-12-03T06:05"); serve(s, z, created = "2026-12-03T06:05")
+        val m = b.manifest(0L, force = true)
+        assertEquals("same day, later stamp ➡ load again", listOf("1", "V1"), b.todo(m, "1").map { it.kap })
+        assertTrue(b.install(b.chapter(m, "1")!!))
+        assertEquals(listOf("V1"), b.todo(m, "1").map { it.kap })
+        serve(s, z, created = "2026-12-03")   // manifest older than th fon's copy ➡ nvr a downgrade loop
+        assertEquals(listOf("V1"), b.todo(b.manifest(0L, force = true), "1").map { it.kap })
     }
 
     @Test fun manifestFetchedAtMostOncePerWeek_andDeleteFreesAll() {

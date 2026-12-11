@@ -191,6 +191,22 @@ class BookUiTest {
         File(d, "book_tint_bar_de.png").outputStream().use { b.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
     }
 
+    /** #596: all chapters on th fon but re-packed ➡ ⚙️ "Update · N MB" (was: no btn once all loaded) · header = pack lang (#568) */
+    @Test fun mineRow_offersUpdateWhenRepacked() {
+        val vm = androidx.lifecycle.ViewModelProvider(rule.activity)[AppVm::class.java]
+        val m = de.strix.marxversion.data.BookManifest(v = 1, lang = "en",
+            chapters = listOf(de.strix.marxversion.data.BookChapter(kap = "1", bytes = 9_100_000)))
+        val ui = androidx.compose.runtime.mutableStateOf(AppVm.BookUi(m, loaded = setOf("1"), bytes = 9_000_000, todo = 1, todoBytes = 9_100_000))
+        rule.activity.setContent { MarxTheme(Lang.EN, null) { de.strix.marxversion.ui.BookRow(vm, ui.value) } }
+        rule.waitUntil(10_000) { has("Audiobook (English)") }
+        assert(has("Update · 10 MB")) { "re-pack ➡ update btn w its size" }
+        assertFalse("all there ➡ not 'Load the rest'", has("Load the rest"))
+        ui.value = ui.value.copy(todo = 0, todoBytes = 0); settle()
+        assertFalse("up to date ➡ no btn", has("Update"))
+        ui.value = ui.value.copy(manifest = m.copy(chapters = m.chapters + m.chapters[0].copy(kap = "2")), todo = 1); settle()
+        assert(has("Load the rest")) { "1 missing ➡ 'Load the rest'" }
+    }
+
     /** dflt bar = 1× + 🌙 off (plays as b4) · taps reach th VM callbacks · set values show */
     @Test fun bar_speedAndSleepButtons() {
         var speed = 1f; var sleep: Int? = null; var sp = 0; var sl = 0

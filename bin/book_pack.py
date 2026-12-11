@@ -34,6 +34,14 @@ AUDIO = ROOT.parent / "audio" / "voice"
 STATE = AUDIO / "out" / "batch" / "book-scholar-lite_de"
 BASE = "https://scagent.de/oh-my-marx/voice/book/de/"
 FORMAT = 1
+
+
+def stamp() -> str:
+    """`created` = date + minute: th app re-loads a chapter when th manifest's `created` > its own (string cmp) ·
+    date only ➡ 2 packs on 1 day looked equal ➡ fons kept th 1st (#596 🐛) · old date-only installs sort b4 any stamp th same day"""
+    return f"{dt.datetime.now():%Y-%m-%dT%H:%M}"
+
+
 # per book lang: voice (= audio's `voice batch` persona ➡ state dir book-<persona>_<lang>) + label th app shows
 # EN = omm-en-d (🦠's pick @1208, rendered 1981/1981 @1210) · app picks th pack by its UI lang (DE ➡ de · EN ➡ en)
 LANGS = {"de": dict(persona="scholar-lite", label="KI-Stimme · scholar-lite"),
@@ -129,7 +137,7 @@ def pack_chapter(ch: dict, rows: list[dict], ids: dict, scores: dict, sd: Path, 
     with cf.ThreadPoolExecutor(workers) as ex:   # ffmpeg per clip = CPU-bound child procs ➡ threads r enough
         secs = list(ex.map(lambda t: enc(t[2], cache / name(t[0], t[1]), kbps, pad=is_head(t[0]["id"])), todo))
     items = {r["id"]: dict(f=name(r, k), sec=round(sec, 2), sha=r["sha"]) for (r, k, _), sec in zip(todo, secs)}
-    created = f"{dt.datetime.now():%Y-%m-%d}"
+    created = stamp()
     index = dict(v=FORMAT, persona=LANGS[lang]["persona"], lang=lang, kap=ch["kap"], kbps=kbps, created=created,
                  label=LANGS[lang]["label"], order=[r["id"] for r in rows], items=items)
     z = out / ch["file"].replace(".jsonl", ".zip")
@@ -146,7 +154,7 @@ def pack_chapter(ch: dict, rows: list[dict], ids: dict, scores: dict, sd: Path, 
 
 def manifest(rows: list[dict], kbps: int, lang: str = "de") -> dict:
     return dict(v=FORMAT, lang=lang, persona=LANGS[lang]["persona"], label=LANGS[lang]["label"], kbps=kbps, base=paths(lang)[2],
-                created=f"{dt.datetime.now():%Y-%m-%d}", bytes=sum(r["bytes"] for r in rows),
+                created=stamp(), bytes=sum(r["bytes"] for r in rows),
                 sec=sum(r["sec"] for r in rows), chapters=rows)
 
 

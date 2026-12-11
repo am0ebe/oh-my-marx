@@ -91,7 +91,8 @@ class AudioBook(
             swapped = { cache.remove(c.kap) })
     }
 
-    /** chapters still to load, starting at `first` (then book order, wrapping) ➡ th one u want plays 1st */
+    /** chapters still to load (missing o older `created` than th manifest = a re-pack, #596), starting at `first`
+     *  (then book order, wrapping) ➡ th one u want plays 1st */
     fun todo(m: BookManifest?, first: String? = null): List<BookChapter> {
         val all = m?.chapters.orEmpty().filter { installed(it.kap)?.created?.let { c -> c >= it.created.ifBlank { c } } != true }
         val i = all.indexOfFirst { it.kap == first }.coerceAtLeast(0)

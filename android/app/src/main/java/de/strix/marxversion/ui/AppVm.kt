@@ -539,7 +539,9 @@ class AppVm(app: Application) : AndroidViewModel(app) {
     }
     // ── 🎧 DE audiobook (D-097 · plain player v1) · no manifest = no 🎧 anywhere · Android < 10 = no Ogg-Opus ➡ hidden too ──
     data class BookUi(val manifest: de.strix.marxversion.data.BookManifest? = null, val loaded: Set<String> = emptySet(),
-        val bytes: Long = 0, val loading: String? = null, val progress: Float = 0f, val failed: Boolean = false)
+        val bytes: Long = 0, val loading: String? = null, val progress: Float = 0f, val failed: Boolean = false,
+        /** chapters to (re)load: missing + re-packed (#596) · ⚙️ "Rest laden" / "Update · N MB" */
+        val todo: Int = 0, val todoBytes: Long = 0)
     val book = MutableStateFlow(BookUi())
     /** 🎧 ▶ asked 4 (chapter, verse) whose chapter is still loading ➡ plays th moment it lands · bar shows "lädt" meanwhile */
     val bookWant = MutableStateFlow<Pair<String, String?>?>(null)
@@ -568,7 +570,8 @@ class AppVm(app: Application) : AndroidViewModel(app) {
         val b = bk
         val m = b.manifest(System.currentTimeMillis(), force)?.takeIf { android.os.Build.VERSION.SDK_INT >= 29 }
         val loaded = m?.chapters.orEmpty().filter { b.installed(it.kap) != null }.map { it.kap }.toSet()
-        book.update { it.copy(manifest = m, loaded = loaded, bytes = b.bytes()) }
+        val todo = b.todo(m)
+        book.update { it.copy(manifest = m, loaded = loaded, bytes = b.bytes(), todo = todo.size, todoBytes = todo.sumOf { c -> c.bytes }) }
     }
     /** "Laden" = all chapters, `first` 1st (th one u wanted 2 hear) · app scope: leaving th reader doesn't stop it ·
      *  killed mid-way ➡ nxt "Laden" skips th done ones (resume per chapter) · 1 failure = stop + "nochmal" */
@@ -584,7 +587,8 @@ class AppVm(app: Application) : AndroidViewModel(app) {
                 val ok = ab.install(c, m.base.takeIf { b -> b.startsWith("https://") } ?: ab.base) { f ->
                     book.update { it.copy(progress = f) } }
                 if (!ok) { book.update { it.copy(failed = true) }; break }
-                book.update { it.copy(loaded = it.loaded + c.kap, bytes = ab.bytes()) }
+                book.update { it.copy(loaded = it.loaded + c.kap, bytes = ab.bytes(), todo = (it.todo - 1).coerceAtLeast(0),
+                    todoBytes = (it.todoBytes - c.bytes).coerceAtLeast(0)) }
                 bookWant.value?.takeIf { it.first == c.kap }?.let { w -> bookWant.value = null; playBook(w.first, w.second) }
             }
         } finally { bookLoading.set(false); book.update { it.copy(loading = null) } }
