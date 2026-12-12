@@ -1,6 +1,12 @@
 # eos omm — resume log · newest on TOP
 _1 block per /eos · written by /eos § 3 · todo keeps 1 line: `▶ resume ➡ eos.md`_
 
+## 261212 12:2x · #616 #618 (M8): 🦠 fon rounds 1+2 on DEV 1.1
+- **at** · DEV **1.1.0-dev.1212.1217** live (CI 1583 ✅, deploylog 12:18): what's-new popup aftr update · quote 🔊 + Leseplan fr th book · max 2× · Leseplan = th 1 book player (D-107) · Kreis wo Stempelkarte · Telegram composer (😊 · ➤ · 🖼️ Kreis) · 🔗 ¶ links i chat
+- **▶ NEXT** · 🦠's fon boxes i todo 👀 (#618 + #616) ➡ fix wh he finds · then 🔵 KreisWorker photo notif txt
+- **👤 🦠** · 3 ❓ i todo 👀: publish `<web>/b/` (bin/book.html, rec yes) · Stammtisch photos (rec not yet) · Stammtisch flip (= datenschutz 1st) · 1.1.0 notes carry a 🙈 chat line ➡ drop at ship if chat stays DEV-only
+- **⚠️** · photo upload/download nvr hit th live server (1st real photo = th tst) · deploy builds th working tree ➡ stash unrelated edits · targeted gradle runs: + DesignGuardTest on UI diffs (mem) · guard exceptions = ❓ 🦠 (mem)
+
 ## 261211 19:xx · #596 #597 (M8): Matrix chat 🤖 pieces done + appkit 0.4.1 update DL
 - **at** · DEV 1.1.0-dev.1211.1801 live (CI 1548 ✅, deploylog 18:02): 🙈 block = Matrix ignore list (D-105) · ⚙️ "Hidden: N" + Show again · buddy bot answers Lesesaal notes · update dialog on kit 0.4.1 (D-106: bar + MB/ETA · Retry resumes) · 17 strings × 11 langs hand-written · report sent 2 M8
 - **▶ NEXT** · nothing ordered · aftr 🦠 picks: wire [datenschutz.md](datenschutz.md) ➡ web `/datenschutz` + app ⓘ links (EN + DE) ➡ 🦠 "flip" ➡ ops `omm_chat flip --go` + `PUB_ON = true` + `bin/ship.sh minor`

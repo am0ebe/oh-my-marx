@@ -135,6 +135,7 @@ _✂️ rule (🦠 @1113): drop candidate ➡ flag `✂️` on its line, nvr rm 
 
 ## 🔵
 _maintenance @1206 (#544): 🔵 = bugs + infra only · rest moved ➡ `## 💭` (bottom)_
+- 🤖 🐛 #618 Kreis notif (KreisWorker) on a photo says "image.jpg" ➡ "🖼️ Bild" · + 1st live photo round-trip (upload + authenticated download nvr run vs th server, only tsts + endpoint 401 ck)
 - ✔️ 🤖 #610 **audiobook re-pack reaches fons**: `book_pack.py` `created` = `%Y-%m-%dT%H:%M` · ⚙️ "Update · N MB" when all loaded but `todo()` ≠ empty · header = pack lang (EN UI said "(German)") · tsts `AudioBookTest.repackSameDay_isTodoAgain_thenDone` · `BookUiTest.mineRow_offersUpdateWhenRepacked` · `BookPack` py · ships w nxt DEV
   - [ ] 🤖 nxt EN/DE re-pack + upload (any reason) = th live packs get minute stamps ➡ fons w th 00:04 EN pack get "Update" · til then they keep it (outward ➡ w audio's nxt re-roll, not alone)
   - [ ] 🦠🧪 aftr that upload, ~1 min (DEV rechecks th manifest evy 10 min, D-090 · stable: weekly): DEV w #610 ➡ ⚙️ Mine ➡ "🎧 Audiobook (English) · 31 of 31 chapters" + **Update · N MB** ➡ tap ➡ bar fills ➡ btn gone
