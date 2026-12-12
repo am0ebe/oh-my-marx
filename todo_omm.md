@@ -52,13 +52,21 @@ _✂️ rule (🦠 @1113): drop candidate ➡ flag `✂️` on its line, nvr rm 
 
 ## 👀
 - _🦠 boxes below + [v1_checks](v1_checks.md) = optional, not a gate (maintenance @1206 · #544)_
+- 🧪 **#618 fon round 2** (🦠 fon tst DEV 1212.0352) · DEV = see deploylog (aftr CI ✅)
+  - [x] 🤖 ① 3× out (max 2×, stored 3× = 1×) · ② Leseplan = th 1 book player ([D-107](adr.md)) · ④ Kreis: Stempelkarte + Amen hint out · ⑤ composer 😊 + ➤ + 🖼️ (Kreis) · ⑥ ¶ menu 🔗 Link ➡ chat "📖 Kapital 1,3" tap = reader there · tsts: BookUi · Stammtisch · ChatImage · Kreis
+  - [ ] 🦠🧪 ② Leseplan 🔊 ➡ bottom bar + lock screen show · ⏩ works · stops aftr th day's last ¶
+  - [ ] 🦠🧪 ⑤ Kreis chat: 😊 ➡ panel ➡ ✊ into th field · ➤ sends · 🖼️ ➡ pick a cam photo ➡ shows i th chat (both fons) · looks ok? ❓
+  - [ ] 🦠🧪 ⑥ 📖 a ¶ ➡ menu 🔗 Link ➡ paste i Kreis ➡ "📖 Kapital …" ➡ tap ➡ same ¶ opens
+  - ❓ 🦠 publish th book-link landing page `<web>/b/` (bin/book.html, new public page) ➡ links work outside th app too · rec: yes
+  - ❓ 🦠 🖼️ images i th public Stammtisch too? rec: not yet (Draupnir can't see pictures ➡ 1st a report path 4 images)
+  - ❓ 🦠 ③ Stammtisch = closed by design til ur "flip" (ops `omm_chat flip --go`, waits on datenschutz) · open it? 
 - 🧪 **#616 fon fixes** (🦠 fon tst DEV 1.1) · DEV **1.1.0-dev.1212.0352** (CI 1571 ✅ · deploylog 03:52)
   - [x] 🤖 ① "What's new" popup aftr update (once per new lines · fresh install silent) + 🐛 1.1.0-dev nvr counted 1.1.0 as pending · 1.1.0 notes × 11 langs · UpdateStepTest ✅
   - [x] 🤖 ② quote card 🔊 = book's ¶ clip (DE + EN) when no quote-pack clip · Leseplan 🎧 EN = plays (was wish mail) · AudioBookTest + BookUiTest ✅
   - [x] 🤖 ③ ⏩ 1 ➡ 1.25 ➡ 1.5 ➡ 2 ➡ 3 ➡ 0.8 · lock-screen icons 2×/3× · BookUiTest ✅
   - [ ] 🦠🧪 ① DEV app ➡ Install 1212.0352 ➡ open ➡ "What's new · v1.1.0" pops once (7 lines) ➡ Ok ➡ reopen = no popup · lines read ok? ❓
   - [ ] 🦠🧪 ② Today ➡ quote card 🔊 "Listen" ➡ plays th whole ¶ fr th book, no "Load th AI voice?" · "AI voice · …" line under it · Leseplan 🎧 i English ➡ plays
-  - [ ] 🦠🧪 ③ 🎧 bar ⏩ tap ×3 ➡ "2×" ➡ "3×": voice same pitch (no chipmunk), still clear at 3×? · lock screen ⏩ shows 2× / 3× ❓
+  - [x] 🦠🧪 ③ 🎧 ⏩ 2× / 3× · 🦠 @1212: 3× breaks th voice ➡ out (#618), 2× stays
 - 🇬🇧 **EN audiobook** (#568 · [D-104](adr.md)) · pack live `voice/book/en/` (297 MB · deploylog 261211 00:04) · app picks DE / EN by UI lang · re-pack #591: 312 MB · 15 gaps (deploylog 06:05)
   - [x] 🤖 `book_pack.py -l en` 31 zips + manifest · curl manifest = en · 31 ch · BookUiTest 16 ✅ · CI 1514 ✅
   - [x] 🤖 DEV **1.1.0-dev.1211.0022** (CI 1521 ✅ · 1519 = JVM flake) + deploylog 261211 00:22
