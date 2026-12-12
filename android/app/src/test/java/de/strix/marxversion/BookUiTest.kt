@@ -177,12 +177,12 @@ class BookUiTest {
 
     /** ⏩ 🌙 UX r1 (#490): cycles wrap · unknown stored speed ➡ back 2 1× */
     @Test fun speedAndSleepCycles() {
-        val sp = generateSequence(1f) { BookPlayer.nextSpeed(it) }.take(7).toList()
-        assertEquals("#616 + 2× 3×", listOf(1f, 1.25f, 1.5f, 2f, 3f, 0.8f, 1f), sp)
-        assertEquals(1f, BookPlayer.nextSpeed(4f))
+        val sp = generateSequence(1f) { BookPlayer.nextSpeed(it) }.take(6).toList()
+        assertEquals("#616 + 2× · #618 3× out (breaks th voice)", listOf(1f, 1.25f, 1.5f, 2f, 0.8f, 1f), sp)
+        assertEquals("a stored 3× (DEV 1212.0352) ➡ back 2 1×", 1f, BookPlayer.nextSpeed(3f))
         // lock-screen ⏩ icon: evy speed i th cycle hs its own label PNG (no silent "1×" on 2× / 3×)
         assertEquals(BookPlayer.SPEEDS.size, BookPlayer.SPEEDS.map { de.strix.marxversion.playback.speedIcon(it) }.toSet().size)
-        assertEquals(R.drawable.ic_speed_300, de.strix.marxversion.playback.speedIcon(3f))
+        assertEquals(R.drawable.ic_speed_200, de.strix.marxversion.playback.speedIcon(2f))
         assertEquals("2×", speedLabel(2f, Lang.EN))
         assertEquals(listOf(15, 30, 60, BookPlayer.SLEEP_KAP, null), listOf(null, 15, 30, 60, BookPlayer.SLEEP_KAP).map { BookPlayer.nextSleep(it) })
         assertEquals("1,25×", speedLabel(1.25f, Lang.DE))

@@ -24,10 +24,10 @@ import com.google.common.util.concurrent.ListenableFuture
 import de.strix.marxversion.MainActivity
 
 /** lock-screen ⏩ label: drawable(-de)-xxhdpi/ic_speed_NNN.png = th label rendered (1× · 1,25× DE / 1.25× rest · DejaVu Sans Bold 30 pt
- *  on 72 px) · 2× 3× = 1 PNG 4 all langs (#616) · unknown speed ➡ 1× */
+ *  on 72 px) · 2× = 1 PNG 4 all langs (#616) · unknown speed ➡ 1× */
 fun speedIcon(speed: Float): Int = when (kotlin.math.round(speed * 100).toInt()) {
     80 -> R.drawable.ic_speed_080; 125 -> R.drawable.ic_speed_125; 150 -> R.drawable.ic_speed_150
-    200 -> R.drawable.ic_speed_200; 300 -> R.drawable.ic_speed_300; else -> R.drawable.ic_speed_100 }
+    200 -> R.drawable.ic_speed_200; else -> R.drawable.ic_speed_100 }
 
 /**
  * 🎧 audiobook playback (D-097, plain player v1): ExoPlayer inside a MediaSessionService

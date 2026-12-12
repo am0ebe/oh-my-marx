@@ -39,7 +39,7 @@ val RELEASES = listOf(
     //   ⚠️ chat stays DEV-only (PUB_ON) at ship ➡ drop th 🙈 line · date = ship day
     Release("1.1.0", "2026-12-12", listOf(
         T("🇬🇧 Hörbuch auch auf Englisch: das Buch folgt der Sprache der App", "🇬🇧 Audiobook in English too: the book follows the app's language"),
-        T("⏩ Hörbuch-Tempo jetzt auch 2× und 3×, die Stimme bleibt gleich hoch", "⏩ Audiobook speed now also 2× and 3×, the voice keeps its pitch"),
+        T("⏩ Hörbuch-Tempo jetzt bis 2×, die Stimme bleibt gleich hoch", "⏩ Audiobook speed now up to 2×, the voice keeps its pitch"),
         T("🔊 „Vorlesen“ auf der Zitatkarte und im Leseplan nimmt das Hörbuch, wenn es auf dem Handy ist", "🔊 “Listen” on the quote card and in the reading plan uses the audiobook when it's on your phone"),
         T("🎧 Neu aufgenommene Kapitel: ⚙️ zeigt „Update · N MB“", "🎧 Re-recorded chapters: ⚙️ shows “Update · N MB”"),
         T("🔄 Updates: Balken mit MB und Restzeit, ein abgebrochener Download macht weiter · danach zeigt die App einmal „Was ist neu“", "🔄 Updates: a bar with MB and time left, a broken download picks up again · afterwards the app shows “What's new” once"),
