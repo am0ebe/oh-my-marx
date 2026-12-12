@@ -152,13 +152,17 @@ fun CardCarousel(
     val voiceUi by vm.voice.collectAsStateWithLifecycle()
     var askVoice by remember { mutableStateOf<de.strix.marxversion.data.PackInfo?>(null) }
     LaunchedEffect(lang) { vm.refreshVoice(lang) }
+    // 🎧 #616: th audiobook (DE · EN) on th fon hs this ¶ ➡ 🔊 reads it fr there, no "load th quote voice?" ask
+    val bookBar by vm.book.collectAsStateWithLifecycle()
+    val bookClip by produceState<Pair<java.io.File, String>?>(null, cur.v.id, lang, bookBar.loaded) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { vm.bookClip(cur.v.id, lang) } }
     Row(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.Top) {
-        // 🔊 D-101: AI voice only ➡ no pack on th fon o on offer 4 this lang = no btn
-        if (voiceUi.canSpeak(lang)) CardAction(R.drawable.ic_volume, tr("Vorlesen", "Listen"), if (speaker.speaking) Red else Blue) {
-            // 🔊 D-085: AI voice pack offered + not loaded ➡ ask (MB shown) · else play th pack clip
-            val o = voiceUi.offer.takeIf { voiceUi.have == null && voiceUi.progress == null }
+        // 🔊 D-101: AI voice only ➡ no pack on th fon o on offer 4 this lang + no book clip = no btn
+        if (voiceUi.canSpeak(lang) || bookClip != null) CardAction(R.drawable.ic_volume, tr("Vorlesen", "Listen"), if (speaker.speaking) Red else Blue) {
+            // 🔊 D-085: AI voice pack offered + not loaded + no book clip ➡ ask (MB shown) · else pack clip (th quote) ➡ book clip (th whole ¶)
+            val o = voiceUi.offer.takeIf { voiceUi.have == null && voiceUi.progress == null && bookClip == null }
             if (o != null && !speaker.speaking) askVoice = o
-            else speaker.say(q, lang, de.strix.marxversion.data.VoicePacks.quoteId(cur.v.id))
+            else speaker.say(q, lang, de.strix.marxversion.data.VoicePacks.quoteId(cur.v.id), bookClip)
         }
         CardAction(R.drawable.ic_copy, tr("Kopieren", "Copy"), Blue) {
             copyText(ctx, "${lang.quote(q)}\n— Karl Marx, $r")

@@ -48,6 +48,9 @@ fun bookTap(lang: Lang, kap: String, b: AppVm.BookUi): BookTap = when {
     b.loading != null -> BookTap.WAIT
     else -> BookTap.ASK
 }
+/** Leseplan 🎧 (several chapters): th 1st chapter not on th fon decides · all there = play · same lang rule as [bookTap] (#616) */
+fun planTap(lang: Lang, kaps: List<String>, b: AppVm.BookUi): BookTap =
+    bookTap(lang, kaps.firstOrNull { it !in b.loaded } ?: kaps.firstOrNull() ?: "", b)
 
 /** 1st 🎧 ▶ wo a loaded chapter ➡ ask (size fr th manifest · once per tap, nothing loads by itself) */
 @Composable

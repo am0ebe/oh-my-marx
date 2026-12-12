@@ -68,6 +68,21 @@ class AudioBookTest {
         assertEquals(600L, b.bytes())
     }
 
+    /** #616 quote card 🔊: 1 ¶'s clip fr th installed chapter · same stale guard as th queue */
+    @Test fun clipForOneVerse() {
+        val s = Server(); serve(s, kap1(sha2 = "stale0000000"))
+        val b = book(s)
+        assertNull("not loaded yet", b.clip("1", "1,1", txt["1,1"]))
+        assertTrue(b.install(b.chapter(b.manifest(0L), "1")!!))
+        assertEquals("aaaaaaaa00000002.opus", b.clip("1", "1,1", txt["1,1"])?.name)
+        assertNull("txt changed since th render", b.clip("1", "1,1", "Der Reichtum, neu"))
+        assertNull("stale clip", b.clip("1", "1,2", txt["1,2"]))
+        assertNull("flagged ¶ = no clip", b.clip("1", "1,3", txt["1,3"]))
+        assertNull("no txt", b.clip("1", "1,1", null))
+        assertNull("bad kap", b.clip("../1", "1,1", txt["1,1"]))
+        assertEquals("de", b.localManifest()?.lang)
+    }
+
     @Test fun shaMismatch_refused_andOldChapterStays() {
         val s = Server(); serve(s, kap1())
         val b = book(s)

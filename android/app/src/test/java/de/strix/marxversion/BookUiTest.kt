@@ -23,6 +23,7 @@ import de.strix.marxversion.ui.BookMobileDialog
 import de.strix.marxversion.ui.BookTap
 import de.strix.marxversion.ui.MarxTheme
 import de.strix.marxversion.ui.bookTap
+import de.strix.marxversion.ui.planTap
 import de.strix.marxversion.data.Lang
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -93,6 +94,34 @@ class BookUiTest {
         assertEquals("#568 EN = own book", BookTap.ASK, bookTap(Lang.EN, "1", none))
         assertEquals(BookTap.WAIT, bookTap(Lang.DE, "1", none.copy(loading = "V1")))
         assertEquals(BookTap.PLAY, bookTap(Lang.DE, "1", none.copy(loaded = setOf("1"), loading = "2")))
+        // 🐛 #616 Leseplan 🎧: EN reader w th EN book loaded got th wish mail ("Ask for it in English")
+        val all = none.copy(loaded = setOf("1", "2"))
+        assertEquals(BookTap.PLAY, planTap(Lang.EN, listOf("1", "2"), all))
+        assertEquals(BookTap.PLAY, planTap(Lang.DE, listOf("1", "2"), all))
+        assertEquals(BookTap.WISH, planTap(Lang.FR, listOf("1"), all))
+        assertEquals("1 chapter missing = ask", BookTap.ASK, planTap(Lang.EN, listOf("1", "3"), all))
+        assertEquals(BookTap.WAIT, planTap(Lang.EN, listOf("3"), all.copy(loading = "3")))
+    }
+
+    /** 🐛 #616 quote card 🔊 asked "load th AI voice?" w th whole book on th fon ➡ th card finds th book's ¶ clip, DE + EN, i th card's lang */
+    @Test fun quoteCard_findsBookClip_deAndEn() {
+        val vm = androidx.lifecycle.ViewModelProvider(rule.activity)[AppVm::class.java]
+        val v = vm.content.verse("1,1")!!
+        fun put(l: String, raw: String) {
+            val d = File(dir(l), v.kap).apply { mkdirs() }
+            File(d, "aaaaaaaa00000002.opus").writeBytes(ByteArray(200) { 3 })
+            File(d, "index.json").writeText("""{"v":1,"kap":"${v.kap}","created":"2026-12-11","order":["b:1,1"],"items":{
+                "b:1,1":{"f":"aaaaaaaa00000002.opus","sec":9.0,"sha":"${de.strix.marxversion.data.VoicePacks.sha12(raw)}"}}}""")
+        }
+        try {
+            assertNull("no book on th fon", vm.bookClip("1,1", Lang.EN))
+            put("de", v.de); put("en", v.en); manifest("en")
+            assertEquals("en", vm.bookClip("1,1", Lang.EN)?.first?.parentFile?.parentFile?.name)
+            assertEquals("de", vm.bookClip("1,1", Lang.DE)?.first?.parentFile?.parentFile?.name)
+            assertEquals("voice name fr th manifest label", "scholar-lite", vm.bookClip("1,1", Lang.EN)?.second)
+            assertNull("no FR book", vm.bookClip("1,1", Lang.FR))
+            assertNull("¶ not i th pack", vm.bookClip("1,2", Lang.EN))
+        } finally { app.book(Lang.EN).delete(); app.book(Lang.DE).delete() }
     }
 
     @Test fun german_askDialog_sizeFromManifest_laterLoadsNothing() {

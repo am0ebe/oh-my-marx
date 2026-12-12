@@ -82,6 +82,16 @@ class AudioBook(
         }
     }
 
+    /** 1 ¶'s clip (quote card 🔊, #616: whole book on th fon ➡ no "load th quote voice?" ask) · not loaded / stale txt / no clip = null */
+    fun clip(kap: String, verse: String, raw: String?): File? {
+        val it = installed(kap)?.items?.get(verseId(verse)) ?: return null
+        if (raw == null || VoicePacks.sha12(raw) != it.sha) return null   // same stale guard as [queue]
+        return File(dir(kap), it.f).takeIf { f -> f.length() > 0 }
+    }
+
+    /** th manifest on disk, no fetch (label 4 th 🔊 AI-voice line) */
+    fun localManifest(): BookManifest? = runCatching { json.decodeFromString<BookManifest>(manifestFile.readText()) }.getOrNull()
+
     /** download + check + unzip 1 chapter · failure = nothing changes */
     fun install(c: BookChapter, from: String = base, progress: (Float) -> Unit = {}): Boolean = synchronized(busy) {
         if (!KAP.matches(c.kap) || !ZIP_NAME.matches(c.file)) return false

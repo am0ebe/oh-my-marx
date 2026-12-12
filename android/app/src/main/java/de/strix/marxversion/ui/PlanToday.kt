@@ -216,10 +216,12 @@ fun PlanToday(vm: AppVm, st: RewardState, voice: PlanVoice) {
         else {
             val rest = verses.dropWhile { from != null && it.id != from }.ifEmpty { verses }
             val missing = rest.map { it.kap }.distinct().firstOrNull { it !in bk.loaded }
-            when {
-                lang != Lang.DE -> wish = true
-                missing != null -> if (bk.loading == null) ask = missing   // loading ➡ tap again once it's there
-                else -> {
+            // 🐛 #616: was `lang != DE ➡ wish` ➡ EN reader w th whole EN book on th fon got "Ask for it in English" · same rule as th reader now
+            when (planTap(lang, rest.map { it.kap }, bk)) {
+                BookTap.WISH -> wish = true
+                BookTap.ASK -> ask = missing
+                BookTap.WAIT -> {}   // loading ➡ tap again once it's there
+                BookTap.PLAY -> {
                     if (vm.bookPlayer.playing.value) vm.bookPlayer.toggle()   // book ⏸, not 2 voices at once
                     voice.play(vm.planClips(rest.map { it.id }))
                 }

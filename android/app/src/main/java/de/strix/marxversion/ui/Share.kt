@@ -312,14 +312,17 @@ class Speaker(ctx: Context) {
     private val packs = (app as? de.strix.marxversion.MarxApp)?.voice
 
     /** tap again while talking = stop · id (`q:<verse>` · `a:<plan>:<day>`) + installed pack + fresh clip ➡ plays (D-085)
-     *  no pack · stale txt · id not rendered · bad file ➡ stays quiet (D-101: no system TTS fallback) */
-    fun say(text: String, lang: Lang, id: String) {
+     *  no pack clip ➡ `book` (th audiobook's clip o th whole ¶ + its voice name, #616) · neither / bad file ➡ stays quiet (D-101: no system TTS) */
+    fun say(text: String, lang: Lang, id: String, book: Pair<File, String>? = null) {
         if (speaking) { stop(); return }
-        val p = packs ?: return
+        val p = packs
+        if (p == null && book == null) return
         speaking = true
         job = scope.launch {
-            val clip = runCatching { p.clip(lang.code, id, text) }.getOrNull()
-            val label = clip?.let { p.installed(lang.code)?.let { i -> de.strix.marxversion.data.VoicePacks.voiceName(i.label, i.persona) } }
+            val own = p?.let { runCatching { it.clip(lang.code, id, text) }.getOrNull() }
+            val clip = own ?: book?.first
+            val label = if (own != null) p?.installed(lang.code)?.let { i -> de.strix.marxversion.data.VoicePacks.voiceName(i.label, i.persona) }
+                else book?.second
             withContext(Dispatchers.Main) {
                 if (!isActive) return@withContext
                 if (clip != null && runCatching { play(clip) }.isSuccess) { aiId = id; aiLabel = label } else speaking = false
