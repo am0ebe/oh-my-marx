@@ -1,0 +1,3 @@
+# 🔐 repo-guard: intended media on th public repo · 1 `path:<glob>` per line
+# lock-screen ⏩ labels = text rendered by ImageMagick (DejaVu Sans Bold, -strip) · no photo / EXIF (#616)
+path:android/app/src/main/res/drawable*/ic_speed_*.png
