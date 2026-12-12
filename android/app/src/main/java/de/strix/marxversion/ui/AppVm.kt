@@ -635,6 +635,11 @@ class AppVm(app: Application) : AndroidViewModel(app) {
         val at = de.strix.marxversion.playback.BookPlayer.startAt(q.map { it.first }, from)
         kotlinx.coroutines.withContext(Dispatchers.Main) { bookPlayer.speed(settings.value.bookSpeed); bookPlayer.play(q, at) }
     }
+    /** 🎧 Leseplan day (🦠 #618 "1 player, same ctrls"): th book player (bar · lock screen · ⏩ · 🌙) w th day's clips · stops aftr th last */
+    fun playPlan(ids: List<String>) = viewModelScope.launch(Dispatchers.IO) {
+        val q = planClips(ids)
+        kotlinx.coroutines.withContext(Dispatchers.Main) { bookWant.value = null; bookPlayer.speed(settings.value.bookSpeed); bookPlayer.play(q, 0, follow = false) }
+    }
     /** ⏩ bar btn: nxt speed, now + remembered (dflt 1× = as b4) */
     fun bookSpeedNext() = viewModelScope.launch {
         val s = de.strix.marxversion.playback.BookPlayer.nextSpeed(settings.value.bookSpeed)

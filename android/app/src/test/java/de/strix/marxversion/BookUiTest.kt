@@ -101,6 +101,12 @@ class BookUiTest {
         assertEquals(BookTap.WISH, planTap(Lang.FR, listOf("1"), all))
         assertEquals("1 chapter missing = ask", BookTap.ASK, planTap(Lang.EN, listOf("1", "3"), all))
         assertEquals(BookTap.WAIT, planTap(Lang.EN, listOf("3"), all.copy(loading = "3")))
+        // #618 Leseplan = th 1 book player: its ¶ i THIS day ➡ tint + Stop · th book elsewhere / a title clip / idle ➡ not this plan's voice
+        val day = listOf("1,3", "1,4")
+        assertEquals("1,4", de.strix.marxversion.ui.planVoiced("b:1,4", day))
+        assertNull(de.strix.marxversion.ui.planVoiced("b:7,2", day))
+        assertNull(de.strix.marxversion.ui.planVoiced("b:1:t", day))
+        assertNull(de.strix.marxversion.ui.planVoiced(null, day))
     }
 
     /** 🐛 #616 quote card 🔊 asked "load th AI voice?" w th whole book on th fon ➡ th card finds th book's ¶ clip, DE + EN, i th card's lang */

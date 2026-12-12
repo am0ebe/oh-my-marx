@@ -1,7 +1,6 @@
 package de.strix.marxversion.ui
 
-import android.content.Context
-import android.media.MediaPlayer
+import de.strix.marxversion.playback.BookPlayer
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -24,7 +23,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -33,7 +31,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
@@ -58,7 +55,6 @@ import de.strix.marxversion.logic.streakGame
 import de.strix.marxversion.logic.today
 import de.strix.marxversion.ui.ds.PlanAccents
 import de.strix.marxversion.ui.ds.Shapes
-import java.io.File
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 
@@ -130,49 +126,13 @@ fun PlanLink(vm: AppVm, openPlans: () -> Unit) {
     de.strix.marxversion.ui.ds.TextBtn(label, openPlans, Modifier.fillMaxWidth().testTag("planLink"))
 }
 
-/** 🎧 Leseplan voice (🦠 @1205 "a diff audio xp, no lower bar, same voice 4 th leseplan stuff only"):
- *  th book's opus clips 4 th day's verses, 1 aftr th oth, then stop · nvr th book player / its bar · [playing] = verse id */
-class PlanVoice(ctx: Context) {
-    private val app = ctx.applicationContext
-    var playing by mutableStateOf<String?>(null); private set
-    private var mp: MediaPlayer? = null
-    private val queue = ArrayDeque<Pair<String, File>>()
+/** 🎧 th ¶ o THIS plan day th 1 player reads now (tint + header 🔊 = Stop) · book elsewhere / title clip / idle = null (#618) */
+fun planVoiced(now: String?, dayIds: List<String>): String? = now?.let { BookPlayer.verseOf(it) }?.takeIf { it in dayIds }
 
-    fun play(items: List<Pair<String, File>>) {
-        stop()
-        queue.addAll(items)
-        next()
-    }
-
-    private fun next() {
-        mp?.release(); mp = null
-        val (id, f) = queue.removeFirstOrNull() ?: run { playing = null; return }
-        val p = MediaPlayer()
-        val ok = runCatching {
-            p.setDataSource(app, android.net.Uri.fromFile(f))
-            p.setOnCompletionListener { next() }
-            p.setOnErrorListener { _, _, _ -> next(); true }
-            p.prepare(); p.start()
-        }.isSuccess
-        if (!ok) { p.release(); next(); return }   // bad clip = skip it, not th whole day
-        mp = p; playing = id.removePrefix("b:")
-    }
-
-    fun stop() { queue.clear(); mp?.run { runCatching { stop() }; release() }; mp = null; playing = null }
-}
-
-/** 1 per screen, stops when th screen leaves (a lazy list item wd stop it on scroll) */
+/** th active plan's card (was Today's "Lesepläne" block) · Plans tab top
+ *  🎧 plan day = th 1 book player (🦠 #618 "same ctrls as th audio book", was an own MediaPlayer wo bar, 🦠 @1205) ➡ [AppVm.playPlan] */
 @Composable
-fun rememberPlanVoice(): PlanVoice {
-    val ctx = LocalContext.current
-    val v = remember { PlanVoice(ctx) }
-    DisposableEffect(Unit) { onDispose { v.stop() } }
-    return v
-}
-
-/** th active plan's card (was Today's "Lesepläne" block) · Plans tab top */
-@Composable
-fun PlanToday(vm: AppVm, st: RewardState, voice: PlanVoice) {
+fun PlanToday(vm: AppVm, st: RewardState) {
     val s by vm.settings.collectAsStateWithLifecycle()
     val days by vm.days.collectAsStateWithLifecycle()
     val lang = LocalLang.current
@@ -204,15 +164,17 @@ fun PlanToday(vm: AppVm, st: RewardState, voice: PlanVoice) {
     }
     val day = planDays[idx]
     val verses = day.verseIds.mapNotNull { vm.content.verse(it) }
-    // 🎧 plan voice + its doors (ask 2 load · wish 4 non-DE) · own player ([rememberPlanVoice], per screen), th book bar stays out o it
+    // 🎧 plan voice + its doors (ask 2 load · wish 4 no book i this lang) · th 1 book player (#618) ➡ bar + lock screen + ⏩ + 🌙
     val bk by vm.book.collectAsStateWithLifecycle()
+    val now by vm.bookPlayer.now.collectAsStateWithLifecycle()
+    val voiced = planVoiced(now, verses.map { it.id })
     var ask by remember { mutableStateOf<String?>(null) }
     var wish by remember { mutableStateOf(false) }
     val load = rememberBookLoad(vm)
     bk.manifest?.let { m -> ask?.let { k -> BookAskDialog(m, { ask = null; load(k) }) { ask = null } } }
     if (wish) BookWishDialog(lang) { wish = false }
     val listen: (String, String?) -> Unit = { _, from ->
-        if (voice.playing != null) voice.stop()
+        if (voiced != null && from == null) vm.bookPlayer.stop()   // header 🔊 again = stop · a ¶'s "Vorlesen" = play fr there
         else {
             val rest = verses.dropWhile { from != null && it.id != from }.ifEmpty { verses }
             val missing = rest.map { it.kap }.distinct().firstOrNull { it !in bk.loaded }
@@ -221,10 +183,7 @@ fun PlanToday(vm: AppVm, st: RewardState, voice: PlanVoice) {
                 BookTap.WISH -> wish = true
                 BookTap.ASK -> ask = missing
                 BookTap.WAIT -> {}   // loading ➡ tap again once it's there
-                BookTap.PLAY -> {
-                    if (vm.bookPlayer.playing.value) vm.bookPlayer.toggle()   // book ⏸, not 2 voices at once
-                    voice.play(vm.planClips(rest.map { it.id }))
-                }
+                BookTap.PLAY -> vm.playPlan(rest.map { it.id })   // replaces th book queue (1 player = nvr 2 voices)
             }
         }
     }
@@ -243,7 +202,7 @@ fun PlanToday(vm: AppVm, st: RewardState, voice: PlanVoice) {
                     fontSize = 12.sp, color = Color(0xFF6B6275))
             }
             if (bk.manifest != null && verses.isNotEmpty()) {
-                val on = voice.playing != null
+                val on = voiced != null
                 val cd = if (on) tr("Stopp", "Stop") else tr("Plan-Tag vorlesen", "Read the plan day aloud")
                 Box(Modifier.size(40.dp).clip(CircleShape).clickable(role = Role.Button) { listen(plan.id, null) }
                     .semantics { contentDescription = cd }.testTag("planListen"), contentAlignment = Alignment.Center) {
@@ -276,9 +235,9 @@ fun PlanToday(vm: AppVm, st: RewardState, voice: PlanVoice) {
             }
         }
         Gap(8)
-        // qa_1116 r2.1: full txt · ¶ menu "Vorlesen" = th plan voice (this day only, no bar) · ¶ being read = tint + 🎧
+        // qa_1116 r2.1: full txt · ¶ menu "Vorlesen" = th plan voice (this day only, book bar #618) · ¶ being read = tint + 🎧
         CompositionLocalProvider(LocalBookListen provides listen) {
-            verses.forEach { VerseView(vm, it, voiced = it.id == voice.playing); Gap(4) }
+            verses.forEach { VerseView(vm, it, voiced = it.id == voiced); Gap(4) }
         }
         // 💡 curated plans (🤖 Ludditen): NEW bridge txt Marx ➡ today, under th original passage (#6)
         val br = bridge(plan.id, idx, day, pinned)
@@ -306,7 +265,7 @@ fun PlanToday(vm: AppVm, st: RewardState, voice: PlanVoice) {
                     fx.reward("dayDone")
                     if (st.rankUp != null) fx.reward("rank") else if (st.moment != null) fx.reward("milestone")
                 }
-                voice.stop()
+                if (voiced != null) vm.bookPlayer.stop()   // this day's voice ends w th day (th book's own playback stays)
                 vm.dayDone(plan.id, idx, day.verseIds)   // AFTER th reward ➡ a new badge queues behind th pane
             },
                 colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),

@@ -76,7 +76,7 @@ class BookPlayer(
         override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) { if (!playWhenReady) _sleep.value = null }   // = service's rule
         override fun onMediaItemTransition(item: MediaItem?, reason: Int) {
             _now.value = item?.mediaId
-            c?.let { mc -> if (mc.currentMediaItemIndex == mc.mediaItemCount - 1) item?.mediaId?.let { append(mc, kapOf(it)) } }
+            c?.let { mc -> if (follow && mc.currentMediaItemIndex == mc.mediaItemCount - 1) item?.mediaId?.let { append(mc, kapOf(it)) } }
         }
         override fun onPlaybackStateChanged(state: Int) { if (state == Player.STATE_ENDED) { _now.value = null; _playing.value = false } }
     }
@@ -104,9 +104,13 @@ class BookPlayer(
         }, ContextCompat.getMainExecutor(ctx))
     }
 
-    /** play these clips (1 whole chapter) fr `start` on · replaces wh was playing · whole chapter queued ➡ ⏮ works back 2 its 1st ¶ */
-    fun play(items: List<Pair<String, File>>, start: Int = 0) {
+    /** false = a Leseplan day (🦠 #618): stop aftr its last ¶, no nxt chapter */
+    private var follow = true
+    /** play these clips (1 whole chapter) fr `start` on · replaces wh was playing · whole chapter queued ➡ ⏮ works back 2 its 1st ¶
+     *  `follow` = at th end, go on w th nxt chapter (book) · false = stop there (Leseplan day) */
+    fun play(items: List<Pair<String, File>>, start: Int = 0, follow: Boolean = true) {
         if (items.isEmpty()) return
+        this.follow = follow
         with { mc -> mc.setMediaItems(items.map { item(it) }, start.coerceIn(0, items.lastIndex), 0L); mc.setPlaybackSpeed(speed); mc.prepare(); mc.play() }
     }
     fun toggle() = with { if (it.isPlaying) it.pause() else it.play() }

@@ -20,6 +20,13 @@ _SDD: code says **wh** · th file says **y** · drift = a bug · fmt ➡ `pr/vib
 ## 🧾 decisions (newest on top)
 _Template v2.1 since 20 Nov (converted via `pr/vibe++/adr_convert.md`). Field names: Y = why · Ctx = what forced it · Scope = what it covers · Ck = how to check._
 
+### D-107 @1212 · 🎧 Leseplan audio = th 1 book player (bar · lock screen · ⏩ · 🌙), stops aftr th day's last ¶ · Accepted (🦠 via M8 #618: "leseplan: play audio shd use the 1 player. Same ctrls as the audio book one")
+- **ctx**: 🦠 @1205 wanted "a diff audio xp, no lower bar" 4 th plan ➡ own `PlanVoice` (MediaPlayer, per screen) · fon tst 1212: 2 independent players, no ctrls 4 th plan
+- **dc**: `AppVm.playPlan` = `BookPlayer.play(clips, follow = false)` ➡ same bar + notif + ⏩ + 🌙 · end o th day = stop (no nxt chapter) · header 🔊 again = stop · ¶ "Vorlesen" = play fr there · PlanVoice gone
+- **y**: 1 player = 1 set o ctrls, nvr 2 voices · reverses th @1205 "no bar" choice by 🦠's newer word
+- **alt**: keep PlanVoice + add its own bar (rejected: 2 bars, 2 notifs)
+- **ck**: `BookUiTest.tapRule` (planVoiced) · 🦠🧪 Leseplan 🔊 ➡ bottom bar + lock screen show · ends aftr th day
+
 ### D-106 @1211 · ⬇️ In-app update download = appkit 0.4.1 (retry + resume + Retry btn + MB/ETA) · Accepted (🦠 via M8 #597 add-on: "pull kit 0.4.1 … wire Retry + progress/ETA")
 - **ctx**: 🦠's fons: in-app update DL failed (cali + omm) · old kit = 1 plain GET, no retry · cut file = sha fail · 404 when th server dropped th old apk ➡ dialog jumped 2 "Open web page"
 - **dc**: UpdateDialog draws `Update.load` (kit process scope, not th screen's) · Install = `Update.start` · Running = bar + "12 / 33 MB · ~40 s left" · Failed OFFLINE / SERVER / CHECKSUM / SPACE = th y + **Retry** (resumes) · GONE / NO_APK / install-session error = web page · Later mid-DL = `Update.stop()` (part kept) · Ready ➡ install wo a tap
