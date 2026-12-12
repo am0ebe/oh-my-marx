@@ -52,6 +52,13 @@ _✂️ rule (🦠 @1113): drop candidate ➡ flag `✂️` on its line, nvr rm 
 
 ## 👀
 - _🦠 boxes below + [v1_checks](v1_checks.md) = optional, not a gate (maintenance @1206 · #544)_
+- 🧪 **#616 fon fixes** (🦠 fon tst DEV 1.1) · DEV **1.1.0-dev.1212.0352** (CI 1571 ✅ · deploylog 03:52)
+  - [x] 🤖 ① "What's new" popup aftr update (once per new lines · fresh install silent) + 🐛 1.1.0-dev nvr counted 1.1.0 as pending · 1.1.0 notes × 11 langs · UpdateStepTest ✅
+  - [x] 🤖 ② quote card 🔊 = book's ¶ clip (DE + EN) when no quote-pack clip · Leseplan 🎧 EN = plays (was wish mail) · AudioBookTest + BookUiTest ✅
+  - [x] 🤖 ③ ⏩ 1 ➡ 1.25 ➡ 1.5 ➡ 2 ➡ 3 ➡ 0.8 · lock-screen icons 2×/3× · BookUiTest ✅
+  - [ ] 🦠🧪 ① DEV app ➡ Install 1212.0352 ➡ open ➡ "What's new · v1.1.0" pops once (7 lines) ➡ Ok ➡ reopen = no popup · lines read ok? ❓
+  - [ ] 🦠🧪 ② Today ➡ quote card 🔊 "Listen" ➡ plays th whole ¶ fr th book, no "Load th AI voice?" · "AI voice · …" line under it · Leseplan 🎧 i English ➡ plays
+  - [ ] 🦠🧪 ③ 🎧 bar ⏩ tap ×3 ➡ "2×" ➡ "3×": voice same pitch (no chipmunk), still clear at 3×? · lock screen ⏩ shows 2× / 3× ❓
 - 🇬🇧 **EN audiobook** (#568 · [D-104](adr.md)) · pack live `voice/book/en/` (297 MB · deploylog 261211 00:04) · app picks DE / EN by UI lang · re-pack #591: 312 MB · 15 gaps (deploylog 06:05)
   - [x] 🤖 `book_pack.py -l en` 31 zips + manifest · curl manifest = en · 31 ch · BookUiTest 16 ✅ · CI 1514 ✅
   - [x] 🤖 DEV **1.1.0-dev.1211.0022** (CI 1521 ✅ · 1519 = JVM flake) + deploylog 261211 00:22
