@@ -36,7 +36,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import de.strix.marxversion.R
 import de.strix.marxversion.ui.ds.Ds
 import de.strix.marxversion.ui.ds.DsField
@@ -61,7 +60,7 @@ fun ChatPhoto(mxc: String, load: suspend (String) -> java.io.File?) {
         }
     }
     val b = bmp
-    if (b == null) Text("🖼️", fontSize = 28.sp, modifier = Modifier.padding(Space.xs))
+    if (b == null) Text("🖼️", style = MaterialTheme.typography.headlineMedium, modifier = Modifier.padding(Space.xs))
     else androidx.compose.foundation.Image(b, tr("Bild", "Image"),
         Modifier.widthIn(max = 240.dp).clip(MaterialTheme.shapes.medium), contentScale = androidx.compose.ui.layout.ContentScale.FillWidth)
 }
@@ -107,7 +106,7 @@ fun ChatComposer(draft: String, onDraft: (String) -> Unit, placeholder: String, 
             .testTag("chatEmojiPanel"), horizontalArrangement = Arrangement.SpaceBetween) {
             CHAT_EMOJI.forEach { e ->
                 Box(Modifier.size(44.dp).clip(CircleShape).clickable { onDraft(draft + e) }, contentAlignment = Alignment.Center) {
-                    Text(e, fontSize = 24.sp)
+                    Text(e, style = MaterialTheme.typography.headlineSmall)
                 }
             }
         }
