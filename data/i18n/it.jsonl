@@ -2729,3 +2729,5 @@
 {"kind": "ui", "k": "Link", "src": "Link\u0000Link", "t": "Link"}
 {"kind": "ui", "k": "Link copied ✓", "src": "Link kopiert ✓\u0000Link copied ✓", "t": "Link copiato ✓"}
 {"kind": "ui", "k": "Emoji", "src": "Emoji\u0000Emoji", "t": "Emoji"}
+{"kind": "ui", "k": "Image", "src": "Bild\u0000Image", "t": "Immagine"}
+{"kind": "ui", "k": "⚠️ Image didn't send — too big or no internet?", "src": "⚠️ Bild ging nicht — zu groß oder kein Internet?\u0000⚠️ Image didn't send — too big or no internet?", "t": "⚠️ L'immagine non è partita — troppo grande o niente internet?"}

@@ -296,6 +296,24 @@ class AppVm(app: Application) : AndroidViewModel(app) {
         if (ok) loadKreis(room)
         done(ok)
     }
+    /** 🖼️ #618 photo ➡ Kreis: shrink + EXIF gone (data/ChatImage.kt) ➡ upload ➡ m.image · false = too big / not an image / offline */
+    fun kreisImage(room: String, uri: android.net.Uri, done: (Boolean) -> Unit) = viewModelScope.launch {
+        val s = session() ?: return@launch done(false)
+        val cr = getApplication<Application>().contentResolver
+        val out = withContext(Dispatchers.IO) {
+            val len = runCatching { cr.openAssetFileDescriptor(uri, "r")?.use { it.length } }.getOrNull() ?: -1L
+            de.strix.marxversion.data.ChatImage.shrink({ cr.openInputStream(uri) }, len)
+        } ?: return@launch done(false)
+        val mxc = Matrix.upload(s, out.jpeg, "image/jpeg", "image.jpg") ?: return@launch done(false)
+        val ok = Matrix.sendEvent(s, room, "m.room.message", Matrix.imageContent(mxc, out.w, out.h, out.jpeg.size, mxName.value ?: ""))
+        if (ok) loadKreis(room)
+        done(ok)
+    }
+    /** 🖼️ a chat image's local file (cache/mx, downloaded once) · null = not yet / failed */
+    suspend fun chatMedia(mxc: String): java.io.File? {
+        val s = session() ?: return null
+        return Matrix.media(s, mxc, java.io.File(getApplication<Application>().cacheDir, "mx"))
+    }
 
     // ── 🍺 Stammtisch (D-100): 1 public room, any reader ⬄ any reader · no Amen, no notif (chat_public.md ❓7) ──
     /** chat msgs, oldest 1st · empty until loaded */

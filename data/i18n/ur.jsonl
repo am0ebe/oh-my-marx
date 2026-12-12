@@ -2692,3 +2692,5 @@
 {"kind": "ui", "k": "Link", "src": "Link\u0000Link", "t": "لنک"}
 {"kind": "ui", "k": "Link copied ✓", "src": "Link kopiert ✓\u0000Link copied ✓", "t": "لنک کاپی ہو گیا ✓"}
 {"kind": "ui", "k": "Emoji", "src": "Emoji\u0000Emoji", "t": "ایموجی"}
+{"kind": "ui", "k": "Image", "src": "Bild\u0000Image", "t": "تصویر"}
+{"kind": "ui", "k": "⚠️ Image didn't send — too big or no internet?", "src": "⚠️ Bild ging nicht — zu groß oder kein Internet?\u0000⚠️ Image didn't send — too big or no internet?", "t": "⚠️ تصویر نہیں گئی — بہت بڑی ہے یا انٹرنیٹ نہیں؟"}

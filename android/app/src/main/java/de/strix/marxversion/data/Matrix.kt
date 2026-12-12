@@ -4,6 +4,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
+import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
@@ -126,7 +127,9 @@ object Matrix {
     // ⚠️ not end-2-end encrypted (th app has no E2E): th server admin could read Kreis chats
 
     /** timeline item i a Kreis: chat (m.room.message) o an Amen (de.ohmymarx.amen, content.day = "2026-11-04") */
-    data class Event(val id: String, val type: String, val sender: String, val name: String, val text: String, val ts: Long, val day: String?)
+    data class Event(val id: String, val type: String, val sender: String, val name: String, val text: String, val ts: Long, val day: String?,
+        /** 🖼️ #618 m.image ➡ its mxc:// (txt = th file name, not shown) */
+        val image: String? = null)
 
     const val AMEN = "de.ohmymarx.amen"
     fun kreisAlias(code: String) = "#omm-kreis-${code.lowercase()}:$SERVER"
@@ -199,7 +202,8 @@ object Matrix {
                     val sender = e.getString("sender")
                     Event(e.getString("event_id"), e.getString("type"), sender,
                         c.optString("de.ohmymarx.name").ifBlank { sender.substringAfter('@').substringBefore(':') },
-                        c.optString("body"), e.optLong("origin_server_ts"), c.optString("day").ifBlank { null })
+                        c.optString("body"), e.optLong("origin_server_ts"), c.optString("day").ifBlank { null },
+                        image = c.optString("url").takeIf { c.optString("msgtype") == "m.image" && MXC.matches(it) })
                 }.reversed()
         }.getOrDefault(emptyList())
     }
@@ -295,6 +299,52 @@ object Matrix {
             val (code, r) = call("POST", "/account/deactivate", JSONObject().put("erase", true).put("auth", auth), s.token)
             code == 200 || r.optString("errcode") == "M_UNKNOWN_TOKEN"
         }.getOrDefault(false)
+    }
+
+    // ── 🖼️ #618 images i a Kreis: upload (media v3) ➡ m.image · download = authenticated media (client v1, Matrix 1.11) ──
+    private const val MEDIA_UP = "https://scagent.de/_matrix/media/v3/upload"
+    private const val MEDIA_DL = "https://scagent.de/_matrix/client/v1/media/download/"
+    /** mxc://<server>/<id> · both parts = file-name safe ➡ also th cache name */
+    val MXC = Regex("mxc://([A-Za-z0-9.-]{1,253}(?::[0-9]{1,5})?)/([A-Za-z0-9_-]{1,255})")
+    /** biggest image th app downloads (th app sends ≤ [ChatImage.MAX_OUT]) */
+    const val MEDIA_MAX = 5_000_000L
+
+    /** bytes ➡ mxc:// · null = failed */
+    suspend fun upload(s: Session, bytes: ByteArray, mime: String, name: String): String? = withContext(Dispatchers.IO) {
+        runCatching {
+            val c = (URL("$MEDIA_UP?filename=${enc(name)}").openConnection() as HttpURLConnection).apply {
+                requestMethod = "POST"; connectTimeout = 8000; readTimeout = 30000; doOutput = true
+                setRequestProperty("Content-Type", mime); setRequestProperty("Authorization", "Bearer ${s.token}")
+                setFixedLengthStreamingMode(bytes.size)
+            }
+            c.outputStream.use { it.write(bytes) }
+            if (c.responseCode != 200) null
+            else JSONObject(c.inputStream.bufferedReader().use { it.readText() }).optString("content_uri").takeIf { MXC.matches(it) }
+        }.getOrNull()
+    }
+
+    /** m.image content (spec: body · url · info) + our display name */
+    fun imageContent(mxc: String, w: Int, h: Int, size: Int, name: String): JSONObject = JSONObject()
+        .put("msgtype", "m.image").put("body", "image.jpg").put("url", mxc).put("de.ohmymarx.name", name)
+        .put("info", JSONObject().put("mimetype", "image/jpeg").put("w", w).put("h", h).put("size", size))
+
+    /** mxc ➡ local file (cached by id i `dir`) · > [MEDIA_MAX] / not an mxc / offline = null */
+    suspend fun media(s: Session, mxc: String, dir: File): File? = withContext(Dispatchers.IO) {
+        val (server, id) = MXC.matchEntire(mxc)?.destructured ?: return@withContext null
+        val f = File(dir, "${server.replace(':', '_')}_$id")
+        if (f.length() > 0) return@withContext f
+        runCatching {
+            dir.mkdirs()
+            val c = (URL(MEDIA_DL + server + "/" + id).openConnection() as HttpURLConnection).apply {
+                connectTimeout = 8000; readTimeout = 30000; setRequestProperty("Authorization", "Bearer ${s.token}") }
+            if (c.responseCode != 200 || c.contentLengthLong > MEDIA_MAX) return@runCatching null
+            val tmp = File(dir, f.name + ".part")
+            c.inputStream.use { i -> tmp.outputStream().use { o ->
+                val b = ByteArray(1 shl 16); var n = 0L
+                while (true) { val r = i.read(b); if (r < 0) break; n += r; if (n > MEDIA_MAX) throw java.io.IOException("too big"); o.write(b, 0, r) }
+            } }
+            if (tmp.renameTo(f)) f else null
+        }.getOrNull()
     }
 
     private fun call(method: String, path: String, body: JSONObject?, token: String? = null): Pair<Int, JSONObject> {

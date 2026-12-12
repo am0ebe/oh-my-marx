@@ -206,6 +206,12 @@ fun KreisDetail(vm: AppVm, i: Int, back: () -> Unit) {
     val todayWho = ev.filter { it.type == Matrix.AMEN && it.day == today() }.map { it.sender }.toSet()
     var draft by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
+    // 🖼️ #618 system photo picker (no storage permission) ➡ shrink + EXIF gone ➡ Matrix (AppVm.kreisImage)
+    var imgFailed by remember { mutableStateOf(false) }
+    val pick = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia()) { uri ->
+        if (uri != null) { busy = true; imgFailed = false; vm.kreisImage(k.room, uri) { ok -> busy = false; imgFailed = !ok } }
+    }
     var copied by remember { mutableStateOf(false) }
     var confirmLeave by remember { mutableStateOf(false) }
     val chat = ev.filter { it.type == "m.room.message" }
@@ -267,14 +273,19 @@ fun KreisDetail(vm: AppVm, i: Int, back: () -> Unit) {
                     // 🎖️ rank-4 perk (D-050): ur rank title next 2 "you" (local view only — not sent 2 th room)
                     val title = if (myLevel >= 4) " · " + tr(rank(myLevel - 1)) else ""
                     Text(tr("du", "you") + title + "  " + time, style = MaterialTheme.typography.labelSmall, color = Ds.inkMuted)
-                    ChatText(c.text)
-                } else OtherBubble(c.name, Matrix.handle(c.sender, c.name)?.let { "$it · $time" } ?: time) { ChatText(c.text) }   // D-077
+                    c.image?.let { ChatPhoto(it, vm::chatMedia) } ?: ChatText(c.text)
+                } else OtherBubble(c.name, Matrix.handle(c.sender, c.name)?.let { "$it · $time" } ?: time) {   // D-077
+                    c.image?.let { ChatPhoto(it, vm::chatMedia) } ?: ChatText(c.text) }
             }
         }
         item {
             // composer à la Telegram (#618): 😊 · field · ➤
             ChatComposer(draft, { draft = it }, tr("Nachricht …", "Message …"),
-                { busy = true; vm.kreisSay(k.room, draft) { ok -> busy = false; if (ok) draft = "" } }, busy = busy)
+                { busy = true; vm.kreisSay(k.room, draft) { ok -> busy = false; if (ok) draft = "" } }, busy = busy,
+                onImage = { pick.launch(androidx.activity.result.PickVisualMediaRequest(
+                    androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia.ImageOnly)) })
+            if (imgFailed) Text(tr("⚠️ Bild ging nicht — zu groß oder kein Internet?", "⚠️ Image didn't send — too big or no internet?"),
+                style = MaterialTheme.typography.bodyMedium, color = Ds.redDeep, modifier = Modifier.padding(bottom = Space.s))
             // DE labels r long ➡ wraps instead o clipping (360dp)
             FlowRow(Modifier.fillMaxWidth().padding(bottom = Space.l), horizontalArrangement = Arrangement.spacedBy(Space.xs)) {
                 TextBtn(tr("Aktualisieren", "Refresh"), { vm.loadKreis(k.room) })

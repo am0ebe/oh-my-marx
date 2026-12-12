@@ -2726,3 +2726,5 @@
 {"kind": "ui", "k": "Link", "src": "Link\u0000Link", "t": "رابط"}
 {"kind": "ui", "k": "Link copied ✓", "src": "Link kopiert ✓\u0000Link copied ✓", "t": "تم نسخ الرابط ✓"}
 {"kind": "ui", "k": "Emoji", "src": "Emoji\u0000Emoji", "t": "رموز تعبيرية"}
+{"kind": "ui", "k": "Image", "src": "Bild\u0000Image", "t": "صورة"}
+{"kind": "ui", "k": "⚠️ Image didn't send — too big or no internet?", "src": "⚠️ Bild ging nicht — zu groß oder kein Internet?\u0000⚠️ Image didn't send — too big or no internet?", "t": "⚠️ لم تُرسل الصورة — كبيرة جدًا أو لا يوجد إنترنت؟"}

@@ -2728,3 +2728,5 @@
 {"kind": "ui", "k": "Link", "src": "Link\u0000Link", "t": "链接"}
 {"kind": "ui", "k": "Link copied ✓", "src": "Link kopiert ✓\u0000Link copied ✓", "t": "链接已复制 ✓"}
 {"kind": "ui", "k": "Emoji", "src": "Emoji\u0000Emoji", "t": "表情"}
+{"kind": "ui", "k": "Image", "src": "Bild\u0000Image", "t": "图片"}
+{"kind": "ui", "k": "⚠️ Image didn't send — too big or no internet?", "src": "⚠️ Bild ging nicht — zu groß oder kein Internet?\u0000⚠️ Image didn't send — too big or no internet?", "t": "⚠️ 图片未发送——太大或没有网络？"}
