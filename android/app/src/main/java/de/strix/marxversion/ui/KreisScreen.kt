@@ -5,7 +5,6 @@ import android.content.ClipboardManager
 import android.content.Intent
 import android.text.format.DateUtils
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,7 +16,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -59,20 +57,11 @@ import de.strix.marxversion.ui.ds.TextBtn
 import de.strix.marxversion.ui.ds.Tonal
 import de.strix.marxversion.ui.ds.Tone
 import kotlinx.coroutines.delay
-import java.time.LocalDate
 
-// ── 👥 Lesekreise (community step ③): read w friends, see who said Amen today, a shared Stempelkarte, a chat ──
-// solidarity, not competition: th shared card only fills on days when EVYONE i th circle read
+// ── 👥 Lesekreise (community step ③): read w friends, see who said Amen today, a chat ──
+// shared Stempelkarte + "sag Amen" hint out (🦠 #618 fon: clutter i th chat)
 // 🎨 L3 @1114 (design_system.md § 10 Circle): found / join = 2 Panels · invite = Callout gold · chat = me blue / others paperDeep ·
 //   legal small print ➡ ⓘ ➡ MarxDialog · "Leave circle" = destructive Text ➡ confirm dialog (🐛 left at once)
-
-/** shared reading days = days (last 60) on which evy current member sent an Amen */
-fun sharedDays(members: Set<String>, events: List<Matrix.Event>): Int {
-    if (members.isEmpty()) return 0
-    val byDay = events.filter { it.type == Matrix.AMEN && it.day != null }.groupBy({ it.day!! }, { it.sender })
-    val from = LocalDate.now().minusDays(60).toString()
-    return byDay.count { (day, who) -> day >= from && who.toSet().containsAll(members) }
-}
 
 /** ⓘ + "Privacy" ➡ dialog w th legal txt (was a 10-11sp line, § 3: sentences ≥ 14) */
 @Composable
@@ -116,8 +105,8 @@ fun KreiseScreen(vm: AppVm, openPub: () -> Unit = {}, open: (Int) -> Unit) {
         verticalArrangement = Arrangement.spacedBy(Space.betwPanels)) {
         Column {
             Text(tr("Lesekreise", "Reading circles"), style = MaterialTheme.typography.titleLarge, color = Ds.ink)   // sweep r4: no emoji, like evy oth screen title
-            Text(tr("Lies mit Freund:innen: wer hat heute Amen gesagt, ein gemeinsamer Chat und eine Stempelkarte, die sich nur füllt, wenn alle gelesen haben. Solidarität statt Wettbewerb.",
-                "Read with friends: who said Amen today, a shared chat and a stamp card that only fills when everyone has read. Solidarity, not competition."),
+            Text(tr("Lies mit Freund:innen: wer hat heute Amen gesagt, und ein gemeinsamer Chat. Solidarität statt Wettbewerb.",
+                "Read with friends: who said Amen today, and a shared chat. Solidarity, not competition."),
                 style = MaterialTheme.typography.bodyMedium, color = Ds.inkMuted, modifier = Modifier.padding(top = Space.s))
             HookNote(Hook.SOCIAL, vm.settings.collectAsStateWithLifecycle().value.testMode)
         }
@@ -151,8 +140,8 @@ fun KreiseScreen(vm: AppVm, openPub: () -> Unit = {}, open: (Int) -> Unit) {
             val todayWho = ev.filter { it.type == Matrix.AMEN && it.day == today() }.map { it.sender }.toSet()
             Panel(onClick = { open(i) }) {
                 Text(k.name, style = MaterialTheme.typography.titleMedium, color = Ds.ink)
-                Text(tr("%d Leute · heute %d ✔️ · 🎟️ %d gemeinsame Tage", "%d people · today %d ✔️ · 🎟️ %d shared days")
-                    .f(m.size, todayWho.intersect(m.keys).size, sharedDays(m.keys, ev)), style = MaterialTheme.typography.bodyMedium, color = Ds.ink)
+                Text(tr("%d Leute · heute %d ✔️", "%d people · today %d ✔️")
+                    .f(m.size, todayWho.intersect(m.keys).size), style = MaterialTheme.typography.bodyMedium, color = Ds.ink)
                 ev.lastOrNull { it.type == "m.room.message" }?.let {
                     Text("💬 ${it.name}: ${it.text}", style = MaterialTheme.typography.bodyMedium, maxLines = 1, color = Ds.inkMuted)
                 }
@@ -201,7 +190,7 @@ fun KreiseScreen(vm: AppVm, openPub: () -> Unit = {}, open: (Int) -> Unit) {
     }
 }
 
-/** 1 circle: today's ✔️ per person · shared Stempelkarte · chat · invite */
+/** 1 circle: today's ✔️ per person · chat · invite */
 @Composable
 fun KreisDetail(vm: AppVm, i: Int, back: () -> Unit) {
     val kreise by vm.kreise.collectAsStateWithLifecycle()
@@ -215,7 +204,6 @@ fun KreisDetail(vm: AppVm, i: Int, back: () -> Unit) {
     val m = members[k.room].orEmpty()
     val ev = tl[k.room].orEmpty()
     val todayWho = ev.filter { it.type == Matrix.AMEN && it.day == today() }.map { it.sender }.toSet()
-    val shared = sharedDays(m.keys, ev)
     var draft by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
     var copied by remember { mutableStateOf(false) }
@@ -236,8 +224,8 @@ fun KreisDetail(vm: AppVm, i: Int, back: () -> Unit) {
     if (confirmLeave) MarxDialog(onDismiss = { confirmLeave = false }, title = tr("Kreis verlassen?", "Leave circle?"),
         primary = DialogAction(tr("Verlassen", "Leave")) { confirmLeave = false; vm.leaveKreis(k); back() },
         defer = DialogAction(tr("Bleiben", "Stay")) { confirmLeave = false }) {
-        Text(tr("Chat und gemeinsame Stempelkarte von „%s“ verschwinden. Mit dem Code %s kannst du wieder beitreten.",
-            "The chat and shared stamp card of “%s” disappear. You can rejoin with the code %s.").f(k.name, k.code),
+        Text(tr("Der Chat von „%s“ verschwindet. Mit dem Code %s kannst du wieder beitreten.",
+            "The chat of “%s” disappears. You can rejoin with the code %s.").f(k.name, k.code),
             style = MaterialTheme.typography.bodyMedium, color = Ds.ink, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
     }
 
@@ -262,19 +250,7 @@ fun KreisDetail(vm: AppVm, i: Int, back: () -> Unit) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.s), verticalArrangement = Arrangement.spacedBy(Space.s)) {
                 m.forEach { (uid, n) -> MemberChip(n + if (uid == me) tr(" (du)", " (you)") else "", uid in todayWho) }
             }
-            if (me != null && me !in todayWho) Text(tr("➡ Sag auf „Heute“ Amen ☭ — dann sehen's die anderen hier.", "➡ Say Amen ☭ on “Today” — then the others see it here."),
-                style = MaterialTheme.typography.bodyMedium, color = Ds.inkMuted, modifier = Modifier.padding(top = Space.s))
-            Spacer(Modifier.height(Space.xl))
-            // 🎟️ shared card: 1 stamp per day evyone read
-            Text(tr("🎟️ Gemeinsame Stempelkarte — %d Tage, an denen alle gelesen haben", "🎟️ Shared stamp card — %d days on which everyone read").f(shared),
-                style = MaterialTheme.typography.titleSmall, color = Ds.ink)
-            Row(horizontalArrangement = Arrangement.spacedBy(Space.s), modifier = Modifier.padding(vertical = Space.s)) {
-                repeat(10) { n ->
-                    val filled = n < shared % 10 || (shared > 0 && shared % 10 == 0)
-                    Box(Modifier.size(28.dp).border(2.dp, Ds.red, CircleShape).background(if (filled) Ds.red else Ds.gold.copy(alpha = 0.1f), CircleShape),
-                        contentAlignment = Alignment.Center) { if (filled) Text("☭", style = MaterialTheme.typography.labelMedium, color = Ds.gold) }
-                }
-            }
+            // ✂️ 🦠 #618: "Sag auf Heute Amen" hint + 🎟️ shared Stempelkarte out ➡ chat comes right aftr who read today
             Spacer(Modifier.height(Space.l))
             Text(tr("💬 Chat", "💬 Chat"), style = MaterialTheme.typography.titleSmall, color = Ds.ink, modifier = Modifier.padding(bottom = Space.s))
             if (chat.isEmpty()) Text(tr("🌱 Noch still hier. Was nervt dich diese Woche — und was sagt Marx dazu?", "🌱 Quiet here. What bugs you this week — and what does Marx say?"),
