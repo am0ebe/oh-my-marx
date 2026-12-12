@@ -23,6 +23,12 @@ import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
 import de.strix.marxversion.MainActivity
 
+/** lock-screen ⏩ label: drawable(-de)-xxhdpi/ic_speed_NNN.png = th label rendered (1× · 1,25× DE / 1.25× rest · DejaVu Sans Bold 30 pt
+ *  on 72 px) · 2× 3× = 1 PNG 4 all langs (#616) · unknown speed ➡ 1× */
+fun speedIcon(speed: Float): Int = when (kotlin.math.round(speed * 100).toInt()) {
+    80 -> R.drawable.ic_speed_080; 125 -> R.drawable.ic_speed_125; 150 -> R.drawable.ic_speed_150
+    200 -> R.drawable.ic_speed_200; 300 -> R.drawable.ic_speed_300; else -> R.drawable.ic_speed_100 }
+
 /**
  * 🎧 audiobook playback (D-097, plain player v1): ExoPlayer inside a MediaSessionService
  *  ➡ plays on w th screen off · lock screen + notification controls · BT / headset keys · unplug = pause
@@ -87,9 +93,7 @@ class BookService : MediaSessionService() {
     @androidx.annotation.OptIn(markerClass = [androidx.media3.common.util.UnstableApi::class])
     private fun buttons(speed: Float): ImmutableList<CommandButton> {
         val de = java.util.Locale.getDefault().language == "de"
-        // drawable(-de)-xxhdpi/ic_speed_NNN.png = th label rendered (1× · 1,25× DE / 1.25× rest) · unknown speed ➡ 1×
-        val icon = when ((speed * 100).toInt()) { 125 -> R.drawable.ic_speed_125; 150 -> R.drawable.ic_speed_150; 80 -> R.drawable.ic_speed_080
-            else -> R.drawable.ic_speed_100 }
+        val icon = speedIcon(speed)
         return ImmutableList.of(
             CommandButton.Builder(CommandButton.ICON_PREVIOUS).setPlayerCommand(Player.COMMAND_SEEK_TO_PREVIOUS)
                 .setDisplayName(if (de) "Absatz zurück" else "Previous paragraph").setSlots(CommandButton.SLOT_BACK).build(),

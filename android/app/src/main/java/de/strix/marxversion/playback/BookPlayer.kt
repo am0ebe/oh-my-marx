@@ -45,8 +45,8 @@ class BookPlayer(
         private set
 
     companion object {
-        /** ⏩ bar btn cycle (UX r1 #490 · dflt 1×) */
-        val SPEEDS = listOf(1f, 1.25f, 1.5f, 0.8f)
+        /** ⏩ bar btn cycle (UX r1 #490 · dflt 1×) · 2× + 3× 🦠 #616 · pitch stays (Media3 time-stretch, PlaybackParameters pitch 1) */
+        val SPEEDS = listOf(1f, 1.25f, 1.5f, 2f, 3f, 0.8f)
         fun nextSpeed(cur: Float) = SPEEDS.getOrElse(SPEEDS.indexOfFirst { kotlin.math.abs(it - cur) < 0.01f } + 1) { SPEEDS[0] }
         /** 🌙 "am Kapitelende" (🦠 @1205) = this value i [sleep] + th service cmd */
         const val SLEEP_KAP = -1
