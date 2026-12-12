@@ -2725,3 +2725,5 @@
 {"kind": "ui", "k": "Read with friends: who said Amen today, and a shared chat. Solidarity, not competition.", "src": "Lies mit Freund:innen: wer hat heute Amen gesagt, und ein gemeinsamer Chat. Solidarität statt Wettbewerb.\u0000Read with friends: who said Amen today, and a shared chat. Solidarity, not competition.", "t": "和朋友一起读：今天谁说了阿门，还有一个共同的聊天。团结，而非竞争。"}
 {"kind": "ui", "k": "%d people · today %d ✔️", "src": "%d Leute · heute %d ✔️\u0000%d people · today %d ✔️", "t": "%d 人 · 今天 %d ✔️"}
 {"kind": "ui", "k": "The chat of “%s” disappears. You can rejoin with the code %s.", "src": "Der Chat von „%s“ verschwindet. Mit dem Code %s kannst du wieder beitreten.\u0000The chat of “%s” disappears. You can rejoin with the code %s.", "t": "“%s”的聊天将消失。你可以用代码 %s 重新加入。"}
+{"kind": "ui", "k": "Link", "src": "Link\u0000Link", "t": "链接"}
+{"kind": "ui", "k": "Link copied ✓", "src": "Link kopiert ✓\u0000Link copied ✓", "t": "链接已复制 ✓"}

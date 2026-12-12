@@ -1,0 +1,20 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- 🔗 book link landing page (#618) · link = <web>/b/?v=13,105 · Android Chrome: intent:// opens th app (stable o DEV) at that ¶
+     no app ➡ fallback = download page · ⚠️ NOT published yet: new public page = 🦠's ok 1st (bin/lib.sh rsync line like kreis.html) -->
+<title>Oh My Marx · Das Kapital</title><link rel="icon" type="image/png" href="../favicon.png">
+<style>body{font:17px/1.5 system-ui,sans-serif;max-width:30em;margin:2em auto;padding:0 16px;background:#1d1230;color:#f4ead8;text-align:center}
+a.b{display:block;background:#b3261e;color:#fff;padding:.9em;border-radius:12px;text-decoration:none;font-weight:700;margin:1em 0}
+.c{font:700 1.8em Georgia,serif;color:#e8b931;margin:.3em 0}small{opacity:.7}a{color:#e8b931}</style>
+<h1>📖 Das Kapital</h1>
+<div class="c" id="ref">Kapital ?</div>
+<a class="b" id="open" href="#">📖 Open in Oh My Marx · In Oh My Marx öffnen</a>
+<p><small>No app yet? · App noch nicht da? ➡ <a href="https://scagent.de/oh-my-marx/">scagent.de/oh-my-marx</a></small></p>
+<p><small><a id="dev" href="#">(DEV app)</a></small></p>
+<script>
+  const v = (new URLSearchParams(location.search).get("v") || "").replace(/[^A-Za-z0-9,]/g, "").slice(0, 8);
+  document.getElementById("ref").textContent = "Kapital " + (v || "?");
+  const fb = encodeURIComponent("https://scagent.de/oh-my-marx/");
+  const link = pkg => `intent://b/${encodeURIComponent(v)}#Intent;scheme=ohmymarx;package=${pkg};S.browser_fallback_url=${fb};end`;
+  document.getElementById("open").href = link("de.strix.marxversion");
+  document.getElementById("dev").href = link("de.strix.marxversion.dev");
+</script>

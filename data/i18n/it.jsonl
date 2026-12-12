@@ -2726,3 +2726,5 @@
 {"kind": "ui", "k": "Read with friends: who said Amen today, and a shared chat. Solidarity, not competition.", "src": "Lies mit Freund:innen: wer hat heute Amen gesagt, und ein gemeinsamer Chat. Solidarität statt Wettbewerb.\u0000Read with friends: who said Amen today, and a shared chat. Solidarity, not competition.", "t": "Leggi con amici e amiche: chi ha detto Amen oggi, e una chat comune. Solidarietà, non competizione."}
 {"kind": "ui", "k": "%d people · today %d ✔️", "src": "%d Leute · heute %d ✔️\u0000%d people · today %d ✔️", "t": "%d persone · oggi %d ✔️"}
 {"kind": "ui", "k": "The chat of “%s” disappears. You can rejoin with the code %s.", "src": "Der Chat von „%s“ verschwindet. Mit dem Code %s kannst du wieder beitreten.\u0000The chat of “%s” disappears. You can rejoin with the code %s.", "t": "La chat di «%s» sparisce. Puoi rientrare con il codice %s."}
+{"kind": "ui", "k": "Link", "src": "Link\u0000Link", "t": "Link"}
+{"kind": "ui", "k": "Link copied ✓", "src": "Link kopiert ✓\u0000Link copied ✓", "t": "Link copiato ✓"}

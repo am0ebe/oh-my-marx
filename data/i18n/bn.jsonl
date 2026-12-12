@@ -2689,3 +2689,5 @@
 {"kind": "ui", "k": "Read with friends: who said Amen today, and a shared chat. Solidarity, not competition.", "src": "Lies mit Freund:innen: wer hat heute Amen gesagt, und ein gemeinsamer Chat. Solidarität statt Wettbewerb.\u0000Read with friends: who said Amen today, and a shared chat. Solidarity, not competition.", "t": "বন্ধুদের সাথে পড়ুন: আজ কে আমেন বলেছে, আর একটি যৌথ চ্যাট। প্রতিযোগিতা নয়, সংহতি।"}
 {"kind": "ui", "k": "%d people · today %d ✔️", "src": "%d Leute · heute %d ✔️\u0000%d people · today %d ✔️", "t": "%d জন · আজ %d ✔️"}
 {"kind": "ui", "k": "The chat of “%s” disappears. You can rejoin with the code %s.", "src": "Der Chat von „%s“ verschwindet. Mit dem Code %s kannst du wieder beitreten.\u0000The chat of “%s” disappears. You can rejoin with the code %s.", "t": "“%s”-এর চ্যাট মুছে যাবে। কোড %s দিয়ে আবার যোগ দিতে পারবেন।"}
+{"kind": "ui", "k": "Link", "src": "Link\u0000Link", "t": "লিংক"}
+{"kind": "ui", "k": "Link copied ✓", "src": "Link kopiert ✓\u0000Link copied ✓", "t": "লিংক কপি হয়েছে ✓"}

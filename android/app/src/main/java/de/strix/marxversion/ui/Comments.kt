@@ -147,7 +147,7 @@ fun CommentsPanel(
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = if (mine) Arrangement.End else Arrangement.Start) {
                     if (mine) Spacer(Modifier.width(Space.xxxl))
                     // C5 · D-054 b: mine = th same NoteCard as margin notes (blue ruler) · others = same shape i paperDeep
-                    NoteCard(c.name, time, Modifier.weight(1f, fill = false).then(hold), mine = mine) { Text(c.text) }
+                    NoteCard(c.name, time, Modifier.weight(1f, fill = false).then(hold), mine = mine) { ChatText(c.text) }
                     if (!mine) Spacer(Modifier.width(Space.xxxl))
                 }
             }

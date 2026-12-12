@@ -136,6 +136,11 @@ class MainActivity : ComponentActivity() {
             vm.openKreise.value++
             i.data = null
         }
+        // 🔗 #618 book link: ohmymarx://b/13,105 ➡ reader at that ¶ (unknown id = nothing)
+        i?.data?.takeIf { it.scheme == "ohmymarx" && it.host == "b" }?.lastPathSegment?.let { id ->
+            de.strix.marxversion.ui.bookLinks("ohmymarx://b/$id").firstOrNull()?.let { vm.pendingVerse.value = it }
+            i.data = null
+        }
     }
 
     companion object { const val EXTRA_LOSUNG = "losung"; const val EXTRA_POP = "pop" }
@@ -200,12 +205,22 @@ private fun App(vm: AppVm) {
     // 👥 invite link / Kreis notification ➡ th Kreis tab
     val openKreise by vm.openKreise.collectAsStateWithLifecycle()
     LaunchedEffect(openKreise) { if (openKreise > 0) nav.go("kreis") }
+    // 🔗 #618 book link (chat bubble tap · ohmymarx://b/<id> fr th landing page) ➡ reader at that ¶
+    val verseLinks = remember(vm) { de.strix.marxversion.ui.VerseLinks(vm.content::verse) { v -> openChapter(v.kap, v.id) } }
+    val pendingVerse by vm.pendingVerse.collectAsStateWithLifecycle()
+    val contentIn by vm.loaded.collectAsStateWithLifecycle()   // cold start via link: wait 4 th book 2 load
+    LaunchedEffect(pendingVerse, contentIn) {
+        val id = pendingVerse ?: return@LaunchedEffect
+        if (!contentIn) return@LaunchedEffect
+        vm.content.verse(id)?.let { v -> openChapter(v.kap, v.id) }; vm.pendingVerse.value = null
+    }
 
     StatusBar(chrome)
 
     val focusMgr = androidx.compose.ui.platform.LocalFocusManager.current
     val slop = androidx.compose.ui.platform.LocalViewConfiguration.current.touchSlop
     CompositionLocalProvider(LocalOpenHooked provides openHooked, LocalCelebrations provides fx,
+        de.strix.marxversion.ui.LocalVerseLinks provides verseLinks,
         de.strix.marxversion.ui.LocalBookListen provides de.strix.marxversion.ui.rememberBookListen(vm)) {
     Scaffold(
         // ✍️ tap outside an open margin note = save it (ui/VerseView.kt NoteFocus)

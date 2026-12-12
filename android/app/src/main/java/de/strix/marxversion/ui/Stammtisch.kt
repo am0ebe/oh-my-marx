@@ -140,8 +140,8 @@ fun StammtischChat(
                 contentAlignment = if (mine) Alignment.CenterEnd else Alignment.CenterStart) {
                 if (mine) MeBubble(hold) {
                     Text(tr("du", "you") + "  " + time, style = typo.labelSmall, color = Ds.inkMuted)
-                    Text(c.text)
-                } else OtherBubble(c.name, Matrix.handle(c.sender, c.name)?.let { "$it · $time" } ?: time, hold) { Text(c.text) }   // D-077
+                    ChatText(c.text)
+                } else OtherBubble(c.name, Matrix.handle(c.sender, c.name)?.let { "$it · $time" } ?: time, hold) { ChatText(c.text) }   // D-077
             }
         }
         item {

@@ -369,6 +369,8 @@ fun VerseView(
     // 📋 copy feedback = 📳 + inline "Copied" on th control 1.2 s (§ 7: ❌ Toast)
     var copied by remember { mutableStateOf(false) }
     LaunchedEffect(copied) { if (copied) { delay(1200); copied = false } }
+    var linked by remember { mutableStateOf(false) }
+    LaunchedEffect(linked) { if (linked) { delay(1200); linked = false } }
 
     // ✨ anything th usr did (🔖 · ✍️ · old highlight) ➡ goldTint + 1.5dp gold frame r6 = "this one is mine" at a glance
     //   open (menu showing) = 1dp outline frame · flash = red pulse (§ 7 notes)
@@ -488,7 +490,7 @@ fun VerseView(
                 onEdit = if (showActions) ({ editNote = true }) else null) { Text(it) }
         }
 
-        // verse menu = ActionItem Bare ×4 on a paperHi strip r12 under th verse (§ 10 · D-018: 🔊 · 🔖 · ✍️ · 📋)
+        // verse menu = ActionItem Bare ×5 on a paperHi strip r12 under th verse (§ 10 · D-018: 🔊 · 🔖 · ✍️ · 📋 · 🔗 #618)
         if (showActions && open) {
             val listen = LocalBookListen.current
             val hasBook = vm.book.collectAsStateWithLifecycle().value.manifest != null
@@ -509,6 +511,12 @@ fun VerseView(
                     copyText(ctx, "${lang.quote(txt)}\n— Karl Marx, $r")
                     haptic.performHapticFeedback(HapticFeedbackType.Confirm)
                     copied = true
+                }
+                // 🔗 #618: link 2 THIS ¶ ➡ paste i a chat ➡ th oth reader taps ➡ same place
+                Action(R.drawable.ic_link, if (linked) tr("Link kopiert ✓", "Link copied ✓") else tr("Link", "Link")) {
+                    copyText(ctx, "$r\n${bookLink(v.id)}")
+                    haptic.performHapticFeedback(HapticFeedbackType.Confirm)
+                    linked = true
                 }
             }
         }

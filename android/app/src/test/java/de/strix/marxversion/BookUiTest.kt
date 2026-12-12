@@ -109,6 +109,30 @@ class BookUiTest {
         assertNull(de.strix.marxversion.ui.planVoiced(null, day))
     }
 
+    /** 🔗 #618 book link: parse (web + app scheme) · i a chat bubble = "📖 Capital 1,3 …" ➡ tap opens THAT ¶ · unknown id stays plain */
+    @Test fun bookLink_inChat_opensThatVerse() {
+        assertEquals("https://scagent.de/oh-my-marx/b/?v=13,105", de.strix.marxversion.ui.bookLink("13,105"))
+        assertEquals(listOf("1,3", "V1,2", "25,34"), de.strix.marxversion.ui.bookLinks(
+            "look https://scagent.de/oh-my-marx/b/?v=1,3 + ohmymarx://b/V1,2 · http://scagent.de/oh-my-marx/b?v=25,34"))
+        assertEquals("no paths / junk", emptyList<String>(), de.strix.marxversion.ui.bookLinks("ohmymarx://b/../x https://evil.example/b/?v=1,3"))
+        val vm = androidx.lifecycle.ViewModelProvider(rule.activity)[AppVm::class.java]
+        rule.waitUntil(30_000) { vm.loaded.value }
+        var opened: String? = null
+        val links = de.strix.marxversion.ui.VerseLinks(vm.content::verse) { opened = it.id }
+        rule.activity.setContent { MarxTheme(Lang.EN, null) {
+            androidx.compose.runtime.CompositionLocalProvider(de.strix.marxversion.ui.LocalVerseLinks provides links) {
+                androidx.compose.foundation.layout.Column {
+                    de.strix.marxversion.ui.ChatText("read this: " + de.strix.marxversion.ui.bookLink("1,3"))
+                    de.strix.marxversion.ui.ChatText("bad: ohmymarx://b/99,9999")
+                }
+            } } }
+        rule.waitUntil(10_000) { has("📖 Capital 1,3") }
+        assertFalse("raw url hidden behind th ref", has("scagent.de/oh-my-marx/b/"))
+        assert(has("ohmymarx://b/99,9999")) { "unknown ¶ = plain txt" }
+        rule.onAllNodesWithText("📖 Capital 1,3", substring = true).onFirst().performClick(); settle()
+        assertEquals("1,3", opened)
+    }
+
     /** 🐛 #616 quote card 🔊 asked "load th AI voice?" w th whole book on th fon ➡ th card finds th book's ¶ clip, DE + EN, i th card's lang */
     @Test fun quoteCard_findsBookClip_deAndEn() {
         val vm = androidx.lifecycle.ViewModelProvider(rule.activity)[AppVm::class.java]

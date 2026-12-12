@@ -41,6 +41,13 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="ohmymarx" android:host="kreis" />
             </intent-filter>
+            <!-- 🔗 book link: ohmymarx://b/13,105 (fr th landing page <web>/b/?v=…, bin/book.html · #618) -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="ohmymarx" android:host="b" />
+            </intent-filter>
             <!-- 🚀 long-press icon: Losung · Orakel · Krise -->
             <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
         </activity>

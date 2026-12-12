@@ -267,8 +267,8 @@ fun KreisDetail(vm: AppVm, i: Int, back: () -> Unit) {
                     // 🎖️ rank-4 perk (D-050): ur rank title next 2 "you" (local view only — not sent 2 th room)
                     val title = if (myLevel >= 4) " · " + tr(rank(myLevel - 1)) else ""
                     Text(tr("du", "you") + title + "  " + time, style = MaterialTheme.typography.labelSmall, color = Ds.inkMuted)
-                    Text(c.text)
-                } else OtherBubble(c.name, Matrix.handle(c.sender, c.name)?.let { "$it · $time" } ?: time) { Text(c.text) }   // D-077
+                    ChatText(c.text)
+                } else OtherBubble(c.name, Matrix.handle(c.sender, c.name)?.let { "$it · $time" } ?: time) { ChatText(c.text) }   // D-077
             }
         }
         item {

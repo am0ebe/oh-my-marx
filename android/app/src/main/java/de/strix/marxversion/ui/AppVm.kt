@@ -246,6 +246,8 @@ class AppVm(app: Application) : AndroidViewModel(app) {
     // ── 👥 Kreise (Matrix rooms joined by code, data/Matrix.kt) ──
     /** invite link opened ➡ th code waiting 4 "Beitreten" */
     val pendingKreis = MutableStateFlow<String?>(null)
+    /** 🔗 #618 book link fr outside (ohmymarx://b/<id>) ➡ MainActivity opens th reader there */
+    val pendingVerse = MutableStateFlow<String?>(null)
     /** ++ ➡ MainActivity switches 2 th Kreis tab */
     val openKreise = MutableStateFlow(0)
     /** opened a Kreis ➡ its newest msg counts as seen (KreisWorker won't notify it) */
