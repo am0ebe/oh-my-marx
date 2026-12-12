@@ -2,10 +2,18 @@ package de.strix.marxversion
 
 import appkit.selfupdate.Update
 import appkit.selfupdate.Update.Load
+import de.strix.marxversion.ui.Release
 import de.strix.marxversion.ui.UpStep
+import de.strix.marxversion.ui.notesFor
+import de.strix.marxversion.ui.notesStamp
+import de.strix.marxversion.ui.pendingRelease
 import de.strix.marxversion.ui.shownLoad
 import de.strix.marxversion.ui.updateStep
+import de.strix.marxversion.ui.whatsNewShow
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
@@ -31,6 +39,24 @@ class UpdateStepTest {
         assertEquals(UpStep.WEB, step(Load.Failed(Update.Why.NO_APK)))
         assertEquals(UpStep.WEB, step(apk = false))
         assertEquals(UpStep.WEB, step(Load.Ready(File("x.apk")), broken = true))
+    }
+
+    /** 📜 #616 "What's new" aftr an update: DEV 1.1.0-dev.* = th ⏳ 1.1.0 lines (was: nvr pending) · stable = its own entry · no lines = nothing */
+    @Test fun whatsNewNotesAndWhenToShow() {
+        val rel = listOf(Release("1.1.0", "d", listOf("a" to "A")), Release("1.0.0", "d", listOf("b" to "B")))
+        assertEquals("1.1.0", notesFor("1.1.0-dev.1212.0300", rel)?.version)
+        assertEquals("1.0.0", notesFor("1.0.0", rel)?.version)
+        assertEquals("DEV wo its notes written yet", null, notesFor("1.2.0-dev.1212.0300", rel))
+        assertEquals("stable patch wo notes", null, notesFor("1.0.1", rel))
+        assertEquals("⚙️ shows th DEV block", "1.1.0", pendingRelease("1.1.0-dev.1212.0300", true, rel)?.version)
+        assertEquals(null, pendingRelease("1.1.0", false, rel))
+        assertEquals("real list: DEV 1.1 hs notes (th fon tst's miss)", "1.1.0", notesFor("1.1.0-dev.1212.0300")?.version)
+        val s = notesStamp(rel[0])
+        assertTrue("1st start aftr an update", whatsNewShow(s, null, updated = true))
+        assertTrue("DEV ➡ DEV w new lines", whatsNewShow(s, notesStamp(Release("1.1.0", "d", emptyList())), updated = true))
+        assertFalse("seen", whatsNewShow(s, s, updated = true))
+        assertFalse("fresh install", whatsNewShow(s, null, updated = false))
+        assertNotEquals("1 new line = new stamp", s, notesStamp(Release("1.1.0", "d", listOf("a" to "A", "c" to "C"))))
     }
 
     /** 🦊 #596: kit state outlives th dialog ➡ reopened dialog shows Install, not a stale Retry / auto-install o an old apk */

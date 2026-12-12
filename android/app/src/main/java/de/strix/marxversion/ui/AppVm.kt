@@ -361,6 +361,25 @@ class AppVm(app: Application) : AndroidViewModel(app) {
         if (update.value == null) viewModelScope.launch { update.value = Update.check(getApplication()) }
     }
 
+    /** 📜 #616 "What's new" aftr an update (DEV ➡ DEV too): th notes this build carries, once per new set o lines · MainActivity queues th popup */
+    val whatsNew = MutableStateFlow<Release?>(null)
+    fun whatsNewSeen() {
+        val r = whatsNew.value ?: return
+        whatsNew.value = null
+        viewModelScope.launch { marx.prefs.setNotesSeen(notesStamp(r)) }
+    }
+    /** installed over an older build (≠ fresh install) */
+    private fun updatedInstall(): Boolean = runCatching {
+        val a = getApplication<Application>()
+        a.packageManager.getPackageInfo(a.packageName, 0).let { it.lastUpdateTime > it.firstInstallTime }
+    }.getOrDefault(false)
+    private suspend fun checkWhatsNew() {
+        val r = notesFor(de.strix.marxversion.BuildConfig.VERSION_NAME) ?: return
+        val stamp = notesStamp(r); val seen = marx.prefs.notesSeen()
+        if (whatsNewShow(stamp, seen, updatedInstall())) whatsNew.value = r
+        else if (seen != stamp) marx.prefs.setNotesSeen(stamp)   // fresh install: these lines r not "new" 2 u
+    }
+
     /** 📖 whole book i th LLM langs, paired w its lang (MainActivity only passes it on if th lang matches) · Full null = DE/EN
      *  🐛 @1107 was: lang switch ➡ old book dropped ➡ EN shown while th new 2-5 MB parsed ➡ "switches 2 EN 1st"
      *  now setLang loads th new book 1st, then flips th lang ➡ 1 jump straight 2 th picked lang */
@@ -394,6 +413,7 @@ class AppVm(app: Application) : AndroidViewModel(app) {
                 if (book.value.manifest != null) bookPlayer.stop(); bookWant.value = null; refreshBook() }
         }
         viewModelScope.launch { update.value = Update.check(app) }
+        viewModelScope.launch(Dispatchers.IO) { checkWhatsNew() }
     }
 
     private val pool by lazy { dailyPool(content.verses) }

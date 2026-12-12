@@ -167,6 +167,7 @@ internal fun chromeFor(route: String?): Chrome = when {
 private const val R_UNLOCK = "unlock"
 private const val R_ORDEN = "orden"
 private const val R_PLAN = "planUnlock"
+private const val R_NEWS = "whatsNew"
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -337,6 +338,14 @@ private fun App(vm: AppVm) {
         val close = { shownPlans += list.map { it.id }; vm.plansSeen(list.map { it.id }); done() }
         if (list.isEmpty()) LaunchedEffect(Unit) { done() }
         else de.strix.marxversion.ui.PlanUnlockedDialog(list, onOpen = { close(); nav.go("plans") }, onDismiss = close)
+    }
+    // 📜 #616 "What's new" aftr an update · queued like a badge (nvr on top o th Amen fx o a medal)
+    val whatsNew by vm.whatsNew.collectAsStateWithLifecycle()
+    LaunchedEffect(whatsNew) { if (whatsNew != null) fx.reward(R_NEWS) }
+    RewardSlot(R_NEWS) { done ->
+        val r = whatsNew
+        if (r == null) LaunchedEffect(Unit) { done() }
+        else de.strix.marxversion.ui.WhatsNewDialog(r) { vm.whatsNewSeen(); done() }
     }
     CelebrationHost(fx)
 

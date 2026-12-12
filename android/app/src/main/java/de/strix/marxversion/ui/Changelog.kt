@@ -19,6 +19,7 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -34,6 +35,17 @@ import de.strix.marxversion.data.f
 data class Release(val version: String, val date: String, val items: List<Pair<String, String>>)
 
 val RELEASES = listOf(
+    // 1.1.0 = ⏳ DEV (#568 EN book · #596 🙈 · #597 update DL · #610 re-pack + Kap 1.2 · #616 2×/3× + 🔊 fr th book + this popup)
+    //   ⚠️ chat stays DEV-only (PUB_ON) at ship ➡ drop th 🙈 line · date = ship day
+    Release("1.1.0", "2026-12-12", listOf(
+        T("🇬🇧 Hörbuch auch auf Englisch: das Buch folgt der Sprache der App", "🇬🇧 Audiobook in English too: the book follows the app's language"),
+        T("⏩ Hörbuch-Tempo jetzt auch 2× und 3×, die Stimme bleibt gleich hoch", "⏩ Audiobook speed now also 2× and 3×, the voice keeps its pitch"),
+        T("🔊 „Vorlesen“ auf der Zitatkarte und im Leseplan nimmt das Hörbuch, wenn es auf dem Handy ist", "🔊 “Listen” on the quote card and in the reading plan uses the audiobook when it's on your phone"),
+        T("🎧 Neu aufgenommene Kapitel: ⚙️ zeigt „Update · N MB“", "🎧 Re-recorded chapters: ⚙️ shows “Update · N MB”"),
+        T("🔄 Updates: Balken mit MB und Restzeit, ein abgebrochener Download macht weiter · danach zeigt die App einmal „Was ist neu“", "🔄 Updates: a bar with MB and time left, a broken download picks up again · afterwards the app shows “What's new” once"),
+        T("🙈 Chat: jemanden lange drücken = alles von dieser Person ausblenden · ⚙️ zeigt es wieder", "🙈 Chat: hold someone to hide everything from them · ⚙️ shows it again"),
+        T("🩹 Kapitel 1.2: die Überschrift ist wieder vollständig", "🩹 Chapter 1.2: the heading is complete again"),
+    )),
     // 1.0.0 = first stable: audiobook DE (D-097 · D-101 24 k + no system TTS) · 🔊 Sounds (D-035) · icon v1 · fractions (D-094) · smoother cards + 📖⬄📜 · ¶ tint · NOT: Stammtisch (D-100) · holiday preview = DEV only
     Release("1.0.0", "2026-12-06", listOf(
         T("🎉 Version 1.0: das Kapital lesen wie eine Bibel-App, jetzt in stabil", "🎉 Version 1.0: reading Capital like a bible app, now stable"),
@@ -176,8 +188,27 @@ fun versionNewer(a: String, b: String): Boolean {
     for (i in 0 until maxOf(x.size, y.size)) { val d = x.getOrElse(i) { 0 } - y.getOrElse(i) { 0 }; if (d != 0) return d > 0 }
     return false
 }
-/** ⏳ next, unshipped release = top entry newer than th installed base · DEV builds only (stable ➡ null) */
-fun pendingRelease(mine: String, dev: Boolean): Release? = RELEASES.firstOrNull()?.takeIf { dev && versionNewer(it.version, mine) }
+/** ⏳ next, unshipped release = top entry not older than th DEV base · DEV builds only (stable ➡ null)
+ *  🐛 #616: DEV = `<nxt>-dev.MMDD.HHMM` (1.1.0-dev.*) ➡ was "strictly newer" ➡ 1.1.0 nvr counted as pending o 1.1.0-dev */
+fun pendingRelease(mine: String, dev: Boolean, rel: List<Release> = RELEASES): Release? =
+    rel.firstOrNull()?.takeIf { dev && !versionNewer(mine, it.version) }
+
+/** 📜 #616 notes this build shows once aftr an update: DEV ➡ th ⏳ pending release · stable ➡ its own version's entry · none = null */
+fun notesFor(mine: String, rel: List<Release> = RELEASES): Release? =
+    if ("-dev." in mine) pendingRelease(mine, true, rel) else rel.firstOrNull { it.version == mine.substringBefore("-") }
+/** wh a reader saw: version + th lines ➡ a DEV build w new lines = new stamp = shows again · same lines = quiet */
+fun notesStamp(r: Release): String = r.version + ":" + r.items.joinToString("\n") { it.first }.hashCode().toUInt().toString(16)
+/** show? only aftr an update (fresh install = nothing "new" 2 u, stamp saved silently) + not seen yet */
+fun whatsNewShow(stamp: String, seen: String?, updated: Boolean): Boolean = updated && seen != stamp
+
+/** 📜 #616 "What's new" popup aftr an update (DEV ➡ DEV too) · Ok / outside / Esc = seen */
+@Composable
+fun WhatsNewDialog(r: Release, onDone: () -> Unit) =
+    MarxDialog(onDone, title = tr("Was ist neu", "What's new") + " · v" + r.version, primary = DialogAction(tr("Ok", "Ok"), onDone)) {
+        Column(Modifier.fillMaxWidth().heightIn(max = 420.dp).verticalScroll(rememberScrollState()).testTag("whatsNew")) {
+            r.items.forEach { Text("• " + plain(tr(it)), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(bottom = 4.dp)) }
+        }
+    }
 
 /** leading emoji off (same rule as bin/notes.py --plain) · Changelog.kt keeps them (GitHub release notes use them) */
 private val LEAD = Regex("^[^\\p{L}\\p{N}„“\"(]+")
@@ -188,7 +219,8 @@ fun ReleaseNotes() {
     val mine = BuildConfig.VERSION_NAME
     val dev = "-dev." in mine
     val pending = pendingRelease(mine, dev)
-    val shown = RELEASES.first { it !== pending }
+    // last SHIPPED one ≤ this build (a stable patch built w th ⏳ nxt entry on top must not show it as released)
+    val shown = RELEASES.firstOrNull { it !== pending && !versionNewer(it.version, mine) } ?: RELEASES.last()
     Text(tr("Was ist neu", "What's new"), fontWeight = FontWeight.Bold)
     if (dev) {
         // honest DEV status (@1107): "newer than any release" lied when th fon was stuck on an old build

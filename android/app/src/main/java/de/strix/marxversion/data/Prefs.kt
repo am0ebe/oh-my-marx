@@ -27,7 +27,7 @@ data class Settings(
     val devUnlock: Boolean = false,     // 🔓 DEV app only (qa_1116 Q6 a): 1 master switch ➡ evy progressive-disclosure gate open
     val sounds: Boolean = false,        // 🔊 D-035: rustle · thud · chime, dflt off (a surprise noise = an uninstall)
     val bookMobile: Boolean = false,    // 🎧 D-097 (🦠 #481): audiobook DL over mobile data w/o asking "sure?" (set fr th ask dialog, ⚙️ Mine flips it back)
-    val bookSpeed: Float = 1f,          // ⏩ audiobook speed (UX r1 #490): bar btn 1× ➡ 1.25 ➡ 1.5 ➡ 0.8 · remembered
+    val bookSpeed: Float = 1f,          // ⏩ audiobook speed (UX r1 #490): bar btn 1× ➡ 1.25 ➡ 1.5 ➡ 2 ➡ 3 ➡ 0.8 · remembered
     val devPreview: Boolean = false,    // 🎉 DEV app only (#438 · D-095): workbench + feast / time preview · off = looks like th normal app
     val persona: String = "GOTTVATER",  // TTS voice preset (ui/Share.kt Persona)
     val popupSeen: String? = null,      // date th Losung popup was last shown ("2026-10-31")
@@ -119,6 +119,11 @@ class Prefs(private val context: Context) {
     suspend fun setKreisSeen(room: String, ts: Long) = context.store.edit { p -> if ((p[seenKey(room)] ?: 0) < ts) p[seenKey(room)] = ts }
     suspend fun nudgeDay(): String? = context.store.data.first()[nudgeKey]
     suspend fun setNudgeDay(day: String) = context.store.edit { it[nudgeKey] = day }
+
+    // 📜 #616 "What's new" aftr an update: stamp o th notes this install alr saw (ui/Changelog.kt notesStamp)
+    private val notesKey = stringPreferencesKey("notes_seen")
+    suspend fun notesSeen(): String? = context.store.data.first()[notesKey]
+    suspend fun setNotesSeen(stamp: String) = context.store.edit { it[notesKey] = stamp }
 
     // 🔁 IdMoves: how many verse-id moves (assets id_moves.json, cumulative) this install alr applied
     private val movesKey = intPreferencesKey("id_moves_done")
