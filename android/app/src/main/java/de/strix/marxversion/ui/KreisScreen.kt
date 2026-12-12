@@ -272,14 +272,9 @@ fun KreisDetail(vm: AppVm, i: Int, back: () -> Unit) {
             }
         }
         item {
-            // composer = comments composer: field r12 + Primary-S "Send" (1 Primary on th screen)
-            Row(verticalAlignment = Alignment.Bottom, modifier = Modifier.padding(vertical = Space.s)) {
-                DsField(draft, { draft = it }, modifier = Modifier.weight(1f), singleLine = false,
-                    placeholder = tr("Nachricht …", "Message …"),
-                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences))
-                Primary(tr("Senden", "Send"), { busy = true; vm.kreisSay(k.room, draft) { ok -> busy = false; if (ok) draft = "" } },
-                    large = false, loading = busy, enabled = draft.isNotBlank() && !busy, modifier = Modifier.padding(start = Space.s))
-            }
+            // composer à la Telegram (#618): 😊 · field · ➤
+            ChatComposer(draft, { draft = it }, tr("Nachricht …", "Message …"),
+                { busy = true; vm.kreisSay(k.room, draft) { ok -> busy = false; if (ok) draft = "" } }, busy = busy)
             // DE labels r long ➡ wraps instead o clipping (360dp)
             FlowRow(Modifier.fillMaxWidth().padding(bottom = Space.l), horizontalArrangement = Arrangement.spacedBy(Space.xs)) {
                 TextBtn(tr("Aktualisieren", "Refresh"), { vm.loadKreis(k.room) })

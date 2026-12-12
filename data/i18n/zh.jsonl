@@ -2727,3 +2727,4 @@
 {"kind": "ui", "k": "The chat of “%s” disappears. You can rejoin with the code %s.", "src": "Der Chat von „%s“ verschwindet. Mit dem Code %s kannst du wieder beitreten.\u0000The chat of “%s” disappears. You can rejoin with the code %s.", "t": "“%s”的聊天将消失。你可以用代码 %s 重新加入。"}
 {"kind": "ui", "k": "Link", "src": "Link\u0000Link", "t": "链接"}
 {"kind": "ui", "k": "Link copied ✓", "src": "Link kopiert ✓\u0000Link copied ✓", "t": "链接已复制 ✓"}
+{"kind": "ui", "k": "Emoji", "src": "Emoji\u0000Emoji", "t": "表情"}

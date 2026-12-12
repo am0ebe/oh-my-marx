@@ -2725,3 +2725,4 @@
 {"kind": "ui", "k": "The chat of “%s” disappears. You can rejoin with the code %s.", "src": "Der Chat von „%s“ verschwindet. Mit dem Code %s kannst du wieder beitreten.\u0000The chat of “%s” disappears. You can rejoin with the code %s.", "t": "تختفي دردشة «%s». يمكنك الانضمام مجددًا بالرمز %s."}
 {"kind": "ui", "k": "Link", "src": "Link\u0000Link", "t": "رابط"}
 {"kind": "ui", "k": "Link copied ✓", "src": "Link kopiert ✓\u0000Link copied ✓", "t": "تم نسخ الرابط ✓"}
+{"kind": "ui", "k": "Emoji", "src": "Emoji\u0000Emoji", "t": "رموز تعبيرية"}

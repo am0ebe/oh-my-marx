@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -27,18 +26,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.strix.marxversion.data.Matrix
 import de.strix.marxversion.data.f
 import de.strix.marxversion.ui.ds.Callout
 import de.strix.marxversion.ui.ds.Ds
-import de.strix.marxversion.ui.ds.DsField
 import de.strix.marxversion.ui.ds.MeBubble
 import de.strix.marxversion.ui.ds.OtherBubble
 import de.strix.marxversion.ui.ds.Panel
-import de.strix.marxversion.ui.ds.Primary
 import de.strix.marxversion.ui.ds.Space
 import de.strix.marxversion.ui.ds.TextBtn
 import de.strix.marxversion.ui.ds.Tone
@@ -146,13 +142,9 @@ fun StammtischChat(
         }
         item {
             WritesAs(writer)
-            Row(verticalAlignment = Alignment.Bottom, modifier = Modifier.padding(vertical = Space.s)) {
-                DsField(draft, onDraft, modifier = Modifier.weight(1f), singleLine = false,
-                    placeholder = tr("Nachricht an alle …", "Message to everyone …"),
-                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences))
-                Primary(tr("Senden", "Send"), { sent++; onSend() }, large = false, loading = busy,
-                    enabled = canSend && draft.isNotBlank() && !busy && !cooling, modifier = Modifier.padding(start = Space.s))
-            }
+            // composer à la Telegram (#618): 😊 · field · ➤ (5 s throttle = ➤ greyed)
+            ChatComposer(draft, onDraft, tr("Nachricht an alle …", "Message to everyone …"), { sent++; onSend() },
+                busy = busy, enabled = canSend && !cooling)
             if (failed) Text(tr("⚠️ Ging nicht — Internet? Nochmal versuchen.", "⚠️ Didn't work — internet? Try again."),
                 style = typo.bodyMedium, color = Ds.redDeep, modifier = Modifier.padding(bottom = Space.s))
             reported?.let { ok ->

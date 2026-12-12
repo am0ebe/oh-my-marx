@@ -2691,3 +2691,4 @@
 {"kind": "ui", "k": "The chat of “%s” disappears. You can rejoin with the code %s.", "src": "Der Chat von „%s“ verschwindet. Mit dem Code %s kannst du wieder beitreten.\u0000The chat of “%s” disappears. You can rejoin with the code %s.", "t": "Le chat de « %s » disparaît. Vous pouvez revenir avec le code %s."}
 {"kind": "ui", "k": "Link", "src": "Link\u0000Link", "t": "Lien"}
 {"kind": "ui", "k": "Link copied ✓", "src": "Link kopiert ✓\u0000Link copied ✓", "t": "Lien copié ✓"}
+{"kind": "ui", "k": "Emoji", "src": "Emoji\u0000Emoji", "t": "Émoji"}

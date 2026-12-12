@@ -5,7 +5,11 @@ import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.longClick
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import de.strix.marxversion.data.Lang
@@ -84,11 +88,26 @@ class StammtischTest {
     @Test fun sendCoolsDown() {
         rule.mainClock.autoAdvance = false
         chat(draft = "hi")
-        rule.onNodeWithText("Send").performClick(); rule.mainClock.advanceTimeBy(100); rule.waitForIdle()
+        val send = { rule.onNodeWithTag("chatSend") }   // #618 ➤ icon btn (was a "Send" pill) · TalkBack still says "Send"
+        rule.onNodeWithContentDescription("Send").assertExists()
+        send().performClick(); rule.mainClock.advanceTimeBy(100); rule.waitForIdle()
         assertEquals(1, sends)
-        rule.onNodeWithText("Send").assertIsNotEnabled()
+        send().assertIsNotEnabled()
         rule.mainClock.advanceTimeBy(Matrix.PUB_GAP_MS + 100); rule.waitForIdle()
-        rule.onNodeWithText("Send").assertIsEnabled()
+        send().assertIsEnabled()
+    }
+
+    /** 😊 #618 Telegram-ish composer: emoji panel opens, a tap adds th emoji 2 th draft, ➤ greyed on blank */
+    @Test fun emojiPanelAddsToDraft() {
+        var draft by androidx.compose.runtime.mutableStateOf("")
+        rule.setContent { MarxTheme(Lang.EN, null) { de.strix.marxversion.ui.ChatComposer(draft, { draft = it }, "Message …", {}) } }
+        rule.onNodeWithTag("chatSend").assertIsNotEnabled()
+        rule.onNodeWithTag("chatEmojiPanel").assertDoesNotExist()
+        rule.onNodeWithContentDescription("Emoji").performClick(); rule.waitForIdle()
+        rule.onNodeWithTag("chatEmojiPanel").assertExists()
+        rule.onNodeWithText("✊").performClick(); rule.waitForIdle()
+        assertEquals("✊", draft)
+        rule.onNodeWithTag("chatSend").assertIsEnabled()
     }
 
     @Test fun closedRoomSaysSo() {

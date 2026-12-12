@@ -204,7 +204,7 @@ class MatrixLiveTest {
         tap(kname, true); settle()
         val hi = "Hallo Bob, hier Alice aus der App ($stamp)"
         field(0).performTextInput(hi); settle()
-        tap("Send", true)
+        rule.onNode(androidx.compose.ui.test.hasTestTag("chatSend")).performClick()   // #618 ➤ icon btn, no "Send" txt
         step("app ➡ B chat", until { bodies(bTok, k.room).contains(hi) })
         val back2 = "Hallo Alice, Bob aus Element ($stamp)"
         send(bTok, k.room, JSONObject().put("msgtype", "m.text").put("body", back2).put("de.ohmymarx.name", "e2e Bob"))
