@@ -242,10 +242,15 @@ EOF
 #   stable only: preview card + agent txt
 publish_dir() { if [ -z "$2" ]; then rsync -t --chmod=F644 bin/og.png "$1/llms.txt" "vps:$3/" && rsync -t --mkpath --chmod=F644 img/shots/*.png "vps:$3/shots/"; fi; }
 #   👥 Kreis invite landing page (bin/kreis.html) ➡ <web>/k/ · refreshed on evy publish
+#   🔗 book-link landing page (bin/book.html + bin/book_web.py chapter json) ➡ <web>/b/ (#646 🦠 ✔️ public) · -c = only changed files
 publish_done() {
-    local d
+    local d b
+    b=$(mktemp -d)
+    python3 bin/book_web.py --out "$b" >/dev/null
     for d in $DIRS; do
-        ssh vps "mkdir -p $d/k"
+        ssh vps "mkdir -p $d/k $d/b"
         rsync -t --chmod=F644 bin/kreis.html "vps:$d/k/index.html"
+        rsync -rc --chmod=D755,F644 "$b/" "vps:$d/b/"
     done
+    rm -rf "$b"
 }

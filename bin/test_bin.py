@@ -124,6 +124,27 @@ class ShipGuard(unittest.TestCase):
         self.assertLess(s.index("$SHIP_GUARD || exit 1"), s.index('sed -i -E "s/^val appVersion'))
 
 
+class BookWeb(unittest.TestCase):
+    """#646 <web>/b/: evy ¶ id th app can link (BookLink.kt) hs its txt i th chapter file th page fetches"""
+    def test_everyVerseInItsChapterFile(self):
+        bw = load("book_web")
+        with tempfile.TemporaryDirectory() as d:
+            n = bw.build(d)
+            out = pathlib.Path(d)
+            self.assertTrue((out / "index.html").read_text().count("v/${k}.json"), "page fetches th chapter file")
+            verses = json.loads((bw.CONTENT / "verses.json").read_text(encoding="utf-8"))
+            self.assertEqual(n, len({v["kap"] for v in verses}))
+            for v in verses:
+                self.assertEqual(v["id"].split(",")[0], v["kap"], f"page derives kap fr th id: {v['id']}")
+                self.assertRegex(v["id"], r"^[A-Za-z]?[0-9]{1,2},[0-9]{1,4}$", "same id shape as BOOK_RX + th page's guard")
+            k13 = json.loads((out / "v/13.json").read_text(encoding="utf-8"))
+            p, sde, sen, de, en = k13["v"]["13,105"]
+            self.assertTrue(de.startswith("Wir betrachteten") and en and p)
+            moves = json.loads((out / "v/moves.json").read_text(encoding="utf-8"))
+            ids = {v["id"] for v in verses}
+            self.assertTrue(all(new in ids for new in moves.values()), "old link ➡ a ¶ th still exists")
+
+
 class Placeholders(unittest.TestCase):
     """qa_1120 (ar shot): "HERE BEGINS CHAPTER %s" ➡ ar "… ٪s" ➡ shown "s٪" · 26 such UI strings i 8 langs"""
     def test_check_langs_flags_lost_placeholder(self):
