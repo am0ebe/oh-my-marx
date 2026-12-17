@@ -35,7 +35,7 @@ import de.strix.marxversion.data.f
 data class Release(val version: String, val date: String, val items: List<Pair<String, String>>)
 
 val RELEASES = listOf(
-    // 1.1.0 = stable @1217 #641 (#568 EN book · #596 🙈 · #597 update DL · #610 re-pack + Kap 1.2 · #616 2× + 🔊 fr th book + this popup · #618 composer + 🖼️ + 🔗 + D-107)
+    // 1.1.0 = ✔️ shipped stable @1217 #641 (CI 1616 = gradle NPE flake ➡ re-run via this comment) (#568 EN book · #596 🙈 · #597 update DL · #610 re-pack + Kap 1.2 · #616 2× + 🔊 fr th book + this popup · #618 composer + 🖼️ + 🔗 + D-107)
     //   Stammtisch stays DEV-only (PUB_ON) ➡ 🙈 line says Lesesaal (= where stable can block)
     Release("1.1.0", "2026-12-17", listOf(
         T("🇬🇧 Hörbuch auch auf Englisch: das Buch folgt der Sprache der App", "🇬🇧 Audiobook in English too: the book follows the app's language"),
