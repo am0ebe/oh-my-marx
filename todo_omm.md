@@ -57,7 +57,8 @@ _✂️ rule (🦠 @1113): drop candidate ➡ flag `✂️` on its line, nvr rm 
   - [ ] 🦠🧪 ② Leseplan 🔊 ➡ bottom bar + lock screen show · ⏩ works · stops aftr th day's last ¶
   - [ ] 🦠🧪 ⑤ Kreis chat: 😊 ➡ panel ➡ ✊ into th field · ➤ sends · 🖼️ ➡ pick a cam photo ➡ shows i th chat (both fons) · looks ok? ❓
   - [ ] 🦠🧪 ⑥ 📖 a ¶ ➡ menu 🔗 Link ➡ paste i Kreis ➡ "📖 Kapital …" ➡ tap ➡ same ¶ opens
-  - ❓ 🦠 publish th book-link landing page `<web>/b/` (bin/book.html, new public page) ➡ links work outside th app too · rec: yes
+  - ✔️ 🦠 @1217 #646 book-link landing page `<web>/b/` live: shows th ¶ i any browser (DE/EN · chapter · MEW page · old ids redirect) + Android 📖 open-in-app · `bin/book_web.py` chapter json · 09dfbb5 · CI 1618 ✅ · deploylog 21:21 · headless ck live `?v=13,105` `?v=1,3&l=de` `?v=14,37` ✔️
+    - [ ] 🦠🧪 fon: tap a `scagent.de/oh-my-marx/b/?v=13,105` link i Signal/Telegram ➡ passage shows · 📖 btn opens th app at that ¶ · looks ok? ❓
   - ❓ 🦠 🖼️ images i th public Stammtisch too? rec: not yet (Draupnir can't see pictures ➡ 1st a report path 4 images)
   - ❓ 🦠 ③ Stammtisch = closed by design til ur "flip" (ops `omm_chat flip --go`, waits on datenschutz) · open it? 
 - 🧪 **#616 fon fixes** (🦠 fon tst DEV 1.1) · DEV **1.1.0-dev.1212.0352** (CI 1571 ✅ · deploylog 03:52)
