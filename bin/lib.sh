@@ -246,7 +246,7 @@ publish_dir() { if [ -z "$2" ]; then rsync -t --chmod=F644 bin/og.png "$1/llms.t
 publish_done() {
     local d b
     b=$(mktemp -d)
-    python3 bin/book_web.py --out "$b" >/dev/null
+    python3 bin/book_web.py --out "$b" >/dev/null || echo "🚧 bin/book_web.py failed ➡ <web>/b/ keeps its old files" >&2
     for d in $DIRS; do
         ssh vps "mkdir -p $d/k $d/b"
         rsync -t --chmod=F644 bin/kreis.html "vps:$d/k/index.html"
