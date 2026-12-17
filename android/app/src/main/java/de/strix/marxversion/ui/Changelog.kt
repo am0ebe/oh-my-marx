@@ -35,15 +35,18 @@ import de.strix.marxversion.data.f
 data class Release(val version: String, val date: String, val items: List<Pair<String, String>>)
 
 val RELEASES = listOf(
-    // 1.1.0 = ⏳ DEV (#568 EN book · #596 🙈 · #597 update DL · #610 re-pack + Kap 1.2 · #616 2×/3× + 🔊 fr th book + this popup)
-    //   ⚠️ chat stays DEV-only (PUB_ON) at ship ➡ drop th 🙈 line · date = ship day
-    Release("1.1.0", "2026-12-12", listOf(
+    // 1.1.0 = stable @1217 #641 (#568 EN book · #596 🙈 · #597 update DL · #610 re-pack + Kap 1.2 · #616 2× + 🔊 fr th book + this popup · #618 composer + 🖼️ + 🔗 + D-107)
+    //   Stammtisch stays DEV-only (PUB_ON) ➡ 🙈 line says Lesesaal (= where stable can block)
+    Release("1.1.0", "2026-12-17", listOf(
         T("🇬🇧 Hörbuch auch auf Englisch: das Buch folgt der Sprache der App", "🇬🇧 Audiobook in English too: the book follows the app's language"),
         T("⏩ Hörbuch-Tempo jetzt bis 2×, die Stimme bleibt gleich hoch", "⏩ Audiobook speed now up to 2×, the voice keeps its pitch"),
         T("🔊 „Vorlesen“ auf der Zitatkarte und im Leseplan nimmt das Hörbuch, wenn es auf dem Handy ist", "🔊 “Listen” on the quote card and in the reading plan uses the audiobook when it's on your phone"),
+        T("🎧 Leseplan: Vorlesen läuft im Hörbuch-Player (Leiste, Sperrbildschirm, ⏩, 🌙) und hört nach dem Tag auf", "🎧 Reading plan: listening runs in the audiobook player (bar, lock screen, ⏩, 🌙) and stops after the day"),
         T("🎧 Neu aufgenommene Kapitel: ⚙️ zeigt „Update · N MB“", "🎧 Re-recorded chapters: ⚙️ shows “Update · N MB”"),
+        T("💬 Kreis-Chat: 😊 Emojis, runder ➤ Senden-Knopf und 🖼️ Fotos (ohne Standortdaten)", "💬 Circle chat: 😊 emojis, a round ➤ send button and 🖼️ photos (location data removed)"),
+        T("🔗 Absatz-Menü ➡ Link: im Chat öffnet ein Tipp genau diese Stelle im Buch", "🔗 Passage menu ➡ Link: in the chat, a tap opens that exact spot in the book"),
         T("🔄 Updates: Balken mit MB und Restzeit, ein abgebrochener Download macht weiter · danach zeigt die App einmal „Was ist neu“", "🔄 Updates: a bar with MB and time left, a broken download picks up again · afterwards the app shows “What's new” once"),
-        T("🙈 Chat: jemanden lange drücken = alles von dieser Person ausblenden · ⚙️ zeigt es wieder", "🙈 Chat: hold someone to hide everything from them · ⚙️ shows it again"),
+        T("🙈 Lesesaal: jemanden lange drücken = alles von dieser Person ausblenden · ⚙️ zeigt es wieder", "🙈 Reading room: hold someone to hide everything from them · ⚙️ shows it again"),
         T("🩹 Kapitel 1.2: die Überschrift ist wieder vollständig", "🩹 Chapter 1.2: the heading is complete again"),
     )),
     // 1.0.0 = first stable: audiobook DE (D-097 · D-101 24 k + no system TTS) · 🔊 Sounds (D-035) · icon v1 · fractions (D-094) · smoother cards + 📖⬄📜 · ¶ tint · NOT: Stammtisch (D-100) · holiday preview = DEV only
