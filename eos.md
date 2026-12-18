@@ -1,6 +1,12 @@
 # eos omm — resume log · newest on TOP
 _1 block per /eos · written by /eos § 3 · todo keeps 1 line: `▶ resume ➡ eos.md`_
 
+## 261218 00:xx · #641 #646 (M8): v1.1.0 stable shipped + /b/ shared-¶ page live
+- **at** · **v1.1.0** stable (tag 62c0b5f · CI 1617 ✅ · deploylog 261217 16:26) · notes = wh stable gets (🙈 = Lesesaal, Stammtisch stays DEV) · `<web>/b/?v=…` live (09dfbb5 · CI 1618 · deploylog 21:21): ¶ txt i any browser + Android open-in-app
+- **▶ NEXT** · nothing ordered · 🦠 fon boxes i todo 👀 (#618 + /b/) ➡ fix wh he finds · then 🔵 KreisWorker photo notif txt
+- **👤 🦠** · 2 ❓ left i todo 👀: Stammtisch photos (rec not yet) · Stammtisch flip (datenschutz 1st)
+- **⚠️** · 🖼️ Kreis photos now on STABLE, still nvr hit th live server · e290af3 (lib.sh warn line) not yet CI-checked · te `cmds_tools.sh` hs web crew's uncommitted `frontlive` row (not ours)
+
 ## 261212 12:2x · #616 #618 (M8): 🦠 fon rounds 1+2 on DEV 1.1
 - **at** · DEV **1.1.0-dev.1212.1217** live (CI 1583 ✅, deploylog 12:18): what's-new popup aftr update · quote 🔊 + Leseplan fr th book · max 2× · Leseplan = th 1 book player (D-107) · Kreis wo Stempelkarte · Telegram composer (😊 · ➤ · 🖼️ Kreis) · 🔗 ¶ links i chat
 - **▶ NEXT** · 🦠's fon boxes i todo 👀 (#618 + #616) ➡ fix wh he finds · then 🔵 KreisWorker photo notif txt

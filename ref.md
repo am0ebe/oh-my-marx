@@ -28,7 +28,8 @@ _entry page = click-thru start · details live i th linked files · design + dec
 2. QA on th fon ➡ [🔗 notes.md § 🧪 QA checklist](notes.md) ➡ fix ➡ back 2 step 1
 3. new/changed UI strings? ➡ `bin/translate.py --only ui` (~1 min)
 4. `Release("0.9.0", …)` on top o `ui/Changelog.kt` (= in-app + GitHub + page notes via `bin/notes.py`)
-5. commit + push ➡ `bin/ship.sh minor` ➡ bump + tag + page + GitHub release
+5. commit + push ➡ CI ✅ ➡ `bin/ship.sh minor` ➡ bump + tag + page + GitHub release
+   - ⚠️ th bump commit's own CI runs AFTR th ship ➡ `ciwait main <sha>` · red flake ➡ fj token can't dispatch (401) ➡ comment-only `.kt` commit re-runs it (#641)
 6. 📣 friends: `scagent.de/omm`
 
 ## 🌐 download page (`bin/lib.sh` `page()`)
@@ -38,6 +39,7 @@ _entry page = click-thru start · details live i th linked files · design + dec
 - 🃏 link preview = `bin/og.png` (1200×630, OG + Twitter tags) ➡ th card Signal / Telegram / Mastodon show = th real viral lever
 - 🤖 agents: `llms.txt` + JSON-LD `MobileApplication` + `version.json` · static, no JS needed 4 content
 - `/dev/` = small page 4 th DEV app (1 apk link)
+- `/k/?c=CODE` = Kreis invite (`bin/kreis.html`) · `/b/?v=13,105` = shared ¶, readable wo th app (`bin/book.html` + `bin/book_web.py` chapter json, #646) · both re-uploaded by `lib.sh publish_done` on evy publish (ship · `ship.sh -p` · deploy)
 - 😇 page emoji = `EMO` i `bin/lib.sh` (was ☭, D-093 💬 🦠 pick) · favicon = app icon PNG · ⚠️ `ship.sh -p` = LIVE · preview = local `page()` (recipe i lib.sh)
 - 🕰️ **history (Obtainium dropped @1205, kit D-007; `oblink` + deploy guard removed, stamp stays, harmless)** · **Obtainium trap — solved @1107**: pasting th bare URL ➡ HTML source w/o version regex ➡ "version" = hash o th APK's **1st 1024 bytes** (Obtainium src `checkPartialDownloadHash`) = AGP's app-metadata entry + library dex ➡ was identical evy build ➡ nvr an update
   - fix 1 (any entry, even defaults): `ommStamp` i `app/build.gradle.kts` writes version into that 1st zip entry ➡ CRC i th zip header changes per build · `deploy.sh` fails if th 1st KiB = live (guard)
