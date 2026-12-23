@@ -6,6 +6,12 @@
 ④ broken settings file ➡ app starts w fresh settings (lang · login reset, read log kept) ⬄ show an error · D-109 ❓
 ⑤ nxt: 🦠 walks th sheet ➡ 🤖 fixes wh breaks ➡ "ship" · public chat still waits on Impressum + Datenschutz picks ([v1_gaps_1223.md](v1_gaps_1223.md) § 🦠 picks)
 
+## #693 blast 2 @1224 · ✂️ cut by usage limit aftr part 3a (resume ➡ [eos.md](eos.md) top block)
+- ① new: th "flaky" reader tsts = th calendar (🎄 gift dialog 1224-1226 · 🦉 night badge 00-04 h) ➡ 1 clock, pinned i tsts · 3fcfb22 · 234 unit green on 🎄 night
+- ② nightly red since @1218 = ops': live omm-api image stale (busybox r10, fix r12 · fresh build = r13 · fleet rebuilds only when th base tag mvs) ➡ 1 rebuild on th VPS + fleet trigger
+- ③ not started: ♿ a11y deep pass · ⚡ perf numbers (emulator now on tow, ready) · 🔵 v1.2 items · 🧹 rest (dead code · 7 warnings)
+- ⑤ nxt: `go on` ➡ 🧹 rest ➡ ♿ ➡ ⚡ ➡ 🔵 · no new ❓ 4 🦠
+
 ## phase log
 - 1 🔍 gap list · 52d6eac · — · 🦊 w phase 3
 - 2 🧪 QA: baseline 255 unit + 82 py ✔️ · lint 0 new · Matrix e2e vs live 18/18 · 4 audits: a11y 18 · crash 11 · txt 26 · perf 15 findings (perf = static, no emulator on tow)
