@@ -19,7 +19,8 @@ usage: translate.py [--langs it es] [--only q a plan chap ui] [--export-only] [-
 examples:
   bin/translate.py --only ui           # new tr() strings ➡ 11 langs · ≤ 5/lang = CPU now · more ➡ wrap i `2m q` (GPU)
   bin/translate.py --only ui -g        # force GPU even 4 a few strings (inside `2m q`)
-  bin/translate.py --export-only       # no LLM: cache + data/i18n/hand_fix.json ➡ assets i18n_*.json (aftr a hand fix)
+  bin/translate.py --export-only       # no LLM: cache + data/i18n/hand_fix.json + hand_ui.json ➡ assets i18n_*.json (aftr a hand fix)
+hand-written UI strings (a few new tr() ➡ no model run): data/i18n/hand_ui.json {lang: {EN: translation}} · `=` {new EN: old EN} ➡ --export-only
   bin/translate.py --langs ar --only q # 1 lang, quotes only
 """
 import argparse, json, pathlib, re, sys, time, urllib.request
@@ -176,7 +177,20 @@ def load_cache(lang):
                 c.pop((x["kind"], x["k"]), None)
                 continue
             c[(x["kind"], x["k"])] = x | {"t": t}
-    return c
+    return c | hand_ui(lang, c)
+
+
+def hand_ui(lang, cache, hand=None):
+    """data/i18n/hand_ui.json = UI strings translated by hand (#679) · key = th EN string · they win over th LLM cache + r nvr
+    re-asked ("hand") · `=` {new EN: old EN} = EN reworded, meaning th same ➡ evy lang keeps th old key's translation
+    a row w broken %s / %d o a `=` whose old key isn't cached = left out (➡ check_langs says "untranslated")"""
+    if hand is None:
+        f = CACHE / "hand_ui.json"
+        hand = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
+    rows = {new: cache[("ui", old)]["t"] for new, old in hand.get("=", {}).items() if ("ui", old) in cache}
+    rows |= hand.get(lang, {})
+    return {("ui", en): {"kind": "ui", "k": en, "t": t, "hand": True}
+            for en, t0 in rows.items() if (t := fix_ph(en, t0)) is not None}
 
 # th model sometimes says its last question twice ("…? …?" o "…?\n\n…?") ➡ keep 1 (#246: 30tage d2 · wertform d4)
 DUP_TAIL = re.compile(r"(?s)(\S.{15,}?[?.!؟।۔？。！])(\s*\1)+\s*$")
@@ -224,6 +238,7 @@ def main():
 
     def todo_of(kind, cache):
         return [(k, de, en) for kd, k, de, en in items if kd == kind
+                and not cache.get((kind, k), {}).get("hand")   # hand_ui.json: nvr re-asked
                 and cache.get((kind, k), {}).get("src") != de + "\x00" + en]
 
     global CPU

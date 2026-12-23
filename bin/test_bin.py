@@ -74,6 +74,16 @@ class ShipGuard(unittest.TestCase):
         p = check_langs.problems(root)
         self.assertEqual(len(p), 1); self.assertIn("id: 1 quotes still German (e.g. 13,257)", p[0]); d.cleanup()
 
+    def test_hand_ui_wins_and_renames_keep_the_old_translation(self):
+        # #679: hand-written UI rows · `=` = EN reworded ➡ old key's translation · broken %s = left out · marked "hand" (nvr re-asked)
+        tr = load("translate")
+        cache = {("ui", "Found"): {"kind": "ui", "k": "Found", "t": "Fonda"}, ("ui", "Play"): {"kind": "ui", "k": "Play", "t": "LLM"}}
+        hand = {"=": {"Start": "Found", "Gone": "nvr cached"}, "it": {"Play": "Riproduci", "Day %d": "Giorno"}, "fr": {"Play": "Lecture"}}
+        got = tr.hand_ui("it", cache, hand)
+        self.assertEqual({k[1]: v["t"] for k, v in got.items()}, {"Start": "Fonda", "Play": "Riproduci"})
+        self.assertTrue(all(v["hand"] for v in got.values()))
+        self.assertEqual((cache | got)[("ui", "Play")]["t"], "Riproduci")
+
     def test_hand_fix_and_dup_tail(self):
         tr = load("translate")
         fx = {"*": [["Atschaft: ", ""]], "ar": [["تrier", "ترير"]]}
