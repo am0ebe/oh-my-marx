@@ -98,7 +98,7 @@ fun KreiseScreen(vm: AppVm, openPub: () -> Unit = {}, open: (Int) -> Unit) {
     var msg by remember { mutableStateOf<String?>(null) }
     val notFound = tr("⚠️ Kein Kreis mit diesem Code — vertippt? Internet?", "⚠️ No circle with this code — typo? Internet?")
     val failed = tr("⚠️ Ging nicht — Internet? Nochmal versuchen.", "⚠️ Didn't work — internet? Try again.")
-    val created = tr("✔️ Kreis gegründet · Code %s · antippen ➡ 📤 Einladen", "✔️ Circle founded · code %s · tap it ➡ 📤 Invite")
+    val created = tr("✔️ Kreis gegründet · Code %s · antippen ➡ 📤 Einladen", "✔️ Circle started · code %s · tap it ➡ 📤 Invite")
     LaunchedEffect(kreise.size) { kreise.forEach { vm.loadKreis(it.room) } }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(Space.gutter),
@@ -148,7 +148,7 @@ fun KreiseScreen(vm: AppVm, openPub: () -> Unit = {}, open: (Int) -> Unit) {
             }
         }
         if (kreise.isEmpty()) Text(tr("🌱 Noch kein Kreis. Gründe einen und schick den Code an Freund:innen — oder tritt mit einem Code bei.",
-            "🌱 No circle yet. Found one and send the code to friends — or join with a code."),
+            "🌱 No circle yet. Start one and send the code to friends — or join with a code."),
             style = MaterialTheme.typography.bodyLarge, color = Ds.ink, modifier = Modifier.padding(vertical = Space.s))
 
         // QA r5 (#8): th name field lives only i ⚙️ · here: who u r + where 2 change it (no account yet = th prefilled comrade name)
@@ -156,13 +156,13 @@ fun KreiseScreen(vm: AppVm, openPub: () -> Unit = {}, open: (Int) -> Unit) {
         val me = name ?: myName.takeIf { it.isNotBlank() }
         // ＋ found = Panel w 1 Primary-S
         Panel {
-            Text(tr("Kreis gründen", "Found a circle"), style = MaterialTheme.typography.titleSmall, color = Ds.ink,
+            Text(tr("Kreis gründen", "Start a circle"), style = MaterialTheme.typography.titleSmall, color = Ds.ink,
                 modifier = Modifier.padding(bottom = Space.s))
             DsField(newName, { newName = it }, label = tr("Name des Kreises", "Circle name"),
                 placeholder = tr("z. B. Kapital-Küche", "e.g. Capital kitchen"),
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences))
             Row(Modifier.fillMaxWidth().padding(top = Space.s), horizontalArrangement = Arrangement.End) {
-                Primary(tr("Gründen", "Found"), {   // ☭ = close only (@1107)
+                Primary(tr("Gründen", "Start"), {   // EN "Found" read as "find", past tense (QA @1223)   // ☭ = close only (@1107)
                     busy = "found"; msg = null
                     vm.createKreis(newName, me) { c -> busy = null; if (c == null) msg = failed else { newName = ""; msg = created.f(c) } }
                 }, large = false, loading = busy == "found", enabled = busy == null && newName.isNotBlank() && me != null)

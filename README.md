@@ -24,10 +24,10 @@ Shared with friends outside the app stores.
 - 📖 **Verse of the day**: a quotable Marx sentence every day, with a short devotional and a "tomorrow?" question
 - 📚 **The whole book offline** in 13 languages (English default, German original, 11 translated by a local LLM), with footnotes
 - 🗓️ **Reading plans**, streaks, a stamp card and badges
-- 🪤 **Hooked mode**: labels every habit-forming trick the app plays on you
+- 🪝 **Hooked mode**: labels every habit-forming trick the app plays on you
 - 👥 **Reading circles** (Kreis): read along with friends, comments, via a [Matrix](https://matrix.org) server
 - 📤 **Share cards**: a verse as a picture
-- 🎧 **Audiobook** (German, Android 10+): the app reads a page aloud, with lock-screen controls (download on demand)
+- 🎧 **Audiobook** (German + English, Android 10+): the app reads a page aloud, with lock-screen controls (download on demand)
 - 🔔 Daily notification, home-screen widget, quick-settings tile, self-updater
 
 ## Install
@@ -156,7 +156,8 @@ update itself silently on Android 12+. Stores keep their own job: they update it
 
 Release cycle:
 
-1. Code ➡ `bin/deploy.sh` ➡ phone: open the DEV app ➡ notification / Today banner ➡ **Install**2. QA on the phone (feature tour: `notes.md` § QA checklist) ➡ fix ➡ back to 1
+1. Code ➡ `bin/deploy.sh` ➡ phone: open the DEV app ➡ notification / Today banner ➡ **Install**
+2. QA on the phone (feature tour: `notes.md` § QA checklist) ➡ fix ➡ back to 1
 3. New or changed UI strings? `bin/translate.py --only ui` · new plan days? `--only a x` (`bin/check_langs.py` refuses the ship otherwise)
 4. Add `Release("0.9.0", …)` on top of `ui/Changelog.kt` (in-app notes, GitHub release, download page)
 5. Commit + push ➡ `bin/ship.sh minor` (features), `patch` (fixes only) or an exact `X.Y.Z`: bumps, commits, pushes, tags, publishes.

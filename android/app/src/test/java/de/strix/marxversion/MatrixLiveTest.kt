@@ -190,14 +190,14 @@ class MatrixLiveTest {
         tap("Circle", true); settle()
         val kname = "e2e Kreis $stamp"
         field(0).performTextInput(kname); settle()
-        tap("Found", true)
+        tap("Start", true)
         val founded = until { vm.kreise.value.any { it.name == kname } }
         val k = vm.kreise.value.firstOrNull { it.name == kname }
         if (k != null) {
             val alias = "#omm-kreis-${k.code.lowercase()}:scagent.de"
             state.getJSONObject("rooms").put("kreis", k.room); state.getJSONArray("aliases").put(JSONArray().put(alias).put("app")); save()
         }
-        if (!step("app founds Kreis", founded && has("Circle founded"), k?.code ?: "")) return finish()
+        if (!step("app founds Kreis", founded && has("Circle started"), k?.code ?: "")) return finish()
         val (cb, rb) = call("POST", "/join/${enc("#omm-kreis-${k!!.code.lowercase()}:scagent.de")}", JSONObject(), bTok)
         val (_, nm) = call("GET", "/rooms/${enc(k.room)}/state/m.room.name", null, bTok)
         step("B joins by code · sees name", cb == 200 && rb.optString("room_id") == k.room && nm.optString("name") == kname, "code ${k.code}")

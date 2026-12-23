@@ -84,7 +84,7 @@ private val PHASES = listOf(
 
 private val EXTRAS = listOf(
     T("🎟️ Endowed Progress (Kap. 3)", "🎟️ Endowed progress (ch. 3)") to
-        T("Autowaschkarten: 8 leere Felder ⬄ 10 Felder mit 2 Gratis-Stempeln. Gleiche 8 Wäschen, aber 82 % mehr volle Karten. Darum schenkt dir die Stempelkarte 2 Stempel, und die Vorworte + Kap. 8 („Arbeitstag — kennst du schon“) gelten als gelesen.",
+        T("Autowaschkarten: 8 leere Felder ⬄ 10 Felder mit 2 Gratis-Stempeln. Gleiche 8 Waschgänge, aber 82 % mehr volle Karten. Darum schenkt dir die Stempelkarte 2 Stempel, und die Vorworte + Kap. 8 („Arbeitstag — kennst du schon“) gelten als gelesen.",
             "Car-wash cards: 8 blank fields ⬄ 10 fields with 2 free stamps. The same 8 washes, but 82 % more full cards. That's why the stamp card gives you 2 stamps, and the prefaces + ch. 8 (“working day — you know that one”) count as read."),
     T("🕊️ Sabbat-Joker (Kap. 4: Autonomie)", "🕊️ Sabbath joker (ch. 4: autonomy)") to
         T("Wer sich gegängelt fühlt, rebelliert (Reaktanz). Streaks wirken, aber Kettenangst macht aus Lust Pflicht — Duolingo verkauft dafür „Streak Freeze“. Hier gratis: 1 Ruhetag pro Woche. „Am siebten Tage sollst du ruhen“ — und Kap. 8 kämpft für den Normalarbeitstag.",

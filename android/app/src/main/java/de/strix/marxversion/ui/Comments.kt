@@ -131,7 +131,7 @@ fun CommentsPanel(
             InfoButton(tr("Hinweise zum Lesesaal", "About the reading room")) { legal = true }
             CloseButton(onClose)
         }
-        if (list.isEmpty()) Text(tr("Was denkst du? Frag, widersprich, erzähl aus deinem Alltag.", "What do you think? Ask, disagree, tell from your own life."),
+        if (list.isEmpty()) Text(tr("Was denkst du? Frag, widersprich, erzähl aus deinem Alltag.", "What do you think? Ask, disagree, share from your own life."),
             style = typo.bodyMedium, color = Ds.inkMuted, modifier = Modifier.padding(top = Space.xs))
         LazyColumn(Modifier.fillMaxWidth().heightIn(max = 420.dp).padding(vertical = Space.m), verticalArrangement = Arrangement.spacedBy(Space.s)) {
             // oldest on top ➡ th btn sits above it · loads 1 chapter page back (300 msgs) · this page's older ones land above th list
@@ -158,7 +158,7 @@ fun CommentsPanel(
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = Space.xs, bottom = Space.s)) {
             OutlinedTextField(draft, onDraft, modifier = Modifier.weight(1f), minLines = 1, maxLines = 4,
                 shape = MaterialTheme.shapes.medium, textStyle = typo.bodyMedium,
-                placeholder = { Text(tr("✍ Schreib eine Randnotiz …", "✍ Write a margin note …"), style = typo.bodyMedium) },
+                placeholder = { Text(tr("✍ Schreib einen Kommentar …", "✍ Write a comment …"), style = typo.bodyMedium) },
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedBorderColor = Ds.blue, unfocusedBorderColor = Ds.outline, cursorColor = Ds.blue,
                     focusedContainerColor = Ds.paperHi, unfocusedContainerColor = Ds.paperHi,

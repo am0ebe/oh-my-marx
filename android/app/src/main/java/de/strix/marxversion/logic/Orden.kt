@@ -56,7 +56,8 @@ enum class Orden(
     // 📕 th book
     CH1("💎", T("Wertform-Veteran", "Value-form veteran"), T("Kapitel 1 komplett gelesen. Respekt.", "Read all of chapter 1. Respect."),
         OrdenGroup.BOOK, earned = { "1" in it.chaptersDone }),
-    CH8("⏱️", T("Normalarbeitstag", "The normal working day"), T("Kapitel 8 komplett: der Arbeitstag.", "All of chapter 8: the working day."),
+    // name = ch. 8's own title (QA @1223): was "Normalarbeitstag" = same name as th 8-hours badge NORMALTAG below (D-059 keeps it)
+    CH8("⏱️", T("Der Arbeitstag", "The working day"), T("Kapitel 8 komplett: der Arbeitstag.", "All of chapter 8: the working day."),
         OrdenGroup.BOOK, earned = { "8" in it.chaptersDone }),
     CH24("🩸", T("Blut- und schmutztriefend", "Dripping with blood and dirt"), T("Kapitel 24 komplett: die ursprüngliche Akkumulation.", "All of chapter 24: so-called primitive accumulation."),
         OrdenGroup.BOOK, earned = { "24" in it.chaptersDone }),

@@ -105,7 +105,7 @@ fun rememberBookLoad(vm: AppVm, onStarted: (String) -> Unit = {}): (String) -> U
 fun BookWishDialog(lang: Lang, onDone: () -> Unit) {
     val ctx = LocalContext.current
     MarxDialog(onDone, title = tr("🎧 Hörbuch", "🎧 Audiobook"),
-        primary = DialogAction(tr("Auf %s wünschen", "Ask for it in %s").f(lang.native)) {
+        primary = DialogAction(tr("Hörbuch auf %s wünschen", "Ask for it in %s").f(lang.native)) {
             runCatching { ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_SENDTO, "mailto:".toUri()).apply {
                 putExtra(android.content.Intent.EXTRA_EMAIL, arrayOf("omm@scagent.de"))
                 putExtra(android.content.Intent.EXTRA_SUBJECT, "Hörbuch-Wunsch: ${lang.native} (${lang.code})")

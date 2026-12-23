@@ -163,7 +163,7 @@ EOF
 <p>Read Marx like the Bible: a daily verse from <i>Das Kapital</i>, the whole book, reading plans, streaks —
 and a Hooked mode that confesses every habit trick the app plays on you. In English, German (Marx's original), Italiano · Español · Português · 中文 · عربي.</p>
 <div class="sh"><img src="shots/today.png" alt="Today: streak and quote of the day" loading="lazy"><img src="shots/read.png" alt="The book reader" loading="lazy"><img src="shots/plans.png" alt="Reading plans" loading="lazy"><img src="shots/mine.png" alt="My Capital: level and badges" loading="lazy"><img src="shots/card.png" alt="A share card" loading="lazy"></div>
-<ul class="ft"><li>📖 Daily verse + the whole book offline, 13 languages</li><li>🗓️ Reading plans, streaks, badges</li><li>🪤 Hooked mode: confesses every habit trick</li><li>👥 Reading circles with friends (Matrix)</li><li>🎧 German audiobook (Android 10+)</li><li>Free, open source, no ads, no tracking</li></ul>
+<ul class="ft"><li>📖 Daily verse + the whole book offline, 13 languages</li><li>🗓️ Reading plans, streaks, badges</li><li>🪝 Hooked mode: confesses every habit trick</li><li>👥 Reading circles with friends (Matrix)</li><li>🎧 Audiobook in German + English (Android 10+)</li><li>Free, open source, no ads, no tracking</li></ul>
 <!-- 1 tab box 4 both ways in (strix @1106): Release (dflt) | dev (quiet, 4 testers) · each: APK (updates itself) -->
 <div class="tb big">
 <input type="radio" name="a" id="as" checked><label for="as">Release $ver</label><input type="radio" name="a" id="ad"><label for="ad">Dev</label>
