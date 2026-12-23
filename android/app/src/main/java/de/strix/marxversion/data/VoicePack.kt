@@ -89,7 +89,7 @@ class VoicePacks(
         val f = manifestFile; val tried = File(root, "manifest.tried")
         val every = if (dev) DEV_MS else if (f.exists()) RECHECK_MS else RETRY_MS
         if (force || !tried.exists() || now - tried.lastModified() > every) {
-            root.mkdirs(); tried.writeText(""); tried.setLastModified(now)
+            runCatching { root.mkdirs(); tried.writeText(""); tried.setLastModified(now) }   // disk full ➡ no stamp, no crash
             runCatching {
                 val t = fetchText(BASE + "manifest.json")
                 json.decodeFromString<VoiceManifest>(t)   // garbage ➡ throws ➡ keep th old copy

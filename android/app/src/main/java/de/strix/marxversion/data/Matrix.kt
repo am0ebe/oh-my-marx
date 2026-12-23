@@ -189,11 +189,12 @@ object Matrix {
         runCatching { call("PUT", "/rooms/${enc(room)}/send/${enc(type)}/omm${System.nanoTime()}", content, s.token).first == 200 }.getOrDefault(false)
     }
 
-    /** chat + Amens, oldest 1st (last ~300) */
-    suspend fun timeline(s: Session, room: String): List<Event> = withContext(Dispatchers.IO) {
+    /** chat + Amens, oldest 1st (last ~300) · null = couldn't load (offline · non-200 · captive portal) ➡ callers keep wh they show
+     *  (QA @1223: was emptyList ➡ 1 net blip aftr a send = th whole chat looked wiped) */
+    suspend fun timeline(s: Session, room: String): List<Event>? = withContext(Dispatchers.IO) {
         runCatching {
             val (code, r) = call("GET", "/rooms/${enc(room)}/messages?dir=b&limit=300", null, s.token)
-            if (code != 200) return@runCatching emptyList()
+            if (code != 200) return@runCatching null
             val chunk = r.getJSONArray("chunk")
             (0 until chunk.length()).map { chunk.getJSONObject(it) }
                 .filter { (it.optString("type") == "m.room.message" && it.optJSONObject("content")?.has("body") == true) || it.optString("type") == AMEN }
@@ -205,7 +206,7 @@ object Matrix {
                         c.optString("body"), e.optLong("origin_server_ts"), c.optString("day").ifBlank { null },
                         image = c.optString("url").takeIf { c.optString("msgtype") == "m.image" && MXC.matches(it) })
                 }.reversed()
-        }.getOrDefault(emptyList())
+        }.getOrNull()
     }
 
     suspend fun leave(s: Session, room: String): Boolean = withContext(Dispatchers.IO) {

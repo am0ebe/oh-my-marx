@@ -6,6 +6,10 @@ import de.strix.marxversion.data.MarxDb
 import de.strix.marxversion.data.Prefs
 import de.strix.marxversion.notify.ensureChannel
 
+/** 💥 QA @1223: a bg write th fails (disk full: DataStore · Room · png) threw out o a bare `launch` = process dead mid page turn
+ *  ➡ evy app-owned scope carries this: log + go on (that 1 write is lost, th app + th audiobook stay up) */
+val bgGuard = kotlinx.coroutines.CoroutineExceptionHandler { _, e -> android.util.Log.w("omm", "bg task failed: $e") }
+
 /**
  * Application = lives as long as th process · holds th 3 singletons evy screen needs.
  * (= poor man's dependency injection — no Hilt/Koin needed at this size)
@@ -22,7 +26,7 @@ open class MarxApp : Application() {  // open: test/ShotsTest's ShotsApp inits W
     /** th book 4 a UI lang: DE ➡ de · EN ➡ en · oth ➡ de (their 🎧 = wish mail, this only feeds ⚙️ "delete") */
     fun book(lang: de.strix.marxversion.data.Lang) = books[lang.code.lowercase()] ?: books.getValue("de")
     /** fire-and-forget writes fr non-composable spots (shareCard counts 4 th 🎖️ Orden) */
-    val scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.IO)
+    val scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.IO + bgGuard)
 
     override fun onCreate() {
         super.onCreate()

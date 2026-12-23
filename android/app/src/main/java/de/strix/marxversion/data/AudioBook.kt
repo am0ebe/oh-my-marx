@@ -52,7 +52,7 @@ class AudioBook(
         val tried = File(root, "manifest.tried")
         val every = if (dev) VoicePacks.DEV_MS else if (manifestFile.exists()) VoicePacks.RECHECK_MS else VoicePacks.RETRY_MS
         if (force || !tried.exists() || now - tried.lastModified() > every) {
-            root.mkdirs(); tried.writeText(""); tried.setLastModified(now)
+            runCatching { root.mkdirs(); tried.writeText(""); tried.setLastModified(now) }   // disk full ➡ no stamp, no crash
             runCatching { val t = fetchText(base + "manifest.json"); json.decodeFromString<BookManifest>(t); manifestFile.writeText(t) }
         }
         return runCatching { json.decodeFromString<BookManifest>(manifestFile.readText()) }.getOrNull()

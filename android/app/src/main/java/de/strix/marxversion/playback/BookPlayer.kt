@@ -79,6 +79,13 @@ class BookPlayer(
             c?.let { mc -> if (follow && mc.currentMediaItemIndex == mc.mediaItemCount - 1) item?.mediaId?.let { append(mc, kapOf(it)) } }
         }
         override fun onPlaybackStateChanged(state: Int) { if (state == Player.STATE_ENDED) { _now.value = null; _playing.value = false } }
+        /** a clip th won't play (file gone: chapter re-installed while it plays) left th bar up w a dead ▶ (QA @1223)
+         *  ➡ go on w th nxt clip · none left ➡ bar goes away */
+        override fun onPlayerError(error: androidx.media3.common.PlaybackException) {
+            val mc = c
+            if (mc != null && mc.hasNextMediaItem()) { mc.seekToNextMediaItem(); mc.prepare(); mc.play() }
+            else { _now.value = null; _playing.value = false }
+        }
     }
 
     private fun append(mc: MediaController, kap: String) {
@@ -99,10 +106,17 @@ class BookPlayer(
         val fu = fut ?: MediaController.Builder(ctx, SessionToken(ctx, ComponentName(ctx, BookService::class.java))).buildAsync().also { fut = it }
         fu.addListener({
             val mc = runCatching { fu.get() }.getOrNull() ?: run { fut = null; return@addListener }
-            if (c == null) { c = mc; mc.addListener(listener) }
+            if (c == null) {
+                c = mc; mc.addListener(listener)
+                // pick up wh th service alr plays (a new handle on a running service, [attach])
+                _now.value = mc.currentMediaItem?.mediaId?.takeIf { mc.playbackState != Player.STATE_IDLE }; _playing.value = mc.isPlaying
+            }
             f(mc)
         }, ContextCompat.getMainExecutor(ctx))
     }
+    /** th service plays on while th Activity + its ViewModel r gone (back at th root, Android ≤ 11) ➡ th reopened app had no bar,
+     *  no ⏸ (QA @1223) · service alive ➡ connect now + show its state · not alive ➡ nothing (still no service at app start) */
+    fun attach() { if (BookService.alive) with {} }
 
     /** false = a Leseplan day (🦠 #618): stop aftr its last ¶, no nxt chapter */
     private var follow = true

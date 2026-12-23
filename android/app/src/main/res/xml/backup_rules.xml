@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android ≤ 11 auto-backup (QA @1223): th DL'd audio (files/book ~300 MB · files/voice ~30 MB) blew th 25 MB quota ➡ Google
+     skipped th WHOLE backup, silently = marks · notes · stamps · Matrix account (D-081 relies on it) not saved.
+     audio = re-downloadable ➡ out · all else (DataStore · marx.db) stays in · cache/ is nvr backed up anyway -->
+<full-backup-content>
+    <exclude domain="file" path="book" />
+    <exclude domain="file" path="voice" />
+</full-backup-content>

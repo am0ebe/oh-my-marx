@@ -59,6 +59,9 @@ import kotlinx.coroutines.withContext
 class AppVm(app: Application) : AndroidViewModel(app) {
     private val marx = app as MarxApp
     val content = marx.content
+    /** viewModelScope + [de.strix.marxversion.bgGuard] · evy launch + stateIn below runs here: a failed write (disk full) = logged,
+     *  not a dead process (💥 QA @1223: page turn = Room + DataStore write i a bare launch) */
+    private val scope = kotlinx.coroutines.CoroutineScope(viewModelScope.coroutineContext + de.strix.marxversion.bgGuard)
 
     private val _loaded = MutableStateFlow(content.loaded)
     val loaded: StateFlow<Boolean> = _loaded
@@ -66,11 +69,11 @@ class AppVm(app: Application) : AndroidViewModel(app) {
     /** false til DataStore delivered th real settings (dflt Settings() would flash th daily popup) */
     val prefsReady = MutableStateFlow(false)
     val settings: StateFlow<Settings> = marx.prefs.settings.onEach { prefsReady.value = true }
-        .stateIn(viewModelScope, SharingStarted.Eagerly, Settings())
-    val marks: StateFlow<List<Mark>> = marx.db.marks().all().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+        .stateIn(scope, SharingStarted.Eagerly, Settings())
+    val marks: StateFlow<List<Mark>> = marx.db.marks().all().stateIn(scope, SharingStarted.Eagerly, emptyList())
     val readIds: StateFlow<Set<String>> = marx.db.logs().readIds().map { it.toSet() }
-        .stateIn(viewModelScope, SharingStarted.Eagerly, emptySet())
-    val days: StateFlow<List<DayLog>> = marx.db.logs().days().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+        .stateIn(scope, SharingStarted.Eagerly, emptySet())
+    val days: StateFlow<List<DayLog>> = marx.db.logs().days().stateIn(scope, SharingStarted.Eagerly, emptyList())
 
     /** 🧪 test mode: "🎲 neuer Vers" bumps this ➡ verse-o-day re-rolls (in memory only, gone aft restart) */
     val reroll = MutableStateFlow(0)
@@ -90,13 +93,13 @@ class AppVm(app: Application) : AndroidViewModel(app) {
     val pageReads = MutableStateFlow<Map<Int, Int>>(emptyMap())
     private val on get() = settings.value.community
 
-    fun setCommunity(on: Boolean) = viewModelScope.launch {
+    fun setCommunity(on: Boolean) = scope.launch {
         marx.prefs.setCommunity(on)
         if (on) refreshCrowd() else { crowd.value = null; pageReads.value = emptyMap() }
     }
-    fun refreshCrowd() = viewModelScope.launch { if (on) Community.stats()?.let { crowd.value = it } }
+    fun refreshCrowd() = scope.launch { if (on) Community.stats()?.let { crowd.value = it } }
     /** book page shown ➡ count me (once/day, server-side) ➡ fetch its total */
-    fun pageSeen(page: Int?) = viewModelScope.launch {
+    fun pageSeen(page: Int?) = scope.launch {
         if (!on || page == null) return@launch
         val k = Community.pageKey(page)
         Community.read(marx.prefs.commToken(today()), listOf(k))
@@ -107,7 +110,7 @@ class AppVm(app: Application) : AndroidViewModel(app) {
 
     // ── 💬 comments per book page (Matrix, data/Matrix.kt) · needs Mitlesen ON + a token i th build ──
     val commentsAvailable get() = BuildConfig.OMM_REG_TOKEN.isNotBlank()
-    val mxName: StateFlow<String?> = marx.prefs.mxName.stateIn(viewModelScope, SharingStarted.Eagerly, null)
+    val mxName: StateFlow<String?> = marx.prefs.mxName.stateIn(scope, SharingStarted.Eagerly, null)
     /** chapter ➡ its comments (oldest 1st) */
     val comments = MutableStateFlow<Map<String, List<Matrix.Comment>>>(emptyMap())
     /** chapter ➡ token 4 th nxt page back (null = all loaded) · night F5: sheet's "older" btn */
@@ -120,11 +123,12 @@ class AppVm(app: Application) : AndroidViewModel(app) {
     private suspend fun refreshComments(s: Matrix.Session, r: String, kap: String, gone: Set<String> = emptySet()) {
         val p = Matrix.commentPage(s, r)
         comments.value = comments.value + (kap to Matrix.mergeComments(comments.value[kap].orEmpty(), p.list, gone))
-        if (kap !in paged) commentsOlder.value = commentsOlder.value + (kap to p.older)
+        // a failed load = empty page w/o a token ➡ must not rm th "older" btn (QA @1223) · a real empty room hs none 2 lose
+        if (kap !in paged && (p.list.isNotEmpty() || kap !in commentsOlder.value)) commentsOlder.value = commentsOlder.value + (kap to p.older)
     }
 
     /** 📜 1 page further back (300 msgs) · prepended, dupes dropped */
-    fun loadOlderComments(kap: String) = viewModelScope.launch {
+    fun loadOlderComments(kap: String) = scope.launch {
         val from = commentsOlder.value[kap] ?: return@launch
         val s = session() ?: return@launch
         val r = room(s, kap) ?: return@launch
@@ -157,7 +161,7 @@ class AppVm(app: Application) : AndroidViewModel(app) {
     }
     private suspend fun room(s: Matrix.Session, kap: String) = rooms[kap] ?: Matrix.join(s, Matrix.alias(kap))?.also { rooms[kap] = it }
 
-    fun loadComments(kap: String) = viewModelScope.launch {
+    fun loadComments(kap: String) = scope.launch {
         if (!on || !commentsAvailable) return@launch
         val s = session() ?: return@launch
         loadBlocked(s)
@@ -175,7 +179,7 @@ class AppVm(app: Application) : AndroidViewModel(app) {
         Matrix.ignored(s)?.let { blocked.value = it; blockedLoaded = true }
     }
     /** hide all o [user]'s msgs 4 me ➡ done(ok) · no account = nothing 2 hide fr (a stranger's msg needs a read ➡ needs an account) */
-    fun block(user: String, done: (Boolean) -> Unit) = viewModelScope.launch {
+    fun block(user: String, done: (Boolean) -> Unit) = scope.launch {
         val s = session() ?: return@launch done(false)
         loadBlocked(s)
         if (!blockedLoaded || user == s.userId) return@launch done(false)
@@ -185,7 +189,7 @@ class AppVm(app: Application) : AndroidViewModel(app) {
         done(ok)
     }
     /** ⚙️ "show again" = clear th whole list (1 btn, no per-person list 4 a handful o hides) */
-    fun unblockAll(done: (Boolean) -> Unit) = viewModelScope.launch {
+    fun unblockAll(done: (Boolean) -> Unit) = scope.launch {
         val s = session() ?: return@launch done(false)
         val ok = Matrix.setIgnored(s, emptySet())
         if (ok) { blocked.value = emptySet(); blockedLoaded = true }
@@ -193,7 +197,7 @@ class AppVm(app: Application) : AndroidViewModel(app) {
     }
 
     /** post ➡ done(ok) · 1st post w a name ➡ makes th account */
-    fun postComment(kap: String, page: Int?, text: String, name: String?, done: (Boolean) -> Unit) = viewModelScope.launch {
+    fun postComment(kap: String, page: Int?, text: String, name: String?, done: (Boolean) -> Unit) = scope.launch {
         val s = session(name)
         val r = s?.let { room(it, kap) }
         val ok = s != null && r != null && Matrix.send(s, r, text.trim(), page, mxName.value ?: name ?: "")
@@ -201,14 +205,14 @@ class AppVm(app: Application) : AndroidViewModel(app) {
         done(ok)
     }
 
-    fun deleteComment(kap: String, id: String) = viewModelScope.launch {
+    fun deleteComment(kap: String, id: String) = scope.launch {
         val s = session() ?: return@launch
         val r = room(s, kap) ?: return@launch
         if (Matrix.redact(s, r, id)) refreshComments(s, r, kap, gone = setOf(id))
     }
 
     /** 🚩 D-088: report a stranger's comment ➡ server admins · done(ok) · fixed reason (no free txt = nothing new 2 moderate) */
-    fun reportComment(kap: String, id: String, done: (Boolean) -> Unit) = viewModelScope.launch {
+    fun reportComment(kap: String, id: String, done: (Boolean) -> Unit) = scope.launch {
         val s = session()
         val r = s?.let { room(it, kap) }
         done(s != null && r != null && Matrix.report(s, r, id, "omm app: comment reported by a reader (chapter $kap)"))
@@ -217,15 +221,15 @@ class AppVm(app: Application) : AndroidViewModel(app) {
     /** 1 random comrade name per app run = th prefill evywhere a name is asked (⚙️ · comments · Kreise) */
     val suggestedName = comradeName()
 
-    fun rename(name: String) = viewModelScope.launch {
+    fun rename(name: String) = scope.launch {
         val n = name.trim().takeIf { it.isNotEmpty() } ?: return@launch
         marx.prefs.setMxName(n); session()?.let { Matrix.setName(it, n) }
     }
     suspend fun myUserId() = marx.prefs.mxSession()?.userId
-    val mxUser: StateFlow<String?> = marx.prefs.mxUser.stateIn(viewModelScope, SharingStarted.Eagerly, null)
+    val mxUser: StateFlow<String?> = marx.prefs.mxUser.stateIn(scope, SharingStarted.Eagerly, null)
 
     /** 🗑️ D-072: delete my Matrix account (comments + Kreise) ➡ done(ok) · local notes stay · no account = ok */
-    fun deleteAccount(done: (Boolean) -> Unit) = viewModelScope.launch {
+    fun deleteAccount(done: (Boolean) -> Unit) = scope.launch {
         val s = marx.prefs.mxSession() ?: return@launch done(true)
         val pw = marx.prefs.mxPw() ?: return@launch done(false)
         // D-076: continuwuity ignores `erase` ➡ redact evy own msg 1st · any fail ➡ stop (account kept, "try again" redacts th rest)
@@ -251,15 +255,15 @@ class AppVm(app: Application) : AndroidViewModel(app) {
     /** ++ ➡ MainActivity switches 2 th Kreis tab */
     val openKreise = MutableStateFlow(0)
     /** opened a Kreis ➡ its newest msg counts as seen (KreisWorker won't notify it) */
-    fun kreisSeen(room: String, ts: Long) = viewModelScope.launch { marx.prefs.setKreisSeen(room, ts) }
-    val kreise: StateFlow<List<Kreis>> = marx.prefs.kreise.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+    fun kreisSeen(room: String, ts: Long) = scope.launch { marx.prefs.setKreisSeen(room, ts) }
+    val kreise: StateFlow<List<Kreis>> = marx.prefs.kreise.stateIn(scope, SharingStarted.Eagerly, emptyList())
     /** room ➡ members (user id ➡ name) */
     val kreisMembers = MutableStateFlow<Map<String, Map<String, String>>>(emptyMap())
     /** room ➡ chat + Amens, oldest 1st */
     val kreisTimeline = MutableStateFlow<Map<String, List<Matrix.Event>>>(emptyMap())
 
     /** found a Kreis ➡ done(code) · null = failed · new code if th random one is taken */
-    fun createKreis(name: String, myName: String?, done: (String?) -> Unit) = viewModelScope.launch {
+    fun createKreis(name: String, myName: String?, done: (String?) -> Unit) = scope.launch {
         val s = session(myName) ?: return@launch done(null)
         repeat(3) {
             val code = Matrix.newCode()
@@ -270,7 +274,7 @@ class AppVm(app: Application) : AndroidViewModel(app) {
         done(null)
     }
 
-    fun joinKreis(code: String, myName: String?, done: (Boolean) -> Unit) = viewModelScope.launch {
+    fun joinKreis(code: String, myName: String?, done: (Boolean) -> Unit) = scope.launch {
         val c = code.trim().uppercase().replace(" ", "")
         val s = session(myName) ?: return@launch done(false)
         val room = Matrix.join(s, Matrix.kreisAlias(c)) ?: return@launch done(false)
@@ -278,18 +282,18 @@ class AppVm(app: Application) : AndroidViewModel(app) {
         loadKreis(room); done(true)
     }
 
-    fun leaveKreis(k: Kreis) = viewModelScope.launch {
+    fun leaveKreis(k: Kreis) = scope.launch {
         session()?.let { Matrix.leave(it, k.room) }
         marx.prefs.dropKreis(k.room)
     }
 
-    fun loadKreis(room: String) = viewModelScope.launch {
+    fun loadKreis(room: String) = scope.launch {
         val s = session() ?: return@launch
         kreisMembers.value = kreisMembers.value + (room to Matrix.members(s, room))
-        kreisTimeline.value = kreisTimeline.value + (room to Matrix.timeline(s, room))
+        Matrix.timeline(s, room)?.let { kreisTimeline.value = kreisTimeline.value + (room to it) }   // null = net blip ➡ keep th old list
     }
 
-    fun kreisSay(room: String, text: String, done: (Boolean) -> Unit) = viewModelScope.launch {
+    fun kreisSay(room: String, text: String, done: (Boolean) -> Unit) = scope.launch {
         val s = session() ?: return@launch done(false)
         val ok = Matrix.sendEvent(s, room, "m.room.message", org.json.JSONObject().put("msgtype", "m.text").put("body", text.trim())
             .put("de.ohmymarx.name", mxName.value ?: ""))
@@ -297,7 +301,7 @@ class AppVm(app: Application) : AndroidViewModel(app) {
         done(ok)
     }
     /** 🖼️ #618 photo ➡ Kreis: shrink + EXIF gone (data/ChatImage.kt) ➡ upload ➡ m.image · false = too big / not an image / offline */
-    fun kreisImage(room: String, uri: android.net.Uri, done: (Boolean) -> Unit) = viewModelScope.launch {
+    fun kreisImage(room: String, uri: android.net.Uri, done: (Boolean) -> Unit) = scope.launch {
         val s = session() ?: return@launch done(false)
         val cr = getApplication<Application>().contentResolver
         val out = withContext(Dispatchers.IO) {
@@ -325,16 +329,16 @@ class AppVm(app: Application) : AndroidViewModel(app) {
     private suspend fun pubRoom(s: Matrix.Session): String? = rooms[PUB] ?: Matrix.joinPub(s)?.also { rooms[PUB] = it }
 
     /** no account yet = nothing 2 load (an account nvr appears on a mere read) ➡ th 1st send makes it */
-    fun loadPub() = viewModelScope.launch {
+    fun loadPub() = scope.launch {
         val s = session() ?: return@launch
         loadBlocked(s)
         val r = pubRoom(s)
         pubClosed.value = r == null
-        if (r != null) pub.value = Matrix.timeline(s, r).filter { it.type == "m.room.message" }
+        if (r != null) Matrix.timeline(s, r)?.let { tl -> pub.value = tl.filter { it.type == "m.room.message" } }
     }
 
     /** send ➡ done(ok) · throttled (Matrix.PUB_GAP_MS) + cut 2 PUB_MAX · 1st send w a name ➡ makes th account */
-    fun pubSay(text: String, myName: String?, done: (Boolean) -> Unit) = viewModelScope.launch {
+    fun pubSay(text: String, myName: String?, done: (Boolean) -> Unit) = scope.launch {
         val now = System.currentTimeMillis()
         if (!Matrix.pubMayPost(now, pubLast)) return@launch done(false)
         val s = session(myName) ?: return@launch done(false)
@@ -342,19 +346,19 @@ class AppVm(app: Application) : AndroidViewModel(app) {
         pubLast = now
         val ok = Matrix.sendEvent(s, r, "m.room.message", org.json.JSONObject().put("msgtype", "m.text")
             .put("body", text.trim().take(Matrix.PUB_MAX)).put("de.ohmymarx.name", mxName.value ?: myName ?: ""))
-        if (ok) pub.value = Matrix.timeline(s, r).filter { it.type == "m.room.message" }
+        if (ok) Matrix.timeline(s, r)?.let { tl -> pub.value = tl.filter { it.type == "m.room.message" } }
         done(ok)
     }
 
     /** hold ur own msg = delete (redact) */
-    fun pubDelete(id: String) = viewModelScope.launch {
+    fun pubDelete(id: String) = scope.launch {
         val s = session() ?: return@launch
         val r = pubRoom(s) ?: return@launch
         if (Matrix.redact(s, r, id)) pub.value = pub.value.filter { it.id != id }
     }
 
     /** 🚩 D-088 flow, same fixed reason style ➡ admin room / Draupnir's report proxy (chat_mod.md § 👤 2) */
-    fun pubReport(id: String, done: (Boolean) -> Unit) = viewModelScope.launch {
+    fun pubReport(id: String, done: (Boolean) -> Unit) = scope.launch {
         val s = session()
         val r = s?.let { pubRoom(it) }
         done(s != null && r != null && Matrix.report(s, r, id, "omm app: Stammtisch message reported by a reader"))
@@ -378,7 +382,7 @@ class AppVm(app: Application) : AndroidViewModel(app) {
     val showUpdate = MutableStateFlow(false)
     fun openUpdate() {
         showUpdate.value = true
-        if (update.value == null) viewModelScope.launch { update.value = Update.check(getApplication()) }
+        if (update.value == null) scope.launch { update.value = Update.check(getApplication()) }
     }
 
     /** 📜 #616 "What's new" aftr an update (DEV ➡ DEV too): th notes this build carries, once per new set o lines · MainActivity queues th popup */
@@ -386,7 +390,7 @@ class AppVm(app: Application) : AndroidViewModel(app) {
     fun whatsNewSeen() {
         val r = whatsNew.value ?: return
         whatsNew.value = null
-        viewModelScope.launch { marx.prefs.setNotesSeen(notesStamp(r)) }
+        scope.launch { marx.prefs.setNotesSeen(notesStamp(r)) }
     }
     /** installed over an older build (≠ fresh install) */
     private fun updatedInstall(): Boolean = runCatching {
@@ -414,7 +418,7 @@ class AppVm(app: Application) : AndroidViewModel(app) {
 
     init {
         // parsing ~6 MB JSON on th main thread would freeze th UI ➡ IO dispatcher
-        viewModelScope.launch(Dispatchers.IO) {
+        scope.launch(Dispatchers.IO) {
             content.load()
             content.tr(marx.prefs.settings.first().lang)   // ⚡ L6: saved lang's table b4 `loaded` ➡ 1st frame nvr parses on main
             _loaded.value = true; refreshWidgets(app)
@@ -422,18 +426,18 @@ class AppVm(app: Application) : AndroidViewModel(app) {
             content.warm()                                // footnotes, aftr th 1st screen is up
         }
         // 🔁 pipeline renamed verse ids (FÜFNZEHNTES fix @1113) ➡ marks + read log follow, once (data/IdMoves.kt)
-        viewModelScope.launch(Dispatchers.IO) { de.strix.marxversion.data.IdMoves.migrate(app, marx.db, marx.prefs) }
+        scope.launch(Dispatchers.IO) { de.strix.marxversion.data.IdMoves.migrate(app, marx.db, marx.prefs) }
         // app start (+ any lang change not via setLang) ➡ load th book 4 th saved lang · no-op if setLang alr did
-        viewModelScope.launch {
+        scope.launch {
             settings.map { it.lang }.distinctUntilChanged().collectLatest { l -> loadFull(l) }
         }
         // 🎧 #568 DE ⬄ EN book: lang flip ➡ th oth lang's voice stops + its manifest loads (1st emit = app start, no stop)
-        viewModelScope.launch {
+        scope.launch {
             settings.map { bookOf(it.lang).lang }.distinctUntilChanged().drop(1).collect {
                 if (book.value.manifest != null) bookPlayer.stop(); bookWant.value = null; refreshBook() }
         }
-        viewModelScope.launch { update.value = Update.check(app) }
-        viewModelScope.launch(Dispatchers.IO) { checkWhatsNew() }
+        scope.launch { update.value = Update.check(app) }
+        scope.launch(Dispatchers.IO) { checkWhatsNew() }
     }
 
     private val pool by lazy { dailyPool(content.verses) }
@@ -446,11 +450,11 @@ class AppVm(app: Application) : AndroidViewModel(app) {
     fun losungOn(d: java.time.LocalDate) =
         Feast.on(d)?.let { content.verse(it.verse) } ?: verseOfDay(pool, d.toString(), 0)
 
-    private fun widgets() = viewModelScope.launch(Dispatchers.IO) { refreshWidgets(getApplication()) }
+    private fun widgets() = scope.launch(Dispatchers.IO) { refreshWidgets(getApplication()) }
 
     fun mark(id: String) = marx.db.marks().one(id)
 
-    private fun edit(id: String, f: (Mark) -> Mark) = viewModelScope.launch {
+    private fun edit(id: String, f: (Mark) -> Mark) = scope.launch {
         val dao = marx.db.marks()
         dao.put(f(dao.get(id) ?: Mark(id)).copy(updatedAt = System.currentTimeMillis()))
     }
@@ -459,10 +463,10 @@ class AppVm(app: Application) : AndroidViewModel(app) {
     fun bookmark(id: String) = edit(id) { it.copy(bookmark = !it.bookmark) }
     fun note(id: String, text: String) = edit(id) { it.copy(note = text.ifBlank { null }) }
 
-    fun read(ids: List<String>) = viewModelScope.launch { ids.forEach { marx.db.logs().read(ReadLog(it)) } }
+    fun read(ids: List<String>) = scope.launch { ids.forEach { marx.db.logs().read(ReadLog(it)) } }
 
     /** "Tag geschafft! ☭" */
-    fun dayDone(planId: String, planDay: Int, verseIds: List<String>) = viewModelScope.launch {
+    fun dayDone(planId: String, planDay: Int, verseIds: List<String>) = scope.launch {
         nightCheck()
         marx.db.logs().day(DayLog(today(), planId, planDay))
         read(verseIds)
@@ -484,12 +488,12 @@ class AppVm(app: Application) : AndroidViewModel(app) {
             flags = o.flags + if (rest.isNotEmpty()) setOf("sabbath") else emptySet(),
             readMinutes = o.readSecs / 60,
         ))
-    }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.Eagerly, emptySet())
+    }.flowOn(Dispatchers.Default).stateIn(scope, SharingStarted.Eagerly, emptySet())
 
     /** earned but not announced yet ➡ "Neuer Orden!" dialog (MainActivity) */
     val newOrden: StateFlow<List<Orden>> = combine(orden, marx.prefs.orden) { e, o -> e.filter { it.name !in o.shown.orEmpty() } }
-        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
-    fun ordenSeen(o: List<Orden>) = viewModelScope.launch { marx.prefs.ordenShown(o.map { it.name }.toSet()) }
+        .stateIn(scope, SharingStarted.Eagerly, emptyList())
+    fun ordenSeen(o: List<Orden>) = scope.launch { marx.prefs.ordenShown(o.map { it.name }.toSet()) }
 
     // ── 🔒 plan unlocks (logic/PlanUnlock.kt · D-043) ──
     private fun planDays(d: List<DayLog>) = d.groupBy { it.planId }.mapValues { (_, l) -> l.map { it.planDay }.distinct().size }
@@ -500,29 +504,29 @@ class AppVm(app: Application) : AndroidViewModel(app) {
         val stats = UnlockStats(plansDone(content.plans, planDays(d)), o.size, maxOf(streakInfo(d).first, bestStreak(dates)),
             rank = de.strix.marxversion.logic.cardsDone(dates.size))   // 🎖️ rank 3 perk (D-050)
         content.plans.filter { isOpen(it, stats, s.plansOpen, IS_DEV && s.devUnlock) }.map { it.id }.toSet()
-    }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.Eagerly, emptySet())
+    }.flowOn(Dispatchers.Default).stateIn(scope, SharingStarted.Eagerly, emptySet())
     /** 🎁 locked plans th just opened, not announced yet (DEV switch = no fanfare, it opens all) */
     //   🐛 @1120 startup crash (DEV 1119.1944): fired b4 th lazy content load ➡ content.plans lateinit ➡ guard like plansOpen
     //   (plansOpen re-emits once _loaded flips ➡ this re-runs) · tst: UpgradeStartTest
     val newPlans: StateFlow<List<Plan>> = combine(plansOpen, marx.prefs.orden, settings) { open, o, s ->
         if (!content.loaded || (IS_DEV && s.devUnlock)) emptyList()
         else content.plans.filter { it.lock != null && it.id in open && "plan:${it.id}" !in o.shown.orEmpty() }
-    }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
-    fun plansSeen(ids: List<String>) = viewModelScope.launch { marx.prefs.ordenShown(ids.map { "plan:$it" }.toSet()) }
+    }.stateIn(scope, SharingStarted.Eagerly, emptyList())
+    fun plansSeen(ids: List<String>) = scope.launch { marx.prefs.ordenShown(ids.map { "plan:$it" }.toSet()) }
     /** 🎁 feast gift (any app open) · 🎲 lucky draw (Amen days only) ➡ persisted */
-    fun planEvents(amenDay: Boolean) = viewModelScope.launch {
+    fun planEvents(amenDay: Boolean) = scope.launch {
         if (!content.loaded) return@launch
         val s = marx.prefs.settings.first()
         val ids = eventOpens(content.plans, java.time.LocalDate.now(), readingDays(days.value) + if (amenDay) 1 else 0, s.plansOpen, amenDay)
         if (ids.isNotEmpty()) marx.prefs.openPlans(ids)
     }
-    fun flag(f: String) = viewModelScope.launch { marx.prefs.flag(f) }
+    fun flag(f: String) = scope.launch { marx.prefs.flag(f) }
     /** ⏱️ D-062: + active reading secs (ChapterScreen ticks, only while touched ≤ 90 s ago) */
-    fun addReadSecs(s: Long) { if (s > 0) viewModelScope.launch { marx.prefs.addReadSecs(s) } }
+    fun addReadSecs(s: Long) { if (s > 0) scope.launch { marx.prefs.addReadSecs(s) } }
     private suspend fun nightCheck() { if (java.time.LocalTime.now().hour < 4) marx.prefs.flag("night") }
 
     /** "Amen ☭" on th Losung = th tiny habit: 1 verse read counts as a reading day (Fogg: ability > motivation) */
-    fun amen(verseId: String) = viewModelScope.launch {
+    fun amen(verseId: String) = scope.launch {
         nightCheck()
         marx.db.logs().day(DayLog(today(), "losung", 0))
         read(listOf(verseId))
@@ -533,17 +537,17 @@ class AppVm(app: Application) : AndroidViewModel(app) {
         amenToKreise()  // 👥 Kreise see it (explicit membership = consent, independent o Mitlesen)
     }
 
-    fun startPlan(id: String) = viewModelScope.launch { marx.prefs.startPlan(id, today(), content.plan(id)?.ver ?: 1) }   // 🔢 pin th cut (D-042)
-    fun setLang(l: Lang) = viewModelScope.launch { loadFull(l); marx.prefs.setLang(l); widgets() }
-    fun setTestMode(on: Boolean) = viewModelScope.launch { marx.prefs.setTestMode(on) }
-    fun setDevUnlock(on: Boolean) = viewModelScope.launch { marx.prefs.setDevUnlock(on) }
-    fun setSounds(on: Boolean) = viewModelScope.launch { marx.prefs.setSounds(on) }
+    fun startPlan(id: String) = scope.launch { marx.prefs.startPlan(id, today(), content.plan(id)?.ver ?: 1) }   // 🔢 pin th cut (D-042)
+    fun setLang(l: Lang) = scope.launch { loadFull(l); marx.prefs.setLang(l); widgets() }
+    fun setTestMode(on: Boolean) = scope.launch { marx.prefs.setTestMode(on) }
+    fun setDevUnlock(on: Boolean) = scope.launch { marx.prefs.setDevUnlock(on) }
+    fun setSounds(on: Boolean) = scope.launch { marx.prefs.setSounds(on) }
     /** 🎉 #438 · D-095: off ➡ previews dropped too (so turning it back on starts fr th real day) */
-    fun setDevPreview(on: Boolean) = viewModelScope.launch {
+    fun setDevPreview(on: Boolean) = scope.launch {
         if (!on) { feastPreview.value = null; timePreview.value = null }
         marx.prefs.setDevPreview(on)
     }
-    fun setAutoUpdate(on: Boolean) = viewModelScope.launch { marx.prefs.setAutoUpdate(on) }
+    fun setAutoUpdate(on: Boolean) = scope.launch { marx.prefs.setAutoUpdate(on) }
 
     // ── 🔊 AI voice packs (D-085) · manifest 1×/week · no manifest = no 🔊 on cards + Andacht (D-101: no system TTS) ──
     data class VoiceUi(val lang: String = "", val offer: de.strix.marxversion.data.PackInfo? = null,
@@ -555,10 +559,10 @@ class AppVm(app: Application) : AndroidViewModel(app) {
     val voice = MutableStateFlow(VoiceUi())
     /** th "load th AI voice?" dialog: 1× a week per lang (stamp i files/voice), then ⚙️ has it */
     fun voiceShouldAsk(lang: Lang) = marx.voice.shouldAsk(lang.code, System.currentTimeMillis())
-    fun voiceAsked(lang: Lang) = viewModelScope.launch(Dispatchers.IO) { marx.voice.asked(lang.code, System.currentTimeMillis()) }
+    fun voiceAsked(lang: Lang) = scope.launch(Dispatchers.IO) { marx.voice.asked(lang.code, System.currentTimeMillis()) }
     private var voiceBase = de.strix.marxversion.data.VoicePacks.BASE
     private val voiceLoading = java.util.concurrent.atomic.AtomicBoolean(false)
-    fun refreshVoice(lang: Lang, force: Boolean = false) = viewModelScope.launch(Dispatchers.IO) {
+    fun refreshVoice(lang: Lang, force: Boolean = false) = scope.launch(Dispatchers.IO) {
         val p = marx.voice
         val m = p.manifest(System.currentTimeMillis(), force)
         m?.base?.takeIf { it.startsWith("https://") }?.let { voiceBase = it }
@@ -568,7 +572,7 @@ class AppVm(app: Application) : AndroidViewModel(app) {
         voice.update { cur -> val same = cur.lang == lang.code   // a running download + its error survive a refresh
             VoiceUi(lang.code, offer, have, upd, bytes, progress = cur.progress.takeIf { same }, failed = same && cur.failed) }
     }
-    fun loadVoice(pack: de.strix.marxversion.data.PackInfo) = viewModelScope.launch(Dispatchers.IO) {
+    fun loadVoice(pack: de.strix.marxversion.data.PackInfo) = scope.launch(Dispatchers.IO) {
         if (!voiceLoading.compareAndSet(false, true)) return@launch   // double tap = 1 download
         try {
             voice.update { it.copy(progress = 0f, failed = false) }
@@ -615,9 +619,11 @@ class AppVm(app: Application) : AndroidViewModel(app) {
             title = { k -> content.chapters.firstOrNull { it.kap == k }?.let { c -> if (bk.lang == "en") c.en else c.de } ?: k },
             album = { book.value.manifest?.label ?: "KI-Stimme · scholar-lite" },
             next = { k -> kapAfter(k)?.let { bookQueue(it, null) }.orEmpty() },
-            onSpeed = { s -> viewModelScope.launch { marx.prefs.setBookSpeed(s) } })   // 🔒 lock-screen ⏩ ➡ same pref as th bar
+            onSpeed = { s -> scope.launch { marx.prefs.setBookSpeed(s) } })   // 🔒 lock-screen ⏩ ➡ same pref as th bar
     }
-    fun refreshBook(force: Boolean = false) = viewModelScope.launch(Dispatchers.IO) {
+    // 🎧 th book still plays fr b4 this ViewModel (Activity was finished, service lived on) ➡ show its bar again (QA @1223)
+    init { if (de.strix.marxversion.playback.BookService.alive) bookPlayer.attach() }
+    fun refreshBook(force: Boolean = false) = scope.launch(Dispatchers.IO) {
         val b = bk
         val m = b.manifest(System.currentTimeMillis(), force)?.takeIf { android.os.Build.VERSION.SDK_INT >= 29 }
         val loaded = m?.chapters.orEmpty().filter { b.installed(it.kap) != null }.map { it.kap }.toSet()
@@ -644,47 +650,47 @@ class AppVm(app: Application) : AndroidViewModel(app) {
             }
         } finally { bookLoading.set(false); book.update { it.copy(loading = null) } }
     }
-    fun setBookMobile(on: Boolean) = viewModelScope.launch { marx.prefs.setBookMobile(on) }
+    fun setBookMobile(on: Boolean) = scope.launch { marx.prefs.setBookMobile(on) }
     /** on mobile data / a metered hotspot ➡ th audiobook asks "sure?" 1st (🦠 #481: ask, no hard gate) */
     fun metered(): Boolean = runCatching {
         getApplication<Application>().getSystemService(android.net.ConnectivityManager::class.java).isActiveNetworkMetered
     }.getOrDefault(false)
     /** ▶ fr a verse (th page's 1st · a ¶'s "Vorlesen") · null = chapter start (title 1st) · whole chapter queued ➡ ⏮ reaches back */
-    fun playBook(kap: String, from: String?) = viewModelScope.launch(Dispatchers.IO) {
+    fun playBook(kap: String, from: String?) = scope.launch(Dispatchers.IO) {
         val q = bookQueue(kap, null)
         val at = de.strix.marxversion.playback.BookPlayer.startAt(q.map { it.first }, from)
         kotlinx.coroutines.withContext(Dispatchers.Main) { bookPlayer.speed(settings.value.bookSpeed); bookPlayer.play(q, at) }
     }
     /** 🎧 Leseplan day (🦠 #618 "1 player, same ctrls"): th book player (bar · lock screen · ⏩ · 🌙) w th day's clips · stops aftr th last */
-    fun playPlan(ids: List<String>) = viewModelScope.launch(Dispatchers.IO) {
+    fun playPlan(ids: List<String>) = scope.launch(Dispatchers.IO) {
         val q = planClips(ids)
         kotlinx.coroutines.withContext(Dispatchers.Main) { bookWant.value = null; bookPlayer.speed(settings.value.bookSpeed); bookPlayer.play(q, 0, follow = false) }
     }
     /** ⏩ bar btn: nxt speed, now + remembered (dflt 1× = as b4) */
-    fun bookSpeedNext() = viewModelScope.launch {
+    fun bookSpeedNext() = scope.launch {
         val s = de.strix.marxversion.playback.BookPlayer.nextSpeed(settings.value.bookSpeed)
         bookPlayer.speed(s); marx.prefs.setBookSpeed(s)
     }
     /** 🌙 bar btn: off ➡ 15 ➡ 30 ➡ 60 ➡ off */
     fun bookSleepNext() = bookPlayer.sleep(de.strix.marxversion.playback.BookPlayer.nextSleep(bookPlayer.sleep.value))
-    fun deleteBook() = viewModelScope.launch(Dispatchers.IO) {
+    fun deleteBook() = scope.launch(Dispatchers.IO) {
         kotlinx.coroutines.withContext(Dispatchers.Main) { bookPlayer.stop() }
         bk.delete(); refreshBook().join()
     }
     override fun onCleared() { if (book.value.manifest != null) bookPlayer.release(); super.onCleared() }
-    fun deleteVoice(lang: Lang) =viewModelScope.launch(Dispatchers.IO) { marx.voice.delete(lang.code); refreshVoice(lang).join() }
-    fun setReadScale(s: Float) = viewModelScope.launch { marx.prefs.setReadScale(s.coerceIn(0.7f, 2f)) }
-    fun setReadScroll(on: Boolean) = viewModelScope.launch { marx.prefs.setReadScroll(on) }
-    fun setReadPos(id: String) = viewModelScope.launch { marx.prefs.setReadPos(id) }
-    fun popupDone() = viewModelScope.launch { forcePopup.value = false; marx.prefs.popupSeen(today()) }
-    fun setNotif(on: Boolean, h: Int, m: Int) = viewModelScope.launch {
+    fun deleteVoice(lang: Lang) =scope.launch(Dispatchers.IO) { marx.voice.delete(lang.code); refreshVoice(lang).join() }
+    fun setReadScale(s: Float) = scope.launch { marx.prefs.setReadScale(s.coerceIn(0.7f, 2f)) }
+    fun setReadScroll(on: Boolean) = scope.launch { marx.prefs.setReadScroll(on) }
+    fun setReadPos(id: String) = scope.launch { marx.prefs.setReadPos(id) }
+    fun popupDone() = scope.launch { forcePopup.value = false; marx.prefs.popupSeen(today()) }
+    fun setNotif(on: Boolean, h: Int, m: Int) = scope.launch {
         marx.prefs.setNotif(on, h, m)
         schedule(getApplication(), on, h, m)
     }
 
     // ── 🧪 test mode ──
     fun testNotifNow() = WorkManager.getInstance(getApplication()).enqueue(OneTimeWorkRequestBuilder<LosungWorker>().build())
-    fun testUndoDay() = viewModelScope.launch { marx.db.logs().undoDay(today()); widgets() }
+    fun testUndoDay() = scope.launch { marx.db.logs().undoDay(today()); widgets() }
     /** cycle: real ➡ each feast ➡ real */
     fun testNextFeast() { feastPreview.value = Feast.entries.getOrNull((feastPreview.value?.ordinal ?: -1) + 1) }
     fun testNextTime() { timePreview.value = DayTime.entries.getOrNull((timePreview.value?.ordinal ?: -1) + 1) }

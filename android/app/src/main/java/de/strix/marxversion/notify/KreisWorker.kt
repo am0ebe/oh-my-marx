@@ -60,7 +60,7 @@ class KreisWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx,
         val day = today()
         val readOthers = mutableSetOf<String>()
         for (k in kreise) {
-            val tl = Matrix.timeline(s, k.room)
+            val tl = Matrix.timeline(s, k.room) ?: continue   // couldn't load ➡ nxt hour (nvr mark "seen" on a failed fetch)
             // 1) chat
             val seen = app.prefs.kreisSeen(k.room)
             val newest = tl.maxOfOrNull { it.ts } ?: 0

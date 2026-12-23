@@ -42,6 +42,9 @@ class BookService : MediaSessionService() {
         const val MIN = "min"
         /** custom cmd (lock screen ⏩ btn, 🦠 @1205): nxt speed i [BookPlayer.SPEEDS] ➡ th app hears it via onPlaybackParametersChanged */
         const val SPEED = "omm.book.speed"
+        /** th service runs i this process right now (same process as th app ➡ a static is th truth) · [BookPlayer.attach] */
+        @Volatile var alive = false
+            private set
     }
     private var session: MediaSession? = null
     private var lastKap: String? = null
@@ -60,6 +63,7 @@ class BookService : MediaSessionService() {
     @androidx.annotation.OptIn(markerClass = [androidx.media3.common.util.UnstableApi::class])   // setMediaButtonPreferences (lock-screen btns)
     override fun onCreate() {
         super.onCreate()
+        alive = true
         val player = ExoPlayer.Builder(this)
             .setAudioAttributes(AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_SPEECH).build(), true)
             .setHandleAudioBecomingNoisy(true)   // headphones out = pause, not loudspeaker Marx on th bus
@@ -81,7 +85,9 @@ class BookService : MediaSessionService() {
             // ⏩ lock-screen btn shows th speed itself ("1,25×"), not a generic icon (🦠 @1205 "weird doubled play btn")
             override fun onPlaybackParametersChanged(p: PlaybackParameters) { session?.setMediaButtonPreferences(buttons(p.speed)) }
         })
-        val open = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
+        // request code 5, not 0 (QA @1223): 0 = th daily Losung notif (Reminder.kt) · same code + UPDATE_CURRENT = 1 shared intent ➡
+        //   lock-screen tap carried EXTRA_LOSUNG (threw th listener 2 Today) · codes: 0 Losung · 1 widget · 2 tile · 3 Kreis · 5 book
+        val open = PendingIntent.getActivity(this, 5, Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         session = MediaSession.Builder(this, player).setId("omm-book").setSessionActivity(open).setCallback(Sleepable())
             .setMediaButtonPreferences(buttons(1f))
@@ -131,6 +137,7 @@ class BookService : MediaSessionService() {
     }
 
     override fun onDestroy() {
+        alive = false
         main.removeCallbacks(nap)
         session?.run { player.release(); release() }
         session = null

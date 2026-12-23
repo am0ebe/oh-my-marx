@@ -192,7 +192,7 @@ class MatrixTest {
             msg("e1", "@a:scagent.de", null, type = Matrix.AMEN, day = "2026-11-03"),
             msg("e0", "@a:scagent.de", "x", type = "m.room.topic"),
         )
-        val t = runBlocking { Matrix.timeline(S, "!r:scagent.de") }
+        val t = runBlocking { Matrix.timeline(S, "!r:scagent.de") }!!
         assertEquals(listOf("e1", "e3", "e4"), t.map { it.id })
         assertEquals(listOf("2026-11-03", "2026-11-04", null), t.map { it.day })
         assertEquals(Matrix.AMEN, t[0].type); assertEquals("hi", t[2].text)
@@ -202,9 +202,10 @@ class MatrixTest {
     @Test fun serverErrorsGiveEmptyNotCrash() {
         routes["$P/rooms/"] = { 500 to JSONObject() }
         assertTrue(runBlocking { Matrix.comments(S, "!r:scagent.de") }.isEmpty())
-        assertTrue(runBlocking { Matrix.timeline(S, "!r:scagent.de") }.isEmpty())
-        routes["$P/rooms/"] = { 200 to JSONObject() }  // 200 but no "chunk" ➡ parse error ➡ empty
-        assertTrue(runBlocking { Matrix.timeline(S, "!r:scagent.de") }.isEmpty())
+        // timeline: failed = null, not empty (QA @1223) ➡ callers keep th list on screen (a blip aftr a send wiped th chat)
+        assertNull(runBlocking { Matrix.timeline(S, "!r:scagent.de") })
+        routes["$P/rooms/"] = { 200 to JSONObject() }  // 200 but no "chunk" ➡ parse error ➡ null
+        assertNull(runBlocking { Matrix.timeline(S, "!r:scagent.de") })
     }
 
     @Test fun sendCarriesPageAndName() {

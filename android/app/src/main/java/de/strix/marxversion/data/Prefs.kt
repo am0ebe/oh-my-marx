@@ -16,7 +16,9 @@ import kotlinx.coroutines.flow.map
 
 // DataStore = async key-value store (replaces SharedPreferences) · 1 file, survives app restarts
 
-internal val Context.store by preferencesDataStore("settings")   // internal: ReaderGestureTest holds a write 2 prove UI ≠ waits 4 it
+// corruptionHandler (QA @1223): a broken file threw on EVERY read = crash on evy start til "clear data" ➡ start fresh instead
+internal val Context.store by preferencesDataStore("settings",   // internal: ReaderGestureTest holds a write 2 prove UI ≠ waits 4 it
+    corruptionHandler = androidx.datastore.core.handlers.ReplaceFileCorruptionHandler { androidx.datastore.preferences.core.emptyPreferences() })
 
 data class Settings(
     val lang: Lang = Lang.system(),   // never picked ➡ fon lang if we hv it, else EN (@1106: EN 1st, DE 2nd)
@@ -111,7 +113,12 @@ class Prefs(private val context: Context) {
     val kreise: Flow<List<Kreis>> = context.store.data.map { p ->
         p[kreiseKey].orEmpty().mapNotNull { e -> e.split("|", limit = 3).takeIf { it.size == 3 }?.let { Kreis(it[0], it[1], it[2]) } }.sortedBy { it.name }
     }
-    suspend fun addKreis(k: Kreis) = context.store.edit { it[kreiseKey] = it[kreiseKey].orEmpty().filterNot { e -> e.startsWith(k.room + "|") }.toSet() + "${k.room}|${k.code}|${k.name}" }
+    suspend fun addKreis(k: Kreis) = context.store.edit {
+        it[kreiseKey] = it[kreiseKey].orEmpty().filterNot { e -> e.startsWith(k.room + "|") }.toSet() + "${k.room}|${k.code}|${k.name}"
+        // seen = now (QA @1223): KreisWorker's 1st run on a room wo a mark = "no backlog flood" ➡ it swallowed th 1st msg
+        //   a friend wrote i2 a fresh, still empty Kreis · founded / joined now ➡ evything aftr this counts as new
+        if (it[seenKey(k.room)] == null) it[seenKey(k.room)] = System.currentTimeMillis()
+    }
     // 🔔 KreisWorker bookkeeping: newest msg ts seen per room · day o th last "du fehlst noch" nudge
     private fun seenKey(room: String) = longPreferencesKey("kseen_" + room.hashCode())
     private val nudgeKey = stringPreferencesKey("kreis_nudge_day")

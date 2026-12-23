@@ -34,7 +34,8 @@ import java.time.LocalTime
 class LosungWidget : AppWidgetProvider() {
     override fun onUpdate(ctx: Context, mgr: AppWidgetManager, ids: IntArray) {
         val done = goAsync()  // loading th JSON takes a moment ➡ off th main thread, keep th receiver alive
-        CoroutineScope(Dispatchers.IO).launch {
+        // + bgGuard: a failed refresh (disk full · db) must not kill th process — th audiobook may be playing i it (QA @1223)
+        CoroutineScope(Dispatchers.IO + de.strix.marxversion.bgGuard).launch {
             try { refreshWidgets(ctx) } finally { done.finish() }
         }
     }

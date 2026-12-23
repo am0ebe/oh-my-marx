@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12+ twin o backup_rules.xml (same y): cloud backup + fon-2-fon transfer skip th re-downloadable audio -->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="file" path="book" />
+        <exclude domain="file" path="voice" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="file" path="book" />
+        <exclude domain="file" path="voice" />
+    </device-transfer>
+</data-extraction-rules>
