@@ -61,7 +61,7 @@ fun StammtischEntry(last: Matrix.Event?, onClick: () -> Unit) = Panel(onClick = 
 fun StammtischScreen(vm: AppVm) {
     val all by vm.pub.collectAsStateWithLifecycle()
     val blocked by vm.blocked.collectAsStateWithLifecycle()
-    val list = all.filter { it.sender !in blocked }   // 🙈 D-105
+    val list = remember(all, blocked) { all.filter { it.sender !in blocked } }   // 🙈 D-105 · remember: a new list per keystroke = evy row redrawn
     val closed by vm.pubClosed.collectAsStateWithLifecycle()
     val name by vm.mxName.collectAsStateWithLifecycle()
     val me by produceState<String?>(null, list) { value = vm.myUserId() }

@@ -459,7 +459,8 @@ fun CheckPop(onDone: () -> Unit) {
 fun ShakeDetector(onShake: () -> Unit) {
     val ctx = LocalContext.current
     val cb by rememberUpdatedState(onShake)
-    DisposableEffect(Unit) {
+    // resumed only (QA @1223): a stopped Activity keeps its composition ➡ th accelerometer stayed on (~16 Hz) w th app i th bg
+    androidx.lifecycle.compose.LifecycleResumeEffect(Unit) {
         val sm = ctx.getSystemService(Context.SENSOR_SERVICE) as SensorManager
         val acc = sm.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
         var last = 0L
@@ -473,6 +474,6 @@ fun ShakeDetector(onShake: () -> Unit) {
             override fun onAccuracyChanged(s: Sensor?, a: Int) {}
         }
         if (acc != null) sm.registerListener(l, acc, SensorManager.SENSOR_DELAY_UI)
-        onDispose { sm.unregisterListener(l) }
+        onPauseOrDispose { sm.unregisterListener(l) }
     }
 }

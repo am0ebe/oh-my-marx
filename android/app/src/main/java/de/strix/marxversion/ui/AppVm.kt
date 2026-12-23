@@ -463,7 +463,8 @@ class AppVm(app: Application) : AndroidViewModel(app) {
     fun bookmark(id: String) = edit(id) { it.copy(bookmark = !it.bookmark) }
     fun note(id: String, text: String) = edit(id) { it.copy(note = text.ifBlank { null }) }
 
-    fun read(ids: List<String>) = scope.launch { ids.forEach { marx.db.logs().read(ReadLog(it)) } }
+    /** 1 transaction 4 th batch (was 1 per ¶: a 📜 fling over 300 ¶ = 300 commits, QA @1223) */
+    fun read(ids: List<String>) = scope.launch { if (ids.isNotEmpty()) marx.db.logs().readAll(ids.map { ReadLog(it) }) }
 
     /** "Tag geschafft! ☭" */
     fun dayDone(planId: String, planDay: Int, verseIds: List<String>) = scope.launch {
@@ -576,7 +577,8 @@ class AppVm(app: Application) : AndroidViewModel(app) {
         if (!voiceLoading.compareAndSet(false, true)) return@launch   // double tap = 1 download
         try {
             voice.update { it.copy(progress = 0f, failed = false) }
-            val ok = marx.voice.install(pack, voiceBase) { f -> voice.update { it.copy(progress = f) } }
+            var pc = -1
+            val ok = marx.voice.install(pack, voiceBase) { f -> val p = (f * 100).toInt(); if (p != pc) { pc = p; voice.update { it.copy(progress = f) } } }
             voice.update { it.copy(progress = null, failed = !ok) }
         } finally { voiceLoading.set(false) }
         Lang.entries.firstOrNull { it.code == pack.lang }?.let { refreshVoice(it).join() }
@@ -641,8 +643,10 @@ class AppVm(app: Application) : AndroidViewModel(app) {
             for (c in ab.todo(m, first)) {
                 if (bk !== ab) break   // lang flip mid-load ➡ stop, th oth lang's state is showing now
                 book.update { it.copy(loading = c.kap, progress = 0f) }
+                // whole % only (QA @1223): evy buffer read emitted ➡ th root (bar host) recomposed non-stop 4 th minutes a book loads
+                var pc = -1
                 val ok = ab.install(c, m.base.takeIf { b -> b.startsWith("https://") } ?: ab.base) { f ->
-                    book.update { it.copy(progress = f) } }
+                    val p = (f * 100).toInt(); if (p != pc) { pc = p; book.update { it.copy(progress = f) } } }
                 if (!ok) { book.update { it.copy(failed = true) }; break }
                 book.update { it.copy(loaded = it.loaded + c.kap, bytes = ab.bytes(), todo = (it.todo - 1).coerceAtLeast(0),
                     todoBytes = (it.todoBytes - c.bytes).coerceAtLeast(0)) }

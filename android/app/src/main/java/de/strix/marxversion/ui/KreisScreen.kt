@@ -214,7 +214,7 @@ fun KreisDetail(vm: AppVm, i: Int, back: () -> Unit) {
     }
     var copied by remember { mutableStateOf(false) }
     var confirmLeave by remember { mutableStateOf(false) }
-    val chat = ev.filter { it.type == "m.room.message" }
+    val chat = remember(ev) { ev.filter { it.type == "m.room.message" } }   // remember: a new list per keystroke = evy row redrawn
     val list = rememberLazyListState()
     LaunchedEffect(k.room) { vm.loadKreis(k.room) }
     LaunchedEffect(chat.size) {

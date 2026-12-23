@@ -59,6 +59,9 @@ interface LogDao {
     @Upsert
     suspend fun read(r: ReadLog)
 
+    @Upsert
+    suspend fun readAll(rs: List<ReadLog>)
+
     @Query("SELECT verseId FROM ReadLog")
     fun readIds(): Flow<List<String>>
 

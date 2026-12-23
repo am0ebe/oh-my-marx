@@ -298,7 +298,12 @@ private fun App(vm: AppVm) {
             }
         },
     ) { pad ->
-        NavHost(nav, startDestination = "today", modifier = Modifier.padding(pad)) {
+        // ⚡ QA @1223: navigation-compose's dflt = a 700 ms cross-fade on evy tab tap + chapter open, both screens composed + drawn
+        //   th whole ti = "sluggish" ➡ short fade (still no hard cut)
+        val fadeIn = androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(de.strix.marxversion.ui.ds.Motion.fast))
+        val fadeOut = androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(de.strix.marxversion.ui.ds.Motion.instant))
+        NavHost(nav, startDestination = "today", modifier = Modifier.padding(pad),
+            enterTransition = { fadeIn }, exitTransition = { fadeOut }, popEnterTransition = { fadeIn }, popExitTransition = { fadeOut }) {
             composable("today") { TodayScreen(vm, askNotif, openChapter) { nav.go("plans") } }
             composable("plans") { PlansScreen(vm) { nav.navigate("plan/$it") } }
             composable("plan/{id}") { e -> PlanDetail(vm, e.arguments?.getString("id")!!) { nav.go("today") } }

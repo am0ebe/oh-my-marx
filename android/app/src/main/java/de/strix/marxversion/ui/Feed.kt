@@ -34,12 +34,16 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.flow.collectLatest
 import de.strix.marxversion.data.f
 import de.strix.marxversion.logic.FEED_BATCH
 import de.strix.marxversion.logic.FEED_BREAK
 import de.strix.marxversion.logic.chapterPercent
 
 // (ReadOnFeed = batch feed rm'd @1120 #200 ➡ ScrollBook below · git: b7659ec)
+
+/** 📜 ms th top ¶ must hold b4 position + "read" r written (a fling crosses dozens o ¶ per second) */
+private const val SETTLE = 350L
 
 /**
  * 📜 th reader's scroll mode (qa_1120 🐛 #200: batch feed got stuck at new sections + couldn't scroll back up)
@@ -60,13 +64,20 @@ fun ScrollBook(vm: AppVm, start: Int, modifier: Modifier = Modifier, follow: Str
         if (i !in seen || focus != seenFocus) state.animateScrollToItem(i)
         seenFocus = focus
     }
+    // ⚡ QA @1223: was 1 DataStore write (➡ Settings emits ➡ root recomposes) + 1 Room transaction PER ¶ crossed, mid-fling
+    //   ➡ act once th top ¶ held 4 SETTLE ms: 1 position write + 1 batch 4 all ¶ passed since · leaving sooner = flushed below
+    val top = androidx.compose.runtime.rememberUpdatedState(onTop)
     LaunchedEffect(state) {
         var prev = state.firstVisibleItemIndex
-        snapshotFlow { state.firstVisibleItemIndex }.collect { top ->
-            verses.getOrNull(top)?.let { onTop(it.id) }
-            if (top > prev) vm.read(verses.subList(prev, top).map { it.id })   // scrolled past = read
-            prev = top
+        snapshotFlow { state.firstVisibleItemIndex }.collectLatest { i ->
+            kotlinx.coroutines.delay(SETTLE)
+            verses.getOrNull(i)?.let { top.value(it.id) }
+            if (i > prev) vm.read(verses.subList(prev, i).map { it.id })   // scrolled past = read
+            prev = i
         }
+    }
+    androidx.compose.runtime.DisposableEffect(state) {
+        onDispose { verses.getOrNull(state.firstVisibleItemIndex)?.let { top.value(it.id) } }   // left b4 SETTLE ➡ still resume here
     }
     androidx.compose.foundation.lazy.LazyColumn(modifier, state = state,
         contentPadding = androidx.compose.foundation.layout.PaddingValues(start = Space.readerStart, end = Space.readerEnd, top = Space.m, bottom = 40.dp)) {

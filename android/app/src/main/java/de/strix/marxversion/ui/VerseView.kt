@@ -250,6 +250,9 @@ fun Modifier.tapOutsideNote(focus: FocusManager, slop: Float): Modifier = pointe
     }
 }
 
+/** footnote marks i th book txt: "[12]" · "[12a]" */
+private val FN_RX = Regex("\\[(\\d+[a-z]?)]")
+
 /**
  * 🗒️ "this is MY note, not Marx" at a glance (QA r5) = th ds "me" voice (design_system.md § 7):
  * MeBubble = 3dp blue ruler · blueTint · r12 end corners · ✍ icon 16 · body-m blue · indent 12 under its verse
@@ -338,7 +341,10 @@ fun VerseView(
     voiced: Boolean = false,       // 🎧 UX r1 #490: th audiobook reads THIS ¶ now ➡ deeper paper + blue rule left ([BOOK_TINT])
 
 ) {
-    val mark by vm.mark(v.id).collectAsStateWithLifecycle(null)
+    // remember (QA @1223): vm.mark() = a NEW cold Room flow per call ➡ evy recomposition (each pinch frame) cancelled th
+    //   collector + re-ran th SELECT 4 evy visible ¶
+    val markFlow = remember(v.id) { vm.mark(v.id) }
+    val mark by markFlow.collectAsStateWithLifecycle(null)
     val settings by vm.settings.collectAsStateWithLifecycle()
     val ctx = LocalContext.current
     var footnote by remember { mutableStateOf<String?>(null) }
@@ -424,9 +430,10 @@ fun VerseView(
         }
         if (fallbackNote.isNotBlank()) Text(fallbackNote, style = MaterialTheme.typography.bodyMedium, color = Ds.inkMuted)
         val capped = (dropCap || sectionCap) && cut == null
-        val annotated = buildAnnotatedString {
+        // remember(txt): was a regex compile + a rebuild o up 2 9 KB o txt on evy recomposition (pinch = per frame)
+        val annotated = remember(txt) { buildAnnotatedString {
             var last = 0
-            Regex("\\[(\\d+[a-z]?)]").findAll(txt).forEach { m ->
+            FN_RX.findAll(txt).forEach { m ->
                 append(txt.substring(last, m.range.first))
                 val n = m.groupValues[1]
                 withLink(LinkAnnotation.Clickable("fn$n", TextLinkStyles(SpanStyle(color = Ds.red, fontWeight = FontWeight.Bold))) {
@@ -435,7 +442,7 @@ fun VerseView(
                 last = m.range.last + 1
             }
             append(txt.substring(last))
-        }
+        } }
         // Marx voice: book-body 17/26 serif × readScale (pinch)
         //   + localeList = shown lang ➡ hyphens follow DE / EN / … rules, not th fon's (D-058)
         val body = OmmType.bookBody.let { it.copy(color = Ds.ink, fontSize = it.fontSize * scale, lineHeight = it.lineHeight * scale,

@@ -46,6 +46,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -403,26 +404,31 @@ fun ChapterScreen(vm: AppVm, kap: String, focus: String?, @Suppress("UNUSED_PARA
                     detectTapGestures(onTap = at, onLongPress = menu, onDoubleTap = menu)
                 },
         ) {
-            val t = turn.value
+            // ⚡ QA @1223: `turn.value` was read HERE ➡ th whole ChapterScreen + th turning Page recomposed evy animation frame
+            //   (~19 per turn) ➡ composition only sees th direction (-1 · 0 · 1) · th angle + shadow r read i th layer / draw phase
+            val dir by remember { androidx.compose.runtime.derivedStateOf { turn.value.let { if (it < 0f) -1 else if (it > 0f) 1 else 0 } } }
             val cam = 18 * density.density
             // under: th page revealed (fwd: nxt page · back: current) · shadow fades as th turning page leaves
-            val under = if (t < 0) index + 1 else index
-            val over = if (t < 0) index else if (t > 0) index - 1 else -1
+            val under = (if (dir < 0) index + 1 else index).coerceIn(0, pages.lastIndex)
+            val over = if (dir < 0) index else if (dir > 0) index - 1 else -1
             key(under) { Page(vm, pages[under], under, pages.size, Modifier.fillMaxSize(), flashId, pages.getOrNull(under + 1)) }
             // fwd: covered at th start (dark) ➡ revealed (light) · back: gets covered (light ➡ dark)
-            if (t != 0f) Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.35f * if (t < 0) 1f + t else t)))
+            if (dir != 0) Box(Modifier.fillMaxSize().drawBehind {
+                val t = turn.value
+                drawRect(Color.Black, alpha = (0.35f * if (t < 0) 1f + t else t).coerceIn(0f, 1f))
+            })
             if (over >= 0) key(over) {
                 // turning page: hinged at th left edge (spine) · fwd: 0 ➡ -90° · back: -90° ➡ 0
-                val angle = if (t < 0) 90f * t else -90f * (1f - t)
                 Page(vm, pages[over], over, pages.size, Modifier.fillMaxSize().graphicsLayer {
+                    val t = turn.value
                     transformOrigin = TransformOrigin(0f, 0.5f)
-                    rotationY = angle
+                    rotationY = if (t < 0) 90f * t else -90f * (1f - t)
                     cameraDistance = cam
                 }, null, pages.getOrNull(over + 1))
             }
             // 📐 dog-ear = "this is a page, it turns" · bottom-right = fwd · tap = turn
             //   left (back) one rm'd qa_1117 r3 · going back = tap th left quarter o swipe ➡ still works
-            if (index < pages.lastIndex && t == 0f) DogEar(Modifier.align(Alignment.BottomEnd), fwd)
+            if (index < pages.lastIndex && dir == 0) DogEar(Modifier.align(Alignment.BottomEnd), fwd)
         }
       }
       if (hintKey > 0) key(hintKey) { ModeHint(scrollMode, Modifier.align(Alignment.BottomCenter).padding(bottom = Space.xl)) }
@@ -527,7 +533,8 @@ private fun DogEar(modifier: Modifier, onClick: () -> Unit, left: Boolean = fals
 private fun Page(vm: AppVm, p: BookPage, i: Int, n: Int, modifier: Modifier, flashId: String?, next: BookPage? = null) {
     val chapter = vm.content.chapters.firstOrNull { it.kap == p.kap }
     val reads by vm.pageReads.collectAsStateWithLifecycle()
-    val firstOfChapter = p.verses.first().let { f -> vm.content.chapter(p.kap).firstOrNull()?.id == f.id }
+    // remember (QA @1223): content.chapter() = a filter over all 1867 ¶, was re-run on evy recomposition o evy visible Page
+    val firstOfChapter = remember(p) { p.verses.first().let { f -> vm.content.chapter(p.kap).firstOrNull()?.id == f.id } }
     // 📜 C4 holy book (D-053 b): chapter ends on this page ➡ tailpiece (+ ☭ seal if read) · 🔖 on th page ➡ ribbon
     val lastOfChapter = next == null || next.kap != p.kap
     val marks by vm.marks.collectAsStateWithLifecycle()
