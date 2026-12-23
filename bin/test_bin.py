@@ -590,6 +590,17 @@ class MatrixCleanup(unittest.TestCase):
         with contextlib.redirect_stdout(io.StringIO()):
             return self.mx.cleanup(only)
 
+    def test_net_blip_keeps_the_state_file_for_a_rerun(self):
+        # #679 @1223: TLS handshake timed out mid --cleanup ➡ traceback · now: HTTP 0 rows, ❌ counted, state stays ➡ re-run resumes
+        mx = load("matrix_e2e")
+        def boom(*a, **k): raise urllib.error.URLError("handshake timed out")
+        with mock.patch.object(mx.urllib.request, "urlopen", boom):
+            self.assertEqual(mx.call("GET", "/account/whoami", None, "tok")[0], 0)
+            self.assertEqual(mx.raw("GET", "https://scagent.de/x")[0], 0)
+        self.mx.call = lambda *a, **k: (0, {"error": "net"})
+        self.assertGreater(self.run_quiet("1427"), 0)
+        self.assertTrue(self.app.exists(), "half-cleaned run keeps its handle")
+
     def test_match_filter_keeps_other_runs(self):
         self.assertEqual(self.run_quiet("1427"), 0)
         self.assertFalse(self.app.exists())
@@ -681,8 +692,7 @@ class MatrixBuddy(unittest.TestCase):
         mx = load("matrix_e2e")
         mx.REG_LOG = self.mx.REG_LOG
         with mock.patch.object(mx.urllib.request, "urlopen", side_effect=OSError("offline")):
-            with self.assertRaises(OSError):
-                mx.call("POST", "/register", {})
+            self.assertEqual(0, mx.call("POST", "/register", {})[0])   # offline = HTTP 0, no traceback (#679)
         self.assertEqual(1, len(mx.REG_LOG.read_text().split()), "logged b4 th request, even if it fails")
 
 

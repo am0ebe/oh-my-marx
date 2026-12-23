@@ -5,6 +5,7 @@ y: MatrixTest only knows a fake server ➡ this proves th real one (token signup
 wh: makes 2 REAL test accounts `e2e-<MMDD-hhmm>-a/-b` + 1 Lesekreis room "e2e Kreis …" (🦠 ok @1121)
   ① chapter room #omm-kap-<kap>: A comments (w MEW page) ➡ B reads it ➡ A deletes it ➡ B sees it gone
   ② Lesekreis: A creates (code) ➡ B joins by code ➡ members · name · chat both ways · B sends an Amen ➡ A sees it
+     🖼️ photo: A uploads ➡ B downloads th same bytes w its token · wo token = refused
   ③ guards: signup wo token / w a wrong token = refused · unknown room = soft fail
   ➡ table (step · ✔️/❌) · exit 1 if any ❌ · th Kreis + accounts STAY so 🦠 can look i Element ➡ then --cleanup
   state (ids + test pws) ➡ priv/matrix_e2e_<MMDD-hhmm>.json (1 per run, git-ignored) · token fr android/omm.properties, nvr printed
@@ -64,6 +65,8 @@ def call(method, path, body=None, token=None, base=HS, wait=15):
             return e.code, json.loads(e.read() or b"{}")
         except ValueError:
             return e.code, {}
+    except OSError as e:   # 🛟 net blip (TLS handshake timed out mid --cleanup @1223 = traceback, half-cleaned) ➡ HTTP 0, th run goes on
+        return 0, {"error": str(e)}
 
 
 def enc(s): return urllib.parse.quote(s, safe="")
@@ -198,6 +201,7 @@ def run(kap):
         t.step("A ➡ B chat", any(e["content"].get("body") == ma for e in messages(B, kroom)))
         send(B, kroom, {"msgtype": "m.text", "body": mb, "de.ohmymarx.name": "e2e Bob"})
         t.step("B ➡ A chat", any(e["content"].get("body") == mb for e in messages(A, kroom)))
+        photo(t, A, B, kroom)
         day = datetime.date.today().isoformat()
         send(B, kroom, {"day": day, "de.ohmymarx.name": "e2e Bob"}, "de.ohmymarx.amen")
         t.step("B Amen ➡ A sees it", any(e["type"] == "de.ohmymarx.amen" and e["content"].get("day") == day
@@ -213,6 +217,53 @@ def run(kap):
               f"  {alias} shows 1 deleted msg by {users['a']['user_id']}\n"
               f"  done looking ➡ bin/matrix_e2e.py --cleanup")
     return bad
+
+
+# a real JPEG (2×2 px red, 287 bytes = `convert -size 2x2 xc:'#b3261e' -strip -quality 60 jpg:-`) ➡ th 🖼️ round-trip needs no image lib
+JPEG_1PX = bytes.fromhex(
+    "ffd8ffe000104a46494600010100000100010000ffdb0043000d090a0b0a080d0b0a"
+    "0b0e0e0d0f13201513121213271c1e17202e2931302e292d2c333a4a3e333646372c"
+    "2d405741464c4e525352323e5a615a50604a51524fffdb0043010e0e0e1311132615"
+    "15264f352d354f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f"
+    "4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4fffc000110800020002030122"
+    "00021101031101ffc4001500010100000000000000000000000000000005ffc40014"
+    "100100000000000000000000000000000000ffc40015010101000000000000000000"
+    "00000000000506ffc40014110100000000000000000000000000000000ffda000c03"
+    "010002110311003f008200f54bffd9")
+
+
+def raw(method, url, data=None, token=None, mime=None, wait=30):
+    """1 HTTP call w raw bytes (media) ➡ (status, bytes) · never raises on 4xx/5xx"""
+    req = urllib.request.Request(url, method=method, data=data, headers={"User-Agent": "omm-matrix-e2e"})
+    if mime:
+        req.add_header("Content-Type", mime)
+    if token:
+        req.add_header("Authorization", f"Bearer {token}")
+    try:
+        with urllib.request.urlopen(req, timeout=wait) as r:
+            return r.status, r.read()
+    except urllib.error.HTTPError as e:
+        return e.code, e.read()
+    except OSError as e:
+        return 0, str(e).encode()
+
+
+def photo(t, A, B, room):
+    """🖼️ #618 th app's photo path vs th live server (Matrix.upload · imageContent · media), nvr proven live b4 #679:
+    A uploads (media v3) ➡ m.image ➡ B finds it + downloads th same bytes w its token (client v1) · no token = refused"""
+    c, r = raw("POST", f"https://{SERVER}/_matrix/media/v3/upload?filename=image.jpg", JPEG_1PX, A, "image/jpeg")
+    mxc = (json.loads(r).get("content_uri", "") if c == 200 else "")
+    if not t.step("A uploads a photo", mxc.startswith("mxc://"), mxc or f"HTTP {c}"):
+        return
+    send(A, room, {"msgtype": "m.image", "body": "image.jpg", "url": mxc, "de.ohmymarx.name": "e2e Alice",
+                   "info": {"mimetype": "image/jpeg", "w": 2, "h": 2, "size": len(JPEG_1PX)}})
+    got = next((e["content"].get("url") for e in messages(B, room) if e["content"].get("msgtype") == "m.image"), None)
+    t.step("B sees th photo msg", got == mxc, got or "no m.image i th timeline")
+    dl = f"https://{SERVER}/_matrix/client/v1/media/download/{mxc[len('mxc://'):]}"
+    c, b = raw("GET", dl, token=B)
+    t.step("B downloads th same bytes (w token)", c == 200 and b == JPEG_1PX, f"HTTP {c} · {len(b)} B")
+    c, _ = raw("GET", dl)
+    t.step("photo wo token = refused", c in (401, 403, 404), f"HTTP {c}")
 
 
 def save(st):
@@ -261,7 +312,8 @@ def cleanup_one(st, t):
             for ev in left:
                 call("PUT", f"/rooms/{enc(room)}/redact/{enc(ev)}/omm{time.time_ns()}", {}, u["token"])
             c, _ = call("POST", f"/rooms/{enc(room)}/leave", {}, u["token"])
-            t.step(f"{who} leaves {room}", c in (200, 403, 404), f"HTTP {c}" + (f" · {len(left)} msg redacted" if left else ""))
+            # 401 = token died betw th whoami above + here (o whoami blipped): account gone = it alr left
+            t.step(f"{who} leaves {room}", c in (200, 401, 403, 404), f"HTTP {c}" + (f" · {len(left)} msg redacted" if left else ""))
         c, _ = call("POST", "/account/deactivate", {"erase": False, "auth": {
             "type": "m.login.password", "identifier": {"type": "m.id.user", "user": u["user_id"]}, "password": u["pw"]}},
             u["token"])
@@ -363,7 +415,8 @@ def app_run():
     env = dict(os.environ, JAVA_HOME=str(pathlib.Path.home() / ".local/opt/jdk21"), ANDROID_HOME=str(pathlib.Path.home() / "Android/Sdk"))
     t0 = time.time()
     print("🤖 gradle MatrixLiveTest -Plive (real app UI ➡ scagent.de, ~2 min) …", flush=True)
-    p = subprocess.run(["./gradlew", "--offline", "-q", "testDebugUnitTest", "--tests", "*MatrixLiveTest*", "-Plive", "--rerun"],
+    # :app: only (🐛 QA @1223: bare `testDebugUnitTest --tests` also asks appkit's :selfupdate ➡ "No tests found" ➡ --app died b4 step 1)
+    p = subprocess.run(["./gradlew", "--offline", "-q", ":app:testDebugUnitTest", "--tests", "*MatrixLiveTest*", "-Plive", "--rerun"],
                        cwd=ROOT / "android", env=env, capture_output=True, text=True)
     new = [f for f in STATE.parent.glob("matrix_e2e_app_*.json") if f.stat().st_mtime >= t0]
     if not new:
