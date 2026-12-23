@@ -1,10 +1,15 @@
 # eos omm — resume log · newest on TOP
 _1 block per /eos · written by /eos § 3 · todo keeps 1 line: `▶ resume ➡ eos.md`_
 
-## 261223 16:xx · #679 (M8 holiday blast): QA pass + 4 fix commits · ✂️ cut by usage limit
-- **at** · 5 local commits on main (52d6eac..5c06ef0), **not pushed** · 260 unit + lint green · state + left list ➡ [blast_1223.md](blast_1223.md)
-- **▶ NEXT** · 6 new EN strings × 11 langs (list i blast_1223 § left) ➡ check_langs ➡ push ➡ ciwait ➡ txt fixes ➡ DEV ➡ fon_sesh_1223.md
-- **⚠️** · push b4 translating = CI langs red · e2e accts `e2e-1223-1506-a/-b` + Kreis hqap9v live ➡ `bin/matrix_e2e.py --cleanup 1223` · audit findings live only i th sesh transcript + blast_1223 summary
+## 261223 18:xx · #679 (M8 holiday blast) done: QA pass + fixes ➡ DEV 1.2.0-dev.1223.1800 + fon sheet
+- **at** · all pushed (52d6eac..HEAD) · 266 unit + 84 py + lint green · CI 1665 ✅ · DEV live (deploylog 18:01) · report ➡ [blast_1223.md](blast_1223.md)
+- **▶ NEXT** · 🦠 walks [fon_sesh_1223.md](fon_sesh_1223.md) (box 10: he sends a Kreis code ➡ `bin/matrix_e2e.py --buddy CODE --time 20`, aftr ➡ `--cleanup buddy`) ➡ fix wh breaks ➡ his "ship" ➡ `bin/ship.sh patch` = 1.1.1
+- **⚠️** · new UI strings: `data/i18n/hand_ui.json` + `bin/translate.py --export-only` (D-110), no model run · repo-guard reads a Kotlin fn reference w a 2-letter hex-looking name (2 colons + c d) as IPv6 = PII 🔴 ➡ use a lambda / a longer name · don't quote th token i docs either · gradle waits on th RAM gate when demo's eval runs (10 min, no hang)
+
+## 261223 16:xx · #679 1st half · ✂️ cut by usage limit (superseded by th block above)
+- **at** · 5 local commits on main, not pushed · 260 unit + lint green
+- **▶ NEXT** · (done)
+- **⚠️** · (done: translated b4 push · e2e accts cleaned @1223) · audit findings live only i th sesh transcript + blast_1223 summary
 
 ## 261218 00:xx · #641 #646 (M8): v1.1.0 stable shipped + /b/ shared-¶ page live
 - **at** · **v1.1.0** stable (tag 62c0b5f · CI 1617 ✅ · deploylog 261217 16:26) · notes = wh stable gets (🙈 = Lesesaal, Stammtisch stays DEV) · `<web>/b/?v=…` live (09dfbb5 · CI 1618 · deploylog 21:21): ¶ txt i any browser + Android open-in-app

@@ -1,13 +1,13 @@
 # 📱 fon sesh @1223 — 1 sheet · ≤ 15 min · 1 DEV build (#679)
 _wh: evy open 🦠🧪 box fr [v1_checks.md](v1_checks.md) ⓪ + [todo_omm.md](todo_omm.md) 👀 + 🏔️ chat card, i walking order · + th 4 things this run changed_
 _y: 17 boxes i 3 files = nvr done · 1 pass here = v1 off th plate_
-_DEV build: **DEVVER** · fon lang = Deutsch · th bot = side 2 o th chat (tow)_
+_DEV build: **1.2.0-dev.1223.1800** (live · CI 1665 ✅ · deploylog 18:01) · fon lang = Deutsch · th bot = side 2 o th chat (tow)_
 
 - 🔑 tick wh works · sth off ➡ 2 words behind th box, go on · no need 2 finish i 1 go
 - 🤖 at box 10: send th Kreis code 2 M8 ("omm buddy K7XQ2M") ➡ omm starts th bot (`bin/matrix_e2e.py --buddy K7XQ2M --time 20`) · done ➡ 🤖 `bin/matrix_e2e.py --cleanup buddy`
 
 ## ① install + Today (2 min)
-- [ ] 🦠🧪 1 · DEV app ➡ banner / notif ➡ **Install** ➡ bar shows MB + time left ➡ opens · no "Was ist neu" popup again (seen 4 1.1.0) ❓
+- [ ] 🦠🧪 1 · DEV app ➡ banner / notif ➡ **Install** 1.2.0-dev.1223.1800 ➡ bar shows MB + time left ➡ opens · no "Was ist neu" popup again (seen 4 1.1.0) ❓
 - [ ] 🦠🧪 2 · Heute: hero (top card) reads well · tap thru th 5 tabs = snappy, no slow fade (was 0.7 s) ❓
 - [ ] 🦠🧪 3 · Heute ➡ quote card 🔊 "Vorlesen" ➡ plays th whole ¶ fr th book · no "KI-Stimme laden?" · "KI-Stimme · …" line under it ❓
 
