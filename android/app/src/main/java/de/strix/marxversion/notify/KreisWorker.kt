@@ -42,6 +42,10 @@ private const val NOTIF_NUDGE = 21
 
 private val NEW_MSG = T("👥 %s · %s: %s", "👥 %s · %s: %s")
 private val MORE = T("(+%d weitere)", "(+%d more)")
+private val PHOTO = T("🖼️ Foto", "🖼️ Photo")
+
+/** wh th notification says 4 1 chat msg: a photo = [photo] (its Matrix body = th file name "image.jpg", 🐛 #618) */
+internal fun kreisPreview(m: Matrix.Event, photo: String) = if (m.image != null) photo else m.text
 private val NUDGE_T = T("👥 Dein Lesekreis hat heute gelesen", "👥 Your reading circle read today")
 private val NUDGE_X = T("%s — magst du dazukommen? Ein Vers reicht.", "%s — want to join in? One verse is enough.")
 
@@ -64,8 +68,9 @@ class KreisWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx,
             val fresh = tl.filter { it.type == "m.room.message" && it.sender != s.userId && it.ts > seen }
             fresh.lastOrNull()?.let { m ->
                 val more = if (fresh.size > 1) " " + table.t(lang, MORE.first, MORE.second).f(fresh.size - 1) else ""
+                val txt = kreisPreview(m, table.t(lang, PHOTO.first, PHOTO.second))
                 notify(applicationContext, NOTIF_MSG + k.room.hashCode() % 1000,
-                    table.t(lang, NEW_MSG.first, NEW_MSG.second).f(k.name, m.name, m.text) + more, m.text)
+                    table.t(lang, NEW_MSG.first, NEW_MSG.second).f(k.name, m.name, txt) + more, txt)
             }
             if (newest > seen) app.prefs.setKreisSeen(k.room, newest)
             // 2) who read today
