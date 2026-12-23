@@ -158,7 +158,7 @@ Release cycle:
 
 1. Code ➡ `bin/deploy.sh` ➡ phone: open the DEV app ➡ notification / Today banner ➡ **Install**
 2. QA on the phone (feature tour: `notes.md` § QA checklist) ➡ fix ➡ back to 1
-3. New or changed UI strings? `bin/translate.py --only ui` · new plan days? `--only a x` (`bin/check_langs.py` refuses the ship otherwise)
+3. New or changed UI strings? `bin/translate.py --only ui` (a few short ones: write them by hand in `data/i18n/hand_ui.json`, then `bin/translate.py --export-only`) · new plan days? `--only a x` (`bin/check_langs.py` refuses the ship otherwise)
 4. Add `Release("0.9.0", …)` on top of `ui/Changelog.kt` (in-app notes, GitHub release, download page)
 5. Commit + push ➡ `bin/ship.sh minor` (features), `patch` (fixes only) or an exact `X.Y.Z`: bumps, commits, pushes, tags, publishes.
    Refuses on a dirty tree, an unpushed HEAD, a missing changelog entry or an already-shipped version
@@ -180,11 +180,11 @@ Every script answers `--help` (why · what · examples) and does nothing else wh
 | `retag.py` | second, narrow LLM pass: the 0-2 topics a verse is really about (weighted) ➡ the "What bugs you?" chips · `--stats` · `--peek N` (N quotes per chip: do they fit?) |
 | `build.py` | all of `data/` ➡ the app's `assets/content/*.json` + reading plans |
 | `andacht.py` · `tease.py` | local LLM writes the daily devotional and the "tomorrow?" question per plan day |
-| `translate.py` | app texts ➡ 11 languages (local LLM, cached) · `--export-only` rebuilds the files without the LLM |
+| `translate.py` | app texts ➡ 11 languages (local LLM, cached) · `--export-only` rebuilds the files without the LLM · hand-written UI strings and pure rewordings live in `data/i18n/hand_ui.json` (they win over the cache) |
 | `translate_full.py` | the whole book + footnotes ➡ one language (hours, resumable) |
 | `check_langs.py` | ship guard: every menu language is complete and free of translation junk |
 | `gpu_night.sh` | waits until the shared GPU is free, then runs one LLM job + `check_langs` (for `at` night runs) |
-| `matrix_e2e.py` | end-to-end smoke test against the live Matrix server (test accounts, comments, reading circle) · `--app` = the real app UI does it · `--buddy CODE` = a bot joins your reading circle and answers live (phone test without a 2nd phone) · `--cleanup` · refuses before the server's signup rate limit |
+| `matrix_e2e.py` | end-to-end smoke test against the live Matrix server (test accounts, comments, reading circle, photo upload + authenticated download) · `--app` = the real app UI does it · `--buddy CODE` = a bot joins your reading circle and answers live (phone test without a 2nd phone) · `--cleanup` · refuses before the server's signup rate limit |
 | `eggs.py` | the 30 holiday icons ➡ Android vectors + preview gallery |
 | `font_subset.sh` | cuts the 5 Literata styles the app uses |
 | `notes.py` | one version's release notes from `ui/Changelog.kt` |

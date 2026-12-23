@@ -4,6 +4,7 @@ _1 block per /eos · written by /eos § 3 · todo keeps 1 line: `▶ resume ➡ 
 ## 261223 18:xx · #679 (M8 holiday blast) done: QA pass + fixes ➡ DEV 1.2.0-dev.1223.1800 + fon sheet
 - **at** · all pushed (52d6eac..HEAD) · 266 unit + 84 py + lint green · CI 1665 ✅ · DEV live (deploylog 18:01) · report ➡ [blast_1223.md](blast_1223.md)
 - **▶ NEXT** · 🦠 walks [fon_sesh_1223.md](fon_sesh_1223.md) (box 10: he sends a Kreis code ➡ `bin/matrix_e2e.py --buddy CODE --time 20`, aftr ➡ `--cleanup buddy`) ➡ fix wh breaks ➡ his "ship" ➡ `bin/ship.sh patch` = 1.1.1
+- **👤 🦠** · th fon sheet (≤ 15 min) · 3 ❓ i blast_1223 top block: ship 1.1.1 · hero scrim 3 : 1 ⬄ 4.5 (D-108) · settings reset on a corrupt file (D-109)
 - **⚠️** · new UI strings: `data/i18n/hand_ui.json` + `bin/translate.py --export-only` (D-110), no model run · repo-guard reads a Kotlin fn reference w a 2-letter hex-looking name (2 colons + c d) as IPv6 = PII 🔴 ➡ use a lambda / a longer name · don't quote th token i docs either · gradle waits on th RAM gate when demo's eval runs (10 min, no hang)
 
 ## 261223 16:xx · #679 1st half · ✂️ cut by usage limit (superseded by th block above)
