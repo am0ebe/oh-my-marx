@@ -53,6 +53,13 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
+ * 🎧 D-104 · when must th book player stop + th oth book load? = evy ti th BOOK lang changes (DE ⬄ EN), not th UI lang:
+ * 1st emit = app start ➡ nothing · IT ➡ FR = both DE's book ➡ nothing · DE ➡ EN ➡ "en" · plain fn ➡ tst wo a UI (BookFlipTest)
+ */
+internal fun <L> bookFlips(langs: kotlinx.coroutines.flow.Flow<L>, bookLang: (L) -> String): kotlinx.coroutines.flow.Flow<String> =
+    langs.map(bookLang).distinctUntilChanged().drop(1)
+
+/**
  * ViewModel = survives screen rotation · holds UI state as StateFlows.
  * Screens *observe* (collectAsStateWithLifecycle) and *call* th funs below — never touch db/prefs directly.
  */
@@ -433,7 +440,7 @@ class AppVm(app: Application) : AndroidViewModel(app) {
         }
         // 🎧 #568 DE ⬄ EN book: lang flip ➡ th oth lang's voice stops + its manifest loads (1st emit = app start, no stop)
         scope.launch {
-            settings.map { bookOf(it.lang).lang }.distinctUntilChanged().drop(1).collect {
+            bookFlips(settings.map { it.lang }) { bookOf(it).lang }.collect {
                 if (book.value.manifest != null) bookPlayer.stop(); bookWant.value = null; refreshBook() }
         }
         scope.launch { update.value = Update.check(app) }
