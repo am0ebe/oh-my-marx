@@ -126,7 +126,7 @@ private fun teaser(s: String, lang: Lang, words: Int = 8) =
 /** 🎉 / 🌅 — real calendar + clock, or th 🪝 preview (only w Testmodus o th DEV switch, D-095) */
 @Composable
 private fun feastNow(vm: AppVm): Feast? = AppVm.feastShown(vm.feastPreview.collectAsStateWithLifecycle().value,
-    vm.settings.collectAsStateWithLifecycle().value, LocalDate.now())
+    vm.settings.collectAsStateWithLifecycle().value, de.strix.marxversion.logic.Now.date())
 
 private const val DEFAULT_PLAN = "30tage"
 private const val LUDDITES = "ludditen"   // data/plans_extra.json
@@ -140,7 +140,7 @@ fun TodayScreen(vm: AppVm, askNotif: () -> Unit, openChapter: (String, String) -
     val reroll by vm.reroll.collectAsStateWithLifecycle()
     val timePrev by vm.timePreview.collectAsStateWithLifecycle()
     val feast = feastNow(vm)
-    val dt = timePrev?.takeIf { AppVm.previewOn(s) } ?: DayTime.at(LocalTime.now().hour)
+    val dt = timePrev?.takeIf { AppVm.previewOn(s) } ?: DayTime.at(de.strix.marxversion.logic.Now.time().hour)
     val speaker = rememberSpeaker()
     val ctx = LocalContext.current
     val lang = LocalLang.current
@@ -318,7 +318,7 @@ private fun Hero(days: List<DayLog>, feast: Feast?, dt: DayTime, hooked: Boolean
     // C2 · D-045 c: hero = streak world only (★ tier + ✊ + week + nxt-milestone bar) · stamps + rank ➡ Stempeluhr + My Capital
     val g = remember(days) { streakGame(days) }
     val st = g.streak; val rest = g.rest
-    val today = LocalDate.now()
+    val today = de.strix.marxversion.logic.Now.date()
     val read = days.map { it.date }.toSet()
     val doneToday = today.toString() in read
     val level = cardsDone(read.size)   // 🎖️ perks (D-050): 1 gold rim · 5 gear rim · 7 gold star

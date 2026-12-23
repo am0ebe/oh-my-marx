@@ -65,12 +65,12 @@ suspend fun refreshWidgets(ctx: Context) {
     val table = app.content.tr(lang)
     val v = todaysVerse(app) ?: return
     val st = streak(app.db.logs().days().first())
-    val feast = Feast.on(LocalDate.now())
+    val feast = Feast.on(de.strix.marxversion.logic.Now.date())
     val open = PendingIntent.getActivity(ctx, 1, Intent(ctx, MainActivity::class.java)
         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP).putExtra(MainActivity.EXTRA_LOSUNG, true),
         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
     val rv = RemoteViews(ctx.packageName, R.layout.widget_losung).apply {
-        setInt(R.id.root, "setBackgroundResource", DayTime.at(LocalTime.now().hour).bg())
+        setInt(R.id.root, "setBackgroundResource", DayTime.at(de.strix.marxversion.logic.Now.time().hour).bg())
         // 🥚 feast ➡ th day's egg as a badge (D-066, was: th feast emoji) · else ☭ i th txt
         if (feast != null) {
             setImageViewBitmap(R.id.egg, eggBitmap(ctx, feast, (22 * ctx.resources.displayMetrics.density).toInt().coerceAtLeast(22)))

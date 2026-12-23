@@ -525,13 +525,13 @@ class AppVm(app: Application) : AndroidViewModel(app) {
     fun planEvents(amenDay: Boolean) = scope.launch {
         if (!content.loaded) return@launch
         val s = marx.prefs.settings.first()
-        val ids = eventOpens(content.plans, java.time.LocalDate.now(), readingDays(days.value) + if (amenDay) 1 else 0, s.plansOpen, amenDay)
+        val ids = eventOpens(content.plans, de.strix.marxversion.logic.Now.date(), readingDays(days.value) + if (amenDay) 1 else 0, s.plansOpen, amenDay)
         if (ids.isNotEmpty()) marx.prefs.openPlans(ids)
     }
     fun flag(f: String) = scope.launch { marx.prefs.flag(f) }
     /** ⏱️ D-062: + active reading secs (ChapterScreen ticks, only while touched ≤ 90 s ago) */
     fun addReadSecs(s: Long) { if (s > 0) scope.launch { marx.prefs.addReadSecs(s) } }
-    private suspend fun nightCheck() { if (java.time.LocalTime.now().hour < 4) marx.prefs.flag("night") }
+    private suspend fun nightCheck() { if (de.strix.marxversion.logic.Now.time().hour < 4) marx.prefs.flag("night") }
 
     /** "Amen ☭" on th Losung = th tiny habit: 1 verse read counts as a reading day (Fogg: ability > motivation) */
     fun amen(verseId: String) = scope.launch {

@@ -77,7 +77,7 @@ class KreisWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx,
             tl.filter { it.type == Matrix.AMEN && it.day == day && it.sender != s.userId }.forEach { readOthers += it.name }
         }
         val iRead = app.db.logs().days().first().any { it.date == day }
-        if (!iRead && readOthers.isNotEmpty() && LocalTime.now().hour >= 19 && app.prefs.nudgeDay() != day) {
+        if (!iRead && readOthers.isNotEmpty() && de.strix.marxversion.logic.Now.time().hour >= 19 && app.prefs.nudgeDay() != day) {
             app.prefs.setNudgeDay(day)
             notify(applicationContext, NOTIF_NUDGE, table.t(lang, NUDGE_T.first, NUDGE_T.second),
                 table.t(lang, NUDGE_X.first, NUDGE_X.second).f(readOthers.take(3).joinToString(" + ")))

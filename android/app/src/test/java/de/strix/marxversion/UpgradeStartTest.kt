@@ -24,7 +24,7 @@ import java.time.LocalDate
 class UpgradeStartTest {
     private fun startWith(plan: String) {
         val app = ApplicationProvider.getApplicationContext<MarxApp>()
-        val t = LocalDate.now()
+        val t = de.strix.marxversion.logic.Now.date()   // th app's day (pinned by ShotsApp), not th wall's
         runBlocking {
             app.prefs.startPlan(plan, t.minusDays(3).toString(), 1)
             app.db.logs().day(DayLog(t.minusDays(1).toString(), plan, 0))

@@ -237,7 +237,7 @@ private fun App(vm: AppVm) {
                     navigationIcon = {
                         // 🧔 C3 · D-051: feast head (base + prop) via ui/ds/MarxHead = th only place th picks a head
                         val feastNow = de.strix.marxversion.ui.AppVm.feastShown(vm.feastPreview.collectAsStateWithLifecycle().value,
-                            vm.settings.collectAsStateWithLifecycle().value, java.time.LocalDate.now())
+                            vm.settings.collectAsStateWithLifecycle().value, de.strix.marxversion.logic.Now.date())
                         val todayDesc = tr("Heute", "Today")
                         de.strix.marxversion.ui.ds.MarxHead(feastNow, Modifier.padding(start = 4.dp)
                             .then(if (IS_DEV) Modifier.background(DevBlue, CircleShape) else Modifier)

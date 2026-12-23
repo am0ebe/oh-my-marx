@@ -91,7 +91,7 @@ fun StreakStar(n: Int, tier: Int, modifier: Modifier = Modifier, size: Dp = 92.d
         if (tier >= 6) Box(Modifier.align(Alignment.BottomCenter).clip(androidx.compose.foundation.shape.RoundedCornerShape(3.dp))
             .background(Ds.red).border(1.dp, gold, androidx.compose.foundation.shape.RoundedCornerShape(3.dp))
             .padding(horizontal = (6 * k).dp)) {
-            Text(if (tier >= 7) "${n / 365} ✦ ${java.time.Year.now()}" else "200", color = gold, fontSize = (10 * k).sp, fontWeight = FontWeight.Bold)
+            Text(if (tier >= 7) "${n / 365} ✦ ${de.strix.marxversion.logic.Now.date().year}" else "200", color = gold, fontSize = (10 * k).sp, fontWeight = FontWeight.Bold)
         }
     }
 }

@@ -32,7 +32,7 @@ class AndachtVoiceTest {
 
     @Test fun planDayOnPlansTab_andachtWithoutVoice() {
         val app = ApplicationProvider.getApplicationContext<MarxApp>()
-        runBlocking { app.prefs.startPlan("30tage", LocalDate.now().toString(), 2) }
+        runBlocking { app.prefs.startPlan("30tage", de.strix.marxversion.logic.Now.date().toString(), 2) }
         ActivityScenario.launch(MainActivity::class.java).use {
             repeat(10) { shadowOf(Looper.getMainLooper()).idle(); Thread.sleep(50) }
             rule.waitUntil(30_000) { tag("planLink") }

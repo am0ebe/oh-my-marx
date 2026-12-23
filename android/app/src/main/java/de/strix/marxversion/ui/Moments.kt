@@ -123,7 +123,7 @@ private val SHIFT_LINES = listOf(
     T("Wieder ein Tag Theorie im Kasten.", "Another day of theory in the bag."),
 )
 /** line 1 ("Schicht erledigt") = th hero's own copy ➡ skipped (design § 14.1.2 ⚠️) */
-fun shiftLine(date: LocalDate = LocalDate.now()) = SHIFT_LINES[1 + Math.floorMod(date.toEpochDay(), (SHIFT_LINES.size - 1).toLong()).toInt()]
+fun shiftLine(date: LocalDate = de.strix.marxversion.logic.Now.date()) = SHIFT_LINES[1 + Math.floorMod(date.toEpochDay(), (SHIFT_LINES.size - 1).toLong()).toInt()]
 
 private fun shareText(ctx: Context, text: String) = runCatching {
     ctx.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), null)

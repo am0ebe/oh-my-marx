@@ -101,7 +101,7 @@ fun CardCarousel(
         today != null && i == extras.size -> today
         else -> {
             val back = i - extras.size + (if (today != null) 0 else 1)
-            vm.losungOn(LocalDate.now().minusDays(back.toLong()))?.let { CardItem(it, CardItem.Kind.DAY, back, Feast.on(LocalDate.now().minusDays(back.toLong()))) }
+            vm.losungOn(de.strix.marxversion.logic.Now.date().minusDays(back.toLong()))?.let { CardItem(it, CardItem.Kind.DAY, back, Feast.on(de.strix.marxversion.logic.Now.date().minusDays(back.toLong()))) }
         }
     }
     LaunchedEffect(jump, extras.firstOrNull()?.key) { pager.animateScrollToPage(0) }

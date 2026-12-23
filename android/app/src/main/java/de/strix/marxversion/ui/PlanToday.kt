@@ -216,7 +216,7 @@ fun PlanToday(vm: AppVm, st: RewardState) {
         Gap(8)
         // Hooked ch7: day-1 missed ➡ suggest a less challenging plan
         val started = s.planStart?.let { LocalDate.parse(it) }
-        if (done.isEmpty() && started != null && ChronoUnit.DAYS.between(started, LocalDate.now()) >= 2 && plan.id != "erschoepft") {
+        if (done.isEmpty() && started != null && ChronoUnit.DAYS.between(started, de.strix.marxversion.logic.Now.date()) >= 2 && plan.id != "erschoepft") {
             Card(Modifier.padding(vertical = 8.dp)) {
                 Column(Modifier.padding(12.dp)) {
                     Text(tr("Zu viel Mehrarbeit? Versuch doch erst „Marx für Erschöpfte“ 😴",

@@ -8,7 +8,7 @@ import kotlin.random.Random
 
 // pure functions, no Android ➡ ez 2 reason about (+ unit-testable later)
 
-fun today(): String = LocalDate.now().toString()
+fun today(): String = Now.date().toString()
 
 /** ⭐ verses (best ~1/6 per section, picked by bin/rank.py) = th "Vers des Tages" pool */
 fun dailyPool(all: List<Verse>) = all.filter { it.star && it.standalone >= 3 }
@@ -65,7 +65,7 @@ data class StreakGame(
  *   streak 0 · tier −1 per missed day (D-047 c) · ✊ kept (earned, nvr taken back)
  * - today not done yet = not missed (still time)
  */
-fun streakGame(days: List<DayLog>, now: LocalDate = LocalDate.now()): StreakGame {
+fun streakGame(days: List<DayLog>, now: LocalDate = Now.date()): StreakGame {
     val done = days.mapNotNull { runCatching { LocalDate.parse(it.date) }.getOrNull() }.filter { !it.isAfter(now) }.toSortedSet()
     if (done.isEmpty()) return StreakGame()
     var n = 0; var best = 0; var strikes = 0; var tier = 0
@@ -99,20 +99,20 @@ fun streakGame(days: List<DayLog>, now: LocalDate = LocalDate.now()): StreakGame
 }
 
 /** consecutive reading days (🕊️ + ✊ bridged, not counted) · returns (streak, bridged rest days) — old API */
-fun streakInfo(days: List<DayLog>, now: LocalDate = LocalDate.now()): Pair<Int, Set<LocalDate>> =
+fun streakInfo(days: List<DayLog>, now: LocalDate = Now.date()): Pair<Int, Set<LocalDate>> =
     streakGame(days, now).let { it.streak to it.rest }
 
-fun streak(days: List<DayLog>, now: LocalDate = LocalDate.now()) = streakInfo(days, now).first
+fun streak(days: List<DayLog>, now: LocalDate = Now.date()) = streakInfo(days, now).first
 
 /** C1 API (design § 14.6): milestone hit by today's reading day, else null */
-fun milestoneHit(days: List<DayLog>, now: LocalDate = LocalDate.now()): Int? = streakGame(days, now).milestoneToday
-fun starTier(days: List<DayLog>, now: LocalDate = LocalDate.now()): Int = streakGame(days, now).tier
-fun strikes(days: List<DayLog>, now: LocalDate = LocalDate.now()): Int = streakGame(days, now).strikes
+fun milestoneHit(days: List<DayLog>, now: LocalDate = Now.date()): Int? = streakGame(days, now).milestoneToday
+fun starTier(days: List<DayLog>, now: LocalDate = Now.date()): Int = streakGame(days, now).tier
+fun strikes(days: List<DayLog>, now: LocalDate = Now.date()): Int = streakGame(days, now).strikes
 
 enum class Cell { DONE, REST, STRIKE, EMPTY }
 
 /** last 14 days 4 th "don't break th chain" row: ☭ read · 🕊️ Sabbat · ✊ Streiktag · · nothing */
-fun chain(days: List<DayLog>, now: LocalDate = LocalDate.now()): List<Cell> {
+fun chain(days: List<DayLog>, now: LocalDate = Now.date()): List<Cell> {
     val done = days.map { it.date }.toSet()
     val g = streakGame(days, now)
     return (13 downTo 0).map { now.minusDays(it.toLong()) }.map {

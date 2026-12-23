@@ -35,6 +35,10 @@ import java.io.File
  * run: ./gradlew testDebugUnitTest --tests '*ShotsTest*' -Pshots ➡ app/build/shots/NN_name.png · wo -Pshots = skipped
  * ⚠️ fonts/emoji = Robolectric's (≈ Roboto, emoji may be boxes) · dialogs = own window ➡ not i th root capture
  */
+/** 🕰️ th tst day: Tue 2026-11-10 12:00 i th box's zone (CI = UTC, tow = CET ➡ same local day + hour on both) */
+val PLAIN_DAY: java.time.Clock get() = java.time.ZoneId.systemDefault().let { z ->
+    java.time.Clock.fixed(java.time.LocalDateTime.of(2026, 11, 10, 12, 0).atZone(z).toInstant(), z) }
+
 /** Robolectric doesn't run androidx.startup ➡ WorkManager by hand, before MarxApp schedules its workers */
 class ShotsApp : MarxApp() {
     /** 🔊 D-085: UI tsts nvr hit scagent.de 4 voice packs (no manifest = old behaviour, no dialog) */
@@ -45,6 +49,10 @@ class ShotsApp : MarxApp() {
         de.strix.marxversion.data.AudioBook(java.io.File(filesDir, "book/$l"), lang = l,
             fetchText = { throw java.io.IOException("offline (tst)") }, fetchTo = { _, _, _ -> throw java.io.IOException("offline (tst)") }) } }
     override fun onCreate() {
+        // 🕰️ #693: evy UI tst runs on th same plain Tuesday noon (no feast · no night badge · no "Midnight" greeting)
+        //   was: red on 🎄 1224 (gift-plan dialog) + 00-04 h (night badge dialog) = th "flaky" reader tsts · a tst th wants
+        //   a feast / an hour sets Now.clock itself + puts PLAIN_DAY back
+        de.strix.marxversion.logic.Now.clock = PLAIN_DAY
         // 2nd test i th same JVM: WorkManager's static instance is still there ➡ "already initialized" = fine
         runCatching { androidx.work.WorkManager.initialize(this, androidx.work.Configuration.Builder().build()) }
         super.onCreate()

@@ -49,7 +49,7 @@ class LosungWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
         val quote = quoteFor(v, lang, table)
         // teaser only — th rest = reward 4 opening th app (zh/ar: no spaces ➡ cut by chars)
         val teaser = if (lang == Lang.ZH) quote.take(14) + "…" else quote.split(" ").take(6).joinToString(" ") + " …"
-        val feast = Feast.on(LocalDate.now())?.let { it.emoji + " " } ?: ""
+        val feast = Feast.on(de.strix.marxversion.logic.Now.date())?.let { it.emoji + " " } ?: ""
         show(applicationContext, feast + table.t(lang, TITLE.first, TITLE.second).f(v.id), lang.quote(teaser))
         refreshWidgets(applicationContext)  // new day ➡ new verse on th widget too
         return Result.success()
@@ -60,7 +60,7 @@ private val TITLE = T("Deine Marx-Losung ☭ Kapital %s", "Your Marx verse ☭ C
 
 /** th Losung outside th UI (notif + widget): 🎉 feast verse, else th date-seeded ⭐ verse */
 fun todaysVerse(app: MarxApp): Verse? =
-    Feast.on(LocalDate.now())?.let { app.content.verse(it.verse) } ?: verseOfDay(dailyPool(app.content.verses))
+    Feast.on(de.strix.marxversion.logic.Now.date())?.let { app.content.verse(it.verse) } ?: verseOfDay(dailyPool(app.content.verses))
 
 fun quoteFor(v: Verse, lang: Lang, table: Tr?): String = when (lang) {
     Lang.DE -> v.quoteDe
@@ -95,7 +95,7 @@ fun show(ctx: Context, title: String, text: String) {
 fun schedule(ctx: Context, on: Boolean, hour: Int, minute: Int) {
     val wm = WorkManager.getInstance(ctx)
     if (!on) { wm.cancelUniqueWork(WORK); return }
-    val now = LocalDateTime.now()
+    val now = de.strix.marxversion.logic.Now.dateTime()
     var next = now.withHour(hour).withMinute(minute).withSecond(0)
     if (next.isBefore(now)) next = next.plusDays(1)
     val req = PeriodicWorkRequestBuilder<LosungWorker>(24, TimeUnit.HOURS)
