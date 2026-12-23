@@ -153,7 +153,8 @@ class ShotsTest {
         val vm = androidx.lifecycle.ViewModelProvider(rule.activity)[de.strix.marxversion.ui.AppVm::class.java]
         kotlinx.coroutines.runBlocking { (rule.activity.application as MarxApp).prefs.setDevPreview(true) }   // D-095: preview only counts w th switch
         listOf(de.strix.marxversion.logic.Feast.FRAUENTAG, de.strix.marxversion.logic.Feast.HALLOWEEN,
-            de.strix.marxversion.logic.Feast.TODESTAG).forEach { f ->
+            de.strix.marxversion.logic.Feast.TODESTAG,
+            de.strix.marxversion.logic.Feast.OSTERN, de.strix.marxversion.logic.Feast.BASTILLE).forEach { f ->   // D-108: light stops (white txt)
             rule.runOnUiThread { vm.feastPreview.value = f }
             rule.mainClock.advanceTimeBy(2500)
             shot("egg_today_${f.name.lowercase()}")

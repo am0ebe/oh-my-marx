@@ -323,11 +323,14 @@ private fun Hero(days: List<DayLog>, feast: Feast?, dt: DayTime, hooked: Boolean
     val doneToday = today.toString() in read
     val level = cardsDone(read.size)   // 🎖️ perks (D-050): 1 gold rim · 5 gear rim · 7 gold star
     val heroShape = RoundedCornerShape(18.dp)
+    val stops = remember(feast, dt) { (feast?.colors ?: dt.colors).take(3) }
+    // scrim per stop (D-108): white txt stays readable on light stops · was a flat 15 % = 1.4 : 1 on 🐣 yellow / 🇫🇷 white
+    val scrim = remember(stops) { de.strix.marxversion.logic.heroScrim(stops).map { Color.Black.copy(alpha = it) } }
     Column(
         Modifier.fillMaxWidth().clip(heroShape)
             .then(if (level >= 1) Modifier.border(2.dp, de.strix.marxversion.ui.ds.Ds.gold, heroShape) else Modifier)
-            .background(Brush.verticalGradient((feast?.colors ?: dt.colors).take(3).map { Color(it) }))
-            .background(Color.Black.copy(alpha = 0.15f))  // scrim: white txt stays readable on light stops
+            .background(Brush.verticalGradient(stops.map { Color(it) }))
+            .background(Brush.verticalGradient(scrim))
             .padding(16.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {

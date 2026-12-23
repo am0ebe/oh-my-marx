@@ -207,3 +207,26 @@ enum class DayTime(val greet: Pair<String, String>, val colors: IntArray, val mo
 }
 
 private fun c(vararg argb: Long) = IntArray(argb.size) { argb[it].toInt() }
+
+/** white-on-gradient contrast th Today hero must reach on evy stop · 3.0 = WCAG large txt / UI parts (D-108 · 4.5 = darker evy day) */
+const val HERO_CONTRAST = 3.0
+/** th hero's old flat scrim = th floor (dark gradients look as b4) */
+const val HERO_SCRIM_MIN = 0.15f
+
+/** WCAG contrast o white txt on `argb` darkened by a black scrim o alpha `scrim` */
+fun whiteContrast(argb: Int, scrim: Float): Double {
+    fun lin(c: Int): Double { val v = c * (1 - scrim) / 255.0; return if (v <= 0.04045) v / 12.92 else Math.pow((v + 0.055) / 1.055, 2.4) }
+    val l = 0.2126 * lin(argb shr 16 and 255) + 0.7152 * lin(argb shr 8 and 255) + 0.0722 * lin(argb and 255)
+    return 1.05 / (l + 0.05)
+}
+
+/**
+ * 🌅 black scrim alpha per gradient stop (QA @1223, a11y): th hero hd 1 flat 15 % scrim ➡ on light feast stops (🐣 yellow ·
+ * 🇫🇷 white · ☮️ pale blue) th white week row + bar sat at 1.4–1.7 : 1 = unreadable · now evy stop gets th least scrim th
+ * reaches [target] ➡ dark stops stay as they were, only th light end darkens
+ */
+fun heroScrim(colors: List<Int>, target: Double = HERO_CONTRAST): List<Float> = colors.map { argb ->
+    var a = HERO_SCRIM_MIN
+    while (a < 0.9f && whiteContrast(argb, a) < target) a += 0.01f
+    a
+}
