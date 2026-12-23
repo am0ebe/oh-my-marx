@@ -1,6 +1,11 @@
 # eos omm — resume log · newest on TOP
 _1 block per /eos · written by /eos § 3 · todo keeps 1 line: `▶ resume ➡ eos.md`_
 
+## 261223 16:xx · #679 (M8 holiday blast): QA pass + 4 fix commits · ✂️ cut by usage limit
+- **at** · 5 local commits on main (52d6eac..5c06ef0), **not pushed** · 260 unit + lint green · state + left list ➡ [blast_1223.md](blast_1223.md)
+- **▶ NEXT** · 6 new EN strings × 11 langs (list i blast_1223 § left) ➡ check_langs ➡ push ➡ ciwait ➡ txt fixes ➡ DEV ➡ fon_sesh_1223.md
+- **⚠️** · push b4 translating = CI langs red · e2e accts `e2e-1223-1506-a/-b` + Kreis hqap9v live ➡ `bin/matrix_e2e.py --cleanup 1223` · audit findings live only i th sesh transcript + blast_1223 summary
+
 ## 261218 00:xx · #641 #646 (M8): v1.1.0 stable shipped + /b/ shared-¶ page live
 - **at** · **v1.1.0** stable (tag 62c0b5f · CI 1617 ✅ · deploylog 261217 16:26) · notes = wh stable gets (🙈 = Lesesaal, Stammtisch stays DEV) · `<web>/b/?v=…` live (09dfbb5 · CI 1618 · deploylog 21:21): ¶ txt i any browser + Android open-in-app
 - **▶ NEXT** · nothing ordered · 🦠 fon boxes i todo 👀 (#618 + /b/) ➡ fix wh he finds · then 🔵 KreisWorker photo notif txt
