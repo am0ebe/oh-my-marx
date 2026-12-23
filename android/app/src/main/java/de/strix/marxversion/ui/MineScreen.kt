@@ -54,6 +54,7 @@ import de.strix.marxversion.R
 import de.strix.marxversion.data.f
 import de.strix.marxversion.ui.ds.Ds
 import de.strix.marxversion.ui.ds.TextBtn
+import de.strix.marxversion.ui.ds.switchRow
 
 /** ⚖️ licence text (Forgejo = th home repo, GitHub = mirror) */
 private const val REPO_URL = "https://git.scagent.de/am0/oh-my-marx"
@@ -151,9 +152,11 @@ fun SettingsScreen(vm: AppVm, askNotifPermission: () -> Unit) {
         Gap()
 
         // ── daily verse + time (time row greyed out + locked when off) ──
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        // ♿ evy switch row below = Modifier.switchRow: th whole row toggles + TalkBack reads its label (QA @1223)
+        Row(verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.switchRow(s.notifOn) { on -> if (on) askNotifPermission(); vm.setNotif(on, s.notifHour, s.notifMinute) }) {
             Text(tr("Tägliche Marx-Losung", "Daily Marx verse"), Modifier.weight(1f))
-            Switch(s.notifOn, { on -> if (on) askNotifPermission(); vm.setNotif(on, s.notifHour, s.notifMinute) })
+            Switch(s.notifOn, null)
         }
         Row(
             Modifier.fillMaxWidth().alpha(if (s.notifOn) 1f else 0.35f)
@@ -167,14 +170,15 @@ fun SettingsScreen(vm: AppVm, askNotifPermission: () -> Unit) {
         HorizontalDivider()
 
         // ── 🔊 D-035: 3 tiny sounds, dflt off · follows th ringer ──
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 8.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.testTag("sounds").switchRow(s.sounds) { vm.setSounds(it) }.padding(vertical = 8.dp)) {
             Column(Modifier.weight(1f)) {
                 Text(tr("🔊 Klänge", "🔊 Sounds"))
                 Text(tr("Blättern, Stempel, Abzeichen — ganz kurz. Still, wenn das Handy stumm ist.",
                     "Page turn, stamp, badge — very short. Silent when your phone is on mute."),
                     style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            de.strix.marxversion.ui.ds.DsSwitch(s.sounds, { vm.setSounds(it) }, Modifier.testTag("sounds"))
+            de.strix.marxversion.ui.ds.DsSwitch(s.sounds, null)
         }
         HorizontalDivider()
 
@@ -206,14 +210,15 @@ fun SettingsScreen(vm: AppVm, askNotifPermission: () -> Unit) {
         run {
             val ctx = androidx.compose.ui.platform.LocalContext.current
             val via = remember { appkit.selfupdate.Update.via(ctx) }
-            if (via == appkit.selfupdate.Update.Via.SELF) Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 8.dp)) {
+            if (via == appkit.selfupdate.Update.Via.SELF) Row(verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.switchRow(s.autoUpdate) { vm.setAutoUpdate(it) }.padding(vertical = 8.dp)) {
                 Column(Modifier.weight(1f)) {
                     Text(tr("🆕 Automatisch aktualisieren", "🆕 Update automatically"))
                     Text(tr("Neue Versionen installieren sich ohne Nachfrage (Android 12+, nicht auf jedem Handy — dann fragt die App wie sonst). Aus = du bekommst eine Nachricht und tippst.",
                         "New versions install without asking (Android 12+, not on every phone — then the app asks as usual). Off = you get a notification and tap."),
                         style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                de.strix.marxversion.ui.ds.DsSwitch(s.autoUpdate, { vm.setAutoUpdate(it) })
+                de.strix.marxversion.ui.ds.DsSwitch(s.autoUpdate, null)
             }
             HorizontalDivider()
         }
@@ -284,37 +289,40 @@ fun SettingsScreen(vm: AppVm, askNotifPermission: () -> Unit) {
                 fontSize = 12.sp, color = Color.Gray)
             androidx.compose.material3.LinearProgressIndicator(progress = { (de.strix.marxversion.logic.HOOKED_DAYS - left) / de.strix.marxversion.logic.HOOKED_DAYS.toFloat() },
                 color = Gold, modifier = Modifier.fillMaxWidth().padding(top = 6.dp))
-        } else Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 8.dp)) {
+        } else Row(verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.switchRow(s.testMode) { vm.setTestMode(it) }.padding(vertical = 8.dp)) {
             Column(Modifier.weight(1f)) {
                 Text(tr("🪝 Hooked-Modus", "🪝 Hooked mode"))
                 Text(tr("Die App erklärt, wie sie dich anfixt: gelbe 🪝-Zettel an jedem Trick, eine Lernseite zu Nir Eyals „Hooked“ + Test-Knöpfe auf „Heute“.",
                     "The app explains how it hooks you: yellow 🪝 notes on every trick, a lesson page on Nir Eyal's “Hooked” + test buttons on “Today”."), fontSize = 12.sp)
             }
-            Switch(s.testMode, { vm.setTestMode(it) })
+            Switch(s.testMode, null)
         }
         if (s.testMode) TextButton(onClick = openHooked) { Text(tr("📖 Hooked erklärt ➡", "📖 Hooked explained ➡")) }
         HorizontalDivider()
 
         // ── 🔓 DEV only (qa_1116 #10 · Q6 a): 1 master switch 4 testing ➡ Hooked unlocked + all badges previewed · nvr i stable ──
         if (IS_DEV) {
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.switchRow(s.devUnlock) { vm.setDevUnlock(it) }.padding(vertical = 8.dp)) {
                 Column(Modifier.weight(1f)) {
                     Text(tr("🔓 Alles freischalten (DEV)", "🔓 Unlock everything (DEV)"))
                     Text(tr("Zum Testen: Hooked-Modus frei, alle Abzeichen als Vorschau. Nur in der DEV-App.",
                         "For testing: Hooked mode unlocked, all badges as preview. DEV app only."),
                         style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                de.strix.marxversion.ui.ds.DsSwitch(s.devUnlock, { vm.setDevUnlock(it) })
+                de.strix.marxversion.ui.ds.DsSwitch(s.devUnlock, null)
             }
             // 🎉 #438 · D-095 (🦠 @1129 "toggle them off … looks just like normal app, except for blue icon") · dflt off
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.testTag("devPreview").switchRow(s.devPreview) { vm.setDevPreview(it) }.padding(vertical = 8.dp)) {
                 Column(Modifier.weight(1f)) {
                     Text(tr("🎉 Feiertags-Vorschau (DEV)", "🎉 Holiday preview (DEV)"))
                     Text(tr("Werkbank auf Heute: Feiertage, Tageszeit, Momente durchprobieren. Aus = sieht aus wie die normale App.",
                         "Workbench on Today: try holidays, time of day, moments. Off = looks like the normal app."),
                         style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                de.strix.marxversion.ui.ds.DsSwitch(s.devPreview, { vm.setDevPreview(it) }, Modifier.testTag("devPreview"))
+                de.strix.marxversion.ui.ds.DsSwitch(s.devPreview, null)
             }
             HorizontalDivider()
         }

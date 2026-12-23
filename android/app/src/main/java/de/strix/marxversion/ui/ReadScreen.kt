@@ -65,6 +65,8 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontFamily
@@ -293,6 +295,15 @@ fun ChapterScreen(vm: AppVm, kap: String, focus: String?, @Suppress("UNUSED_PARA
             turn.animateTo(1f, tween(320)); index--; turn.snapTo(0f)
         }
     }
+    // ♿ QA @1223: page turn = swipe / tap halves only (th left dog-ear is gone) ➡ TalkBack had no way back a page ·
+    //   th same 2 moves as custom actions on th book (TalkBack: actions menu) + where u r ("Seite 3 / 12")
+    val prevCd = tr("Zurückblättern", "Previous page"); val nextCd = tr("Umblättern", "Turn the page")
+    val turnA11y = Modifier.semantics {
+        stateDescription = "${index + 1} / ${pages.size}"
+        customActions = listOfNotNull(
+            if (index < pages.lastIndex) androidx.compose.ui.semantics.CustomAccessibilityAction(nextCd) { fwd(); true } else null,
+            if (index > 0) androidx.compose.ui.semantics.CustomAccessibilityAction(prevCd) { back(); true } else null)
+    }
     // 👆 tap / hold = turn: left half ➡ back · right half ➡ fwd · 👆👆 double-tap a passage = its menu (D-057, swaps D-044)
     //   all 3 = 1 detector on th book (below) · passages only report their boxes (BookTaps)
     val book = remember { BookTaps() }
@@ -357,6 +368,7 @@ fun ChapterScreen(vm: AppVm, kap: String, focus: String?, @Suppress("UNUSED_PARA
             }
         } else Box(
             Modifier.weight(1f).fillMaxWidth().background(DESK)  // th desk under th book
+                .testTag("bookPages").then(turnA11y)
                 .then(pinch)
                 .pointerInput(pages.size) {  // 👉 drag = turn
                     val w = size.width.toFloat()

@@ -37,6 +37,7 @@ import de.strix.marxversion.ui.ds.Ds
 import de.strix.marxversion.ui.ds.HeadChip
 import de.strix.marxversion.ui.ds.Space
 import de.strix.marxversion.ui.ds.TextBtn
+import de.strix.marxversion.ui.ds.switchRow
 
 // ── 🎧 DE audiobook UI (D-097 plain player v1 · Fable's UX pass = later, fable_audiobook_brief.md) ──
 
@@ -77,10 +78,11 @@ fun BookMobileDialog(mb: Int, onLoad: (remember: Boolean) -> Unit, onLater: () -
         Text(tr("Du bist gerade nicht im WLAN. Das Hörbuch braucht %d MB von deinem Datenvolumen.",
             "You're not on Wi-Fi right now. The audiobook needs %d MB of your data plan.").f(mb),
             style = MaterialTheme.typography.bodyMedium, color = Ds.ink)
-        Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().padding(top = 8.dp).testTag("bookMobileRemember").switchRow(remember) { remember = it },
+            verticalAlignment = Alignment.CenterVertically) {
             Text(tr("Nicht mehr fragen", "Don't ask again"), style = MaterialTheme.typography.bodyMedium, color = Ds.ink,
                 modifier = Modifier.weight(1f))
-            de.strix.marxversion.ui.ds.DsSwitch(remember, { remember = it }, Modifier.testTag("bookMobileRemember"))
+            de.strix.marxversion.ui.ds.DsSwitch(remember, null)
         }
     }
 }
@@ -211,8 +213,11 @@ fun BookBar(now: String?, playing: Boolean, b: AppVm.BookUi, waitingFor: String?
             if (now != null) {
                 val backCd = tr("Absatz zurück", "Previous paragraph")
                 TextBtn("⏮", onBack, Modifier.testTag("bookBack").semantics { contentDescription = backCd })
-                TextBtn(if (playing) "⏸" else "▶", onToggle)
-                TextBtn("⏭", onSkip)
+                // ♿ QA @1223: ▶ ⏸ ⏭ ✕ had no spoken name ("black right-pointing triangle")
+                val playCd = if (playing) tr("Pause", "Pause") else tr("Abspielen", "Play")
+                TextBtn(if (playing) "⏸" else "▶", onToggle, Modifier.testTag("bookToggle").semantics { contentDescription = playCd })
+                val nextCd = tr("Nächster Absatz", "Next paragraph")
+                TextBtn("⏭", onSkip, Modifier.testTag("bookSkip").semantics { contentDescription = nextCd })
                 // TalkBack: say wh th btn does, not "crescent moon" (stateDescription = th current value)
                 val sp = speedLabel(speed, LocalLang.current)
                 val spCd = tr("Tempo", "Speed")
@@ -223,7 +228,8 @@ fun BookBar(now: String?, playing: Boolean, b: AppVm.BookUi, waitingFor: String?
                 TextBtn(if (kapEnd) "🌙 $kapShort" else sleep?.let { "🌙 $it" } ?: "🌙", { onSleep(); sleepTaps++ },
                     Modifier.testTag("bookSleep").semantics { contentDescription = slCd; stateDescription = slSt })
             }
-            TextBtn("✕", onStop)
+            val stopCd = tr("Stopp", "Stop")
+            TextBtn("✕", onStop, Modifier.testTag("bookStop").semantics { contentDescription = stopCd })
         }
     }
     // 🌙 float: drawn above th bar (outside its box, no layout jump) · TalkBack hears it as a live region
@@ -259,10 +265,10 @@ fun BookRow(vm: AppVm, b: AppVm.BookUi) {
             TextBtn(tr("Löschen", "Delete"), { vm.deleteBook() }, danger = true)
         }
         val s by vm.settings.collectAsStateWithLifecycle()
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.switchRow(s.bookMobile) { vm.setBookMobile(it) }) {
             Text(tr("Auch über mobile Daten laden", "Also load over mobile data"), style = MaterialTheme.typography.bodySmall,
                 color = Ds.inkMuted, modifier = Modifier.weight(1f))
-            de.strix.marxversion.ui.ds.DsSwitch(s.bookMobile, { vm.setBookMobile(it) })
+            de.strix.marxversion.ui.ds.DsSwitch(s.bookMobile, null)
         }
     }
 }

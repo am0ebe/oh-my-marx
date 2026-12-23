@@ -54,6 +54,8 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
@@ -408,8 +410,10 @@ private tailrec fun Context.activity(): Activity? = when (this) {
 @Composable
 private fun LangButton(cur: Lang, pick: (Lang) -> Unit) {
     var open by remember { mutableStateOf(false) }
+    val langCd = tr("Sprache", "Language")   // ♿ TalkBack said just "DE, button" (QA @1223)
     Box {
-        Row(Modifier.minimumInteractiveComponentSize().clip(CircleShape).clickable(role = Role.Button) { open = true }
+        Row(Modifier.minimumInteractiveComponentSize().clip(CircleShape).clickable(role = Role.Button, onClickLabel = langCd) { open = true }
+            .semantics(mergeDescendants = true) { contentDescription = "$langCd: ${cur.native}" }
             .padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(cur.code, color = Ds.white, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
             Icon(painterResource(R.drawable.ic_expand), null, tint = Ds.white, modifier = Modifier.size(20.dp))

@@ -12,6 +12,8 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -124,7 +126,8 @@ fun Tonal(
     src: MutableInteractionSource = remember { MutableInteractionSource() },
 ) {
     val pressed by src.collectIsPressedAsState()
-    Box(modifier.minimumInteractiveComponentSize().height(40.dp).defaultMinSize(minWidth = 64.dp)
+    // ♿ min heights (not fixed): a label wraps / grows at font scale ≥ 1.8 instead o clipping · same look at 1.0 (QA @1223)
+    Box(modifier.minimumInteractiveComponentSize().heightIn(min = 40.dp).defaultMinSize(minWidth = 64.dp)
         .press(src, enabled && !loading, onClick)
         .background(if (enabled) Ds.blueTint else Disabled)
         .then(if (pressed) Modifier.background(Ds.ink.copy(alpha = .08f)) else Modifier)
@@ -141,7 +144,7 @@ fun TextBtn(
 ) {
     val pressed by src.collectIsPressedAsState()
     val fg = when { !enabled -> OnDisabled; danger -> Ds.redDeep; else -> Ds.blue }
-    Box(modifier.minimumInteractiveComponentSize().height(40.dp).press(src, enabled, onClick)
+    Box(modifier.minimumInteractiveComponentSize().heightIn(min = 40.dp).press(src, enabled, onClick)
         .then(if (pressed) Modifier.background(Ds.ink.copy(alpha = .08f)) else Modifier)
         .padding(horizontal = 12.dp), contentAlignment = Alignment.Center) {
         Text(label, color = fg, style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center)
@@ -300,6 +303,11 @@ private fun WaxSeal(modifier: Modifier, tint: Color) {
 fun StarImage(modifier: Modifier = Modifier) =
     androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(de.strix.marxversion.R.drawable.ic_star), null, modifier)
 
+/** ♿ a settings row IS its switch (QA @1223): 1 big tap target · TalkBack reads th row's label + "switch, on"
+ *  (a bare Switch next 2 a Text = "switch" wo a name) ➡ put this on th Row, pass `null` as th switch's onChange */
+fun Modifier.switchRow(checked: Boolean, onChange: (Boolean) -> Unit): Modifier =
+    toggleable(checked, role = Role.Switch, onValueChange = onChange)
+
 /** red track on · paperDeep off */
 @Composable
 fun DsSwitch(checked: Boolean, onChange: ((Boolean) -> Unit)?, modifier: Modifier = Modifier, enabled: Boolean = true) =
@@ -311,7 +319,7 @@ fun DsSwitch(checked: Boolean, onChange: ((Boolean) -> Unit)?, modifier: Modifie
 /** "read more ▾" i th book · redTint pill */
 @Composable
 fun MoreChip(label: String, onClick: () -> Unit, modifier: Modifier = Modifier, open: Boolean = false) =
-    Box(modifier.minimumInteractiveComponentSize().height(28.dp).clip(Pill).background(Ds.redTint)
+    Box(modifier.minimumInteractiveComponentSize().heightIn(min = 28.dp).clip(Pill).background(Ds.redTint)
         .clickable(role = Role.Button, onClick = onClick).padding(horizontal = 12.dp), contentAlignment = Alignment.Center) {
         Text(label + if (open) " ▴" else " ▾", color = Ds.red, style = MaterialTheme.typography.labelMedium)
     }
@@ -323,7 +331,7 @@ fun CountChip(n: Int, onClick: () -> Unit, desc: String, modifier: Modifier = Mo
 /** small paper pill i th reader's slim head (💬 N · 📖⬄📜 mode toggle) · desc 4 TalkBack */
 @Composable
 fun HeadChip(text: String, onClick: () -> Unit, desc: String, modifier: Modifier = Modifier) =
-    Box(modifier.minimumInteractiveComponentSize().height(28.dp).clip(Pill).background(Ds.paperDeep)
+    Box(modifier.minimumInteractiveComponentSize().heightIn(min = 28.dp).clip(Pill).background(Ds.paperDeep)
         .clickable(role = Role.Button, onClick = onClick).semantics { contentDescription = desc }
         .padding(horizontal = 10.dp), contentAlignment = Alignment.Center) {
         Text(text, color = Ds.ink, style = MaterialTheme.typography.labelMedium)

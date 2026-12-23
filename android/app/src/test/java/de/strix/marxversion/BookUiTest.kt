@@ -328,6 +328,19 @@ class BookUiTest {
         assert(has("🌙 Kap.")) { "bar shows th chapter-end mode" }
     }
 
+    /** ♿ QA @1223: evy bar btn hs a spoken name (was: ▶ ⏭ ✕ = "black right-pointing triangle") · ▶ ⬄ ⏸ says its state */
+    @Test fun bar_everyButtonHasASpokenName() {
+        val playing = androidx.compose.runtime.mutableStateOf(true)
+        rule.activity.setContent { MarxTheme(Lang.EN, null) { BookBar("b:1,3", playing.value, AppVm.BookUi(), null, {}, {}) {} } }
+        rule.waitUntil(10_000) { has("¶ 1,3") }
+        fun said(tag: String) = rule.onAllNodesWithTag(tag).onFirst().fetchSemanticsNode().config
+            .getOrElse(androidx.compose.ui.semantics.SemanticsProperties.ContentDescription) { emptyList() }.firstOrNull()
+        assertEquals(listOf("Previous paragraph", "Pause", "Next paragraph", "Speed", "Sleep timer", "Stop"),
+            listOf("bookBack", "bookToggle", "bookSkip", "bookSpeed", "bookSleep", "bookStop").map { said(it) })
+        playing.value = false; settle()
+        assertEquals("Play", said("bookToggle"))
+    }
+
     /** 🎯 🦠 @1205: tap "🎧 ¶ 1,3" i th bar = jump 2 th part being read */
     @Test fun bar_whereTapJumps() {
         var where = 0

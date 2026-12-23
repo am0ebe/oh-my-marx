@@ -133,7 +133,8 @@ fun CardCarousel(
             val amenHere = it.kind == CardItem.Kind.TODAY && !doneToday
             Box(Modifier.fillMaxWidth().aspectRatio(CARD_RATIO).shadow(10.dp, Shapes.l).clip(Shapes.l)
                 .background(Brush.verticalGradient(listOf(Color(0xFF2B1B4F), Color(0xFFB3261E), Color(0xFFF29E4C))))
-                .then(if (amenHere) Modifier.clickable { onAmen(it.v) } else Modifier)) {
+                .then(if (amenHere) Modifier.clickable(role = androidx.compose.ui.semantics.Role.Button, onClickLabel = "Amen") { onAmen(it.v) }
+                      else Modifier)) {
                 bmp?.let { b -> Image(b, contentDescription = q, modifier = Modifier.fillMaxWidth().aspectRatio(CARD_RATIO)) }
             }
         }

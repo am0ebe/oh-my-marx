@@ -25,6 +25,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
@@ -75,7 +77,7 @@ fun OtherBubble(name: String, time: String?, modifier: Modifier = Modifier, cont
 @Composable
 fun NoteCard(
     name: String, meta: String?, modifier: Modifier = Modifier, mine: Boolean = true, tail: Boolean = false,
-    posted: String? = null, onEdit: (() -> Unit)? = null, content: @Composable ColumnScope.() -> Unit,
+    posted: String? = null, onEdit: (() -> Unit)? = null, editLabel: String = "Edit", content: @Composable ColumnScope.() -> Unit,
 ) {
     val bg = if (mine) Ds.paperHi else Ds.paperDeep
     val edge = Ds.blue.copy(alpha = .3f)
@@ -97,8 +99,11 @@ fun NoteCard(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(name + (meta?.let { " · $it" } ?: ""), color = Ds.inkMuted, style = MaterialTheme.typography.labelSmall,
                             modifier = Modifier.weight(1f))
-                        onEdit?.let { Text("✎", color = Ds.blue, style = MaterialTheme.typography.labelLarge,
-                            modifier = Modifier.clickable(onClick = it).padding(start = Space.s)) }
+                        // ♿ QA @1223: was a ~20 dp glyph wo a name ➡ 48 target (drawn size unchanged) + "Edit" 4 TalkBack
+                        onEdit?.let { Box(Modifier.size(Space.tap).clip(CircleShape)
+                            .clickable(role = androidx.compose.ui.semantics.Role.Button, onClickLabel = editLabel, onClick = it)
+                            .semantics { contentDescription = editLabel }, contentAlignment = Alignment.Center) {
+                            Text("✎", color = Ds.blue, style = MaterialTheme.typography.labelLarge) } }
                     }
                     CompositionLocalProvider(LocalContentColor provides Ds.ink, LocalTextStyle provides MaterialTheme.typography.bodyMedium) { content() }
                     posted?.let { Text("↳ $it", color = Ds.blue, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(top = Space.xxs)) }

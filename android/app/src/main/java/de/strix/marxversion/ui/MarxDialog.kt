@@ -25,6 +25,8 @@ import androidx.compose.ui.window.Dialog
 import de.strix.marxversion.ui.ds.CloseStar
 import de.strix.marxversion.ui.ds.Ds
 import de.strix.marxversion.ui.ds.Shapes
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import de.strix.marxversion.ui.ds.Primary
 import de.strix.marxversion.ui.ds.Space
 import de.strix.marxversion.ui.ds.TextBtn
@@ -72,7 +74,8 @@ fun MarxDialogPanel(
                     icon?.let { Box(Modifier.padding(bottom = Space.s)) { it() } }
                     title?.let {
                         Text(it, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center,
-                            modifier = Modifier.fillMaxWidth().padding(horizontal = Space.xxl, vertical = Space.xs))   // room 4 th ★
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = Space.xxl, vertical = Space.xs)   // room 4 th ★
+                                .semantics { heading() })   // ♿ TalkBack heading nav (QA @1223)
                     }
                     Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(top = Space.s)) { content() }
                     if (primary != null || defer != null) {

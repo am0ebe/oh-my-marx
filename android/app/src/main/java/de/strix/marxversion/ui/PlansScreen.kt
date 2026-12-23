@@ -18,7 +18,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -107,12 +109,14 @@ fun PlanDetail(vm: AppVm, id: String, started: () -> Unit) {
                 val ok = i in done
                 val first = d.verseIds.firstNotNullOfOrNull { vm.content.verse(it) }
                 val dayLabel = tr("Tag %d", "Day %d").f(i + 1)
+                val readCd = tr("gelesen", "read")
                 // row 56: ✔ / ○ · day + ref · 1-line snippet
                 Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(vertical = Space.s)
-                    .semantics(mergeDescendants = true) { contentDescription = dayLabel + if (ok) " ✔" else "" },
+                    // ♿ QA @1223: was contentDescription "Tag 3 ✔" = hid th row's ref + snippet fr TalkBack, "✔" = "check mark"
+                    .semantics(mergeDescendants = true) { if (ok) stateDescription = readCd },
                     verticalAlignment = Alignment.CenterVertically) {
                     Text(if (ok) "✔" else "○", style = MaterialTheme.typography.titleMedium, color = if (ok) Ds.ok else Ds.inkMuted,
-                        textAlign = TextAlign.Center, modifier = Modifier.width(Space.xl))
+                        textAlign = TextAlign.Center, modifier = Modifier.width(Space.xl).clearAndSetSemantics {})
                     Column(Modifier.padding(start = Space.m).weight(1f)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(dayLabel, style = MaterialTheme.typography.labelLarge, color = Ds.ink)

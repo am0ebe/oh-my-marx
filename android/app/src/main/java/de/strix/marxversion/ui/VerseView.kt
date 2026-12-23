@@ -261,7 +261,8 @@ private fun NoteBubble(modifier: Modifier = Modifier, at: Long? = null, onEdit: 
     val day = at?.let { java.time.Instant.ofEpochMilli(it).atZone(java.time.ZoneId.systemDefault()).toLocalDate()
         .format(java.time.format.DateTimeFormatter.ofPattern("d. MMM", lang.locale)) }
     NoteCard(tr("Du", "You"), listOfNotNull(tr("Notiz", "Note"), day).joinToString(" · "),
-        modifier.fillMaxWidth().padding(start = Space.m, top = Space.xxs), tail = true, onEdit = onEdit) { content() }
+        modifier.fillMaxWidth().padding(start = Space.m, top = Space.xxs), tail = true, onEdit = onEdit,
+        editLabel = tr("Notiz bearbeiten", "Edit note")) { content() }
 }
 
 /**

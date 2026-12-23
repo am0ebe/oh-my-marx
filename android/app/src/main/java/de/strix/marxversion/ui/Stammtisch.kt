@@ -130,7 +130,8 @@ fun StammtischChat(
         items(list, key = { it.id }) { c ->
             val mine = c.sender == me
             val time = DateUtils.getRelativeTimeSpanString(c.ts).toString()
-            val hold = Modifier.combinedClickable(onClick = {}, onLongClick = { if (mine) onDelete(c.id) else held = c })
+            val holdCd = if (mine) tr("Löschen", "Delete") else tr("Melden", "Report")
+            val hold = Modifier.combinedClickable(onClick = {}, onLongClickLabel = holdCd, onLongClick = { if (mine) onDelete(c.id) else held = c })
             Box(Modifier.fillMaxWidth().padding(vertical = Space.xs)
                 .padding(start = if (mine) Space.xxl else 0.dp, end = if (mine) 0.dp else Space.xxl),
                 contentAlignment = if (mine) Alignment.CenterEnd else Alignment.CenterStart) {

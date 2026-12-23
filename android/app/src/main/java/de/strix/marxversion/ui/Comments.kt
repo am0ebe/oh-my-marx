@@ -143,7 +143,9 @@ fun CommentsPanel(
                 val time = DateUtils.getRelativeTimeSpanString(c.ts).toString()
                     .let { t -> if (mine) t else Matrix.handle(c.sender, c.name)?.let { "$it · $t" } ?: t }   // D-077: real id, can't be spoofed
                 // hold ur own = delete · hold a stranger's = report (D-088) · own = end-aligned blue ("me" voice, same as margin notes) · others = paperDeep bubble
-                val hold = Modifier.combinedClickable(onClick = {}, onLongClick = { if (mine) onDelete(c.id) else if (onReport != null) held = c })
+                // ♿ TalkBack names th hold ("… double-tap + hold 2 delete / report", QA @1223)
+                val holdCd = if (mine) tr("Löschen", "Delete") else tr("Melden", "Report")
+                val hold = Modifier.combinedClickable(onClick = {}, onLongClickLabel = holdCd, onLongClick = { if (mine) onDelete(c.id) else if (onReport != null) held = c })
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = if (mine) Arrangement.End else Arrangement.Start) {
                     if (mine) Spacer(Modifier.width(Space.xxxl))
                     // C5 · D-054 b: mine = th same NoteCard as margin notes (blue ruler) · others = same shape i paperDeep

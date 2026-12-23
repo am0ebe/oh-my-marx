@@ -7,6 +7,8 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.swipe
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onAllNodesWithTag
+import org.junit.Assert.assertEquals
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.printToString
@@ -85,6 +87,22 @@ class ReaderGestureTest {
         passage().performTouchInput { click(centerRight - Offset(24f, 0f)) }; settle()
         assertFalse("1 tap opens no menu", has("Note", true))
         assertFalse("1 tap right = next page", has(first))
+    }
+
+    /** ♿ QA @1223: page turn wo gestures (TalkBack actions menu): fwd leaves th page · back returns (was: no way back at all) */
+    @Test fun talkBackTurnsPagesByAction() {
+        tap("Read", true); tap("p. 49"); settle()
+        fun actions() = rule.onAllNodesWithTag("bookPages").onFirst().fetchSemanticsNode().config
+            .getOrElse(androidx.compose.ui.semantics.SemanticsActions.CustomActions) { emptyList() }
+        fun act(label: String) { val a = actions().first { it.label == label }; rule.runOnUiThread { a.action() }; settle() }
+        // pages = th whole book (prefaces sit b4 ch. 1) ➡ both ways r on offer here
+        rule.waitUntil(5_000) { has(first) }
+        assertEquals(listOf("Turn the page", "Previous page"), actions().map { it.label })
+        act("Turn the page")
+        rule.waitUntil(5_000) { !has(first) }
+        assertEquals(listOf("Turn the page", "Previous page"), actions().map { it.label })
+        act("Previous page")
+        rule.waitUntil(5_000) { has(first) }
     }
 
     /** 🐛 qa_1120 #200: 📖 ⬄ 📜 stays on th same page · 📜 can scroll back up (was: batch feed, start = top) · Continue resumes */
