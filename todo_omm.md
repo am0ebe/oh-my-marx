@@ -52,6 +52,10 @@ _✂️ rule (🦠 @1113): drop candidate ➡ flag `✂️` on its line, nvr rm 
 
 ## 👀
 - _🦠 boxes below + [v1_checks](v1_checks.md) = optional, not a gate (maintenance @1206 · #544)_
+- 📱 **all fon boxes = 1 sheet** (#679 @1223) ➡ [fon_sesh_1223.md](fon_sesh_1223.md) · 15 boxes · ≤ 15 min · 1 DEV build · folds evy 🦠🧪 box below + v1_checks ⓪ + th 🏔️ chat card ➡ tick there, 🤖 syncs th old boxes
+  - [x] 🤖 #679 QA pass: 266 unit + 84 py + lint green · CI ✅ · Matrix e2e vs live 22/22 (API, incl. 🖼️ photo) + 13/13 (real app UI) · a11y · crash paths · perf · txt · hero contrast ➡ [blast_1223.md](blast_1223.md)
+  - [ ] 🦠🧪 th sheet (≤ 15 min) ➡ then "ship" = stable 1.1.1 (`bin/ship.sh patch`, outward)
+  - [ ] 🦠 3 crew defaults 2 nod o flip: hero scrim 3 : 1 ⬄ 4.5 ([D-108](adr.md)) · broken settings file ➡ fresh one ([D-109](adr.md)) · hand-written UI translations ([D-110](adr.md)) ❓
 - 🧪 **#618 fon round 2** (🦠 fon tst DEV 1212.0352) · DEV = see deploylog (aftr CI ✅)
   - [x] 🤖 ① 3× out (max 2×, stored 3× = 1×) · ② Leseplan = th 1 book player ([D-107](adr.md)) · ④ Kreis: Stempelkarte + Amen hint out · ⑤ composer 😊 + ➤ + 🖼️ (Kreis) · ⑥ ¶ menu 🔗 Link ➡ chat "📖 Kapital 1,3" tap = reader there · tsts: BookUi · Stammtisch · ChatImage · Kreis
   - [ ] 🦠🧪 ② Leseplan 🔊 ➡ bottom bar + lock screen show · ⏩ works · stops aftr th day's last ¶
@@ -136,16 +140,17 @@ _✂️ rule (🦠 @1113): drop candidate ➡ flag `✂️` on its line, nvr rm 
 
 ## 🔵
 _maintenance @1206 (#544): 🔵 = bugs + infra only · rest moved ➡ `## 💭` (bottom)_
-- 🤖 🐛 #618 Kreis notif (KreisWorker) on a photo says "image.jpg" ➡ "🖼️ Bild" · + 1st live photo round-trip (upload + authenticated download nvr run vs th server, only tsts + endpoint 401 ck)
+- ⚡ 🤖 **perf, not built i #679** (static audit, no device · each needs a fon smoke tst) · DEV = debug build + release hs R8 off ➡ wh 🦠 feels on DEV ≠ stable ➡ R8 minify + baseline profile · `verses.json` (4 MB) read as 1 string b4 th 1st frame ➡ `decodeFromStream` · splash screen · card bitmap cache (1080×1200 re-rendered per swipe)
+  - ❓ 🦠 DEV as a non-debuggable build (real speed, slower 2 build) ⬄ keep debug ❓ · rec: keep, + R8 on release 1st
+- ♿ 🤖 a11y rest (#679 audit, low): top-bar head 44 dp · emoji cell 44 dp · plan 🔊 btn 40 dp · 🎧 bar squeezes at font scale 1.5 · no live region 4 "Amen" / toasts · week row hs no spoken day names
 - ✔️ 🤖 #610 **audiobook re-pack reaches fons**: `book_pack.py` `created` = `%Y-%m-%dT%H:%M` · ⚙️ "Update · N MB" when all loaded but `todo()` ≠ empty · header = pack lang (EN UI said "(German)") · tsts `AudioBookTest.repackSameDay_isTodoAgain_thenDone` · `BookUiTest.mineRow_offersUpdateWhenRepacked` · `BookPack` py · ships w nxt DEV
   - [ ] 🤖 nxt EN/DE re-pack + upload (any reason) = th live packs get minute stamps ➡ fons w th 00:04 EN pack get "Update" · til then they keep it (outward ➡ w audio's nxt re-roll, not alone)
   - [ ] 🦠🧪 aftr that upload, ~1 min (DEV rechecks th manifest evy 10 min, D-090 · stable: weekly): DEV w #610 ➡ ⚙️ Mine ➡ "🎧 Audiobook (English) · 31 of 31 chapters" + **Update · N MB** ➡ tap ➡ bar fills ➡ btn gone
 - 🐛 🤖 EN book gaps: 110 ➡ **15** aftr audio's re-roll (#591, live 261211 06:05) · left = 8 headings + 7 ¶ (13,17 · 13,185 · 13,305 · 23,197 · 23,207 · 23,210 · 23,231 = tables / long ¶) ➡ stay gaps (D-101: no system TTS) · optional: respell tables as prose 4 th voice ([audiobook_en.md](audiobook_en.md))
-- 🧪 🤖 tst: UI lang flip DE ⬄ EN ➡ `AppVm` collector stops th player + swaps book (D-104 · now only th 🦠🧪 box covers it)
   - #610 tried i `BookUiTest` (4 gated runs, dropped): `vm.setLang(DE)` fr th tst thread landed only sometimes · a direct `prefs.setLang` on `app.scope` nvr reached `vm.settings` i 30 s (clock ticked i th wait) · `ShotsTest.zLangs` flips fine aftr waiting 4 "Today" ➡ nxt try: own class, wait 4 th 1st frame 1st, flip via th ⚙️ lang btn · o pull th collector into a plain fn + unit tst it
 - 🏗️ 🤖 **SBOM 4 th public repo** (aa #588 DevSecOps showcase) · CycloneDX: gradle plugin `org.cyclonedx.bom` (app deps) + `cyclonedx-py` (server/) ➡ CI artifact + attached 2 th GH release · ck: `bom.json` i release assets
   - #610 scoped: plugin 3.x on th portal (pin by a real gated run, portal pages disagree) · GH release = appkit `apptool` (`gh release create … $apk`) ➡ attach = appkit change 1st (extra assets hook), then subtree pull · apptool builds `--offline` ➡ plugin must be i th gradle cache b4 ship · ⚠️ Android variants: known `cyclonedxBom` resolve errors on androidTest configs ➡ limit 2 `releaseRuntimeClasspath`
-- 🐛 🤖 **flaky `ReaderGestureTest.modeFlipsBeforeStored`** (CI 1452 · 1458: held write nvr reached i 30 s) ➡ 35114b3 = skip when th race isn't staged · ⚠️ CI 1467 = SKIPPED too ➡ on CI it may alw skip = no coverage there (local runs it, 5/5 staged) · ck: `cilog <run> -f | grep modeFlips` · root cause open: an earlier DataStore write still queued (DataStore runs th transform on th caller's ctx?) · local nvr repro'd
+- 🐛 🤖 **flaky `ReaderGestureTest.modeFlipsBeforeStored`** (CI 1452 · 1458: held write nvr reached i 30 s) ➡ 35114b3 = skip when th race isn't staged · ⚠️ CI 1467 + **1661 @1223** = SKIPPED too ➡ on CI it alw skips = no coverage there (local runs it, 5/5 staged) · ck: `cilog <run> -f | grep modeFlips` · root cause open: an earlier DataStore write still queued (DataStore runs th transform on th caller's ctx?) · local nvr repro'd
 - ✔️ 🤖 #610 Kap 1.2 heading cut off ("…dargestellten Arbei") + "Wert(Wertsubstanz" + "einfache Wertform" (MEW TOC: einfachen) ➡ fixed i `split.py` (whole `<P>` line + `SEC_TYPOS`) ➡ split ➡ align ➡ build · 3 sec keys re-keyed × 11 langs (same translations) · py `SecTitles` · ⚠️ book heading clip 1.3.A.4 still says "einfache" (old render, harmless)
 - 🔊 🦠 DE quote pack upload = newly public dir (`bin/voice_up.py -u -y`) · 🦠 ok 1st ❓ (stays 🔵, M8 #544)
 - 👤 ‼️ 🏗️ **ops: CI android cap 3 G too small** (#487 @1204) · CI 1347 red = "daemon has disappeared" 24 s into testDebugUnitTest = memcg OOM, not a tst · local 181 unit ✔️
@@ -161,6 +166,10 @@ _maintenance @1206 (#544): 🔵 = bugs + infra only · rest moved ➡ `## 💭` 
 - 🤖🔍 CI 1145 + 1163 + 1171: `tapTurnsDoubleTapOpensMenu` ➡ right-tap aftr menu open + close doesn't turn, all 3 retries (1171) = **stuck state, not a dropped tap** · local green on 1 core + TZ=UTC · #350: failure now dumps page-1 node bounds + menu + tree, gradle log FULL ➡ nxt red: `cilog <run> | grep -A40 "3 right-taps"` = th cause · 🔴 CI 1220 (#366, @1127, aftr #352 leak fix): **oth tst** `holdOpensMenuInBothModes` "📜 hold = menu" (L125) = same class, 1st red since #352 ➡ not th scroll-pref leak alone · suspect: "hold again = menu closes" not settled b4 `tap("Scroll")` ➡ ✔️ #420: tst waits ≤ 3 s 4 th menu 2 close + `why()` dump on both asserts (mutation "no 2nd hold" = red w dump · 5/5 green) · since #386 + #400 CI green (1246-1268) ➡ nxt red = read th dump · 🦠 if a fon ever ignores a tap aftr closing a passage menu ➡ tell
 
 ## ✔️
+- ✔️ @1223 #679 🧪 **holiday blast QA pass** ➡ [blast_1223.md](blast_1223.md) · gap list [v1_gaps_1223.md](v1_gaps_1223.md) · fon sheet [fon_sesh_1223.md](fon_sesh_1223.md)
+  - ✔️ 🐛 #618 Kreis notif on a photo said "image.jpg" ➡ "🖼️ Foto" · 1st live photo round-trip = `matrix_e2e.py` 22/22 (upload ➡ authenticated download, same bytes · wo token 401)
+  - ✔️ 🧪 tst: UI lang flip DE ⬄ EN stops th player + swaps book (D-104) = `bookFlips()` + `BookFlipTest` 3
+  - ✔️ ♿ a11y 10 fixes · 💥 crash paths 10 ([D-109](adr.md)) · ⚡ perf 9 · ✍️ txt + page · 🌍 13 strings × 11 langs ([D-110](adr.md)) · 🎨 hero contrast ([D-108](adr.md)) · 🐛 `matrix_e2e.py --app` dead since appkit module
 - ✔️ @1217 #641 🚀 **v1.1.0 stable shipped** (🦠 @1217 via M8) · tag 62c0b5f · CI 1615 ✅ (notes) · 1616 = gradle NPE flake ➡ 1617 ✅ (024bc14, comment-only) · APK + page + GH release · deploylog 16:26 · notes 10 lines = wh stable gets (Stammtisch stays DEV ➡ 🙈 line = Lesesaal) · ⚠️ 🖼️ Kreis photos nvr live-tested (#618 👀 ⑤ box still open)
 - ✔️ @1206 #544 🚀 **v1.0.0 stable shipped** (🦠 @1206 "app = good enough = done") · a5cce59 · CI 1467 ✅ · APK + page + GH release · deploylog 14:41 · dflts kept (avatar · no "Ware" re-render · no DE quote pack · chat DEV-only) ➡ maintenance [maintenance.md](maintenance.md)
   - was: 🚀 ‼️ **#536 v1 = stable 1.0.0, off 🦠's plate** (🦠 @1205 "finish & pub v1") ➡ [v1_checks](v1_checks.md) = 1 list: ① ~9 min gates ➡ 🦠 "ship" · ② sound picks aftr ship · ③ chat ➡ 1.1 · 🤖 path at its bottom

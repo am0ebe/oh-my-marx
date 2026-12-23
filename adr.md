@@ -20,6 +20,27 @@ _SDD: code says **wh** · th file says **y** · drift = a bug · fmt ➡ `pr/vib
 ## 🧾 decisions (newest on top)
 _Template v2.1 since 20 Nov (converted via `pr/vibe++/adr_convert.md`). Field names: Y = why · Ctx = what forced it · Scope = what it covers · Ck = how to check._
 
+### D-110 @1223 · 🌍 A few new UI strings = translated by hand i `data/i18n/hand_ui.json`, no model run · Proposed (crew default ❓ · #679)
+- **ctx**: #679 added 13 strings (a11y labels · txt fixes) · th LLM route = GPU queue + `2m q` 4 13 words · 5 were pure EN rewordings ("Found a circle" ➡ "Start a circle") whose translations alr existed
+- **dc**: `hand_ui.json` = `{lang: {EN: translation}}` + `=` `{new EN: old EN}` (keep th old key's translation) · `translate.py load_cache` merges it over th cache, rows = `hand` ➡ nvr re-asked · `--export-only` writes th assets
+- **y**: a label like "Play" needs no model · a rewording must not cost 11 re-translations · stays reviewable i 1 file
+- **alt**: append rows 2 `<lang>.jsonl` by hand (rejected: 11 files, `src` hash 2 fake) · run th model (rejected: queue 4 13 words)
+- **ck**: `test_bin.py test_hand_ui_wins_and_renames_keep_the_old_translation` · `bin/check_langs.py` ✔️
+
+### D-109 @1223 · 💥 A failed background write is logged, never a dead app · broken settings file ➡ fresh one · Proposed (crew default ❓ · #679 crash audit)
+- **ctx**: audit: `viewModelScope` / app scope / widget scope hd no exception handler ➡ 1 failed Room / DataStore write (disk full) i `launch` = process dead mid page turn · a corrupt `settings` DataStore = crash on evy start, only fix = clear app data
+- **dc**: `bgGuard` (CoroutineExceptionHandler, logs) on evy app-owned scope (`AppVm.scope` · `MarxApp.scope` · widget) · `preferencesDataStore(corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() })` · `Matrix.timeline` = null on failure (≠ empty list) ➡ th UI keeps wh it shows
+- **y**: a reading app must nvr die on a write it can retry · a fresh settings file loses lang + streak prefs + Matrix login, but th app opens (read log + notes = Room, untouched)
+- **alt**: try/catch per call site (rejected: ~60 launches, th nxt one forgets) · corrupt file ➡ crash + "clear data" (rejected: same loss, by hand)
+- **ck**: `CrashPathsTest` (2) · `MatrixTest` (timeline null) · ❓ 🦠: settings reset on corruption ok ⬄ rather keep th file + show an error ❓
+
+### D-108 @1223 · 🌅 Today hero: black scrim per gradient stop so white txt reaches 3 : 1 evywhere · Proposed (crew default ❓ · #679 a11y)
+- **ctx**: hero = white txt on a 3-stop gradient + 1 flat 15 % scrim · measured: light bottom stops = 1.4–1.7 : 1 on 🐣 Easter · 🇫🇷 Bastille · ☮️ · 🧒 · ☀️ longest day (week row + milestone bar unreadable) · evy-day morning / day / evening = 3.0
+- **dc**: `heroScrim(stops)` = per stop th least alpha ≥ 15 % th reaches `HERO_CONTRAST = 3.0` ➡ drawn as a 2nd vertical gradient · dark stops (night · Xmas · most feasts) = unchanged
+- **y**: fixes th unreadable days wo touching th look 🦠 picked (D-036 = A) on normal days (scrim 15 ➡ 16–19 %)
+- **alt**: 4.5 : 1 (AA small txt) = evy morning / day / evening bottom ~35 % darker (rejected 4 now: changes th daily look ➡ 🦠's call) · dark txt on light feasts (rejected: 2 txt colours i 1 card) · re-pick 6 feast palettes (rejected: th egg art matches them)
+- **ck**: `HeroContrastTest` (all 30 feasts + 4 day times ≥ 3.0 · dark stops keep 15 %) · shots `-Pshots` `04_egg_today_ostern.png` · `05_egg_today_bastille.png` · ❓ 🦠: 3.0 ok ⬄ 4.5 (darker daily) ❓
+
 ### D-107 @1212 · 🎧 Leseplan audio = th 1 book player (bar · lock screen · ⏩ · 🌙), stops aftr th day's last ¶ · Accepted (🦠 via M8 #618: "leseplan: play audio shd use the 1 player. Same ctrls as the audio book one")
 - **ctx**: 🦠 @1205 wanted "a diff audio xp, no lower bar" 4 th plan ➡ own `PlanVoice` (MediaPlayer, per screen) · fon tst 1212: 2 independent players, no ctrls 4 th plan
 - **dc**: `AppVm.playPlan` = `BookPlayer.play(clips, follow = false)` ➡ same bar + notif + ⏩ + 🌙 · end o th day = stop (no nxt chapter) · header 🔊 again = stop · ¶ "Vorlesen" = play fr there · PlanVoice gone
