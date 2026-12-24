@@ -5,7 +5,6 @@ import de.strix.marxversion.data.Verse
 import de.strix.marxversion.logic.Orden
 import de.strix.marxversion.logic.Stats
 import de.strix.marxversion.logic.chapterPercent
-import de.strix.marxversion.logic.feedStart
 import de.strix.marxversion.logic.hookedDaysLeft
 import de.strix.marxversion.logic.hookedUnlocked
 import de.strix.marxversion.ui.SNIPPET
@@ -50,12 +49,6 @@ class BigRoundTest {
     }
 
     // ── #4 feed ──
-    @Test fun feedStartsRightAfterFurthestPassage() {
-        val i8 = verses.indexOfFirst { it.id == "8,9" }
-        assertEquals(i8 + 1, feedStart(verses, listOf("8,3", "8,9")))
-        assertEquals(verses.size, feedStart(verses, listOf("nope")))   // unknown ➡ no feed
-        assertEquals(verses.size, feedStart(verses, listOf(verses.last().id)))   // end o th book ➡ no feed
-    }
 
     @Test fun chapterPercentCounts() {
         val ch = verses.filter { it.kap == "11" }

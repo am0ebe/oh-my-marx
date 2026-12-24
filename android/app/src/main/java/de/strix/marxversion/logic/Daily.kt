@@ -40,7 +40,6 @@ val STRIKES_FROM: LocalDate = LocalDate.of(2026, 11, 20)
 /** ★ tier by streak (design § 14.1.3): 0 plain · 1 glow 7+ · 2 ring 14+ · 3 laurel 30+ · 4 stars 50+ · 5 halo 100+ · 6 ribbon 200+ · 7 Orden 365+ */
 private val TIER_AT = listOf(0, 7, 14, 30, 50, 100, 200, 365)
 fun tierOf(streak: Int): Int = TIER_AT.indexOfLast { streak >= it }
-const val TIER_MAX = 7
 
 data class StreakGame(
     val streak: Int = 0,
@@ -55,7 +54,6 @@ data class StreakGame(
     val depreciating: Boolean = false,           // tier > tierOf(streak) = capital writing itself off (➡ Callout 1×)
 ) {
     val next get() = nextMilestone(streak)
-    val toNext get() = next - streak
 }
 
 /**
@@ -106,7 +104,6 @@ fun streak(days: List<DayLog>, now: LocalDate = Now.date()) = streakInfo(days, n
 
 /** C1 API (design § 14.6): milestone hit by today's reading day, else null */
 fun milestoneHit(days: List<DayLog>, now: LocalDate = Now.date()): Int? = streakGame(days, now).milestoneToday
-fun starTier(days: List<DayLog>, now: LocalDate = Now.date()): Int = streakGame(days, now).tier
 fun strikes(days: List<DayLog>, now: LocalDate = Now.date()): Int = streakGame(days, now).strikes
 
 enum class Cell { DONE, REST, STRIKE, EMPTY }

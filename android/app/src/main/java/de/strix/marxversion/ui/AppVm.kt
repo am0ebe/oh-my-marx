@@ -208,7 +208,7 @@ class AppVm(app: Application) : AndroidViewModel(app) {
         val s = session(name)
         val r = s?.let { room(it, kap) }
         val ok = s != null && r != null && Matrix.send(s, r, text.trim(), page, mxName.value ?: name ?: "")
-        if (ok) refreshComments(s!!, r!!, kap)
+        if (ok) refreshComments(s, r, kap)
         done(ok)
     }
 
@@ -565,9 +565,6 @@ class AppVm(app: Application) : AndroidViewModel(app) {
         fun canSpeak(l: Lang) = lang == l.code && (have != null || offer != null)
     }
     val voice = MutableStateFlow(VoiceUi())
-    /** th "load th AI voice?" dialog: 1× a week per lang (stamp i files/voice), then ⚙️ has it */
-    fun voiceShouldAsk(lang: Lang) = marx.voice.shouldAsk(lang.code, System.currentTimeMillis())
-    fun voiceAsked(lang: Lang) = scope.launch(Dispatchers.IO) { marx.voice.asked(lang.code, System.currentTimeMillis()) }
     private var voiceBase = de.strix.marxversion.data.VoicePacks.BASE
     private val voiceLoading = java.util.concurrent.atomic.AtomicBoolean(false)
     fun refreshVoice(lang: Lang, force: Boolean = false) = scope.launch(Dispatchers.IO) {

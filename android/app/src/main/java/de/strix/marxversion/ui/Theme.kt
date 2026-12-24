@@ -1,7 +1,6 @@
 package de.strix.marxversion.ui
 
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
@@ -10,7 +9,6 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
-import androidx.compose.ui.unit.sp
 import de.strix.marxversion.BuildConfig
 import de.strix.marxversion.data.Full
 import de.strix.marxversion.data.Lang
@@ -20,15 +18,13 @@ import de.strix.marxversion.ui.ds.Ds
 import de.strix.marxversion.ui.ds.DsDark
 import de.strix.marxversion.ui.ds.MarxShapes
 import de.strix.marxversion.ui.ds.MarxTypography
-import de.strix.marxversion.ui.ds.OmmType
 
 // colours: Parteibuch-rot · Dietz-MEW-blau · gold (Heiligenschein) · altes Papier ➡ raw values live i ui/ds/Tokens.kt (D-029)
-//   these 4 names stay 4 th ~70 call sites · new code: `Ds.red` …
+//   these 3 names stay 4 th ~70 call sites · new code: `Ds.red` …
 
 val Red = Ds.red
 val Blue = Ds.blue
 val Gold = Ds.gold
-val Paper = Ds.paper
 
 /** highlighter pens 4 Mark.highlight (index) */
 val HIGHLIGHT_COLORS = Ds.highlights
@@ -105,9 +101,3 @@ fun MarxTheme(lang: Lang, table: Tr?, full: Full? = null, content: @Composable (
         MaterialTheme(colorScheme = scheme, typography = MarxTypography, shapes = MarxShapes, content = content)
     }
 }
-
-/** th quote style — serif + italic like a Kalenderspruch (OmmType.quote, size kept 4 th call sites) */
-@Composable
-fun QuoteText(text: String, size: Int = 22) = Text(
-    text, style = OmmType.quote.copy(fontSize = size.sp, lineHeight = (size * 1.35).sp), color = Blue,
-)

@@ -95,13 +95,6 @@ class VoicePackTest {
         p.manifest(t0 + 22 * 60_000L); assertEquals("manifest cached ➡ still 10 min, not a week", 3, s.gets)
     }
 
-    @Test fun laterMeansAWeek() {
-        val p = packs(Server()); val t0 = 1_800_000_000_000L
-        assertTrue(p.shouldAsk("de", t0)); p.asked("de", t0)
-        assertFalse(p.shouldAsk("de", t0 + 86_400_000L)); assertTrue("oth lang", p.shouldAsk("en", t0))
-        assertTrue(p.shouldAsk("de", t0 + 8 * 86_400_000L))
-    }
-
     /** critic #345: install held th same lock as th 🔊 lookup ➡ silence 4 th whole 40 MB download */
     @Test fun lookupDoesntWaitForADownload() {
         val s = Server(); serve(s, zip(mapOf("index.json" to index().toByteArray(), "3fa1c0d2e4b5a697.opus" to opus)))

@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- updatePeriodMillis 1 h = th time-of-day colours follow th clock (Android's minimum is 30 min) -->
+<!-- previewLayout · targetCell* = Android 12+ only, older ones skip them (minWidth / minHeight count there) ➡ targetApi 31 -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    tools:targetApi="31"
     android:initialLayout="@layout/widget_losung"
     android:previewLayout="@layout/widget_losung"
     android:minWidth="250dp"

@@ -30,10 +30,11 @@ class IdMovesTest {
     private val ctx = ApplicationProvider.getApplicationContext<Application>()
     private val db = Room.inMemoryDatabaseBuilder(ctx, MarxDb::class.java).allowMainThreadQueries().build()
     private val moves = IdMoves.load(ctx)
+    private val json = Json { ignoreUnknownKeys = true }
     @After fun close() = db.close()
 
     @Test fun assetMapPointsFromDeadIdsToLiveOnes() {
-        val ids = Json { ignoreUnknownKeys = true }.decodeFromString<List<Verse>>(File("src/main/assets/content/verses.json").readText()).map { it.id }.toSet()
+        val ids = json.decodeFromString<List<Verse>>(File("src/main/assets/content/verses.json").readText()).map { it.id }.toSet()
         assertEquals(30, moves.size)
         assertEquals("15,1", moves["14,37"]); assertEquals("15,4", moves["15,40"]); assertEquals("15,30", moves["15,66"])
         moves.forEach { (old, new) -> assertTrue("$old is gone", old !in ids); assertTrue("$new exists", new in ids) }

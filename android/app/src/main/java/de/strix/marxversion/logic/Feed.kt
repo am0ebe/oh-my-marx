@@ -10,12 +10,6 @@ import de.strix.marxversion.data.Verse
 const val FEED_BATCH = 3        // passages per load (insta: a few, then more as u near th bottom)
 const val FEED_BREAK = 10       // evy N passages a ☕ break card (honest Hooked: notwendige Arbeitszeit is long done)
 
-/** index (i verses) o th 1st feed passage = right aft th furthest-on o `after` · none known ➡ verses.size (no feed) */
-fun feedStart(verses: List<Verse>, after: List<String>): Int {
-    val at = after.mapNotNull { id -> verses.indexOfFirst { it.id == id }.takeIf { it >= 0 } }.maxOrNull() ?: return verses.size
-    return at + 1
-}
-
 /** share o a chapter read, 0..100 (feed header progress) */
 fun chapterPercent(chapter: List<Verse>, read: Set<String>): Int =
     if (chapter.isEmpty()) 0 else chapter.count { it.id in read } * 100 / chapter.size

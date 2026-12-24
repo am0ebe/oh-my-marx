@@ -86,10 +86,11 @@ internal fun BlockBtn(name: String, onClick: () -> Unit) {
 
 /** result line aftr 🙈 · null = nothing 2 say */
 @Composable
-internal fun BlockedLine(ok: Boolean?) = ok?.let {
-    Text(if (it) tr("🙈 Ausgeblendet. Wieder zeigen: ⚙️ Einstellungen.", "🙈 Hidden. Show again: ⚙️ Settings.")
+internal fun BlockedLine(ok: Boolean?) {
+    if (ok == null) return
+    Text(if (ok) tr("🙈 Ausgeblendet. Wieder zeigen: ⚙️ Einstellungen.", "🙈 Hidden. Show again: ⚙️ Settings.")
         else tr("⚠️ Ausblenden ging nicht — Internet? Nochmal lange drücken.", "⚠️ Hiding didn't work — internet? Hold it again."),
-        style = MaterialTheme.typography.bodyMedium, color = if (it) Ds.inkMuted else Ds.redDeep, modifier = Modifier.padding(bottom = Space.s))
+        style = MaterialTheme.typography.bodyMedium, color = if (ok) Ds.inkMuted else Ds.redDeep, modifier = Modifier.padding(bottom = Space.s))
 }
 
 /** stateless (tsts: StammtischTest) · send = cool-down [Matrix.PUB_GAP_MS] aftr each ok send */

@@ -35,7 +35,6 @@ class AudioBook(
         fun baseOf(lang: String) = "https://scagent.de/oh-my-marx/voice/book/$lang/"
         private val ZIP_NAME = Regex("[A-Za-z0-9._-]{1,80}\\.zip")
         private val KAP = Regex("[A-Za-z0-9]{1,4}")   // "1" · "13" · "V1" ➡ also th dir name, so no paths
-        fun titleId(kap: String) = "b:$kap:t"
         fun verseId(verse: String) = "b:$verse"
     }
 

@@ -16,18 +16,7 @@ import android.graphics.Typeface
 import android.text.Layout
 import android.text.StaticLayout
 import android.text.TextPaint
-import android.widget.Toast
 import android.os.Build
-import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.unit.dp
 import de.strix.marxversion.R
 import de.strix.marxversion.MarxApp
 import androidx.compose.runtime.Composable
@@ -276,24 +265,9 @@ fun copyText(ctx: Context, text: String) {
     ctx.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("Marx", text))
 }
 
-/** 📋 lil copy btn (like on a chat app's code block) · Android 13+ shows its own "copied" bubble ➡ toast only below */
-@Composable
-fun CopyIcon(text: String, tint: Color = MaterialTheme.colorScheme.secondary) {
-    val ctx = LocalContext.current
-    val haptic = LocalHapticFeedback.current
-    val done = tr("📋 Kopiert", "📋 Copied")
-    IconButton(onClick = {
-        copyText(ctx, text)
-        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-        if (Build.VERSION.SDK_INT < 33) Toast.makeText(ctx, done, Toast.LENGTH_SHORT).show()
-    }, modifier = Modifier.size(36.dp)) {
-        Icon(painterResource(R.drawable.ic_copy), tr("Kopieren", "Copy"), Modifier.size(18.dp), tint = tint)
-    }
-}
-
 // ── 🔊 Vorlesen = our own AI voice only (D-101, 🦠 @1205 "no Android TTS ANYwhere") ──
 // quote card · Andacht ➡ voice pack clip (D-085) · book ¶ ➡ th audiobook (ui/BookUi.kt) · no clip = no sound (was: system TTS + "personas")
-// th persona DSP (logic/Voice.kt: layers + Hall over TTS wavs) is unused since D-101
+// th persona DSP (logic/Voice.kt: layers + Hall over TTS wavs) = unused since D-101 ➡ rm'd #693 (git: b4 3fcfb22)
 
 class Speaker(ctx: Context) {
     private val app = ctx.applicationContext
@@ -321,7 +295,7 @@ class Speaker(ctx: Context) {
         job = scope.launch {
             val own = p?.let { runCatching { it.clip(lang.code, id, text) }.getOrNull() }
             val clip = own ?: book?.first
-            val label = if (own != null) p?.installed(lang.code)?.let { i -> de.strix.marxversion.data.VoicePacks.voiceName(i.label, i.persona) }
+            val label = if (own != null) p.installed(lang.code)?.let { i -> de.strix.marxversion.data.VoicePacks.voiceName(i.label, i.persona) }
                 else book?.second
             withContext(Dispatchers.Main) {
                 if (!isActive) return@withContext

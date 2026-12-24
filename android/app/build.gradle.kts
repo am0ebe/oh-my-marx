@@ -57,6 +57,12 @@ android {
     //   fix one ➡ regen: ./gradlew updateLintBaseline · list ➡ todo_omm.md
     lint {
         baseline = file("lint-baseline.xml")
+        // 🧹 #693 (14 warnings ➡ 0): "newer version out" nags r not code findings · versions r pinned on purpose
+        //   (libs.versions.toml: newer AndroidX = compileSdk 37 = AGP 9) + holes come via osv / trivy on th lockfile, not lint
+        //   ➡ off, so a real new warning isn't 1 line i 14
+        disable += setOf("GradleDependency", "NewerVersionAvailable", "AndroidGradlePluginVersion")
+        // lock-screen ⏩ labels (drawable-xxhdpi/ic_speed_*.png) = txt rendered once, th system scales them · no hdpi / mdpi copies
+        disable += "IconMissingDensityFolder"
     }
     // 📸 headless screenshots (QA r4 @1113, no KVM ➡ no emulator): Robolectric native graphics renders th real app
     //   ./gradlew testDebugUnitTest --tests '*ShotsTest*' -Pshots ➡ app/build/shots/*.png · wo -Pshots th test skips

@@ -142,7 +142,11 @@ class ReaderGestureTest {
             //   ➡ waitUntil = real-ti wait that keeps th looper pumping
             // ⏰ CI 1452 · 1458: held nvr reached i 30 s (an earlier write still queued) ➡ th race isn't staged = no verdict
             //   on th mode flip ➡ skip, not fail (local + most CI runs stage it; root cause 🔵 todo)
-            val staged = runCatching { rule.waitUntil(30_000) { held.isCompleted } }.isSuccess
+            // 🔍 #693 CI 1671 still SKIPPED: th vm's writes (viewModelScope = Main) run their DataStore transform on th MAIN
+            //   looper · a slow runner hs one i flight aftr settle() ➡ its transform sits i th paused looper's queue, ours behind it
+            //   ➡ idle th looper i th wait (Thread.sleep alone nvr runs it) · still not staged ➡ skip as b4
+            val staged = runCatching { rule.waitUntil(30_000) {
+                org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle(); held.isCompleted } }.isSuccess
             org.junit.Assume.assumeTrue("store busy 30 s ➡ race not staged", staged)
             tap("Scroll"); settle()
             assertTrue("write still held", writer.isActive)

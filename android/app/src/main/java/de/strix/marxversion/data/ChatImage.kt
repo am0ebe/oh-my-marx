@@ -1,3 +1,6 @@
+// 🧹 #693 lint "use androidx.exifinterface": we read 1 tag (orientation) fr a JPEG stream, minSdk 26 = platform class is fine
+//   th androidx one = a new dep i th APK + lockfile 4 nothing
+@file:android.annotation.SuppressLint("ExifInterface")
 package de.strix.marxversion.data
 
 import android.graphics.Bitmap

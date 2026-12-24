@@ -62,7 +62,7 @@ fun BookAskDialog(m: BookManifest, onLoad: () -> Unit, onLater: () -> Unit) =
         // %s = th pack's lang i th UI lang ("Englisch" · "English" · "Deutsch" …) · #568 DE + EN · no `%1$s`: translate.py's extractor skips `\$`
         Text(tr("Das ganze Kapital Band 1 auf %s, %d Stunden, einmal laden, dann offline. Dein Kapitel kommt zuerst. Am besten im WLAN.",
             "All of Capital Volume 1 in %s, %d hours: load it once, then it works offline. Your chapter comes first. Best on Wi-Fi.")
-            .f(java.util.Locale(m.lang.ifBlank { "de" }).getDisplayLanguage(LocalLang.current.locale), ((m.sec + 1800) / 3600).toInt()),
+            .f(java.util.Locale.forLanguageTag(m.lang.ifBlank { "de" }).getDisplayLanguage(LocalLang.current.locale), ((m.sec + 1800) / 3600).toInt()),
             style = MaterialTheme.typography.bodyMedium, color = Ds.ink)
         Text(aiVoice(m.label.substringAfterLast('·').trim().ifBlank { m.persona }), style = MaterialTheme.typography.bodySmall,
             color = Ds.inkMuted, modifier = Modifier.padding(top = 6.dp))
@@ -250,7 +250,7 @@ fun BookRow(vm: AppVm, b: AppVm.BookUi) {
     if (b.loaded.isEmpty() && b.loading == null) return   // nothing on th fon ➡ th reader's 🎧 is th only door (ask at 1st ▶)
     Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
         // pack lang i th UI lang (#568: EN UI = EN book ➡ was "(German)" there)
-        Text(tr("🎧 Hörbuch", "🎧 Audiobook") + " (" + java.util.Locale(m.lang.ifBlank { "de" }).getDisplayLanguage(LocalLang.current.locale) + ")")
+        Text(tr("🎧 Hörbuch", "🎧 Audiobook") + " (" + java.util.Locale.forLanguageTag(m.lang.ifBlank { "de" }).getDisplayLanguage(LocalLang.current.locale) + ")")
         if (b.loading != null) LinearProgressIndicator(progress = { b.progress.coerceIn(0f, 1f) }, color = Ds.gold, trackColor = Ds.paperDeep,
             modifier = Modifier.fillMaxWidth().padding(top = 8.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {

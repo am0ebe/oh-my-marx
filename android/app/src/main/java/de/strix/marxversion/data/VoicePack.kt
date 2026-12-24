@@ -99,10 +99,6 @@ class VoicePacks(
         return runCatching { json.decodeFromString<VoiceManifest>(f.readText()) }.getOrNull()?.takeIf { it.v == FORMAT }
     }
 
-    /** th "load th AI voice?" dialog: at most 1× a week per lang ("Later" = really later) */
-    fun shouldAsk(lang: String, now: Long): Boolean = File(root, "asked_$lang").let { !it.exists() || now - it.lastModified() > RECHECK_MS }
-    fun asked(lang: String, now: Long) { root.mkdirs(); File(root, "asked_$lang").apply { writeText(""); setLastModified(now) } }
-
     /** th pack th manifest offers 4 lang (1st listed = th chosen persona) */
     fun offer(m: VoiceManifest?, lang: String): PackInfo? =
         m?.packs?.firstOrNull { it.lang == lang && ZIP_NAME.matches(it.file) && it.sha256.length == 64 && it.bytes > 0 }

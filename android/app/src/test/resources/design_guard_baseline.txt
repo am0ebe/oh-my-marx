@@ -5,7 +5,7 @@
 # @1121 #248: 6 exact-hex swaps ➡ Ds.hook · Ds.onHook · PlanAccents[1] (Today · Hooks · Hooked) = 0 visual change
 #   + same-value shapes ➡ Shapes.m (12dp) · Shapes.l (16dp) · Shapes.pill (50) · Shapes.xl (Radius.xl) i Today · Hooked · Cards · Orden · MarxDialog
 Color(0x = 18
-.sp = 80
+.sp = 78
 RoundedCornerShape( = 6
 Button( = 5
 OutlinedButton( = 0

@@ -241,7 +241,7 @@ class MatrixLiveTest {
         tap("Delete account", true); settle()
         tap("Delete", true)
         val deleted = until { has("Account deleted") } && runBlocking { app.prefs.mxSession() } == null && vm.kreise.value.isEmpty()
-        val meId = me!!.userId
+        val meId = me.userId
         val (cw, _) = call("GET", "/account/whoami", null, me.token)
         val left = until { call("GET", "/rooms/${enc(k.room)}/joined_members", null, bTok).second.optJSONObject("joined")?.has(meId) == false }
         step("app: ⚙️ Delete account ➡ token dead · left Kreis", deleted && cw == 401 && left, "whoami HTTP $cw")
