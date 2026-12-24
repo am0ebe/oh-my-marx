@@ -19,6 +19,7 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import de.strix.marxversion.ui.ds.asHeading
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -224,7 +225,7 @@ fun ReleaseNotes() {
     val pending = pendingRelease(mine, dev)
     // last SHIPPED one ≤ this build (a stable patch built w th ⏳ nxt entry on top must not show it as released)
     val shown = RELEASES.firstOrNull { it !== pending && !versionNewer(it.version, mine) } ?: RELEASES.last()
-    Text(tr("Was ist neu", "What's new"), fontWeight = FontWeight.Bold)
+    Text(tr("Was ist neu", "What's new"), fontWeight = FontWeight.Bold, modifier = Modifier.asHeading())
     if (dev) {
         // honest DEV status (@1107): "newer than any release" lied when th fon was stuck on an old build
         val latest by produceState<Update.Latest?>(null) { value = Update.devLatest() }

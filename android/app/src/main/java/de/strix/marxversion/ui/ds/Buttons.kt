@@ -182,8 +182,11 @@ fun ActionItem(
             }
         } else glyphView()
         // qa_1117 r3: "Karte teilen" cut at 64dp ➡ long labels wrap 2 2 lines (centred) instead o clipping
-        Text(label, color = labelColor, style = MaterialTheme.typography.labelMedium, maxLines = 2, textAlign = TextAlign.Center,
-            modifier = Modifier.padding(top = if (style == ActStyle.Circle) 0.dp else Space.xxs))
+        // ♿ 200 %: th 64 dp column broke "Share" into "Shar / e" ➡ CompactScale (follows th font up 2 130 %, then stops)
+        CompactScale {
+            Text(label, color = labelColor, style = MaterialTheme.typography.labelMedium, maxLines = 2, textAlign = TextAlign.Center,
+                modifier = Modifier.padding(top = if (style == ActStyle.Circle) 0.dp else Space.xxs))
+        }
     }
 }
 
@@ -306,7 +309,7 @@ fun StarImage(modifier: Modifier = Modifier) =
 /** ♿ a settings row IS its switch (QA @1223): 1 big tap target · TalkBack reads th row's label + "switch, on"
  *  (a bare Switch next 2 a Text = "switch" wo a name) ➡ put this on th Row, pass `null` as th switch's onChange */
 fun Modifier.switchRow(checked: Boolean, onChange: (Boolean) -> Unit): Modifier =
-    toggleable(checked, role = Role.Switch, onValueChange = onChange)
+    toggleable(checked, role = Role.Switch, onValueChange = onChange).minRow()   // ♿ ≥ 48 dp: a bare row = th Switch's 32 dp
 
 /** red track on · paperDeep off */
 @Composable

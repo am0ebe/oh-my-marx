@@ -358,6 +358,6 @@ fun MilestoneBar(streak: Int, next: Int, modifier: Modifier = Modifier) {
             Box(Modifier.fillMaxWidth(p).height(4.dp).clip(Shapes.tick).background(Ds.gold))
         }
         Text(tr("noch %d bis %d", "%d to go to %d").f(next - streak, next), style = MaterialTheme.typography.labelMedium,
-            color = Ds.white.copy(alpha = .85f), modifier = Modifier.padding(top = 3.dp))
+            color = Ds.white, modifier = Modifier.padding(top = 3.dp))   // ♿ full white (was 85 % = 3.0 : 1 on th hero's light end)
     }
 }

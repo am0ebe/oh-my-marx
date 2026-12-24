@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import de.strix.marxversion.ui.ds.Shapes
+import de.strix.marxversion.ui.ds.asHeading
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
@@ -70,7 +71,7 @@ fun Medal(o: Orden, have: Boolean, size: Dp = 56.dp) {
 fun OrdenSection(earned: Set<Orden>, hooked: Boolean) {
     var open by remember { mutableStateOf<Orden?>(null) }
     Text(tr("🏅 Abzeichen  %d / %d", "🏅 Badges  %d / %d").f(earned.size, Orden.entries.size), fontWeight = FontWeight.Bold, fontSize = 17.sp,
-        modifier = Modifier.padding(top = 16.dp))
+        modifier = Modifier.padding(top = 16.dp).asHeading())
     OrdenGroup.entries.forEach { g ->
         Text(tr(g.label), fontSize = 12.sp, color = MaterialTheme.colorScheme.secondary, modifier = Modifier.padding(top = 10.dp, bottom = 4.dp))
         Orden.entries.filter { it.group == g }.chunked(3).forEach { row ->

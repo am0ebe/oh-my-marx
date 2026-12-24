@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -104,7 +105,8 @@ fun Callout(
 /** "Day 3" · "active" · "new" · pill h 20 · label-s · accent 14 % + ink · gold = earned (gold fill + ink) */
 @Composable
 fun Tag(label: String, modifier: Modifier = Modifier, accent: Color = Ds.blue, gold: Boolean = false) =
-    Box(modifier.height(20.dp).clip(CircleShape).background(if (gold) Ds.gold else accent.copy(alpha = .14f))
+    // ♿ heightIn, not height: at font scale 200 % th fixed 20 dp pill cut its own label i half ("7 days")
+    Box(modifier.heightIn(min = 20.dp).clip(CircleShape).background(if (gold) Ds.gold else accent.copy(alpha = .14f))
         .padding(horizontal = Space.s), contentAlignment = Alignment.Center) {
         Text(label, color = Ds.ink, style = MaterialTheme.typography.labelSmall, maxLines = 1)
     }

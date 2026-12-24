@@ -55,6 +55,9 @@ import de.strix.marxversion.data.f
 import de.strix.marxversion.ui.ds.Ds
 import de.strix.marxversion.ui.ds.TextBtn
 import de.strix.marxversion.ui.ds.switchRow
+import de.strix.marxversion.ui.ds.asHeading
+import de.strix.marxversion.ui.ds.minRow
+import androidx.compose.ui.semantics.Role
 
 /** ⚖️ licence text (Forgejo = th home repo, GitHub = mirror) */
 private const val REPO_URL = "https://git.scagent.de/am0/oh-my-marx"
@@ -73,7 +76,7 @@ fun MineScreen(vm: AppVm, openChapter: (String, String) -> Unit) {
     val s by vm.settings.collectAsStateWithLifecycle()
     LazyColumn(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
         item {
-            Text(tr("Mein Kapital", "My Capital"), fontSize = 22.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 12.dp))
+            Text(tr("Mein Kapital", "My Capital"), fontSize = 22.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 12.dp).asHeading())
             // sweep r4: highlighter is gone fr th verse menu ➡ count only wh u can still make (old highlights still tint their verse)
             Text(tr("%d Notizen · %d Lesezeichen", "%d notes · %d bookmarx")   // 🔖 EN = "Bookmarx" evywhere (🦠 qa_1117 r4 pun · a11y descs stay "Bookmark")
                 .f(marks.count { it.note != null }, marks.count { it.bookmark }), fontSize = 13.sp)
@@ -119,7 +122,7 @@ fun MineScreen(vm: AppVm, openChapter: (String, String) -> Unit) {
         if (marks.any { it.bookmark }) item {
             Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 BookmarkMark(20.dp)
-                Text(tr("Lesezeichen", "Bookmarx"), fontSize = 16.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 6.dp))
+                Text(tr("Lesezeichen", "Bookmarx"), fontSize = 16.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 6.dp).asHeading())
             }
         }
         items(marks, key = { it.verseId }) { m ->
@@ -148,11 +151,11 @@ fun SettingsScreen(vm: AppVm, askNotifPermission: () -> Unit) {
     val focusMgr = androidx.compose.ui.platform.LocalFocusManager.current
     Column(Modifier.fillMaxWidth().pointerInput(Unit) { detectTapGestures(onTap = { focusMgr.clearFocus() }) }
         .verticalScroll(rememberScrollState()).padding(16.dp)) {
-        Text(tr("Einstellungen", "Settings"), fontSize = 22.sp, fontWeight = FontWeight.Bold)
+        Text(tr("Einstellungen", "Settings"), fontSize = 22.sp, fontWeight = FontWeight.Bold)   // no asHeading: th bar above = th heading (said once)
         Gap()
 
         // ── daily verse + time (time row greyed out + locked when off) ──
-        // ♿ evy switch row below = Modifier.switchRow: th whole row toggles + TalkBack reads its label (QA @1223)
+        // ♿ evy switch row below = Modifier.switchRow: th whole row toggles + TalkBack reads its label (QA @1223) · ≥ 48 dp high
         Row(verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.switchRow(s.notifOn) { on -> if (on) askNotifPermission(); vm.setNotif(on, s.notifHour, s.notifMinute) }) {
             Text(tr("Tägliche Marx-Losung", "Daily Marx verse"), Modifier.weight(1f))
@@ -160,7 +163,7 @@ fun SettingsScreen(vm: AppVm, askNotifPermission: () -> Unit) {
         }
         Row(
             Modifier.fillMaxWidth().alpha(if (s.notifOn) 1f else 0.35f)
-                .then(if (s.notifOn) Modifier.clickable { pickTime = true } else Modifier).padding(vertical = 10.dp),
+                .then(if (s.notifOn) Modifier.clickable(role = Role.Button) { pickTime = true } else Modifier).minRow().padding(vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(tr("Uhrzeit", "Time"), Modifier.weight(1f))
@@ -283,10 +286,11 @@ fun SettingsScreen(vm: AppVm, askNotifPermission: () -> Unit) {
         val logDays by vm.days.collectAsStateWithLifecycle()
         if (de.strix.marxversion.logic.Orden.HOOKED !in earned && !s.testMode && !(IS_DEV && s.devUnlock)) Column(Modifier.padding(vertical = 8.dp)) {
             val left = de.strix.marxversion.logic.hookedDaysLeft(de.strix.marxversion.logic.readingDays(logDays))
-            Text(tr("🔒 Hooked-Modus", "🔒 Hooked mode"), color = Color.Gray)
+            // ♿ was Color.Gray = 2.9 : 1 on paper · locked ≠ unreadable: inkMuted = 5.7 : 1, th 🔒 + th bar say "not yet"
+            Text(tr("🔒 Hooked-Modus", "🔒 Hooked mode"), color = Ds.inkMuted)
             Text(tr("Ein Blick hinter die Kulissen der App — schaltet sich frei nach 7 Lesetagen oder deinem ersten fertigen Leseplan. Noch %d Tage.",
                 "A look behind the app's scenes — unlocks after 7 reading days or your first finished reading plan. %d days to go.").f(left),
-                fontSize = 12.sp, color = Color.Gray)
+                fontSize = 12.sp, color = Ds.inkMuted)
             androidx.compose.material3.LinearProgressIndicator(progress = { (de.strix.marxversion.logic.HOOKED_DAYS - left) / de.strix.marxversion.logic.HOOKED_DAYS.toFloat() },
                 color = Gold, modifier = Modifier.fillMaxWidth().padding(top = 6.dp))
         } else Row(verticalAlignment = Alignment.CenterVertically,
@@ -335,7 +339,7 @@ fun SettingsScreen(vm: AppVm, askNotifPermission: () -> Unit) {
 
         // ── about ──
         Gap()
-        Text(tr("Über", "About"), fontWeight = FontWeight.Bold)
+        Text(tr("Über", "About"), fontWeight = FontWeight.Bold, modifier = Modifier.asHeading())
         // QA r5: GPL sat alone under th btns ➡ now part o th identity line (wh it is · which version · which licence)
         Text("$APP_NAME · " + tr("Version %s", "Version %s").f(BuildConfig.VERSION_NAME) + " · " + tr("freie Software (GPL-3.0)", "free software (GPL-3.0)"),
             fontSize = 13.sp, color = MaterialTheme.colorScheme.secondary)

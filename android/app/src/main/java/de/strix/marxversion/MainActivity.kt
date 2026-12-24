@@ -95,6 +95,8 @@ import de.strix.marxversion.ui.SettingsScreen
 import de.strix.marxversion.ui.TodayScreen
 import de.strix.marxversion.ui.UpdateDialog
 import de.strix.marxversion.ui.ds.Ds
+import de.strix.marxversion.ui.ds.NavLabel
+import de.strix.marxversion.ui.ds.asHeading
 import de.strix.marxversion.ui.tapOutsideNote
 import de.strix.marxversion.ui.tr
 
@@ -241,9 +243,11 @@ private fun App(vm: AppVm) {
                         val todayDesc = tr("Heute", "Today")
                         de.strix.marxversion.ui.ds.MarxHead(feastNow, Modifier.padding(start = 4.dp)
                             .then(if (IS_DEV) Modifier.background(DevBlue, CircleShape) else Modifier)
-                            .clickable(onClick = home, onClickLabel = todayDesc))
+                            // ♿ a name: th head was a btn th said nothing (Image wo description) ➡ TalkBack: "Today, button"
+                            .clickable(onClick = home, onClickLabel = todayDesc, role = Role.Button)
+                            .semantics { contentDescription = todayDesc })
                     },
-                    title = { Text(APP_NAME, style = MaterialTheme.typography.titleMedium, modifier = Modifier.clickable(onClick = home)) },
+                    title = { Text(APP_NAME, style = MaterialTheme.typography.titleMedium, modifier = Modifier.clickable(onClick = home).asHeading()) },
                     colors = TopAppBarDefaults.topAppBarColors(containerColor = Ds.red, titleContentColor = Ds.white,
                         actionIconContentColor = Ds.white),
                     actions = {
@@ -260,7 +264,7 @@ private fun App(vm: AppVm) {
                     navigationIcon = {
                         IconButton(onClick = { nav.popBackStack() }) { Icon(painterResource(R.drawable.ic_back), tr("Zurück", "Back")) }
                     },
-                    title = { Text(subTitle(route), style = MaterialTheme.typography.titleMedium, maxLines = 1) },
+                    title = { Text(subTitle(route), style = MaterialTheme.typography.titleMedium, maxLines = 1, modifier = Modifier.asHeading()) },
                     colors = TopAppBarDefaults.topAppBarColors(containerColor = Ds.paper, titleContentColor = Ds.ink,
                         navigationIconContentColor = Ds.ink),
                 )
@@ -286,7 +290,7 @@ private fun App(vm: AppVm) {
                                     Text("☭", style = MaterialTheme.typography.titleLarge, modifier = Modifier.wrapContentSize(unbounded = true))
                                 }
                             },
-                            label = { Text(tr(label), style = MaterialTheme.typography.labelMedium, maxLines = 1) },
+                            label = { NavLabel(tr(label)) },   // ♿ 200 %: was cut 2 "My" (5 tabs = 82 dp each)
                             colors = NavigationBarItemDefaults.colors(
                                 selectedIconColor = Ds.red, selectedTextColor = Ds.red, indicatorColor = Ds.redTint,
                                 unselectedIconColor = Ds.inkMuted, unselectedTextColor = Ds.inkMuted,

@@ -8,6 +8,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.ui.Alignment
 import de.strix.marxversion.ui.ds.Ds
 import de.strix.marxversion.ui.ds.OmmType
+import de.strix.marxversion.ui.ds.asHeading
 import de.strix.marxversion.ui.ds.Space
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -87,7 +88,7 @@ fun ScrollBook(vm: AppVm, start: Int, modifier: Modifier = Modifier, follow: Str
             Column {
                 if (v.kap != prev?.kap) vm.content.chapters.firstOrNull { it.kap == v.kap }?.let {
                     Text(chapterTitle(it), style = OmmType.bookTitle, color = Ds.ink,
-                        textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp))
+                        textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp).asHeading())
                 }
                 if (v.kap == prev?.kap && v.page != null && v.page != prev.page) PageBreak(v.page)
                 if (v.secTitle.isNotBlank() && v.sec != prev?.sec) SectionTitle(secTitle(v))

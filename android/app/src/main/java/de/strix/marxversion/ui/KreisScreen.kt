@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -56,6 +57,7 @@ import de.strix.marxversion.ui.ds.Space
 import de.strix.marxversion.ui.ds.TextBtn
 import de.strix.marxversion.ui.ds.Tonal
 import de.strix.marxversion.ui.ds.Tone
+import de.strix.marxversion.ui.ds.asHeading
 import kotlinx.coroutines.delay
 
 // ── 👥 Lesekreise (community step ③): read w friends, see who said Amen today, a chat ──
@@ -76,7 +78,7 @@ private fun PrivacyInfo(text: String) {
 /** member = chip off-state (paperDeep pill h 32) · read today = ✓ (state nvr by colour alone) · not tappable */
 @Composable
 private fun MemberChip(label: String, done: Boolean) =
-    Row(Modifier.height(32.dp).background(Ds.paperDeep, CircleShape).padding(horizontal = Space.m),
+    Row(Modifier.heightIn(min = 32.dp).background(Ds.paperDeep, CircleShape).padding(horizontal = Space.m),   // ♿ min: grows w th font
         verticalAlignment = Alignment.CenterVertically) {
         if (done) Check(Ds.ink)
         Text(label, color = if (done) Ds.ink else Ds.inkMuted, style = MaterialTheme.typography.labelMedium, maxLines = 1)
@@ -104,7 +106,7 @@ fun KreiseScreen(vm: AppVm, openPub: () -> Unit = {}, open: (Int) -> Unit) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(Space.gutter),
         verticalArrangement = Arrangement.spacedBy(Space.betwPanels)) {
         Column {
-            Text(tr("Lesekreise", "Reading circles"), style = MaterialTheme.typography.titleLarge, color = Ds.ink)   // sweep r4: no emoji, like evy oth screen title
+            Text(tr("Lesekreise", "Reading circles"), style = MaterialTheme.typography.titleLarge, color = Ds.ink, modifier = Modifier.asHeading())   // sweep r4: no emoji, like evy oth screen title
             Text(tr("Lies mit Freund:innen: wer hat heute Amen gesagt, und ein gemeinsamer Chat. Solidarität statt Wettbewerb.",
                 "Read with friends: who said Amen today, and a shared chat. Solidarity, not competition."),
                 style = MaterialTheme.typography.bodyMedium, color = Ds.inkMuted, modifier = Modifier.padding(top = Space.s))
@@ -157,7 +159,7 @@ fun KreiseScreen(vm: AppVm, openPub: () -> Unit = {}, open: (Int) -> Unit) {
         // ＋ found = Panel w 1 Primary-S
         Panel {
             Text(tr("Kreis gründen", "Start a circle"), style = MaterialTheme.typography.titleSmall, color = Ds.ink,
-                modifier = Modifier.padding(bottom = Space.s))
+                modifier = Modifier.padding(bottom = Space.s).asHeading())
             DsField(newName, { newName = it }, label = tr("Name des Kreises", "Circle name"),
                 placeholder = tr("z. B. Kapital-Küche", "e.g. Capital kitchen"),
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences))
@@ -171,7 +173,7 @@ fun KreiseScreen(vm: AppVm, openPub: () -> Unit = {}, open: (Int) -> Unit) {
         // 🔑 join = Panel w Tonal (only 1 Primary per Panel)
         Panel {
             Text(tr("Mit Code beitreten", "Join with a code"), style = MaterialTheme.typography.titleSmall, color = Ds.ink,
-                modifier = Modifier.padding(bottom = Space.s))
+                modifier = Modifier.padding(bottom = Space.s).asHeading())
             DsField(code, { code = it.uppercase().take(8) }, label = tr("Code", "Code"), placeholder = "K7M2Q9",
                 textStyle = MaterialTheme.typography.bodyLarge.copy(fontFamily = FontFamily.Monospace),
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters))
@@ -237,7 +239,7 @@ fun KreisDetail(vm: AppVm, i: Int, back: () -> Unit) {
 
     LazyColumn(Modifier.fillMaxSize().padding(horizontal = Space.gutter).imePadding(), state = list) {
         item {
-            Text(k.name, style = MaterialTheme.typography.titleLarge, color = Ds.ink, modifier = Modifier.padding(top = Space.l))
+            Text(k.name, style = MaterialTheme.typography.titleLarge, color = Ds.ink, modifier = Modifier.padding(top = Space.l).asHeading())
             // code = Tonal copy-pill (tap = copy + ✓) · invite = share sheet
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.s),
                 modifier = Modifier.padding(top = Space.s)) {
@@ -252,13 +254,13 @@ fun KreisDetail(vm: AppVm, i: Int, back: () -> Unit) {
             }
             Spacer(Modifier.height(Space.xl))
             // ✔️ who read today
-            Text(tr("Heute", "Today"), style = MaterialTheme.typography.titleSmall, color = Ds.ink, modifier = Modifier.padding(bottom = Space.s))
+            Text(tr("Heute", "Today"), style = MaterialTheme.typography.titleSmall, color = Ds.ink, modifier = Modifier.padding(bottom = Space.s).asHeading())
             FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.s), verticalArrangement = Arrangement.spacedBy(Space.s)) {
                 m.forEach { (uid, n) -> MemberChip(n + if (uid == me) tr(" (du)", " (you)") else "", uid in todayWho) }
             }
             // ✂️ 🦠 #618: "Sag auf Heute Amen" hint + 🎟️ shared Stempelkarte out ➡ chat comes right aftr who read today
             Spacer(Modifier.height(Space.l))
-            Text(tr("💬 Chat", "💬 Chat"), style = MaterialTheme.typography.titleSmall, color = Ds.ink, modifier = Modifier.padding(bottom = Space.s))
+            Text(tr("💬 Chat", "💬 Chat"), style = MaterialTheme.typography.titleSmall, color = Ds.ink, modifier = Modifier.padding(bottom = Space.s).asHeading())
             if (chat.isEmpty()) Text(tr("🌱 Noch still hier. Was nervt dich diese Woche — und was sagt Marx dazu?", "🌱 Quiet here. What bugs you this week — and what does Marx say?"),
                 style = MaterialTheme.typography.bodyMedium, color = Ds.inkMuted)
         }

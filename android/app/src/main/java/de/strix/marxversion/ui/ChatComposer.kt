@@ -105,7 +105,8 @@ fun ChatComposer(draft: String, onDraft: (String) -> Unit, placeholder: String, 
         if (emoji) FlowRow(Modifier.fillMaxWidth().clip(MaterialTheme.shapes.medium).background(Ds.paperHi).padding(Space.xs)
             .testTag("chatEmojiPanel"), horizontalArrangement = Arrangement.SpaceBetween) {
             CHAT_EMOJI.forEach { e ->
-                Box(Modifier.size(44.dp).clip(CircleShape).clickable { onDraft(draft + e) }, contentAlignment = Alignment.Center) {
+                // ♿ 44 wide (8 a row stay 8) × 48 high: rows sat 44 apart = each cell's 48 dp target ran into th row below
+                Box(Modifier.size(width = 44.dp, height = Space.tap).clip(CircleShape).clickable(role = Role.Button) { onDraft(draft + e) }, contentAlignment = Alignment.Center) {
                     Text(e, style = MaterialTheme.typography.headlineSmall)
                 }
             }

@@ -33,6 +33,7 @@ import de.strix.marxversion.ui.ds.Ds
 import de.strix.marxversion.ui.ds.Primary
 import de.strix.marxversion.ui.ds.Space
 import de.strix.marxversion.ui.ds.Tag
+import de.strix.marxversion.ui.ds.asHeading
 import de.strix.marxversion.ui.ds.planAccent
 
 // 🎨 L3 @1114 (design_system.md § 10 Plans): cards = AccentPanel (4dp stripe · emoji disc · title ink · hairline) · day + active = Tag
@@ -58,7 +59,7 @@ fun PlansScreen(vm: AppVm, openPlan: (String) -> Unit) {
         item {
             Column {
                 Text(tr("Lesepläne", "Reading plans"), style = MaterialTheme.typography.titleLarge, color = Ds.ink,
-                    modifier = Modifier.padding(top = Space.l, bottom = Space.s))
+                    modifier = Modifier.padding(top = Space.l, bottom = Space.s).asHeading())
                 Text(tr("Kleine Häppchen statt 800 Seiten. Das Spannende zuerst, die Wertform zuletzt (Althusser-approved).",
                     "Small bites instead of 800 pages. The exciting bits first, the value-form last (Althusser-approved)."),
                     style = MaterialTheme.typography.bodyMedium, color = Ds.inkMuted)
@@ -103,7 +104,7 @@ fun PlanDetail(vm: AppVm, id: String, started: () -> Unit) {
                         Text(planDesc(p), style = MaterialTheme.typography.bodyMedium, color = Ds.ink)
                     }
                 }
-                Text(tr("Tage", "Days"), style = MaterialTheme.typography.titleSmall, color = Ds.ink, modifier = Modifier.padding(bottom = Space.s))
+                Text(tr("Tage", "Days"), style = MaterialTheme.typography.titleSmall, color = Ds.ink, modifier = Modifier.padding(bottom = Space.s).asHeading())
             }
             itemsIndexed(planDays) { i, d ->
                 val ok = i in done

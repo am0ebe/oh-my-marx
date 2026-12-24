@@ -204,7 +204,7 @@ fun PlanToday(vm: AppVm, st: RewardState) {
             if (bk.manifest != null && verses.isNotEmpty()) {
                 val on = voiced != null
                 val cd = if (on) tr("Stopp", "Stop") else tr("Plan-Tag vorlesen", "Read the plan day aloud")
-                Box(Modifier.size(40.dp).clip(CircleShape).clickable(role = Role.Button) { listen(plan.id, null) }
+                Box(Modifier.size(de.strix.marxversion.ui.ds.Space.tap).clip(CircleShape).clickable(role = Role.Button) { listen(plan.id, null) }   // ♿ 40 ➡ 48 dp
                     .semantics { contentDescription = cd }.testTag("planListen"), contentAlignment = Alignment.Center) {
                     Icon(painterResource(R.drawable.ic_volume), null, tint = if (on) Red else accent, modifier = Modifier.size(20.dp))
                 }
@@ -247,7 +247,7 @@ fun PlanToday(vm: AppVm, st: RewardState) {
                 Text(tr("💡 Und heute?", "💡 And today?"), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Blue)
                 Text(br, fontSize = 15.sp, lineHeight = 22.sp, modifier = Modifier.padding(top = 4.dp))
                 Text(tr("neuer Text — Marx' Absatz oben ist original", "new text — Marx's paragraph above is the original"),
-                    fontSize = 11.sp, color = Color.Gray, modifier = Modifier.padding(top = 4.dp))
+                    fontSize = 11.sp, color = de.strix.marxversion.ui.ds.Ds.inkMuted, modifier = Modifier.padding(top = 4.dp))   // ♿ was Color.Gray (3 : 1)
             }
         }
         Gap()

@@ -1,0 +1,12 @@
+# ♿ a11y audit baseline (A11yAuditTest) — findings we K about + y they stay · 1 line = `kind | label  # why`
+# ratchet: a finding NOT listed here = red · a line here th no longer shows up = printed as 🧹 (drop it)
+# labels: digits ➡ # · 1st 48 chars · kinds: name · target · heading · contrast · clip@200% · dots@200%
+
+# 🦠 ❓ hero small txt: D-108 holds white-on-hero ≥ 3 : 1 (large txt) · 12 sp needs 4.5 ➡ wd mean a darker hero evy day
+contrast | # to go to #  # D-108 floor = 3.0 · 3.4 on th DAY gradient's light end · 4.5 = HERO_CONTRAST up = 🦠's call
+
+# by design
+clip@200% | he wealth of those societies in which the capita  # drop cap: th 1st 3 lines sit beside th initial, th rest follows i th nxt txt block (VerseView) = nothing lost
+dots@200% | #. Commodities  # reader bar = 1 line w … · th full chapter title stands right below on th page
+dots@200% | “If,” dreamed Aristotle, the greatest thinker of  # plan day row = a 1-line teaser o th verse, tap opens it
+dots@200% | “They are thenceforth an industrial perpetuum mo  # same teaser row

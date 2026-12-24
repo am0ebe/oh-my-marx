@@ -5,7 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.toggleable
@@ -30,7 +30,7 @@ import androidx.compose.ui.unit.dp
  */
 @Composable
 fun ChoiceChip(label: String, selected: Boolean, onChange: (Boolean) -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) =
-    Row(modifier.minimumInteractiveComponentSize().height(32.dp).clip(CircleShape)
+    Row(modifier.minimumInteractiveComponentSize().heightIn(min = 32.dp).clip(CircleShape)   // ♿ min: th pill grows w th font
         .background(if (selected) Ds.redTint else Ds.paperDeep)
         .toggleable(selected, enabled = enabled, role = Role.Checkbox, onValueChange = onChange)
         .padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -40,7 +40,7 @@ fun ChoiceChip(label: String, selected: Boolean, onChange: (Boolean) -> Unit, mo
 
 @Composable
 fun SuggestChip(label: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) =
-    Row(modifier.minimumInteractiveComponentSize().height(32.dp).clip(CircleShape).background(Ds.paperHi)
+    Row(modifier.minimumInteractiveComponentSize().heightIn(min = 32.dp).clip(CircleShape).background(Ds.paperHi)
         .border(1.dp, Ds.outline, CircleShape)
         .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
         .padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {

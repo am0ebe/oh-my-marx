@@ -102,6 +102,7 @@ import de.strix.marxversion.logic.readingDays
 import de.strix.marxversion.logic.stampCard
 import de.strix.marxversion.logic.streak
 import de.strix.marxversion.ui.ds.Ds
+import de.strix.marxversion.ui.ds.asHeading
 import de.strix.marxversion.ui.ds.PlanAccents
 import de.strix.marxversion.ui.ds.Shapes
 import de.strix.marxversion.logic.streakInfo
@@ -267,7 +268,8 @@ fun TodayScreen(vm: AppVm, askNotif: () -> Unit, openChapter: (String, String) -
         Gap(24)
 
         // ── Marxoskop: "Was nervt?" ──
-        Text(tr("🔮 Marxoskop — was nervt dich gerade?", "🔮 Marxoscope — what's bugging you?"), fontWeight = FontWeight.Bold)
+        Text(tr("🔮 Marxoskop — was nervt dich gerade?", "🔮 Marxoscope — what's bugging you?"), fontWeight = FontWeight.Bold,
+            modifier = Modifier.asHeading())
         var kiAsk by remember { mutableStateOf(false) }
         var kiTapped by remember { mutableStateOf(false) }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -339,14 +341,15 @@ private fun Hero(days: List<DayLog>, feast: Feast?, dt: DayTime, hooked: Boolean
             Column(Modifier.weight(1f)) {
                 Text(if (st == 1) tr("1 Tag Lesekapital akkumuliert", "1 day of reading capital accumulated")   // qa_1117: was "1 days"
                     else if (st > 0) tr("%d Tage Lesekapital akkumuliert", "%d days of reading capital accumulated").f(st)
-                    else tr("Schön, dass du da bist", "Good to see you"), color = white.copy(alpha = 0.9f), fontSize = 13.sp)
+                    else tr("Schön, dass du da bist", "Good to see you"), color = white, fontSize = 13.sp)   // ♿ small txt on th hero = full white (was 90 % = 4.4 : 1)
                 Text(when {
                     doneToday -> tr("Schicht erledigt", "Shift done")   // ✓ lives i th week row · "akkumuliert" only once (@1107)
                     st > 0 -> tr("Weiter geht's!", "Keep it rolling!")
                     else -> tr("Fang heute an!", "Start today!")
-                }, color = white, fontSize = 24.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Serif, lineHeight = 28.sp)
+                }, color = white, fontSize = 24.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Serif, lineHeight = 28.sp,
+                    modifier = Modifier.asHeading())
                 Gap(4)
-                Text(feast?.let { it.emoji + "  " + tr(it.greet) } ?: tr(dt.greetOn(today)), color = white.copy(alpha = 0.9f),
+                Text(feast?.let { it.emoji + "  " + tr(it.greet) } ?: tr(dt.greetOn(today)), color = white,
                     fontSize = 13.sp, lineHeight = 17.sp)
             }
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -358,36 +361,44 @@ private fun Hero(days: List<DayLog>, feast: Feast?, dt: DayTime, hooked: Boolean
         // this week, Mo ➡ Su (Insight Timer: ✓ · ! · letters)
         val monday = today.minusDays((today.dayOfWeek.value - 1).toLong())
         val lang = LocalLang.current
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        // ♿ #693: open days = dark disc + full-white letter (was a white-tinted disc + 70 % white letter = 2.3 : 1 · th disc
+        //   lightened th very ground th letter sat on) ➡ ≥ 3 : 1 on evy gradient (D-108 holds white-on-hero ≥ 3, a dark disc
+        //   only adds) · each disc says its day + state (TalkBack read "M, T, W…") · CompactScale: th letter fits its disc at 200 %
+        val sRead = tr("gelesen", "read"); val sRest = tr("Ruhetag", "rest day"); val sStrike = tr("Streiktag", "strike day")
+        val sOpen = tr("heute, noch offen", "today, still open"); val sMissed = tr("nicht gelesen", "not read")
+        de.strix.marxversion.ui.ds.CompactScale { Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             (0L..6L).map { monday.plusDays(it) }.forEach { d ->
                 val isRead = d.toString() in read
                 val (bg, fg, txt) = when {
                     isRead -> Triple(white, Color(0xFF1D1230), "✓")
                     d in rest -> Triple(de.strix.marxversion.ui.ds.Ds.blue, white, "🕊")   // qa_1120: white dove on blue (was on white = invisible)
                     d in g.struck -> Triple(de.strix.marxversion.ui.ds.Ds.red, white, "✊")   // ✊ Streiktag: red, white fist
-                    d == today -> Triple(white.copy(alpha = 0.3f), white, d.dayOfWeek.getDisplayName(TextStyle.NARROW, lang.locale))   // open today = letter, no "!"
-                    else -> Triple(white.copy(alpha = if (d.isAfter(today)) 0.16f else 0.08f), white.copy(alpha = 0.7f),
+                    d == today -> Triple(Color.Black.copy(alpha = 0.28f), white, d.dayOfWeek.getDisplayName(TextStyle.NARROW, lang.locale))   // open today = letter, no "!"
+                    else -> Triple(Color.Black.copy(alpha = if (d.isAfter(today)) 0.10f else 0.18f), white,
                         d.dayOfWeek.getDisplayName(TextStyle.NARROW, lang.locale))
                 }
+                val state = when { isRead -> sRead; d in rest -> sRest; d in g.struck -> sStrike; d == today -> sOpen; d.isBefore(today) -> sMissed; else -> "" }
+                val spoken = d.dayOfWeek.getDisplayName(TextStyle.FULL, lang.locale) + if (state.isEmpty()) "" else ", $state"
                 Box(Modifier.size(34.dp).clip(CircleShape).background(bg)
-                    .then(if (d == today) Modifier.border(2.5.dp, white, CircleShape) else Modifier), contentAlignment = Alignment.Center) {   // today = ring
+                    .then(if (d == today) Modifier.border(2.5.dp, white, CircleShape) else Modifier)   // today = ring
+                    .semantics(mergeDescendants = true) { contentDescription = spoken }, contentAlignment = Alignment.Center) {
                     Text(txt, color = fg, fontSize = 15.sp, fontWeight = FontWeight.Bold)
                 }
             }
-        }
+        } }
         if (rest.isNotEmpty()) Text(tr("🕊️ Sabbat-Joker eingelöst — 1 Ruhetag pro Woche bricht die Kette nicht.",
-            "🕊️ Sabbath joker used — 1 rest day per week doesn't break the chain."), color = white.copy(alpha = 0.85f), fontSize = 11.sp,
+            "🕊️ Sabbath joker used — 1 rest day per week doesn't break the chain."), color = white, fontSize = 11.sp,
             modifier = Modifier.padding(top = 4.dp))
         g.strikeUsedLast?.takeIf { it in g.struck && !it.isBefore(today.minusDays(6)) }?.let {
             Text(tr("✊ Streiktag eingelöst — die Kette hält.", "✊ Strike day used — the chain holds."),
-                color = white.copy(alpha = 0.85f), style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(top = 2.dp))
+                color = white, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(top = 2.dp))
         }
         // 📉 D-047 Abschreibung: tier above th streak's own = capital writing itself off · copy 1× = only th day aftr a missed day
         val y = today.minusDays(1)
         val missedYesterday = y.toString() !in read && y !in rest && y !in g.struck
         if (g.depreciating && missedYesterday) Text(tr("Dein Lesekapital schreibt sich ab — langsam. Ein Tag reicht, um es zu stoppen.",
             "Your reading capital is depreciating — slowly. One day is enough to stop it."),
-            color = white.copy(alpha = 0.9f), style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(top = 2.dp))
+            color = white, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(top = 2.dp))
         Gap(12)
         // 🎯 nxt milestone bar (D-045 c · goal gradient) · stamp row + rank ➡ Stempeluhr pane + My Capital
         MilestoneBar(st, g.next, Modifier.fillMaxWidth())

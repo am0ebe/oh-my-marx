@@ -87,6 +87,7 @@ import de.strix.marxversion.ui.ds.Ds
 import de.strix.marxversion.ui.ds.NoteCard
 import de.strix.marxversion.ui.ds.MoreChip
 import de.strix.marxversion.ui.ds.OmmType
+import de.strix.marxversion.ui.ds.asHeading
 import de.strix.marxversion.ui.ds.Space
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.heightIn
@@ -558,7 +559,7 @@ private fun RowScope.Action(icon: Int, label: String, tint: Color = Ds.blue, onC
 @Composable
 fun SectionTitle(text: String) = Text(
     text, style = OmmType.bookHead, color = Ds.red,
-    modifier = Modifier.padding(top = Space.l, bottom = Space.xs),
+    modifier = Modifier.padding(top = Space.l, bottom = Space.xs).asHeading(),
 )
 
 @Composable

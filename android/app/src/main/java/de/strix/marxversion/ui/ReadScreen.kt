@@ -89,6 +89,7 @@ import de.strix.marxversion.ui.ds.Tailpiece
 import de.strix.marxversion.ui.ds.roman
 import de.strix.marxversion.ui.ds.Ds
 import de.strix.marxversion.ui.ds.OmmType
+import de.strix.marxversion.ui.ds.asHeading
 import de.strix.marxversion.ui.ds.Space
 import kotlinx.coroutines.launch
 
@@ -116,7 +117,7 @@ fun ReadScreen(vm: AppVm, resume: (String, String) -> Unit = { _, _ -> }, openCh
     LazyColumn(Modifier.fillMaxWidth()) {
         item {
             Column(Modifier.padding(horizontal = Space.gutter)) {
-                Text(tr("Das Kapital, Band 1", "Capital, Volume 1"), style = typo.titleLarge, color = Ds.ink, modifier = Modifier.padding(top = Space.l))
+                Text(tr("Das Kapital, Band 1", "Capital, Volume 1"), style = typo.titleLarge, color = Ds.ink, modifier = Modifier.padding(top = Space.l).asHeading())
                 // QA r5: bar + % · % = paragraphs read (moves evy page, not only per finished chapter)
                 val pct = bookPercent(readIds.size, vm.content.verses.size)
                 Text(tr("%d von %d Kapiteln erledigt", "%d of %d chapters done").f(n, done.size), style = typo.bodyMedium, color = Ds.ink,
@@ -144,7 +145,7 @@ fun ReadScreen(vm: AppVm, resume: (String, String) -> Unit = { _, _ -> }, openCh
                 stickyHeader(key = "ab${c.abschnitt}") {
                     Text(head?.let { tr(it) } ?: "", style = typo.titleSmall, color = Ds.red,
                         modifier = Modifier.fillMaxWidth().background(Ds.paper)
-                            .padding(start = Space.gutter, end = Space.gutter, top = Space.xl, bottom = Space.s))
+                            .padding(start = Space.gutter, end = Space.gutter, top = Space.xl, bottom = Space.s).asHeading())
                 }
                 // prefaces = 1 "on the house 🎁" under th head (was repeated on all 6 rows)
                 if (c.kap.startsWith("V")) item(key = "ab${c.abschnitt}_gift") {
@@ -470,7 +471,7 @@ private fun SlimHead(vm: AppVm, p: BookPage, scrollMode: Boolean, onMode: () -> 
         Row(Modifier.fillMaxWidth().height(Space.tap).padding(end = Space.s), verticalAlignment = Alignment.CenterVertically) {
             BackArrow(tr("Zurück", "Back")) { back?.onBackPressed() }
             Text(chapter?.let { chapterTitle(it) } ?: p.kap, style = OmmType.bookHead, color = Ds.ink,
-                maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).padding(end = Space.s))
+                maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).padding(end = Space.s).asHeading())
             if (talkOn && talkCount > 0) CountChip(talkCount, onTalk, tr("%d Kommentare zu dieser Seite", "%d comments on this page").f(talkCount))
             onBook?.let { BookChip(it, Modifier.padding(start = Space.xs)) }
             // 📖 ⬄ 📜: chip shows th mode u switch TO · + 1 word (qa_1117 r3: emoji alone = "wh does it do?")
@@ -566,7 +567,7 @@ private fun Page(vm: AppVm, p: BookPage, i: Int, n: Int, modifier: Modifier, fla
                     else tr("HIER BEGINNT DAS VORWORT", "HERE BEGINS THE PREFACE"),
                     style = OmmType.bookMeta, color = Ds.red, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(top = Space.s))
                 Text(chapter?.let { chapterTitle(it) } ?: p.kap, style = OmmType.bookTitle, color = Ds.ink,
-                    textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(top = Space.xs, bottom = Space.l))
+                    textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(top = Space.xs, bottom = Space.l).asHeading())
             }
             p.verses.forEachIndexed { k, v ->
                 val prev = p.verses.getOrNull(k - 1)
