@@ -1,13 +1,13 @@
-# 📱 fon sesh @1223 — 1 sheet · ≤ 15 min · 1 DEV build (#679)
+# 📱 fon sesh @1223 — 1 sheet · ≤ 19 min · 1 DEV build (#679 + #693)
 _wh: evy open 🦠🧪 box fr [v1_checks.md](v1_checks.md) ⓪ + [todo_omm.md](todo_omm.md) 👀 + 🏔️ chat card, i walking order · + th 4 things this run changed_
 _y: 17 boxes i 3 files = nvr done · 1 pass here = v1 off th plate_
-_DEV build: **1.2.0-dev.1223.1800** (live · CI 1665 ✅ · deploylog 18:01) · fon lang = Deutsch · th bot = side 2 o th chat (tow)_
+_DEV build: **1.2.0-dev.1224.0539** (live · CI 1685 ✅ · deploylog 261224 05:39 · replaces 1223.1800: + #693 a11y pass + code health, boxes 1-15 unchanged) · fon lang = Deutsch · th bot = side 2 o th chat (tow)_
 
 - 🔑 tick wh works · sth off ➡ 2 words behind th box, go on · no need 2 finish i 1 go
 - 🤖 at box 10: send th Kreis code 2 M8 ("omm buddy K7XQ2M") ➡ omm starts th bot (`bin/matrix_e2e.py --buddy K7XQ2M --time 20`) · done ➡ 🤖 `bin/matrix_e2e.py --cleanup buddy`
 
 ## ① install + Today (2 min)
-- [ ] 🦠🧪 1 · DEV app ➡ banner / notif ➡ **Install** 1.2.0-dev.1223.1800 ➡ bar shows MB + time left ➡ opens · no "Was ist neu" popup again (seen 4 1.1.0) ❓
+- [ ] 🦠🧪 1 · DEV app ➡ banner / notif ➡ **Install** 1.2.0-dev.1224.0539 ➡ bar shows MB + time left ➡ opens · no "Was ist neu" popup again (seen 4 1.1.0) ❓
 - [ ] 🦠🧪 2 · Heute: hero (top card) reads well · tap thru th 5 tabs = snappy, no slow fade (was 0.7 s) ❓
 - [ ] 🦠🧪 3 · Heute ➡ quote card 🔊 "Vorlesen" ➡ plays th whole ¶ fr th book · no "KI-Stimme laden?" · "KI-Stimme · …" line under it ❓
 
@@ -29,9 +29,15 @@ _DEV build: **1.2.0-dev.1223.1800** (live · CI 1665 ✅ · deploylog 18:01) · 
 - [ ] 🦠🧪 14 · Signal / Telegram: tap `scagent.de/oh-my-marx/b/?v=13,105` ➡ passage shows · 📖 btn opens th app at that ¶ ❓
 - [ ] 🦠🧪 15 · ⚙️ "Töne" on ➡ 2 page turns + Amen ➡ ok o too loud / cheap? ❓
 
+## ⑤ ♿ a11y (#693 · 4 min)
+- [ ] 🦠🧪 16 · Heute, top card: week row = dark discs + white letters now (was light discs, 2.3 : 1) · tap targets i ⚙️ feel th same · looks ok? ❓
+- [ ] 🦠🧪 17 · fon ⚙️ ➡ Bedienungshilfen ➡ TalkBack an ➡ Heute: Marx-Kopf sagt "Heute, Schaltfläche" · Wochen-Punkte sagen th day + its state ("Montag, gelesen" · "‹today's weekday›, heute, noch offen") · Lese-Steuerung "Überschriften" springt Titel 2 Titel (Heute · Lesen · ⚙️) ➡ klingt richtig? (TalkBack aus: beide Lautstärke-Tasten 3 s) ❓
+- [ ] 🦠🧪 18 · optional, 1 min: fon ⚙️ ➡ Anzeige ➡ Schriftgröße max ➡ Heute + 📖 a chapter ➡ nothing cut off th hurts? (tab labels + action labels stop growing at 130 % on purpose, D-112) ❓
+
 ## not on th fon (desk, ½ min each) ➡ [v1_gaps_1223.md](v1_gaps_1223.md) § 🦠 picks
 - Impressum b / a / c · read `datenschutz.md` · mod pings · Stammtisch images · D-099 ➡ these gate th public chat, not 1.1.1
 
 ## aftr th sheet
 - all ✔️ o only taste notes ➡ say "ship" ➡ 🤖 `bin/ship.sh patch` = stable **1.1.1** (outward, waits 4 ur word)
+  - ⚡ stable = th shrunk build now (R8, [D-113](adr.md): 25 ➡ 16 MB, ~1/7 faster start) · th DEV app is NOT shrunk ➡ th stable APK's 1st run on a real fon = urs, right aftr "ship": open Heute · Lesen · a chapter · 🎧 10 s (1 min) · broken ➡ 🤖 ships 1.1.2 unshrunk (1 line) · rather not ➡ say "ship, no R8" ❓
 - sth broken ➡ 🤖 fixes ➡ new DEV ➡ u re-tst only that box

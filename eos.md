@@ -1,7 +1,14 @@
 # eos omm — resume log · newest on TOP
 _1 block per /eos · written by /eos § 3 · todo keeps 1 line: `▶ resume ➡ eos.md`_
 
-## 261224 01:1x · #693 (M8 blast 2) ✂️ cut by usage limit aftr part 3a · resume here
+## 261224 05:5x · #693 (M8 blast 2) done: a11y audit · R8 + profile · code health · SBOM ➡ DEV 1.2.0-dev.1224.0539
+- **at** · all pushed (3fcfb22..HEAD) · 231 unit + 93 py + lint 0 · CI 1685 ✅ · DEV live (deploylog 261224 05:39) · report ➡ [blast_1223.md](blast_1223.md) top + § #693
+- **▶ NEXT** · 🦠 walks [fon_sesh_1223.md](fon_sesh_1223.md) (18 boxes, 16-18 = a11y) ➡ fix wh breaks ➡ his "ship" ➡ `bin/ship.sh patch` = 1.1.1 (shrunk build, o "ship, no R8" ➡ `isMinifyEnabled` off i build.gradle.kts) ➡ he opens stable 1 min · then 🔵: a11y walk rest (chat · Hooked · dialogs · 🎧 bar) · splash screen · te/ref cmds rows 4 th 3 new scripts
+- **👤 🦠** · 3 ❓ i blast_1223 top: R8 on stable ([D-113](adr.md)) · hero small txt 3.4 ⬄ 4.5 ([D-108](adr.md)) · week row look + 130 % label cap ([D-112](adr.md)) · older: D-109 settings reset
+- **👤 ops** · nightly red since @1218 = stale live `omm-api` image (busybox CVE) ➡ rebuild on th VPS + fleet trigger 4 fixable CVEs · not omm's 2 fix
+- **⚠️** · emulator: README § "Emulator: speed numbers and the baseline profile" (AVD `omm35`, start by hand, `adb -s emulator-5554 emu kill` aftr: it eats 3-7 G ➡ gradle queue waits) · perf numbers only as a back-2-back pair (`bin/perf_bench.sh`) · new baseline profile = `-PnoShrink` build ➡ `bin/baseline_profile.sh --run` ➡ normal build · a11y audit: a walk must visit a screen (CI saw a pre-composed page th dev box didn't, 1676) · new dependency ➡ `bin/sbom.py --write` (test_bin reds else) · 🦊 on a diff w th 480 KB profile gets cut ➡ `-b <prev sha>` per fix commit
+
+## 261224 01:1x · #693 (M8 blast 2) ✂️ cut by usage limit aftr part 3a (superseded by th block above)
 - **at** · 1 commit (3fcfb22 🕰️ clock fix) · 234 unit green on 🎄 night · parts 1 · 2 · 4 not started · part 3 = ⅓
 - **▶ NEXT** · order = `pr/m8/orders_q_693_omm.txt` · go on i this order:
   - 3 🧹 rest: dead code (candidates, each main = 1 use · tst = 0: `AudioBook.titleId` · `Prefs.setPersona` + `persona` pref · `Daily.TIER_MAX` · `StreakGame.toNext` · `starTier` · `Share.CopyIcon` · `Theme.Paper` · `Theme.QuoteText` · `AppVm.voiceShouldAsk` + `voiceAsked` + `VoicePacks.shouldAsk` / `asked` · keep `MarxDarkScheme` + `DsDark` = planned L6) · 3 kotlin warnings (AppVm:211 `!!` ×2 · BookUi:65 + 253 `Locale(String)`) · 4 real lint warnings (ExifInterface ChatImage.kt:6 · ComposableNaming Stammtisch.kt:89 · IconDuplicatesConfig ic_speed_100 · IconMissingDensityFolder), oth 10 = version nags · `modeFlipsBeforeStored` CI skip = still open (ck 1st if th night badge write was th "earlier queued write")

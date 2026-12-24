@@ -52,17 +52,18 @@ _✂️ rule (🦠 @1113): drop candidate ➡ flag `✂️` on its line, nvr rm 
 
 ## 👀
 - _🦠 boxes below + [v1_checks](v1_checks.md) = optional, not a gate (maintenance @1206 · #544)_
-- 📱 **all fon boxes = 1 sheet** (#679 @1223) ➡ [fon_sesh_1223.md](fon_sesh_1223.md) · 15 boxes · ≤ 15 min · 1 DEV build · folds evy 🦠🧪 box below + v1_checks ⓪ + th 🏔️ chat card ➡ tick there, 🤖 syncs th old boxes
+- 📱 **all fon boxes = 1 sheet** (#679 @1223) ➡ [fon_sesh_1223.md](fon_sesh_1223.md) · 18 boxes · ≤ 19 min · 1 DEV build (**1.2.0-dev.1224.0539** @1224, + #693) · folds evy 🦠🧪 box below + v1_checks ⓪ + th 🏔️ chat card ➡ tick there, 🤖 syncs th old boxes
   - [x] 🤖 #679 QA pass: 266 unit + 84 py + lint green · CI ✅ · Matrix e2e vs live 22/22 (API, incl. 🖼️ photo) + 13/13 (real app UI) · a11y · crash paths · perf · txt · hero contrast ➡ [blast_1223.md](blast_1223.md)
-  - [ ] 🦠🧪 th sheet (≤ 15 min) ➡ then "ship" = stable 1.1.1 (`bin/ship.sh patch`, outward)
+  - [ ] 🦠🧪 th sheet (≤ 19 min, boxes 16-18 = #693 a11y) ➡ then "ship" = stable 1.1.1 (`bin/ship.sh patch`, outward)
   - [ ] 🦠 3 crew defaults 2 nod o flip: hero scrim 3 : 1 ⬄ 4.5 ([D-108](adr.md)) · broken settings file ➡ fresh one ([D-109](adr.md)) · hand-written UI translations ([D-110](adr.md)) ❓
 - ⚡ **#693 perf** (@1224 · [D-113](adr.md)): release = R8 + baseline profile + stream parse · emulator, median o 10, b4 ⬄ aftr back 2 back (`bin/perf_bench.sh`): content on screen 386 ➡ 332 ms (−14 %) · fresh install 460 ➡ 386 ms (−16 %) · APK 25.4 ➡ 15.7 MB (−38 %) · scroll = no change
   - [x] 🤖 R8 APK walked on th emulator: 5 tabs · ⚙️ · lang ➡ ES · Amen ➡ badge · book link ➡ 0 crashes · `ContentDecodeTest` 3 · `test_bin EmulatorScripts` 5 · full suite
-  - [ ] 🦠🧪 b4 "ship", 1 min: stable APK on th fon ➡ Today · Read · a chapter · 🎧 play 10 s ➡ all fine? (th DEV app = unshrunk code, so this = th 1st real fon run o R8) ❓
+  - [x] 🤖 CI 1685 ✅: R8 builds on th runner (1 G heap · job 4 ➡ 14 min, limit 60) · numbers re-measured aftr 🦊 (th 1st write-up said −20 %)
+  - [ ] 🦠🧪 right aftr "ship", 1 min: stable app ➡ Today · Read · a chapter · 🎧 play 10 s ➡ all fine? (th DEV app = unshrunk code, so this = th 1st real fon run o R8 · broken ➡ 🤖 ships 1.1.2 unshrunk · o say "ship, no R8") ❓ ➡ sheet § aftr
 - ♿ **#693 a11y deep pass** (@1224) · audit tst walks th real app (20 screens · 1× + font 200 %): ~110 findings ➡ 6 left i `a11y_baseline.txt` (5 by design · 1 = th hero ❓ above) ➡ [blast_1223.md](blast_1223.md)
-  - [x] 🤖 `A11yAuditTest` green (names · 48 dp targets · headings · contrast fr pixels · cuts at 200 %) + 228 unit · lint 0 · check_langs ✔️
+  - [x] 🤖 `A11yAuditTest` green (names · 48 dp targets · headings · contrast fr pixels · cuts at 200 %) + 231 unit · lint 0 · check_langs ✔️ · CI 1685 ✅ (1676 red = 1 real finding only th runner saw: page 2's running head cut at 200 % ➡ fixed, audit walks there now)
   - [ ] 🦠 look, 1 min: `o android/app/build/a11y/200_01_today.png` (+ `200_02` · `200_06` · `200_15`) = th app at font 200 % · week row = dark discs + white letters now (was light discs) ➡ ok? ❓
-  - [ ] 🦠🧪 TalkBack, 3 min (nxt DEV): Settings ➡ Accessibility ➡ TalkBack on ➡ Today: Marx head says "Today, button" · week discs say "Tuesday, today, still open" · reading control "headings" jumps title 2 title on Today · Read · ⚙️ ➡ sounds right? ❓
+  - [ ] 🦠🧪 TalkBack, 3 min (DEV 1224.0539) ➡ sheet box 17 (+ 16 week-row look · 18 font max) ❓
 - 🧪 **#618 fon round 2** (🦠 fon tst DEV 1212.0352) · DEV = see deploylog (aftr CI ✅)
   - [x] 🤖 ① 3× out (max 2×, stored 3× = 1×) · ② Leseplan = th 1 book player ([D-107](adr.md)) · ④ Kreis: Stempelkarte + Amen hint out · ⑤ composer 😊 + ➤ + 🖼️ (Kreis) · ⑥ ¶ menu 🔗 Link ➡ chat "📖 Kapital 1,3" tap = reader there · tsts: BookUi · Stammtisch · ChatImage · Kreis
   - [ ] 🦠🧪 ② Leseplan 🔊 ➡ bottom bar + lock screen show · ⏩ works · stops aftr th day's last ¶
@@ -149,6 +150,7 @@ _✂️ rule (🦠 @1113): drop candidate ➡ flag `✂️` on its line, nvr rm 
 _maintenance @1206 (#544): 🔵 = bugs + infra only · rest moved ➡ `## 💭` (bottom)_
 - ⚡ 🤖 perf rest aftr #693 ([D-113](adr.md): R8 + baseline profile + stream parse = built + measured) · left: splash screen (1st frame = a bare spinner 4 ~120 ms) · card bitmap cache (1080×1200 re-rendered per swipe) · measure each on th emulator 1st (`bin/baseline_profile.sh` neighbours, [D-114](adr.md)) · ⚠️ DEV = debug build = unshrunk ➡ wh 🦠 feels on DEV ≠ stable
   - ❓ 🦠 DEV as a non-debuggable build (real speed, slower 2 build) ⬄ keep debug ❓ · rec: keep, + R8 on release 1st
+- 📜 🤖 `te/ref/cmds_*.sh` rows 4 th 3 scripts o #693 (`sbom.py` · `perf_bench.sh` · `baseline_profile.sh`) · skipped i th blast (te = oth crew's file) ➡ add outside a blast
 - ♿ 🤖 a11y rest aftr #693: 🎧 book bar at font scale 1.5+ (shows only while it plays ➡ not i th audit walk yet: add a playing state 2 `A11yAuditTest.walk`) · Kreis chat + Stammtisch + Hooked + dialogs = not walked yet either · ⚙️ "Settings" stands twice (bar + page title) ➡ 🦠 pick: drop th page title ❓
 - 🐛 🤖 EN book gaps: 110 ➡ **15** aftr audio's re-roll (#591, live 261211 06:05) · left = 8 headings + 7 ¶ (13,17 · 13,185 · 13,305 · 23,197 · 23,207 · 23,210 · 23,231 = tables / long ¶) ➡ stay gaps (D-101: no system TTS) · optional: respell tables as prose 4 th voice ([audiobook_en.md](audiobook_en.md))
 - 🏗️ 🤖 **SBOM rest** (aa #588 DevSecOps showcase) · ✔️ @1224 #693: [`sbom.cdx.json`](sbom.cdx.json) i th repo (158 modules, fr th lockfile · `bin/sbom.py` · drift-tested · [D-115](adr.md)) · left: attach `bin/sbom.py --print --version-stamp X.Y.Z` 2 th GH release = appkit `apptool` extra-assets hook 1st (then subtree pull) + outward ➡ w a ship · ck: `.cdx.json` i release assets · th plugin route below = only if hashes + licenses r wanted

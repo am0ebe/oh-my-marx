@@ -1,18 +1,32 @@
-① new: omm QA'd end 2 end + fixed (a11y · crash paths · perf · txt · hero contrast) ➡ **DEV 1.2.0-dev.1223.1800** live · 266 tsts + CI 1665 ✅ · chat e2e vs live 22/22 + 13/13
-② look: [fon_sesh_1223.md](fon_sesh_1223.md) [🌲](http://tow:8020/pr/omm/fon_sesh_1223.html) = th 1 fon sheet (15 boxes)
-③ ⏱ 🦠: ≤ 15 min fon sheet · + 1 word ("ship") 4 stable 1.1.1
-④ ship stable **1.1.1** aftr th sheet (`bin/ship.sh patch` = outward: page + GitHub release) ❓
-④ Today hero scrim: 3 : 1 as built (normal days look th same) ⬄ 4.5 : 1 (evy day's card bottom darker) · D-108 ❓
-④ broken settings file ➡ app starts w fresh settings (lang · login reset, read log kept) ⬄ show an error · D-109 ❓
-⑤ nxt: 🦠 walks th sheet ➡ 🤖 fixes wh breaks ➡ "ship" · public chat still waits on Impressum + Datenschutz picks ([v1_gaps_1223.md](v1_gaps_1223.md) § 🦠 picks)
+① new (#693 @1224, on top o #679): ♿ a11y audit tst (20 screens, ~110 findings ➡ 6 known) · ⚡ stable build 25 ➡ 16 MB + ~1/7 faster start (emulator) · 🧹 0 lint warnings, "flaky" tsts = th calendar, fixed · 🧾 SBOM ➡ **DEV 1.2.0-dev.1224.0539** live · 231 + 93 tsts · CI 1685 ✅
+② look: [fon_sesh_1223.md](fon_sesh_1223.md) [🌲](http://tow:8020/pr/omm/fon_sesh_1223.html) = th 1 fon sheet (18 boxes · 16-18 = new, a11y)
+③ ⏱ 🦠: ≤ 19 min fon sheet · + 1 word ("ship") 4 stable 1.1.1 · + 1 min stable check right aftr
+④ ship stable **1.1.1** as th shrunk build (R8, new: nvr ran on a real fon, emulator-walked 0 crashes · [D-113](adr.md)) ⬄ "ship, no R8" ❓
+④ Today hero small txt: 3.4 : 1 as built ⬄ 4.5 : 1 (evy day's card darker) · measured now, same pick as [D-108](adr.md) ❓
+④ week row = dark discs + white letters (was light, 2.3 : 1) + tab / action labels stop growing at font 130 % ([D-112](adr.md)) ➡ ok? (sheet box 16 + 18) ❓
+⑤ nxt: 🦠 walks th sheet ➡ 🤖 fixes wh breaks ➡ "ship" · still open fr #679: broken settings file ➡ fresh settings ([D-109](adr.md)) · public chat waits on Impressum + Datenschutz picks ([v1_gaps_1223.md](v1_gaps_1223.md) § 🦠 picks)
 
-## #693 blast 2 @1224 · ✂️ cut by usage limit aftr part 3a (resume ➡ [eos.md](eos.md) top block)
-- ① new: th "flaky" reader tsts = th calendar (🎄 gift dialog 1224-1226 · 🦉 night badge 00-04 h) ➡ 1 clock, pinned i tsts · 3fcfb22 · 234 unit green on 🎄 night
-- ② nightly red since @1218 = ops': live omm-api image stale (busybox r10, fix r12 · fresh build = r13 · fleet rebuilds only when th base tag mvs) ➡ 1 rebuild on th VPS + fleet trigger
-- ③ not started: ♿ a11y deep pass · ⚡ perf numbers (emulator now on tow, ready) · 🔵 v1.2 items · 🧹 rest (dead code · 7 warnings)
-- ⑤ nxt: `go on` ➡ 🧹 rest ➡ ♿ ➡ ⚡ ➡ 🔵 · no new ❓ 4 🦠
+## #693 blast 2 @1224 — phase log
+- 3a 🕰️ "flaky" reader tsts = th calendar (🎄 gift dialog 1224-1226 · 🦉 night badge 00-04 h) ➡ 1 clock, pinned i tsts (D-111) · 3fcfb22 · 234 unit green on 🎄 night · CI 1671 ✅
+- 3b 🧹 lint 14 warnings ➡ 0 (baseline 23 ➡ 0) · compiler warnings 7 ➡ 0 · dead code out (Voice.kt + 12 unused members) · `modeFlipsBeforeStored` runs on CI again (was SKIPPED evy run) · f70a14f · 227 unit · CI 1674 ✅
+- 3c 👤 nightly red since @1218 = ops', not omm's 2 fix: live `omm-api` image stale (busybox CVE, fresh build is clean · fleet rebuilds only when th base tag mvs) ➡ 1 rebuild on th VPS + a fleet trigger 4 fixable CVEs
+- 1 ♿ `A11yAuditTest` walks th real app (1× + font 200 %): names · 48 dp targets · headings · contrast fr pixels · cut txt ➡ fixes: Marx head btn named · headings on evy screen (was 0) · settings rows 48 dp · week row contrast + spoken days · 200 % cuts · da815e6 (4 strings × 11 langs) + fc8ee1d · 228 unit · 🦊 🔄 (🦠 boxes unfiled · tst count · I hd dropped th Settings page title) ➡ fixed, title back
+  - 🐛 CI 1676 + 1684 ❌: th runner found 1 more real finding (page 2's running head cut at 200 %, th dev box nvr composed that page) ➡ fixed + audit walks there · 72bcbf3 · CI 1685 ✅
+- 2 ⚡ release = R8 (names kept) + own baseline profile + book parsed fr th stream (D-113) · emulator, median o 10, b4 ⬄ aftr back 2 back: content on screen 386 ➡ 332 ms (−14 %) · fresh install 460 ➡ 386 ms (−16 %) · APK 25.4 ➡ 15.7 MB (−38 %) · scroll / page turns = no change · ad4cb05 + 72bcbf3 + 7c74df3 · `ContentDecodeTest` 3 + `EmulatorScripts` 5 · R8 APK walked on th emulator 0 crashes
+  - 🦊 🔄 ×2 ➡ fixed: profile was captured b4 th last change (re-captured, re-measured: my 1st claim −20 % ➡ −14 %) · profile script ⬄ shrunk default (`-PnoShrink` + guard) · bench was a scratch file (➡ `bin/perf_bench.sh` + README § Emulator) · numbers' limit stated (box not quiet, ranges don't touch)
+- 4 🔵 SBOM: `bin/sbom.py` ➡ `sbom.cdx.json` (CycloneDX, 158 modules fr th lockfile, drift-tested, trivy reads it · D-115) · pre-ship steps i README (chat e2e vs live + shrunk-APK smoke) · b6b4508 · test_bin 93
+- 📲 DEV 1.2.0-dev.1224.0539 (deploylog 261224 05:39 · undo = fix-forward) · 🦊 last run ➡ see bottom line o this section
 
-## phase log
+### #693 not done / honest gaps
+- ⚡ numbers = emulator (desktop CPU, software GPU), relative only · no fon number · scroll jank: measured, nothing found 2 fix (5 % / 7 % janky b4 + aftr) · splash screen + card bitmap cache = 🔵, not built
+- ⚡ R8 code nvr ran on a real fon: DEV = debug = unshrunk ➡ ❓ 1 above · CI android job 4 ➡ 14 min (R8 at 1 G heap, limit 60)
+- ♿ real TalkBack speech + focus order = sheet box 17 (no fon here) · not walked yet: Kreis chat · Stammtisch · Hooked · dialogs · playing 🎧 bar (🔵)
+- 🔵 part 4 = 2 items (SBOM · pre-ship steps) · not built: book search FTS5 · audiobook resume per chapter (both = features, wd want a 🦠 look) · SBOM attach 2 th GitHub release = appkit hook + outward (w a ship)
+- 📜 `te/ref/cmds_*.sh` rows 4 `sbom.py` · `perf_bench.sh` · `baseline_profile.sh` = not added (oth crew's file, read-only i this blast) ➡ 🔵
+- 🗣️ emulator on tow = shadow install (~2.5 G SDK image, AVD `omm35`) ➡ sys / ansible ❓ · it eats 3-7 G RAM ➡ th gradle queue starves while it runs (stop it aftr use) · host load fr oth crews moves perf numbers ±40 ms between sessions
+- 🗣️ a 🦊 run on a diff w big generated files (profile 480 KB) gets cut ➡ review th fix commit alone (`-b <prev sha>`)
+
+## #679 blast 1 @1223 — phase log
 - 1 🔍 gap list · 52d6eac · — · 🦊 w phase 3
 - 2 🧪 QA: baseline 255 unit + 82 py ✔️ · lint 0 new · Matrix e2e vs live 18/18 · 4 audits: a11y 18 · crash 11 · txt 26 · perf 15 findings (perf = static, no emulator on tow)
 - 3a 🐛 Kreis photo notif "image.jpg" ➡ "🖼️ Foto" · 2e5ea91 · KreisTest
@@ -26,10 +40,10 @@
 - 5b 🧪 e2e: 🖼️ live photo round-trip 22/22 · `--app` revived 13/13 (dead since appkit module) · cleanup survives a net blip · 94f154b · test_bin 84
 - 6 📝 fon sheet + adr D-108..110 + todo sync · 76ebdab · CI 1665 ✅ · DEV 1.2.0-dev.1223.1800 (deploylog 18:01) · 🦊 🔄 3 doc nits (DEVVER placeholder · orphan todo line · tst claim too wide) ➡ fixed i th nxt commit
 
-## not done / honest gaps
-- ⚡ perf = code-read only, nothing measured (no emulator, no fon on adb) ➡ sheet box 2 · 4 · 7 = th real check · R8 + baseline profile + stream-parse verses.json = 🔵 (need a fon smoke tst)
+## #679 not done / honest gaps
+- ⚡ perf = code-read only, nothing measured (no emulator, no fon on adb) ➡ sheet box 2 · 4 · 7 = th real check · R8 + baseline profile + stream-parse verses.json = 🔵 (need a fon smoke tst) ➡ ✔️ built + measured i #693
 - 🧪 lang flip: only th trigger rule is unit-tested · real player stop + book swap = sheet box 9
-- 🧪 `ReaderGestureTest.modeFlipsBeforeStored` = SKIPPED on CI again (run 1661) ➡ covered only locally · root cause still open (🔵)
+- 🧪 `ReaderGestureTest.modeFlipsBeforeStored` = SKIPPED on CI again (run 1661) ➡ covered only locally · root cause still open (🔵) ➡ ✔️ #693: th tst's wait sat i a paused looper, runs on CI now (1674)
 - ♿ a11y rest (low) ➡ 🔵 · ✍️ txt: Changelog 1.1.0 "quote card" wording left (shipped notes, wd need 11 re-translations)
 - 🗣️ repo-guard read a Kotlin fn reference (2 colons + a 2-letter hex-looking name) i a tst as an IPv6 address (PII 🔴) ➡ push blocked · I renamed th fn + rewrote th unpushed commit as th guard advises (no allow rule) · 4 shas changed
 - 🗣️ DEV version jumped 2 **1.2.0**-dev (apptool: 1.1.0 shipped ➡ nxt minor) · stable patch wd still be 1.1.1
