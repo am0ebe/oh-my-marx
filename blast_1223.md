@@ -16,7 +16,7 @@
   - 🦊 🔄 ×2 ➡ fixed: profile was captured b4 th last change (re-captured, re-measured: my 1st claim −20 % ➡ −14 %) · profile script ⬄ shrunk default (`-PnoShrink` + guard) · bench was a scratch file (➡ `bin/perf_bench.sh` + README § Emulator) · numbers' limit stated (box not quiet, ranges don't touch)
 - 4 🔵 SBOM: `bin/sbom.py` ➡ `sbom.cdx.json` (CycloneDX, 158 modules fr th lockfile, drift-tested, trivy reads it · D-115) · pre-ship steps i README (chat e2e vs live + shrunk-APK smoke) · b6b4508 · test_bin 93
 - 📲 DEV 1.2.0-dev.1224.0539 (deploylog 261224 05:39 · undo = fix-forward)
-- 🦊 4 runs: part 1 🔄 (3 points) · parts 2 + 4 🔄 (3) · fix commit 🔄 (CI pending · 2 stale adr lines · load caveat) · wrap-up 🔄 "nightly still red but missing from th blast top + dangling 🦊 pointer i th phase log" ➡ all fixed (this line + ⑤ above = th last 2)
+- 🦊 4 runs: part 1 🔄 (3 points) · parts 2 + 4 🔄 (3) · fix commit 🔄 (CI pending · 2 stale adr lines · load caveat) · wrap-up 🔄 "nightly still red but missing from th blast top + dangling 🦊 pointer i th phase log" ➡ all fixed (this line + ⑤ above = th last 2) · 5th run on that fix: **🦊 ✔️**
 
 ### #693 not done / honest gaps
 - ⚡ numbers = emulator (desktop CPU, software GPU), relative only · no fon number · scroll jank: measured, nothing found 2 fix (5 % / 7 % janky b4 + aftr) · splash screen + card bitmap cache = 🔵, not built
