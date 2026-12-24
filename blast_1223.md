@@ -4,7 +4,7 @@
 ④ ship stable **1.1.1** as th shrunk build (R8, new: nvr ran on a real fon, emulator-walked 0 crashes · [D-113](adr.md)) ⬄ "ship, no R8" ❓
 ④ Today hero small txt: 3.4 : 1 as built ⬄ 4.5 : 1 (evy day's card darker) · measured now, same pick as [D-108](adr.md) ❓
 ④ week row = dark discs + white letters (was light, 2.3 : 1) + tab / action labels stop growing at font 130 % ([D-112](adr.md)) ➡ ok? (sheet box 16 + 18) ❓
-⑤ nxt: 🦠 walks th sheet ➡ 🤖 fixes wh breaks ➡ "ship" · still open fr #679: broken settings file ➡ fresh settings ([D-109](adr.md)) · public chat waits on Impressum + Datenschutz picks ([v1_gaps_1223.md](v1_gaps_1223.md) § 🦠 picks)
+⑤ nxt: 🦠 walks th sheet ➡ 🤖 fixes wh breaks ➡ "ship" · ⚠️ nightly CI still ❌ (since @1218): not omm's code, th live `omm-api` image on th VPS is stale (busybox CVE) ➡ 👤 ops rebuilds it · still open fr #679: broken settings file ➡ fresh settings ([D-109](adr.md)) · public chat waits on Impressum + Datenschutz picks ([v1_gaps_1223.md](v1_gaps_1223.md) § 🦠 picks)
 
 ## #693 blast 2 @1224 — phase log
 - 3a 🕰️ "flaky" reader tsts = th calendar (🎄 gift dialog 1224-1226 · 🦉 night badge 00-04 h) ➡ 1 clock, pinned i tsts (D-111) · 3fcfb22 · 234 unit green on 🎄 night · CI 1671 ✅
@@ -15,7 +15,8 @@
 - 2 ⚡ release = R8 (names kept) + own baseline profile + book parsed fr th stream (D-113) · emulator, median o 10, b4 ⬄ aftr back 2 back: content on screen 386 ➡ 332 ms (−14 %) · fresh install 460 ➡ 386 ms (−16 %) · APK 25.4 ➡ 15.7 MB (−38 %) · scroll / page turns = no change · ad4cb05 + 72bcbf3 + 7c74df3 · `ContentDecodeTest` 3 + `EmulatorScripts` 5 · R8 APK walked on th emulator 0 crashes
   - 🦊 🔄 ×2 ➡ fixed: profile was captured b4 th last change (re-captured, re-measured: my 1st claim −20 % ➡ −14 %) · profile script ⬄ shrunk default (`-PnoShrink` + guard) · bench was a scratch file (➡ `bin/perf_bench.sh` + README § Emulator) · numbers' limit stated (box not quiet, ranges don't touch)
 - 4 🔵 SBOM: `bin/sbom.py` ➡ `sbom.cdx.json` (CycloneDX, 158 modules fr th lockfile, drift-tested, trivy reads it · D-115) · pre-ship steps i README (chat e2e vs live + shrunk-APK smoke) · b6b4508 · test_bin 93
-- 📲 DEV 1.2.0-dev.1224.0539 (deploylog 261224 05:39 · undo = fix-forward) · 🦊 last run ➡ see bottom line o this section
+- 📲 DEV 1.2.0-dev.1224.0539 (deploylog 261224 05:39 · undo = fix-forward)
+- 🦊 4 runs: part 1 🔄 (3 points) · parts 2 + 4 🔄 (3) · fix commit 🔄 (CI pending · 2 stale adr lines · load caveat) · wrap-up 🔄 "nightly still red but missing from th blast top + dangling 🦊 pointer i th phase log" ➡ all fixed (this line + ⑤ above = th last 2)
 
 ### #693 not done / honest gaps
 - ⚡ numbers = emulator (desktop CPU, software GPU), relative only · no fon number · scroll jank: measured, nothing found 2 fix (5 % / 7 % janky b4 + aftr) · splash screen + card bitmap cache = 🔵, not built
