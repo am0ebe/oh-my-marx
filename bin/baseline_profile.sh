@@ -4,27 +4,30 @@
 # Why:  a fresh install runs th app's code interpreted until Android has watched it for days. A baseline profile ships th
 #       list of classes + methods th startup and th main screens need, so they r compiled right after install
 #       (cold start + 1st scroll = as fast as after a week of use). Compose & co. ship their own list — ours was missing.
-# What: installs a NON-minified release APK, clears its profile, walks th app (cold starts · 5 tabs · settings ·
-#       reader + page turns), asks ART for wh it saw, keeps our own code + th libs th ship no profile
-#       (de.strix · appkit · kotlin · kotlinx), writes th file. Re-run after big UI changes (new screen, new startup path).
+# What: installs an UNSHRUNK release APK (th profile must name th source's classes + methods, R8 inlines + merges
+#       them away ➡ build it w -PnoShrink; a shrunk APK is refused), clears its profile, walks th app (cold starts ·
+#       5 tabs · settings · reader + page turns), asks ART for wh it saw, keeps our own code + th libs th ship no
+#       profile (de.strix · appkit · kotlin · kotlinx), writes th file. Re-run after a new screen o startup path.
 #
 # Examples:
-#   bin/baseline_profile.sh --run                         # build/outputs release APK ➡ emulator-5554 ➡ write th file
-#   bin/baseline_profile.sh --run --apk /tmp/e0.apk       # another APK (must not be minified: names = th source's)
-#   bin/baseline_profile.sh --run --serial emulator-5556 --out /tmp/prof.txt
+#   (cd android && ./gradlew :app:assembleRelease -PnoShrink)    # 1. th unshrunk APK
+#   bin/baseline_profile.sh --run                                 # 2. ➡ emulator-5554 ➡ write th file
+#   (cd android && ./gradlew :app:assembleRelease)                # 3. th real release, w th new profile i it
+#   bin/baseline_profile.sh --run --apk /tmp/unshrunk.apk --serial emulator-5556 --out /tmp/prof.txt
 #
-# Needs: a running emulator w/ th `default` system image, API 33+ (`pm dump-profiles`) · never a real fon (it wipes th app)
+# Needs: a running emulator w/ th `default` system image, API 33+ (`pm dump-profiles`), 1080 × 2400 · never a real fon
+#        (it wipes th app) · create + start one ➡ README § "Emulator: speed numbers and the baseline profile"
 set -euo pipefail
-VERSION=1.0
+VERSION=1.1
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 APK="$ROOT/android/app/build/outputs/apk/release/app-release.apk"
 OUT="$ROOT/android/app/src/main/baseline-prof.txt"
 SERIAL=emulator-5554; RUN=0
 P=de.strix.marxversion
-usage() { sed -n '2,16p' "$0" | sed 's/^# \{0,1\}//'; echo
+usage() { sed -n '2,19p' "$0" | sed 's/^# \{0,1\}//'; echo
   echo "Flags:"
   echo "  -r, --run            do it (a bare run = this help: th script uninstalls th app on th emulator + writes a file)"
-  echo "  -a, --apk <file>     release APK, not minified (default: android/app/build/outputs/apk/release/app-release.apk)"
+  echo "  -a, --apk <file>     release APK built w -PnoShrink (default: android/app/build/outputs/apk/release/app-release.apk)"
   echo "  -s, --serial <id>    adb serial, emulators only (default: emulator-5554)"
   echo "  -o, --out <file>     where to write (default: android/app/src/main/baseline-prof.txt)"
   echo "  -h, --help           this help    -V, --version   version"; }
@@ -34,10 +37,16 @@ while [ $# -gt 0 ]; do case "$1" in
   *) echo "❌ unknown flag: $1 ➡ bin/baseline_profile.sh --help" >&2; exit 2 ;; esac; shift; done
 [ "$RUN" = 1 ] || { usage; exit 0; }
 case "$SERIAL" in emulator-*) ;; *) echo "❌ $SERIAL is no emulator ➡ this uninstalls th app, never on a real fon" >&2; exit 2 ;; esac
-[ -f "$APK" ] || { echo "❌ no APK at $APK ➡ cd android && ./gradlew :app:assembleRelease" >&2; exit 1; }
+[ -f "$APK" ] || { echo "❌ no APK at $APK ➡ cd android && ./gradlew :app:assembleRelease -PnoShrink" >&2; exit 1; }
+# R8 stamps its dex files w a `~~R8{…}` marker (D8 = `~~D8{`) ➡ a shrunk APK = wrong names i th profile, refuse b4 th walk
+#   (count, not `grep -q`: -q quits early ➡ unzip dies on th closed pipe ➡ pipefail wd read that as "no marker")
+if [ "$(unzip -p "$APK" classes.dex 2>/dev/null | grep -a -c '~~R8{' || true)" != 0 ]; then
+  echo "❌ $APK is shrunk by R8 ➡ th profile wd name merged + inlined code · build th unshrunk one:" >&2
+  echo "   cd android && ./gradlew :app:assembleRelease -PnoShrink" >&2; exit 1
+fi
 ADB="${ANDROID_HOME:-$HOME/Android/Sdk}/platform-tools/adb"
 A() { "$ADB" -s "$SERIAL" "$@"; }
-[ "$(A shell getprop sys.boot_completed 2>/dev/null | command tr -d '\r')" = 1 ] || { echo "❌ $SERIAL not up ➡ start th emulator first (README § perf)" >&2; exit 1; }
+[ "$(A shell getprop sys.boot_completed 2>/dev/null | command tr -d '\r')" = 1 ] || { echo "❌ $SERIAL not up ➡ start th emulator first: README § \"Emulator: speed numbers and the baseline profile\"" >&2; exit 1; }
 say() { echo "📡 $(date +%H:%M:%S) $*"; }
 tap() { A shell input tap "$1" "$2"; sleep "${3:-1.5}"; }
 fling() { A shell input swipe 540 "$1" 540 "$2" 220; sleep .7; }
@@ -86,4 +95,4 @@ ALL=$(wc -l < "$TMP")
 KEPT=$(grep -vc '^#' "$OUT")
 OWN=$(grep -c 'Lde/strix/' "$OUT" || true)
 [ "$OWN" -gt 300 ] || { echo "❌ only $OWN lines o our own code ➡ minified APK? (names must be th source's)" >&2; exit 1; }
-say "✔️ $OUT · $KEPT rules ($OWN = de.strix) out o $ALL seen ➡ rebuild: cd android && ./gradlew :app:assembleRelease"
+say "✔️ $OUT · $KEPT rules ($OWN = de.strix) out o $ALL seen ➡ rebuild th real release: cd android && ./gradlew :app:assembleRelease ➡ numbers: bin/perf_bench.sh --run"

@@ -948,6 +948,64 @@ class Sounds(unittest.TestCase):
             self.assertLess(abs(a).max(), 32767 * 0.9, f"{name}: headroom")
 
 
+class EmulatorScripts(unittest.TestCase):
+    """#693: baseline_profile.sh + perf_bench.sh wipe th app on their target ➡ th guards run b4 any adb call"""
+
+    def run_sh(self, name, *args):
+        r = subprocess.run(["bash", str(BIN / name), *args], capture_output=True, text=True, timeout=30,
+                           env={"PATH": "/usr/bin:/bin", "HOME": "/nonexistent", "ANDROID_HOME": "/nonexistent"})
+        return r.returncode, r.stdout + r.stderr
+
+    def test_bare_run_is_help_and_flags_are_documented(self):
+        for name in ("baseline_profile.sh", "perf_bench.sh"):
+            rc, out = self.run_sh(name)
+            self.assertEqual(rc, 0, name)
+            for flag in ("-r, --run", "-a, --apk", "-s, --serial", "-h, --help", "-V, --version", "Why:", "Examples:"):
+                self.assertIn(flag, out, f"{name}: {flag}")
+            self.assertEqual(self.run_sh(name, "--help")[1], out, f"{name}: bare run = --help")
+            self.assertRegex(self.run_sh(name, "--version")[1], rf"^{re.escape(name)} \d+\.\d+\n$")
+            self.assertEqual(self.run_sh(name, "--nope")[0], 2, f"{name}: unknown flag")
+
+    def test_a_real_phone_is_refused(self):
+        for name in ("baseline_profile.sh", "perf_bench.sh"):
+            rc, out = self.run_sh(name, "--run", "--serial", "R58M12345")
+            self.assertEqual(rc, 2, name)
+            self.assertIn("is no emulator", out, name)
+
+    def test_profile_refuses_a_shrunk_apk(self):
+        """R8 stamps classes.dex w `~~R8{` (D8: `~~D8{`) · a profile fr a shrunk build names merged + inlined code"""
+        with tempfile.TemporaryDirectory() as d:
+            def apk(name, marker):
+                p = pathlib.Path(d) / name
+                # marker early + 8 MB o lines behind it = a real dex's shape: a `grep -q` guard quits at th hit, unzip
+                #   dies on th closed pipe + pipefail reads that as "no marker" (th 1st version did, on th real APK)
+                with zipfile.ZipFile(p, "w", zipfile.ZIP_DEFLATED) as z:
+                    z.writestr("classes.dex", b"dex\n035\0" + marker + b"\n" + (b"x" * 99 + b"\n") * 80_000)
+                return str(p)
+            rc, out = self.run_sh("baseline_profile.sh", "--run", "--apk", apk("r8.apk", b'~~R8{"backend":"dex"}'))
+            self.assertEqual(rc, 1); self.assertIn("shrunk by R8", out); self.assertIn("-PnoShrink", out)
+            rc, out = self.run_sh("baseline_profile.sh", "--run", "--apk", apk("d8.apk", b'~~D8{"backend":"dex"}'))
+            self.assertNotIn("shrunk by R8", out, "th unshrunk build passes th guard")
+            self.assertIn("not up", out, "… + stops at th nxt one: no emulator here")
+            rc, out = self.run_sh("baseline_profile.sh", "--run", "--apk", str(pathlib.Path(d) / "none.apk"))
+            self.assertEqual(rc, 1); self.assertIn("no APK", out)
+
+    def test_bench_runs_must_be_a_number(self):
+        for bad in ("x", "0", ""):
+            rc, out = self.run_sh("perf_bench.sh", "--run", "--runs", bad)
+            self.assertEqual(rc, 2, bad); self.assertIn("--runs wants a number", out)
+
+    def test_release_build_has_the_unshrunk_switch(self):
+        """th script's recipe (-PnoShrink) must exist i th build file, else it builds a shrunk APK + th guard refuses it"""
+        g = (ROOT / "android/app/build.gradle.kts").read_text()
+        self.assertIn('hasProperty("noShrink")', g)
+        self.assertRegex(g, r"isMinifyEnabled = shrink\s+isShrinkResources = shrink")
+        readme = (ROOT / "README.md").read_text()
+        self.assertIn("Emulator: speed numbers and the baseline profile", readme, "both scripts point there")
+        for cmd in ("avdmanager create avd -n omm35", "emulator -avd omm35", "-PnoShrink", "bin/perf_bench.sh --run"):
+            self.assertIn(cmd, readme, cmd)
+
+
 class Sbom(unittest.TestCase):
     """#693: sbom.cdx.json = th lockfile's view (CycloneDX 1.5) · only wh ships i th release APK · same bytes evy run"""
     LOCK = ("# This is a Gradle generated file for dependency locking.\n"

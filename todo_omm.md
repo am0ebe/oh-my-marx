@@ -56,10 +56,10 @@ _✂️ rule (🦠 @1113): drop candidate ➡ flag `✂️` on its line, nvr rm 
   - [x] 🤖 #679 QA pass: 266 unit + 84 py + lint green · CI ✅ · Matrix e2e vs live 22/22 (API, incl. 🖼️ photo) + 13/13 (real app UI) · a11y · crash paths · perf · txt · hero contrast ➡ [blast_1223.md](blast_1223.md)
   - [ ] 🦠🧪 th sheet (≤ 15 min) ➡ then "ship" = stable 1.1.1 (`bin/ship.sh patch`, outward)
   - [ ] 🦠 3 crew defaults 2 nod o flip: hero scrim 3 : 1 ⬄ 4.5 ([D-108](adr.md)) · broken settings file ➡ fresh one ([D-109](adr.md)) · hand-written UI translations ([D-110](adr.md)) ❓
-- ⚡ **#693 perf** (@1224 · [D-113](adr.md)): release = R8 + baseline profile + stream parse · emulator, median o 10: content on screen 421 ➡ 338 ms (−20 %) · APK 25.4 ➡ 15.7 MB (−38 %) · scroll = no change
-  - [x] 🤖 R8 APK walked on th emulator: 5 tabs · ⚙️ · lang ➡ ES · Amen ➡ badge · book link ➡ 0 crashes · `ContentDecodeTest` 3 · full suite + CI
+- ⚡ **#693 perf** (@1224 · [D-113](adr.md)): release = R8 + baseline profile + stream parse · emulator, median o 10, b4 ⬄ aftr back 2 back (`bin/perf_bench.sh`): content on screen 386 ➡ 332 ms (−14 %) · fresh install 460 ➡ 386 ms (−16 %) · APK 25.4 ➡ 15.7 MB (−38 %) · scroll = no change
+  - [x] 🤖 R8 APK walked on th emulator: 5 tabs · ⚙️ · lang ➡ ES · Amen ➡ badge · book link ➡ 0 crashes · `ContentDecodeTest` 3 · `test_bin EmulatorScripts` 5 · full suite
   - [ ] 🦠🧪 b4 "ship", 1 min: stable APK on th fon ➡ Today · Read · a chapter · 🎧 play 10 s ➡ all fine? (th DEV app = unshrunk code, so this = th 1st real fon run o R8) ❓
-- ♿ **#693 a11y deep pass** (@1224) · audit tst walks th real app (19 screens · 1× + font 200 %): ~110 findings ➡ 5 left i `a11y_baseline.txt` (4 by design · 1 = th hero ❓ above) ➡ [blast_1223.md](blast_1223.md)
+- ♿ **#693 a11y deep pass** (@1224) · audit tst walks th real app (20 screens · 1× + font 200 %): ~110 findings ➡ 6 left i `a11y_baseline.txt` (5 by design · 1 = th hero ❓ above) ➡ [blast_1223.md](blast_1223.md)
   - [x] 🤖 `A11yAuditTest` green (names · 48 dp targets · headings · contrast fr pixels · cuts at 200 %) + 228 unit · lint 0 · check_langs ✔️
   - [ ] 🦠 look, 1 min: `o android/app/build/a11y/200_01_today.png` (+ `200_02` · `200_06` · `200_15`) = th app at font 200 % · week row = dark discs + white letters now (was light discs) ➡ ok? ❓
   - [ ] 🦠🧪 TalkBack, 3 min (nxt DEV): Settings ➡ Accessibility ➡ TalkBack on ➡ Today: Marx head says "Today, button" · week discs say "Tuesday, today, still open" · reading control "headings" jumps title 2 title on Today · Read · ⚙️ ➡ sounds right? ❓

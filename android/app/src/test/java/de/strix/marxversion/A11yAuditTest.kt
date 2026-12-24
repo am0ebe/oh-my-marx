@@ -2,11 +2,13 @@ package de.strix.marxversion
 
 import android.graphics.Bitmap
 import android.os.Looper
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.doubleClick
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
@@ -78,6 +80,19 @@ class A11yAuditTest {
     private fun tapDesc(d: String) {
         rule.waitUntil(15_000) { rule.onAllNodesWithContentDescription(d, substring = true).fetchSemanticsNodes().isNotEmpty() }
         rule.onAllNodesWithContentDescription(d, substring = true).onFirst().performClick(); pump()
+    }
+
+    /** 📖 page 2 = a recto page: its running head is th chapter title i caps (page 1 shows "CAPITAL") · CI run 1676 saw
+     *  that head only bcs th pager hd pre-composed page 2, th dev box hdn't ➡ walk there, so evy run audits th same pages */
+    private fun turnPage() {
+        val head = "COMMODITIES"
+        repeat(3) {
+            if (has(head)) return
+            val r = rule.onAllNodes(isRoot()).fetchSemanticsNodes().withIndex().maxBy { it.value.size.height }.index
+            rule.onAllNodes(isRoot())[r].performTouchInput { click(Offset(width - 60f, centerY)) }; pump()
+            if (runCatching { rule.waitUntil(3_000) { has(head) } }.isSuccess) return
+        }
+        throw AssertionError("📖 3 right-taps, no page 2 (running head \"$head\" missing) ➡ th audit can't see th recto page")
     }
 
     // ── th checks ──
@@ -229,6 +244,7 @@ class A11yAuditTest {
         audit("verse_menu")
         rule.onAllNodesWithText("wealth of those societies", substring = true).onFirst().performTouchInput { doubleClick() }; pump()
         tapDesc("Endless scroll"); audit("chapter_scroll"); tapDesc("Read as a book")
+        turnPage(); audit("chapter_p2")
         back()
         tap("Circle", true); audit("kreis")
         tap("My Capital", true); audit("mine"); scroll(); audit("mine_2"); scroll(); audit("mine_3")

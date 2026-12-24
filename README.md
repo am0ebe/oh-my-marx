@@ -84,7 +84,7 @@ adb install app/build/outputs/apk/debug/app-debug.apk
 ```
 
 Two tests walk the real app and act as ratchets (a new finding fails, known ones sit in a baseline file with a reason):
-`DesignGuardTest` (raw colours and sizes outside `ui/ds/`) and `A11yAuditTest` (accessibility on 19 screens, at normal
+`DesignGuardTest` (raw colours and sizes outside `ui/ds/`) and `A11yAuditTest` (accessibility on 20 screens, at normal
 size and at font scale 200 %: unnamed buttons, touch targets under 48 dp, screens without a heading, text contrast
 measured from the rendered pixels, text cut off at 200 %). The audit writes `app/build/a11y/report.txt` and a
 screenshot per screen at 200 %. It can't hear TalkBack: check the spoken order on a phone.
@@ -92,6 +92,31 @@ screenshot per screen at 200 %. It can't hear TalkBack: check the spoken order o
 The release build (`./gradlew assembleRelease`) is shrunk with R8 (names stay readable, see `app/proguard-rules.pro`)
 and ships a baseline profile. Test a release APK on a device or emulator before you hand it out: unit tests run the
 unshrunk code.
+
+#### Emulator: speed numbers and the baseline profile
+
+Two scripts need a running emulator (never a real phone: both wipe the app on it). Once, with the Android SDK's
+command-line tools (`$ANDROID_HOME/cmdline-tools/latest/bin`), about 2.5 GB:
+
+```sh
+sdkmanager "emulator" "system-images;android-35;default;x86_64"
+avdmanager create avd -n omm35 -k "system-images;android-35;default;x86_64" -d pixel_6
+```
+
+Start it headless (needs `/dev/kvm`; it takes 3 to 7 GB of RAM, so stop it when you are done):
+
+```sh
+$ANDROID_HOME/emulator/emulator -avd omm35 -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 3072 -cores 4 &
+$ANDROID_HOME/platform-tools/adb wait-for-device shell 'until [ "$(getprop sys.boot_completed)" = 1 ]; do sleep 2; done'
+$ANDROID_HOME/platform-tools/adb -s emulator-5554 emu kill     # stop
+```
+
+- Numbers: `bin/perf_bench.sh --run --apk before.apk --label before`, then the same with the other APK, back to back
+  on a quiet machine. Cold start (first frame, content on screen) and janky frames, median of 10. They only compare
+  two builds with each other: an emulator is not a phone.
+- New baseline profile (after a new screen or a changed startup path): `./gradlew :app:assembleRelease -PnoShrink` ➡
+  `bin/baseline_profile.sh --run` ➡ `./gradlew :app:assembleRelease`. The profile has to be captured on the unshrunk
+  build (it names classes and methods as they are in the source); the script refuses a shrunk APK.
 
 New Compose test? Create the rule with `effectRule` (`createAndroidComposeRule<X>(effectRule)`). The library default runs
 effects unconfined, so a `withContext(Dispatchers.Default)` inside the UI resumes on a worker thread and crashes the
@@ -205,7 +230,8 @@ Every script answers `--help` (why · what · examples) and does nothing else wh
 | `voice_up.py` | checks the AI voice packs with the app's own rules (size, hash, zip contents, ids, how many clips still match the text) · `-u` uploads them, manifest last |
 | `deploy.sh` · `ship.sh` | DEV build to the phone · stable release (both = [`appkit/tool/apptool`](appkit/README.md), the shared app kit) |
 | `sbom.py` | the software bill of materials [`sbom.cdx.json`](sbom.cdx.json) (CycloneDX 1.5): every third-party module in the release APK, read from the Gradle lockfile · `--write` after a dependency change, `--check` runs in the tests · scan it: `trivy sbom sbom.cdx.json` |
-| `baseline_profile.sh` | walks the release app on an emulator and writes `android/app/src/main/baseline-prof.txt`, the list of code Android compiles right after install (faster first start) · `--run` to do it, re-run after big UI changes |
+| `perf_bench.sh` | cold start and scroll numbers of one APK on an emulator (median of 10, fresh install and with the profile compiled) · run it on two APKs back to back to compare them |
+| `baseline_profile.sh` | walks the release app on an emulator and writes `android/app/src/main/baseline-prof.txt`, the list of code Android compiles right after install (faster first start) · wants the unshrunk build (`-PnoShrink`), refuses a shrunk one · `--run` to do it, re-run after big UI changes |
 | `test_bin.py` | tests for the scripts above |
 
 ## Sources

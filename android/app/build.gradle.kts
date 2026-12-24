@@ -42,8 +42,11 @@ android {
         release {
             // ⚡ #693 R8: shrink + optimize (dead code o th libs out · inlining) · names stay (proguard-rules.pro: public
             //   repo = nothing 2 hide, a stack trace fr a friend's fon stays readable) · smoke-tested on th emulator
-            isMinifyEnabled = true
-            isShrinkResources = true
+            //   -PnoShrink = th same build unshrunk: only 4 capturing th baseline profile (bin/baseline_profile.sh
+            //   needs th source's own class + method names, R8 inlines + merges them away)
+            val shrink = !project.hasProperty("noShrink")
+            isMinifyEnabled = shrink
+            isShrinkResources = shrink
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             // sideload 2 friends: debug-signed is fine 4 now (no Play Store)
             signingConfig = signingConfigs.getByName("debug")
