@@ -101,7 +101,7 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk   # fon via USB debuggi
 ```
 - toolchain i user space (no sudo): JDK 21 `~/.local/opt/jdk21` · Gradle 8.14.3 `~/.local/opt/gradle-8.14.3` · SDK `~/Android/Sdk` (= Android Studio dflt ➡ Studio reuses it)
 - versions: AGP 8.13.2 · Kotlin 2.4.21 · KSP 2.3.12 · compileSdk 36 · AndroidX pinned 2 late-2025 (newer need compileSdk 37 ➡ AGP 9 = 🔵 upgrade as L step)
-- no KVM on tow ➡ no emulator · test on fon
+- ~~no KVM on tow ➡ no emulator~~ @1224: `/dev/kvm` is there ➡ AVD `omm35` (API 35) 4 perf numbers · baseline profile · release smoke ([D-114](adr.md)) · tsts stay Robolectric · th real look + TalkBack = fon
 - friends: send th APK (ST / Signal) ➡ "install unknown apps" · debug-signed
 
 ## 📖 reading guide — wh 2 read 1st (Claude builds, 🦠 reads + tweaks)

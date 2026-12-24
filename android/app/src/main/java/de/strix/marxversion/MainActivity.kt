@@ -110,6 +110,9 @@ class MainActivity : ComponentActivity() {
             val s by vm.settings.collectAsStateWithLifecycle()
             val loaded by vm.loaded.collectAsStateWithLifecycle()
             val full by vm.full.collectAsStateWithLifecycle()
+            // ⚡ #693: th 1st frame = only th spinner · "fully drawn" = th book is parsed + Today is up ➡ th number th counts
+            //   (logcat "Fully drawn …: +Nms" · Play vitals TTFD · ART takes it as th end o startup 4 its profile)
+            androidx.activity.compose.ReportDrawnWhen { loaded }
             MarxTheme(s.lang, if (loaded) vm.content.tr(s.lang) else null, full?.takeIf { it.first == s.lang }?.second) {
                 if (!loaded) Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
                 else App(vm)

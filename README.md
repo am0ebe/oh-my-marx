@@ -58,7 +58,7 @@ Every version stays downloadable under [Releases](https://github.com/am0ebe/oh-m
 | **dependencies** | AndroidX (incl. Media3) + kotlinx only. No Google Play Services, Firebase, analytics or ads. HTTP via plain `HttpURLConnection`. |
 | **permissions** | `INTERNET` · `POST_NOTIFICATIONS` (daily verse) · `VIBRATE` · `FOREGROUND_SERVICE` + `…_MEDIA_PLAYBACK` (audiobook) |
 | **languages** | English (Moore/Aveling 1887; default, or your phone's language if listed) · German (Marx's original) · IT · ES · PT · 中文 · عربي (RTL) · FR · RU · हिन्दी · বাংলা · اردو (RTL) · ID: everything incl. the whole book, translated from German by a local LLM (not a published edition) |
-| **size** | ~25 MB APK, the whole book ships inside (works offline) |
+| **size** | ~16 MB APK (release, shrunk with R8; a debug build is ~25 MB), the whole book ships inside (works offline) |
 | **package** | `de.strix.marxversion` · dev builds `….dev` install side by side |
 | **license** | code [GPL-3.0](LICENSE) · book texts public domain |
 
@@ -82,6 +82,16 @@ export ANDROID_HOME=~/Android/Sdk      # where your SDK lives
 ./gradlew testDebugUnitTest --tests '*ShotsTest*' -Pshots --rerun   # headless screenshots (Robolectric) ➡ app/build/shots/
 adb install app/build/outputs/apk/debug/app-debug.apk
 ```
+
+Two tests walk the real app and act as ratchets (a new finding fails, known ones sit in a baseline file with a reason):
+`DesignGuardTest` (raw colours and sizes outside `ui/ds/`) and `A11yAuditTest` (accessibility on 19 screens, at normal
+size and at font scale 200 %: unnamed buttons, touch targets under 48 dp, screens without a heading, text contrast
+measured from the rendered pixels, text cut off at 200 %). The audit writes `app/build/a11y/report.txt` and a
+screenshot per screen at 200 %. It can't hear TalkBack: check the spoken order on a phone.
+
+The release build (`./gradlew assembleRelease`) is shrunk with R8 (names stay readable, see `app/proguard-rules.pro`)
+and ships a baseline profile. Test a release APK on a device or emulator before you hand it out: unit tests run the
+unshrunk code.
 
 New Compose test? Create the rule with `effectRule` (`createAndroidComposeRule<X>(effectRule)`). The library default runs
 effects unconfined, so a `withContext(Dispatchers.Default)` inside the UI resumes on a worker thread and crashes the
@@ -159,8 +169,11 @@ Release cycle:
 1. Code ➡ `bin/deploy.sh` ➡ phone: open the DEV app ➡ notification / Today banner ➡ **Install**
 2. QA on the phone (feature tour: `notes.md` § QA checklist) ➡ fix ➡ back to 1
 3. New or changed UI strings? `bin/translate.py --only ui` (a few short ones: write them by hand in `data/i18n/hand_ui.json`, then `bin/translate.py --export-only`) · new plan days? `--only a x` (`bin/check_langs.py` refuses the ship otherwise)
-4. Add `Release("0.9.0", …)` on top of `ui/Changelog.kt` (in-app notes, GitHub release, download page)
-5. Commit + push ➡ `bin/ship.sh minor` (features), `patch` (fixes only) or an exact `X.Y.Z`: bumps, commits, pushes, tags, publishes.
+4. Before a stable ship, two checks that no CI run does:
+   - chat against the live server: `bin/matrix_e2e.py` and `bin/matrix_e2e.py --app` (the real app UI under Robolectric; makes test accounts, so one run per 10 minutes, clean up with `--cleanup`)
+   - the shrunk release build on a device or emulator: `cd android && ./gradlew assembleRelease` ➡ `adb install -r app/build/outputs/apk/release/app-release.apk` ➡ open Today, Read, a chapter, ⚙️ (unit tests and the DEV app run the unshrunk code)
+5. Add `Release("0.9.0", …)` on top of `ui/Changelog.kt` (in-app notes, GitHub release, download page)
+6. Commit + push ➡ `bin/ship.sh minor` (features), `patch` (fixes only) or an exact `X.Y.Z`: bumps, commits, pushes, tags, publishes.
    Refuses on a dirty tree, an unpushed HEAD, a missing changelog entry or an already-shipped version
 
 ## bin
@@ -191,6 +204,7 @@ Every script answers `--help` (why · what · examples) and does nothing else wh
 | `book_web.py` | the book as small per-chapter files for the shared-passage page `scagent.de/oh-my-marx/b/?v=13,105` (readable in any browser, no app needed) · uploaded on every publish |
 | `voice_up.py` | checks the AI voice packs with the app's own rules (size, hash, zip contents, ids, how many clips still match the text) · `-u` uploads them, manifest last |
 | `deploy.sh` · `ship.sh` | DEV build to the phone · stable release (both = [`appkit/tool/apptool`](appkit/README.md), the shared app kit) |
+| `baseline_profile.sh` | walks the release app on an emulator and writes `android/app/src/main/baseline-prof.txt`, the list of code Android compiles right after install (faster first start) · `--run` to do it, re-run after big UI changes |
 | `test_bin.py` | tests for the scripts above |
 
 ## Sources

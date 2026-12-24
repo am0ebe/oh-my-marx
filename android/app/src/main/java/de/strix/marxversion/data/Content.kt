@@ -4,6 +4,7 @@ import android.content.Context
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.decodeFromStream
 
 // ── th book itself: read-only, shipped i assets/content/*.json (built by pr/bible/bin/build.py) ──
 
@@ -101,8 +102,11 @@ class ContentRepo(private val context: Context) {
 
     var loaded = false; private set
 
+    /** ⚡ #693: straight fr th stream — was `readText()` 1st = th whole file as 1 String (verses.json: 4 MB ➡ 8 MB o chars,
+     *  thrown away right aftr) · JVM probe on verses.json: 20 ➡ 12 ms warm · same result (ContentDecodeTest) */
+    @OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)
     private inline fun <reified T> read(name: String): T =
-        context.assets.open("content/$name").bufferedReader().use { json.decodeFromString<T>(it.readText()) }
+        context.assets.open("content/$name").buffered(64 * 1024).use { json.decodeFromStream<T>(it) }
 
     /** call off th main thread (see AppVm) · synchronized: app, worker + widget may load at th same time */
     @Synchronized

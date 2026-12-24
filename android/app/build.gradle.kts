@@ -40,7 +40,11 @@ android {
             applicationIdSuffix = ".dev"
         }
         release {
-            isMinifyEnabled = false
+            // ⚡ #693 R8: shrink + optimize (dead code o th libs out · inlining) · names stay (proguard-rules.pro: public
+            //   repo = nothing 2 hide, a stack trace fr a friend's fon stays readable) · smoke-tested on th emulator
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             // sideload 2 friends: debug-signed is fine 4 now (no Play Store)
             signingConfig = signingConfigs.getByName("debug")
         }

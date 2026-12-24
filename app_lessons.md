@@ -13,7 +13,7 @@ _@1121 (M8 #297) · @1122 #327: th general part (🔝 8 principles · 🔄 do di
 | release | `bin/ship.sh` = 🧰 `apptool ship` · `bin/notes.py` ⬅ `ui/Changelog.kt` | 1 notes src 4 app · GitHub · page · refuses dirty tree / shipped version |
 | download page | `bin/lib.sh` `page()` (omm's own look) · `bin/og.png` · `bin/icons/` · 🧰 plain version = `appkit/templates/page.sh` | APK + in-app update only (#327, Obtainium dropped @1205) · OG card = th share lever · `llms.txt` + JSON-LD |
 | CI | `.forgejo/workflows/ci.yml` ➡ `am0/ci` `app.yml@v1` (`android:` input) · `app/lint-baseline.xml` | lint = only NEW errs · ⚠️ 3g memcg ➡ keep th `-Xmx1280m --max-workers=2` override (ops D-030) |
-| screenshot tsts | `test/…/ShotsTest.kt` (Robolectric native graphics, `-Pshots` ➡ `app/build/shots/`) (D-019) | no KVM on tow ➡ no emulator · ck PNG timestamps b4 eyeballing |
+| screenshot tsts | `test/…/ShotsTest.kt` (Robolectric native graphics, `-Pshots` ➡ `app/build/shots/`) (D-019) | fast + no device · an emulator runs on tow since @1224 (D-114: numbers + release smoke only) · ck PNG timestamps b4 eyeballing |
 | design guard | `test/…/DesignGuardTest.kt` + [design_system.md](design_system.md) + `ui/ds/` | ratchet both ways: count down ➡ baseline down i th same commit |
 | live e2e | `bin/matrix_e2e.py` (`--app` = `MatrixLiveTest` real UI vs live server, `-Plive`) (D-070) | by hand, not CI · state per run i `priv/` + `--cleanup` |
 | i18n | `T("de","en")` / `tr()` inline (D-010) ➡ `bin/translate.py --only ui` ➡ `bin/check_langs.py` (ship guard = `SHIP_GUARD`) · `data/i18n/hand_fix.json` (D-069) | ⚠️ no `$var` inside `tr()` · fix LLM junk i th table, not th cache |
