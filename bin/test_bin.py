@@ -948,5 +948,61 @@ class Sounds(unittest.TestCase):
             self.assertLess(abs(a).max(), 32767 * 0.9, f"{name}: headroom")
 
 
+class Sbom(unittest.TestCase):
+    """#693: sbom.cdx.json = th lockfile's view (CycloneDX 1.5) · only wh ships i th release APK · same bytes evy run"""
+    LOCK = ("# This is a Gradle generated file for dependency locking.\n"
+            "androidx.room:room-runtime:2.7.2=debugRuntimeClasspath,releaseCompileClasspath,releaseRuntimeClasspath\n"
+            "org.jetbrains.kotlin:kotlin-stdlib:2.4.21=releaseRuntimeClasspath\n"
+            "org.robolectric:robolectric:4.16=debugUnitTestRuntimeClasspath,releaseUnitTestRuntimeClasspath\n"
+            "com.android.tools.lint:lint-gradle:31.13.2=lintClassPath\n"
+            "empty=_agp_internal_javaPreCompileDebug_kspClasspath,releaseRuntimeClasspath\n")
+
+    def setUp(self):
+        self.sbom = load("sbom")
+
+    def test_only_what_ships(self):
+        bom = self.sbom.build(self.LOCK)
+        self.assertEqual([c["purl"] for c in bom["components"]],
+                         ["pkg:maven/androidx.room/room-runtime@2.7.2", "pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@2.4.21"],
+                         "tst (robolectric) + build tools (lint) + th `empty=` line stay out · sorted")
+        c = bom["components"][0]
+        self.assertEqual((c["type"], c["group"], c["name"], c["version"]), ("library", "androidx.room", "room-runtime", "2.7.2"))
+        self.assertEqual((bom["bomFormat"], bom["specVersion"]), ("CycloneDX", "1.5"))
+        self.assertEqual(bom["dependencies"][0]["dependsOn"], [x["bom-ref"] for x in bom["components"]])
+
+    def test_same_lockfile_same_bytes_and_stamp(self):
+        a, b = self.sbom.dump(self.sbom.build(self.LOCK)), self.sbom.dump(self.sbom.build(self.LOCK))
+        self.assertEqual(a, b, "no timestamp · no random serial")
+        plain, stamped = self.sbom.build(self.LOCK), self.sbom.build(self.LOCK, "1.2.0")
+        self.assertNotIn("version", plain["metadata"]["component"], "committed file: a version bump alone can't make it stale")
+        self.assertEqual(stamped["metadata"]["component"]["version"], "1.2.0")
+        self.assertTrue(stamped["metadata"]["component"]["purl"].endswith("@v1.2.0"))
+        self.assertNotEqual(plain["serialNumber"], stamped["serialNumber"])
+        self.assertNotEqual(plain["serialNumber"], self.sbom.build(self.LOCK + "a:b:1=releaseRuntimeClasspath\n")["serialNumber"])
+
+    def test_check_write_and_drift(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = pathlib.Path(d); lock = root / self.sbom.LOCK; lock.parent.mkdir(parents=True); lock.write_text(self.LOCK)
+            quiet = contextlib.redirect_stderr(io.StringIO()), contextlib.redirect_stdout(io.StringIO())
+            with quiet[0], quiet[1]:
+                self.assertEqual(self.sbom.main(["--check", "--root", d]), 1, "no file yet")
+                self.assertEqual(self.sbom.main(["--root", d]), 0, "bare run = help")
+                self.assertFalse((root / self.sbom.OUT).exists(), "th bare run wrote nothing")
+                self.assertEqual(self.sbom.main(["--write", "--root", d]), 0)
+                self.assertEqual(self.sbom.main(["--check", "--root", d]), 0)
+                lock.write_text(self.LOCK + "androidx.media3:media3-common:1.9.0=releaseRuntimeClasspath\n")
+                self.assertEqual(self.sbom.main(["--check", "--root", d]), 1, "dependency added, SBOM not regenerated = red")
+                lock.unlink()
+                self.assertEqual(self.sbom.main(["--check", "--root", d]), 1, "no lockfile = loud, not an empty SBOM")
+
+    def test_the_committed_file_is_in_sync(self):
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual(self.sbom.main(["--check"]), 0, "dependency changed ➡ bin/sbom.py --write + commit sbom.cdx.json")
+        bom = json.loads((ROOT / self.sbom.OUT).read_text())
+        self.assertGreater(len(bom["components"]), 100)
+        self.assertTrue(any(c["group"] == "androidx.compose.ui" for c in bom["components"]))
+        self.assertFalse(any("robolectric" in c["purl"] or "junit" in c["purl"] for c in bom["components"]), "tst deps don't ship")
+
+
 if __name__ == "__main__":
     unittest.main()

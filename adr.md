@@ -20,6 +20,13 @@ _SDD: code says **wh** · th file says **y** · drift = a bug · fmt ➡ `pr/vib
 ## 🧾 decisions (newest on top)
 _Template v2.1 since 20 Nov (converted via `pr/vibe++/adr_convert.md`). Field names: Y = why · Ctx = what forced it · Scope = what it covers · Ck = how to check._
 
+### D-115 @1224 · 🧾 SBOM = a view o th gradle lockfile (`bin/sbom.py` ➡ `sbom.cdx.json`), committed + drift-tested · Proposed (crew default ❓ · #693)
+- **ctx**: 🔵 "SBOM 4 th public repo" (aa #588 showcase) · #610 scoped th gradle plugin route: `org.cyclonedx.bom` 3.x = a new plugin i a locked graph, must sit i th offline gradle cache b4 a ship, known Android-variant quirks · th lockfile alr pins evy module (trivy + osv scan it on evy push)
+- **dc**: `bin/sbom.py` reads `android/app/gradle.lockfile`, keeps `releaseRuntimeClasspath` (= wh th APK contains) ➡ CycloneDX 1.5 JSON, 158 components w `pkg:maven` purls · no timestamp, serial = hash o th lockfile ➡ same bytes evy run · committed as `sbom.cdx.json` · `--check` i `test_bin.py` (a dependency bump wo a new SBOM = CI red) · root component carries no version (a ship's version bump must not make it stale) · `--version-stamp` 4 a release asset
+- **y**: 0 new build deps · th SBOM can't disagree w wh we lock + scan · readable by trivy (`trivy sbom` ✔️ 0 vulns) · grype · Dependency-Track
+- **alt**: cyclonedx gradle plugin (rejected 4 now: see ctx · wd add hashes + licenses + th dependency tree) · generate only i CI as an artifact (rejected: th shared am0/ci workflow = ops' file · a committed file is wh a repo visitor sees)
+- **ck**: `test_bin.py Sbom` (4) · ⚠️ less than th plugin gives: no hashes, no per-module licenses, flat dependency list · server = stdlib only (noted as a property) · left: attach `oh-my-marx-<ver>.cdx.json` 2 th GitHub release = appkit `apptool` hook + outward ➡ 🔵
+
 ### D-114 @1224 · 📱 tow runs an Android emulator 4 numbers + smoke, tsts stay Robolectric · Proposed (crew default ❓ · #693)
 - **ctx**: #693 asked 4 cold-start + jank numbers b4 ⬄ aftr · our docs said "no KVM on tow ➡ no emulator" (D-019 era) · `/dev/kvm` is there now · 🦠's fon = his private screen, not a bench
 - **dc**: AVD `omm35` (API 35 `default` x86_64 image, no Play) under `~/Android/Sdk` · used 4: perf numbers (scratch bench: `am start -W` + "Fully drawn" + `gfxinfo`) · capturing th baseline profile (`bin/baseline_profile.sh`) · a crash-watch walk o a release build · started by hand, headless, nvr left running (3 GB RAM = th gradle queue starves)

@@ -55,7 +55,7 @@ Every version stays downloadable under [Releases](https://github.com/am0ebe/oh-m
 | **platform** | Android 8.0+ (`minSdk 26`), `targetSdk`/`compileSdk 36` |
 | **stack** | Kotlin 2.4 · Jetpack Compose (Material 3) · Room · DataStore · WorkManager · Media3 (audiobook) · kotlinx-serialization |
 | **build** | AGP 8.13 · Gradle 8.14 (wrapper) · JDK 17+ |
-| **dependencies** | AndroidX (incl. Media3) + kotlinx only. No Google Play Services, Firebase, analytics or ads. HTTP via plain `HttpURLConnection`. |
+| **dependencies** | AndroidX (incl. Media3) + kotlinx only. No Google Play Services, Firebase, analytics or ads. HTTP via plain `HttpURLConnection`. Full list, pinned: [`sbom.cdx.json`](sbom.cdx.json) (CycloneDX). |
 | **permissions** | `INTERNET` · `POST_NOTIFICATIONS` (daily verse) · `VIBRATE` · `FOREGROUND_SERVICE` + `…_MEDIA_PLAYBACK` (audiobook) |
 | **languages** | English (Moore/Aveling 1887; default, or your phone's language if listed) · German (Marx's original) · IT · ES · PT · 中文 · عربي (RTL) · FR · RU · हिन्दी · বাংলা · اردو (RTL) · ID: everything incl. the whole book, translated from German by a local LLM (not a published edition) |
 | **size** | ~16 MB APK (release, shrunk with R8; a debug build is ~25 MB), the whole book ships inside (works offline) |
@@ -204,6 +204,7 @@ Every script answers `--help` (why · what · examples) and does nothing else wh
 | `book_web.py` | the book as small per-chapter files for the shared-passage page `scagent.de/oh-my-marx/b/?v=13,105` (readable in any browser, no app needed) · uploaded on every publish |
 | `voice_up.py` | checks the AI voice packs with the app's own rules (size, hash, zip contents, ids, how many clips still match the text) · `-u` uploads them, manifest last |
 | `deploy.sh` · `ship.sh` | DEV build to the phone · stable release (both = [`appkit/tool/apptool`](appkit/README.md), the shared app kit) |
+| `sbom.py` | the software bill of materials [`sbom.cdx.json`](sbom.cdx.json) (CycloneDX 1.5): every third-party module in the release APK, read from the Gradle lockfile · `--write` after a dependency change, `--check` runs in the tests · scan it: `trivy sbom sbom.cdx.json` |
 | `baseline_profile.sh` | walks the release app on an emulator and writes `android/app/src/main/baseline-prof.txt`, the list of code Android compiles right after install (faster first start) · `--run` to do it, re-run after big UI changes |
 | `test_bin.py` | tests for the scripts above |
 
