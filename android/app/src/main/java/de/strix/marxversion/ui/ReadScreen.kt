@@ -114,8 +114,13 @@ fun ReadScreen(vm: AppVm, resume: (String, String) -> Unit = { _, _ -> }, openCh
     val done = remember(readIds) { chapterDone(vm.content.verses, readIds) }
     val n = done.values.count { it }
     val typo = MaterialTheme.typography
-    LazyColumn(Modifier.fillMaxWidth()) {
-        item {
+    // 🔍 #710 search (ui/BookSearchUi.kt): txt i th field ➡ th hits take th chapters' place · Back = chapters again (not th app closing)
+    var q by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf("") }
+    val searching = SEARCH_ON && q.trim().length >= SEARCH_MIN
+    val found = if (SEARCH_ON) rememberBookSearch(vm.content.verses, q) else null
+    androidx.activity.compose.BackHandler(enabled = q.isNotEmpty()) { q = "" }
+    LazyColumn(Modifier.fillMaxWidth().imePadding()) {
+        item(key = "head") {
             Column(Modifier.padding(horizontal = Space.gutter)) {
                 Text(tr("Das Kapital, Band 1", "Capital, Volume 1"), style = typo.titleLarge, color = Ds.ink, modifier = Modifier.padding(top = Space.l).asHeading())
                 // QA r5: bar + % · % = paragraphs read (moves evy page, not only per finished chapter)
@@ -135,8 +140,10 @@ fun ReadScreen(vm: AppVm, resume: (String, String) -> Unit = { _, _ -> }, openCh
                         Modifier.padding(bottom = Space.s))
                 }
                 HookNote(Hook.ENDOWED, s.testMode)
+                if (SEARCH_ON) SearchField(q, { q = it }, Modifier.padding(bottom = Space.s))
             }
         }
+        if (searching) { searchHits(found, vm.content::verse) { v -> resume(v.kap, v.id) }; return@LazyColumn }
         var lastAb = -1
         vm.content.chapters.forEach { c ->
             if (c.abschnitt != lastAb) {

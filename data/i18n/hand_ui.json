@@ -9,56 +9,78 @@
  "it": {
   "Language": "Lingua", "The working day": "La giornata lavorativa", "🖼️ Photo": "🖼️ Foto", "Pause": "Pausa", "Play": "Riproduci",
   "Next paragraph": "Paragrafo successivo", "✍ Write a comment …": "✍ Scrivi un commento …", "Edit note": "Modifica nota", "Start": "Crea",
-  "not read": "non letto", "rest day": "giorno di riposo", "strike day": "giorno di sciopero", "today, still open": "oggi, non ancora letto"
+  "not read": "non letto", "rest day": "giorno di riposo", "strike day": "giorno di sciopero", "today, still open": "oggi, non ancora letto",
+  "Search the book": "Cerca nel libro", "Clear search": "Cancella la ricerca", "Nothing found — try another word?": "Nessun risultato — prova un'altra parola?",
+  "Passages found: %d · shown: %d": "Passi trovati: %d · mostrati: %d", "Passages found: %d": "Passi trovati: %d", "Showing results for “%s”": "Risultati per «%s»"
  },
  "es": {
   "Language": "Idioma", "The working day": "La jornada laboral", "🖼️ Photo": "🖼️ Foto", "Pause": "Pausa", "Play": "Reproducir",
   "Next paragraph": "Párrafo siguiente", "✍ Write a comment …": "✍ Escribe un comentario …", "Edit note": "Editar nota", "Start": "Crear",
-  "not read": "no leído", "rest day": "día de descanso", "strike day": "día de huelga", "today, still open": "hoy, aún pendiente"
+  "not read": "no leído", "rest day": "día de descanso", "strike day": "día de huelga", "today, still open": "hoy, aún pendiente",
+  "Search the book": "Buscar en el libro", "Clear search": "Borrar la búsqueda", "Nothing found — try another word?": "Nada encontrado — ¿pruebas otra palabra?",
+  "Passages found: %d · shown: %d": "Pasajes encontrados: %d · mostrados: %d", "Passages found: %d": "Pasajes encontrados: %d", "Showing results for “%s”": "Resultados para «%s»"
  },
  "pt": {
   "Language": "Idioma", "The working day": "A jornada de trabalho", "🖼️ Photo": "🖼️ Foto", "Pause": "Pausar", "Play": "Reproduzir",
   "Next paragraph": "Próximo parágrafo", "✍ Write a comment …": "✍ Escreva um comentário …", "Edit note": "Editar nota", "Start": "Criar",
-  "not read": "não lido", "rest day": "dia de descanso", "strike day": "dia de greve", "today, still open": "hoje, ainda pendente"
+  "not read": "não lido", "rest day": "dia de descanso", "strike day": "dia de greve", "today, still open": "hoje, ainda pendente",
+  "Search the book": "Buscar no livro", "Clear search": "Limpar a busca", "Nothing found — try another word?": "Nada encontrado — tenta outra palavra?",
+  "Passages found: %d · shown: %d": "Passagens encontradas: %d · exibidas: %d", "Passages found: %d": "Passagens encontradas: %d", "Showing results for “%s”": "Resultados para “%s”"
  },
  "zh": {
   "Language": "语言", "The working day": "工作日", "🖼️ Photo": "🖼️ 照片", "Pause": "暂停", "Play": "播放",
   "Next paragraph": "下一段", "✍ Write a comment …": "✍ 写评论 …", "Edit note": "编辑笔记", "Start": "创建",
-  "not read": "未读", "rest day": "休息日", "strike day": "罢工日", "today, still open": "今天，尚未阅读"
+  "not read": "未读", "rest day": "休息日", "strike day": "罢工日", "today, still open": "今天，尚未阅读",
+  "Search the book": "在书中搜索", "Clear search": "清除搜索", "Nothing found — try another word?": "没有找到——换个词试试？",
+  "Passages found: %d · shown: %d": "找到的段落：%d · 已显示：%d", "Passages found: %d": "找到的段落：%d", "Showing results for “%s”": "显示“%s”的结果"
  },
  "ar": {
   "Language": "اللغة", "The working day": "يوم العمل", "🖼️ Photo": "🖼️ صورة", "Pause": "إيقاف مؤقت", "Play": "تشغيل",
   "Next paragraph": "الفقرة التالية", "✍ Write a comment …": "✍ اكتب تعليقًا …", "Edit note": "تعديل الملاحظة", "Start": "إنشاء",
-  "not read": "غير مقروء", "rest day": "يوم راحة", "strike day": "يوم إضراب", "today, still open": "اليوم، لم يُقرأ بعد"
+  "not read": "غير مقروء", "rest day": "يوم راحة", "strike day": "يوم إضراب", "today, still open": "اليوم، لم يُقرأ بعد",
+  "Search the book": "ابحث في الكتاب", "Clear search": "مسح البحث", "Nothing found — try another word?": "لا توجد نتائج — جرّب كلمة أخرى؟",
+  "Passages found: %d · shown: %d": "المقاطع الموجودة: %d · المعروضة: %d", "Passages found: %d": "المقاطع الموجودة: %d", "Showing results for “%s”": "عرض نتائج «%s»"
  },
  "fr": {
   "Language": "Langue", "The working day": "La journée de travail", "🖼️ Photo": "🖼️ Photo", "Pause": "Pause", "Play": "Lire",
   "Next paragraph": "Paragraphe suivant", "✍ Write a comment …": "✍ Écris un commentaire …", "Edit note": "Modifier la note", "Start": "Créer",
-  "not read": "non lu", "rest day": "jour de repos", "strike day": "jour de grève", "today, still open": "aujourd'hui, pas encore lu"
+  "not read": "non lu", "rest day": "jour de repos", "strike day": "jour de grève", "today, still open": "aujourd'hui, pas encore lu",
+  "Search the book": "Chercher dans le livre", "Clear search": "Effacer la recherche", "Nothing found — try another word?": "Rien trouvé — essaie un autre mot ?",
+  "Passages found: %d · shown: %d": "Passages trouvés : %d · affichés : %d", "Passages found: %d": "Passages trouvés : %d", "Showing results for “%s”": "Résultats pour « %s »"
  },
  "ru": {
   "Language": "Язык", "The working day": "Рабочий день", "🖼️ Photo": "🖼️ Фото", "Pause": "Пауза", "Play": "Воспроизвести",
   "Next paragraph": "Следующий абзац", "✍ Write a comment …": "✍ Напиши комментарий …", "Edit note": "Изменить заметку", "Start": "Создать",
-  "not read": "не прочитано", "rest day": "день отдыха", "strike day": "день забастовки", "today, still open": "сегодня, ещё не прочитано"
+  "not read": "не прочитано", "rest day": "день отдыха", "strike day": "день забастовки", "today, still open": "сегодня, ещё не прочитано",
+  "Search the book": "Поиск по книге", "Clear search": "Очистить поиск", "Nothing found — try another word?": "Ничего не найдено — попробуй другое слово?",
+  "Passages found: %d · shown: %d": "Найдено отрывков: %d · показано: %d", "Passages found: %d": "Найдено отрывков: %d", "Showing results for “%s”": "Результаты по запросу «%s»"
  },
  "hi": {
   "Language": "भाषा", "The working day": "कार्य दिवस", "🖼️ Photo": "🖼️ फ़ोटो", "Pause": "रोकें", "Play": "चलाएँ",
   "Next paragraph": "अगला अनुच्छेद", "✍ Write a comment …": "✍ टिप्पणी लिखें …", "Edit note": "नोट संपादित करें", "Start": "बनाएँ",
-  "not read": "नहीं पढ़ा", "rest day": "विश्राम दिवस", "strike day": "हड़ताल का दिन", "today, still open": "आज, अभी बाकी"
+  "not read": "नहीं पढ़ा", "rest day": "विश्राम दिवस", "strike day": "हड़ताल का दिन", "today, still open": "आज, अभी बाकी",
+  "Search the book": "किताब में खोजें", "Clear search": "खोज मिटाएँ", "Nothing found — try another word?": "कुछ नहीं मिला — कोई और शब्द आज़माएँ?",
+  "Passages found: %d · shown: %d": "मिले अंश: %d · दिखाए गए: %d", "Passages found: %d": "मिले अंश: %d", "Showing results for “%s”": "“%s” के नतीजे दिखा रहे हैं"
  },
  "bn": {
   "Language": "ভাষা", "The working day": "কর্মদিবস", "🖼️ Photo": "🖼️ ছবি", "Pause": "বিরতি", "Play": "চালান",
   "Next paragraph": "পরের অনুচ্ছেদ", "✍ Write a comment …": "✍ মন্তব্য লিখুন …", "Edit note": "নোট সম্পাদনা", "Start": "তৈরি করুন",
-  "not read": "পড়া হয়নি", "rest day": "বিশ্রামের দিন", "strike day": "ধর্মঘটের দিন", "today, still open": "আজ, এখনও বাকি"
+  "not read": "পড়া হয়নি", "rest day": "বিশ্রামের দিন", "strike day": "ধর্মঘটের দিন", "today, still open": "আজ, এখনও বাকি",
+  "Search the book": "বইয়ে খুঁজুন", "Clear search": "খোঁজ মুছুন", "Nothing found — try another word?": "কিছু পাওয়া যায়নি — অন্য শব্দ চেষ্টা করবেন?",
+  "Passages found: %d · shown: %d": "পাওয়া অংশ: %d · দেখানো হয়েছে: %d", "Passages found: %d": "পাওয়া অংশ: %d", "Showing results for “%s”": "“%s”-এর ফলাফল দেখানো হচ্ছে"
  },
  "ur": {
   "Language": "زبان", "The working day": "یومِ کار", "🖼️ Photo": "🖼️ تصویر", "Pause": "وقفہ", "Play": "چلائیں",
   "Next paragraph": "اگلا پیراگراف", "✍ Write a comment …": "✍ تبصرہ لکھیں …", "Edit note": "نوٹ میں ترمیم", "Start": "بنائیں",
-  "not read": "نہیں پڑھا", "rest day": "آرام کا دن", "strike day": "ہڑتال کا دن", "today, still open": "آج، ابھی باقی"
+  "not read": "نہیں پڑھا", "rest day": "آرام کا دن", "strike day": "ہڑتال کا دن", "today, still open": "آج، ابھی باقی",
+  "Search the book": "کتاب میں تلاش کریں", "Clear search": "تلاش صاف کریں", "Nothing found — try another word?": "کچھ نہیں ملا — کوئی اور لفظ آزمائیں؟",
+  "Passages found: %d · shown: %d": "ملے اقتباسات: %d · دکھائے گئے: %d", "Passages found: %d": "ملے اقتباسات: %d", "Showing results for “%s”": "“%s” کے نتائج دکھائے جا رہے ہیں"
  },
  "id": {
   "Language": "Bahasa", "The working day": "Hari kerja", "🖼️ Photo": "🖼️ Foto", "Pause": "Jeda", "Play": "Putar",
   "Next paragraph": "Paragraf berikutnya", "✍ Write a comment …": "✍ Tulis komentar …", "Edit note": "Edit catatan", "Start": "Buat",
-  "not read": "belum dibaca", "rest day": "hari istirahat", "strike day": "hari mogok", "today, still open": "hari ini, belum dibaca"
+  "not read": "belum dibaca", "rest day": "hari istirahat", "strike day": "hari mogok", "today, still open": "hari ini, belum dibaca",
+  "Search the book": "Cari di buku", "Clear search": "Hapus pencarian", "Nothing found — try another word?": "Tidak ditemukan — coba kata lain?",
+  "Passages found: %d · shown: %d": "Bagian ditemukan: %d · ditampilkan: %d", "Passages found: %d": "Bagian ditemukan: %d", "Showing results for “%s”": "Menampilkan hasil untuk “%s”"
  }
 }
