@@ -72,6 +72,10 @@ data class Plan(
 ) {
     /** th cut u started on (Prefs.planVer) · null = started b4 versioning existed = v1 · unknown ➡ current */
     fun daysFor(v: Int?): List<PlanDay> = (v ?: 1).let { if (it == ver) days else old[it.toString()] ?: days }
+
+    /** 🔒 hidden right now? · a plan wo a lock is alw open, also b4 th open-set lands (it starts empty: cold Plans tab ·
+     *  restored there aftr a process death) ➡ review_1225: th list asked only `id !in open` + then read `lock!!` = NPE */
+    fun lockedFor(open: Set<String>) = lock != null && id !in open
 }
 
 /** 🔒 wh opens a plan (any 1 o them) · feast = gift on that feast (stays open aftr) · lucky = 🎁 random draw on an Amen day */

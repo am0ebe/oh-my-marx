@@ -30,4 +30,34 @@ class PlanTest {
         assertNull(planIndex(listOf(log("2026-11-01", 0)), 0, "2026-11-01"))
         assertNull(planIndex(emptyList(), 0, "2026-11-01"))
     }
+
+    /** review_1225: cold Plans tab = open-set still empty ➡ an unlocked plan counted as locked ➡ `lock!!` = NPE */
+    @Test fun planWithoutALockIsNeverLocked() {
+        fun plan(id: String, lock: de.strix.marxversion.data.PlanLock?) =
+            de.strix.marxversion.data.Plan(id, "📖", "t", "t", "d", "d", emptyList(), lock = lock)
+        val free = plan("frei", null); val secret = plan("geheim", de.strix.marxversion.data.PlanLock(streak = 7))
+        assertEquals(false, free.lockedFor(emptySet()))
+        assertEquals(true, secret.lockedFor(emptySet()))
+        assertEquals(false, secret.lockedFor(setOf("geheim")))
+        assertEquals(true, secret.lockedFor(setOf("frei")))
+    }
+
+    /** review_1225: page turn re-checks its bounds aftr th animation (th 🎧 follow may hv moved th page meanwhile) */
+    @Test fun pageTurnNeverLeavesTheBook() {
+        fun turned(i: Int, by: Int, last: Int) = de.strix.marxversion.ui.turned(i, by, last)
+        assertEquals(5, turned(4, +1, 707)); assertEquals(3, turned(4, -1, 707))
+        assertEquals("alr on th last page (follow jumped there mid-turn)", 707, turned(707, +1, 707))
+        assertEquals(0, turned(0, -1, 707))
+        assertEquals("empty book = page 0, not −1", 0, turned(0, +1, -1))
+    }
+
+    /** review_1225: time wheel i ASCII digits on evy fon (Arabic-Indic default digits = ٠٧ next 2 a 07:00 row) */
+    @Test fun timeWheelDigitsIgnoreTheFonsLocale() {
+        val old = java.util.Locale.getDefault()
+        try {
+            java.util.Locale.setDefault(java.util.Locale.forLanguageTag("ar-EG-u-nu-arab"))
+            assertEquals("٠٧", String.format("%02d", 7))   // th trap is real on this JVM, else th nxt line proves nothing
+            assertEquals("07", de.strix.marxversion.ui.twoDigits(7)); assertEquals("23", de.strix.marxversion.ui.twoDigits(23))
+        } finally { java.util.Locale.setDefault(old) }
+    }
 }

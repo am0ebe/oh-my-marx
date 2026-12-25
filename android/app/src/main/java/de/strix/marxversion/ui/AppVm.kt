@@ -50,7 +50,6 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 /**
@@ -149,29 +148,15 @@ class AppVm(app: Application) : AndroidViewModel(app) {
     }
 
     /** existing account · o (name given) make one now */
-    private var mxChecked = false
-    private val mxLock = kotlinx.coroutines.sync.Mutex()
-    /** 1 caller at a ti (review_1225): th Kreis tab loads N rooms + evy chat photo at once ➡ on a dead token (D-075) each
-     *  saw th 401, dropped th session + registered ITS OWN account = N accounts, 1 kept, th rest orphans nobody can delete
-     *  (+ N signups i a burst = ops' f2b line) · th 2nd caller now waits + finds th fresh session */
-    private suspend fun session(name: String? = null): Matrix.Session? = mxLock.withLock { sessionLocked(name) }
-    private suspend fun sessionLocked(name: String?): Matrix.Session? {
-        var dead = false
-        marx.prefs.mxSession()?.let { s ->
-            if (mxChecked) return s
-            // 🔁 once per app run: does th server still K my token? 401 = homeserver replaced (@1113) / wiped ➡ drop + re-register (D-075)
-            when (Matrix.tokenValid(s)) {
-                true -> { mxChecked = true; return s }
-                null -> return s   // offline ➡ ck again nxt call
-                false -> { marx.prefs.dropMxSession(); rooms.clear(); dead = true }
-            }
-        }
-        // stored name only aftr a dead token: an account nvr appears on a mere read
-        val n = (name ?: if (dead) marx.prefs.mxName.first() else null)?.trim()?.takeIf { it.isNotEmpty() } ?: return null
-        val (s, pw) = Matrix.register(n, BuildConfig.OMM_REG_TOKEN) ?: return null
-        marx.prefs.saveMx(s, pw, n)
-        return s
-    }
+    /** th rule (1 caller at a ti · dead token ➡ 1 new account, not N) lives i [Matrix.SessionGate] + its tst (MatrixTest) */
+    private val gate = Matrix.SessionGate(
+        stored = { marx.prefs.mxSession() },
+        drop = { marx.prefs.dropMxSession(); rooms.clear() },
+        storedName = { marx.prefs.mxName.first() },
+        save = { s, pw, n -> marx.prefs.saveMx(s, pw, n) },
+        regToken = BuildConfig.OMM_REG_TOKEN,
+    )
+    private suspend fun session(name: String? = null): Matrix.Session? = gate.get(name)
     private suspend fun room(s: Matrix.Session, kap: String) = rooms[kap] ?: Matrix.join(s, Matrix.alias(kap))?.also { rooms[kap] = it }
 
     fun loadComments(kap: String) = scope.launch {

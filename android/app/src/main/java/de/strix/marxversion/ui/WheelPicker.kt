@@ -39,6 +39,9 @@ import kotlin.math.abs
 private val ITEM_H = 44.dp
 private const val VISIBLE = 5  // odd ➡ 1 centre row
 
+/** 07 · 23 i ASCII digits on evy fon (review_1225: plain `format` = th fon's locale ➡ ٠٨ : ٥٥ here, 08:55 i th ⚙️ row next 2 it) */
+internal fun twoDigits(n: Int): String = String.format(java.util.Locale.ROOT, "%02d", n)
+
 /**
  * Scroll wheel (iOS / old-Android spinner style).
  * LazyColumn + snap fling · cyclic = "endless" list (count × 1000 items, start i th middle).
@@ -98,10 +101,9 @@ fun TimeWheelDialog(hour: Int, minute: Int, onDismiss: () -> Unit, onPick: (Int,
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
             // always 24 h: 2 wheels 00-23 : 00-59 (strix @1103: no AM/PM, even if th fon is set 2 12 h)
             Row(Modifier.fillMaxWidth().padding(top = 28.dp), verticalAlignment = Alignment.CenterVertically) {
-                // Locale.ROOT (review_1225): `format` = th fon's locale ➡ ٠٨ : ٥٥ here, 08:55 i th ⚙️ row next 2 it
-                Wheel(24, h, { String.format(java.util.Locale.ROOT, "%02d", it) }, { h = it }, Modifier.weight(1f))
+                Wheel(24, h, { twoDigits(it) }, { h = it }, Modifier.weight(1f))
                 Text(":", fontSize = 24.sp, modifier = Modifier.width(12.dp), textAlign = TextAlign.Center)
-                Wheel(60, m, { String.format(java.util.Locale.ROOT, "%02d", it) }, { m = it }, Modifier.weight(1f))
+                Wheel(60, m, { twoDigits(it) }, { m = it }, Modifier.weight(1f))
             }
         }
     }

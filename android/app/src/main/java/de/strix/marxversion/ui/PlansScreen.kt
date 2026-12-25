@@ -68,10 +68,8 @@ fun PlansScreen(vm: AppVm, openPlan: (String) -> Unit) {
         // 🎨 @1106 "make colors nicer": evy plan its own accent (stripe + emoji disc + day tag) · active = gold ring
         itemsIndexed(vm.content.plans) { i, p ->
             val active = s.activePlan == p.id
-            // a plan wo a lock is alw open (review_1225: `open` starts empty til its flow lands ➡ Plans tab composed 1st,
-            //   eg restored there aftr a process death ➡ `p.lock!!` on an unlocked plan = NPE)
             val lock = p.lock
-            if (lock != null && p.id !in open) {
+            if (lock != null && p.lockedFor(open)) {   // rule + y ➡ Plan.lockedFor (was `p.lock!!` = NPE on a cold Plans tab)
                 // 🔒 progressive disclosure (D-043): no title, no content ➡ only HOW it opens · a bonus level, not a paywall
                 AccentPanel(Ds.inkMuted, "🔒", head = {
                     Text(tr("Geheimer Leseplan", "Secret reading plan"), style = MaterialTheme.typography.titleMedium, color = Ds.inkMuted)
@@ -93,7 +91,7 @@ fun PlanDetail(vm: AppVm, id: String, started: () -> Unit) {
     val p = vm.content.plan(id) ?: return
     val s by vm.settings.collectAsStateWithLifecycle()
     val open by vm.plansOpen.collectAsStateWithLifecycle()
-    if (p.id !in open) return   // 🔒 deep link into a locked plan = nothing 2 see yet
+    if (p.lockedFor(open)) return   // 🔒 deep link into a locked plan = nothing 2 see yet
     val days by vm.days.collectAsStateWithLifecycle()
     val done = days.filter { it.planId == p.id }.map { it.planDay }.toSet()
     val active = s.activePlan == p.id

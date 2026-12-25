@@ -1,6 +1,8 @@
 package de.strix.marxversion.data
 
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
@@ -77,6 +79,43 @@ object Matrix {
             setName(s, name)
             s to pw
         }.getOrNull()
+    }
+
+    /**
+     * th 1 door 2 a session · 1 caller at a ti (review_1225): th Kreis tab loads N rooms + evy chat photo at once ➡ on a
+     * dead token (D-075) each saw th 401, dropped th session + registered ITS OWN account = N accounts, 1 kept, th rest
+     * orphans nobody can delete (+ N signups i a burst = ops' f2b line) · th 2nd caller now waits + finds th fresh session
+     * storage = lambdas (th app: Prefs) ➡ th rule runs i a plain JVM tst vs th fake homeserver
+     */
+    class SessionGate(
+        private val stored: suspend () -> Session?,
+        private val drop: suspend () -> Unit,
+        private val storedName: suspend () -> String?,
+        private val save: suspend (Session, String, String) -> Unit,
+        private val regToken: String,
+    ) {
+        private val lock = Mutex()
+        private var checked = false
+
+        /** stored session (token checked once per app run) · none + a name ➡ register · none + no name ➡ null (reading nvr makes an account) */
+        suspend fun get(name: String? = null): Session? = lock.withLock {
+            var dead = false
+            stored()?.let { s ->
+                if (checked) return@withLock s
+                // 🔁 once per app run: does th server still K my token? 401 = homeserver replaced (@1113) / wiped ➡ drop + re-register (D-075)
+                when (tokenValid(s)) {
+                    true -> { checked = true; return@withLock s }
+                    null -> return@withLock s   // offline ➡ ck again nxt call
+                    false -> { drop(); dead = true }
+                }
+            }
+            // stored name only aftr a dead token: an account nvr appears on a mere read
+            val n = (name ?: if (dead) storedName() else null)?.trim()?.takeIf { it.isNotEmpty() } ?: return@withLock null
+            val (s, pw) = register(n, regToken) ?: return@withLock null
+            save(s, pw, n)
+            checked = true   // fresh fr th server = valid · no whoami round trip 4 th callers th waited
+            s
+        }
     }
 
     /** is my access token still known 2 th server? true / false (401) · null = unreachable o oth error (nvr drop a session on a blip) */

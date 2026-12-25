@@ -1,6 +1,8 @@
 package de.strix.marxversion
 
 import de.strix.marxversion.data.Matrix
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.runBlocking
 import org.json.JSONArray
 import org.json.JSONObject
@@ -409,6 +411,70 @@ class MatrixTest {
         assertEquals(false, runBlocking { Matrix.tokenValid(S) })
         routes["$P/account/whoami"] = { 502 to JSONObject() }
         assertNull("proxy hiccup ≠ dead token", runBlocking { Matrix.tokenValid(S) })
+    }
+
+    /** th app's storage (Prefs) as 4 lambdas + counters */
+    private class Box(var cur: Matrix.Session?, val name: String? = "Leo") {
+        val drops = java.util.concurrent.atomic.AtomicInteger(); val saves = java.util.concurrent.atomic.AtomicInteger()
+        val gate = Matrix.SessionGate({ cur }, { drops.incrementAndGet(); cur = null }, { name },
+            { s, _, _ -> saves.incrementAndGet(); cur = s }, "secret")
+    }
+    private fun hits(path: String) = seen.count { it.path == "$P$path" }
+
+    /** review_1225: th Kreis tab asks 4 th session N times at once · dead token ➡ each registered its own account (N−1 orphans) */
+    @Test fun deadToken_manyCallersAtOnce_oneNewAccount() {
+        routes["$P/account/whoami"] = { 401 to JSONObject().put("errcode", "M_UNKNOWN_TOKEN") }
+        val made = java.util.concurrent.atomic.AtomicInteger()
+        routes["$P/register"] = { 200 to JSONObject().put("user_id", "@leo-${made.incrementAndGet()}:scagent.de").put("access_token", "AT") }
+        routes["$P/profile/"] = { 200 to JSONObject() }
+        val box = Box(S)
+        val got = runBlocking(kotlinx.coroutines.Dispatchers.Default) {
+            List(8) { async { box.gate.get() } }.awaitAll()
+        }
+        assertEquals("1 account 4 8 callers", 1, hits("/register"))
+        assertEquals(setOf(Matrix.Session("@leo-1:scagent.de", "AT")), got.toSet())
+        assertEquals("th dead token is asked once, th 7 who waited trust th fresh one", 1, hits("/account/whoami"))
+        assertEquals(1 to 1, box.drops.get() to box.saves.get())
+    }
+
+    @Test fun readingNeverMakesAnAccount_aNameDoes() {
+        routes["$P/register"] = { 200 to JSONObject().put("user_id", "@rosa-1:scagent.de").put("access_token", "AT") }
+        routes["$P/profile/"] = { 200 to JSONObject() }
+        val box = Box(null)
+        assertNull(runBlocking { box.gate.get() })
+        assertNull("blank name = no name", runBlocking { box.gate.get("  ") })
+        assertTrue("no request at all", seen.isEmpty())
+        assertEquals("@rosa-1:scagent.de", runBlocking { box.gate.get(" Rosa ") }?.userId)
+        assertEquals(1, box.saves.get())
+    }
+
+    @Test fun offlineKeepsTheSession_andAsksAgainNextTime() {
+        routes["$P/account/whoami"] = { 502 to JSONObject() }
+        val box = Box(S)
+        assertEquals(S, runBlocking { box.gate.get() }); assertEquals(S, runBlocking { box.gate.get() })
+        assertEquals(2, hits("/account/whoami")); assertEquals(0, box.drops.get()); assertEquals(0, hits("/register"))
+        routes["$P/account/whoami"] = { 200 to JSONObject().put("user_id", S.userId) }
+        repeat(3) { assertEquals(S, runBlocking { box.gate.get() }) }
+        assertEquals("valid once = not asked again this app run", 3, hits("/account/whoami"))
+    }
+
+    /** review_1225: 1 part-file name 4 all downloads + left behind on a cut link */
+    @Test fun mediaLeavesNoPartFileBehind() {
+        val dir = java.nio.file.Files.createTempDirectory("mx").toFile()
+        val mxc = "mxc://scagent.de/abc"
+        // th fake speaks JSON only: fine, media() stores th bytes it gets
+        routes["/_matrix/client/v1/media/download/scagent.de/abc"] = { 200 to JSONObject().put("img", "x") }
+        val f = runBlocking { Matrix.media(S, mxc, dir) }!!
+        assertEquals(Matrix.mediaName("scagent.de", "abc"), f.name)
+        assertEquals(listOf(f.name), dir.list()!!.toList())
+        // cached: no 2nd download
+        seen.clear(); assertEquals(f, runBlocking { Matrix.media(S, mxc, dir) }); assertTrue(seen.isEmpty())
+        // server says no ➡ null + nothing left i th cache dir
+        routes["/_matrix/client/v1/media/download/scagent.de/gone"] = { 404 to JSONObject() }
+        assertNull(runBlocking { Matrix.media(S, "mxc://scagent.de/gone", dir) })
+        assertNull("not an mxc = no request", runBlocking { Matrix.media(S, "mxc://../x", dir) })
+        assertEquals(listOf(f.name), dir.list()!!.toList())
+        dir.deleteRecursively()
     }
 
     @Test fun kreisCodeIsReadableAloud() {
