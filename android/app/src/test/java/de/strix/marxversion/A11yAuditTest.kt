@@ -16,6 +16,7 @@ import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.text.TextLayoutResult
@@ -269,6 +270,18 @@ class A11yAuditTest {
             .any { it.config.contains(SemanticsProperties.Heading) })
     }
 
+    /** 🔍 #710 leftover: th book search's 3 states (hits · "Showing results for …" · nothing) were not i th walk
+     *  · th search runs on a worker thread ➡ wait i real time · ends w th field empty = th chapter list again */
+    private fun searchStates() {
+        fun type(t: String) { rule.onNode(androidx.compose.ui.test.hasSetTextAction()).performTextReplacement(t); pump() }
+        fun waitFor(t: String) = rule.waitUntil(20_000) { pump(); has(t) }
+        type("immense accumulation"); waitFor("Passages found: "); audit("search_hits")
+        type("labuor power"); waitFor("Showing results for"); audit("search_typo")
+        type("xyzzyqwert"); waitFor("Nothing found"); audit("search_none")
+        rule.onNodeWithTag("bookSearchClear").performClick(); pump()
+        rule.waitUntil(15_000) { pump(); has("Prefaces") }
+    }
+
     /** th same walk as ShotsTest.screens · read-only (no Amen, no note) so it leaves no state 4 oth tsts */
     private fun walk(sc: ActivityScenario<MainActivity>) {
         fun back() { sc.onActivity { it.onBackPressedDispatcher.onBackPressed() }; pump() }
@@ -279,6 +292,7 @@ class A11yAuditTest {
         tap("Plans", true); audit("plans"); scroll(); audit("plans_2")
         tap("Luddites & AI"); audit("plan_detail"); back()
         tap("Read", true); audit("read")
+        searchStates()
         tap("p. 49"); audit("chapter")
         rule.onAllNodesWithText("wealth of those societies", substring = true).onFirst().performTouchInput { doubleClick() }; pump()
         audit("verse_menu")
