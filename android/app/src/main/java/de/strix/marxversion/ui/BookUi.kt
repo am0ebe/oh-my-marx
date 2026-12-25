@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.HorizontalDivider
@@ -198,7 +199,10 @@ fun BookBar(now: String?, playing: Boolean, b: AppVm.BookUi, waitingFor: String?
         val l = b.loading
         if (now == null && l != null) LinearProgressIndicator(progress = { b.progress.coerceIn(0f, 1f) }, color = Ds.gold, trackColor = Ds.page,
             modifier = Modifier.fillMaxWidth())
-        Row(Modifier.fillMaxWidth().height(Space.tap).padding(horizontal = Space.s), verticalAlignment = Alignment.CenterVertically) {
+        // ♿ #710: 6 btns + th "where" label i 1 line · a big font (o a 360 dp fon w speed + timer set) squeezed th label 2 "." ➡
+        //   btns = tight 48 dp boxes · th row follows th font scale up 2 130 % · th label shrinks b4 it is cut
+        de.strix.marxversion.ui.ds.CompactScale {
+        Row(Modifier.fillMaxWidth().heightIn(min = Space.tap).padding(horizontal = Space.s), verticalAlignment = Alignment.CenterVertically) {
             val where = when {
                 now != null -> BookPlayer.verseOf(now)?.let { "🎧 ¶ $it" } ?: ("🎧 " + tr("Kapitel %s", "Chapter %s").f(BookPlayer.kapOf(now)))
                 b.failed -> tr("⚠️ Laden ging nicht — Internet?", "⚠️ Loading didn't work — internet?")
@@ -206,30 +210,34 @@ fun BookBar(now: String?, playing: Boolean, b: AppVm.BookUi, waitingFor: String?
                 else -> "🎧 …"
             }
             val whereCd = tr("Zur vorgelesenen Stelle", "Go to the part being read")
-            Text(where, style = MaterialTheme.typography.bodyMedium, color = Ds.ink, maxLines = 1, overflow = TextOverflow.Ellipsis,
+            val whereSt = MaterialTheme.typography.bodyMedium
+            // "🎧 ¶ 1,3" = 1 line th shrinks 2 fit · loading / failed = a sentence, may take 2 lines
+            Text(where, style = whereSt, color = Ds.ink, maxLines = if (now != null) 1 else 2, overflow = TextOverflow.Ellipsis,
+                autoSize = if (now != null) de.strix.marxversion.ui.ds.shrinkToFit(whereSt.fontSize) else null,
                 modifier = Modifier.weight(1f).testTag("bookWhere")
                     .then(if (now != null) Modifier.clickable(onClickLabel = whereCd,
                         role = androidx.compose.ui.semantics.Role.Button, onClick = onWhere) else Modifier))
             if (now != null) {
                 val backCd = tr("Absatz zurück", "Previous paragraph")
-                TextBtn("⏮", onBack, Modifier.testTag("bookBack").semantics { contentDescription = backCd })
+                TextBtn("⏮", onBack, Modifier.testTag("bookBack").semantics { contentDescription = backCd }, tight = true)
                 // ♿ QA @1223: ▶ ⏸ ⏭ ✕ had no spoken name ("black right-pointing triangle")
                 val playCd = if (playing) tr("Pause", "Pause") else tr("Abspielen", "Play")
-                TextBtn(if (playing) "⏸" else "▶", onToggle, Modifier.testTag("bookToggle").semantics { contentDescription = playCd })
+                TextBtn(if (playing) "⏸" else "▶", onToggle, Modifier.testTag("bookToggle").semantics { contentDescription = playCd }, tight = true)
                 val nextCd = tr("Nächster Absatz", "Next paragraph")
-                TextBtn("⏭", onSkip, Modifier.testTag("bookSkip").semantics { contentDescription = nextCd })
+                TextBtn("⏭", onSkip, Modifier.testTag("bookSkip").semantics { contentDescription = nextCd }, tight = true)
                 // TalkBack: say wh th btn does, not "crescent moon" (stateDescription = th current value)
                 val sp = speedLabel(speed, LocalLang.current)
                 val spCd = tr("Tempo", "Speed")
-                TextBtn(sp, onSpeed, Modifier.testTag("bookSpeed").semantics { contentDescription = spCd; stateDescription = sp })
+                TextBtn(sp, onSpeed, Modifier.testTag("bookSpeed").semantics { contentDescription = spCd; stateDescription = sp }, tight = true)
                 val slCd = tr("Schlaf-Timer", "Sleep timer")
                 val kapShort = tr("Kap.", "ch.")
                 val slSt = if (kapEnd) tr("Kapitelende", "end of chapter") else sleep?.let { tr("%d Min", "%d min").f(it) } ?: tr("aus", "off")
                 TextBtn(if (kapEnd) "🌙 $kapShort" else sleep?.let { "🌙 $it" } ?: "🌙", { onSleep(); sleepTaps++ },
-                    Modifier.testTag("bookSleep").semantics { contentDescription = slCd; stateDescription = slSt })
+                    Modifier.testTag("bookSleep").semantics { contentDescription = slCd; stateDescription = slSt }, tight = true)
             }
             val stopCd = tr("Stopp", "Stop")
-            TextBtn("✕", onStop, Modifier.testTag("bookStop").semantics { contentDescription = stopCd })
+            TextBtn("✕", onStop, Modifier.testTag("bookStop").semantics { contentDescription = stopCd }, tight = true)
+        }
         }
     }
     // 🌙 float: drawn above th bar (outside its box, no layout jump) · TalkBack hears it as a live region

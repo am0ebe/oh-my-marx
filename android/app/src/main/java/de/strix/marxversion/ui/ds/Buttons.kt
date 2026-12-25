@@ -14,6 +14,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -141,12 +142,15 @@ fun Tonal(
 fun TextBtn(
     label: String, onClick: () -> Unit, modifier: Modifier = Modifier, danger: Boolean = false, enabled: Boolean = true,
     src: MutableInteractionSource = remember { MutableInteractionSource() },
+    /** a glyph btn i a packed row (🎧 bar: 6 i 1 line) = a full 48 × 48 box w 4 dp side padding instead o 12 */
+    tight: Boolean = false,
 ) {
     val pressed by src.collectIsPressedAsState()
     val fg = when { !enabled -> OnDisabled; danger -> Ds.redDeep; else -> Ds.blue }
-    Box(modifier.minimumInteractiveComponentSize().heightIn(min = 40.dp).press(src, enabled, onClick)
+    Box(modifier.minimumInteractiveComponentSize()
+        .then(if (tight) Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp) else Modifier.heightIn(min = 40.dp)).press(src, enabled, onClick)
         .then(if (pressed) Modifier.background(Ds.ink.copy(alpha = .08f)) else Modifier)
-        .padding(horizontal = 12.dp), contentAlignment = Alignment.Center) {
+        .padding(horizontal = if (tight) 4.dp else 12.dp), contentAlignment = Alignment.Center) {
         Text(label, color = fg, style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center)
     }
 }

@@ -92,7 +92,8 @@ fun Wheel(count: Int, value: Int, label: (Int) -> String, onChange: (Int) -> Uni
 fun TimeWheelDialog(hour: Int, minute: Int, onDismiss: () -> Unit, onPick: (Int, Int) -> Unit) {
     var h by remember { mutableIntStateOf(hour) }
     var m by remember { mutableIntStateOf(minute) }
-    MarxDialog(onDismiss, actions = { androidx.compose.material3.Button(onClick = { onPick(h, m) }) { Text("OK") } }) {
+    // ♿ a title (= th ⚙️ row th opens it): th dialog was 2 number wheels + OK, no word wh they set (#710)
+    MarxDialog(onDismiss, title = tr("Uhrzeit", "Time"), actions = { androidx.compose.material3.Button(onClick = { onPick(h, m) }) { Text("OK") } }) {
         // clocks read left➡right evywhere, also i Arabic
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
             // always 24 h: 2 wheels 00-23 : 00-59 (strix @1103: no AM/PM, even if th fon is set 2 12 h)

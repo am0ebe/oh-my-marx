@@ -24,6 +24,45 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.isSpecified
 import androidx.test.core.app.ActivityScenario
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.longClick
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import de.strix.marxversion.data.BookChapter
+import de.strix.marxversion.data.BookManifest
+import de.strix.marxversion.data.Lang
+import de.strix.marxversion.data.Matrix
+import de.strix.marxversion.data.PackInfo
+import de.strix.marxversion.data.Plan
+import de.strix.marxversion.logic.Cell
+import de.strix.marxversion.logic.Orden
+import de.strix.marxversion.logic.stampCard
+import de.strix.marxversion.ui.AppVm
+import de.strix.marxversion.ui.BookAskDialog
+import de.strix.marxversion.ui.BookBar
+import de.strix.marxversion.ui.BookMobileDialog
+import de.strix.marxversion.ui.BookWishDialog
+import de.strix.marxversion.ui.CommentsPanel
+import de.strix.marxversion.ui.HookedUnlockDialog
+import de.strix.marxversion.ui.MarxTheme
+import de.strix.marxversion.ui.MilestoneScreen
+import de.strix.marxversion.ui.NewOrdenDialog
+import de.strix.marxversion.ui.PlanUnlockedDialog
+import de.strix.marxversion.ui.PromotionScreen
+import de.strix.marxversion.ui.RELEASES
+import de.strix.marxversion.ui.ShareAppPanel
+import de.strix.marxversion.ui.StammtischChat
+import de.strix.marxversion.ui.StempeluhrPane
+import de.strix.marxversion.ui.TimeWheelDialog
+import de.strix.marxversion.ui.VoiceAskDialog
+import de.strix.marxversion.ui.WhatsNewDialog
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -138,7 +177,8 @@ class A11yAuditTest {
         return b
     }
 
-    private fun audit(screen: String) {
+    /** `heading` = false: a piece o a screen (th 🎧 bar · a chat th sits under th app's titled top bar), not a screen */
+    private fun audit(screen: String, heading: Boolean = true) {
         pump()
         val min48 = with(rule.density) { 47.5.dp.toPx() }
         fun add(kind: String, n: SemanticsNode, detail: String) { found += F(if (big) "$kind@200%" else kind, label(n).ifBlank { "(no name)" }, detail, screen) }
@@ -171,7 +211,7 @@ class A11yAuditTest {
                 if (hit != null) add("target", n, "${dp(shown.width)} × ${dp(shown.height)} dp · its 48 dp box runs into “${label(hit)}”")
             }
         }
-        if (!big && headings == 0) found += F("heading", screen, "no heading on th screen", screen)
+        if (!big && heading && headings == 0) found += F("heading", screen, "no heading on th screen", screen)
 
         // unmerged tree = evy txt node, w its real layout
         val uroots = rule.onAllNodes(isRoot(), useUnmergedTree = true).fetchSemanticsNodes()
@@ -252,12 +292,105 @@ class A11yAuditTest {
         back()
         tap("Today", true)
         tapDesc("Language"); audit("lang_menu")
+        tap("✓ English")   // pick th lang alr set = th menu closes (a back press doesn't reach a popup here)
+        walkVm(sc, ::back)
+    }
+
+    /** #710 th screens th walk above can't reach by tapping (they need a server o a mode): th real app, state set on its
+     *  own ViewModel · evy change undone at th end (prefs outlive a tst method) */
+    private fun walkVm(sc: ActivityScenario<MainActivity>, back: () -> Unit) {
+        lateinit var vm: de.strix.marxversion.ui.AppVm
+        sc.onActivity { vm = androidx.lifecycle.ViewModelProvider(it)[de.strix.marxversion.ui.AppVm::class.java] }
+        val app = androidx.test.core.app.ApplicationProvider.getApplicationContext<MarxApp>()
+        val room = "!a11y:tst"; val now = System.currentTimeMillis()
+        try {
+            // 👥 a circle w a chat (no account ➡ loadKreis = no-op, th lists below stay)
+            kotlinx.coroutines.runBlocking { app.prefs.addKreis(de.strix.marxversion.data.Kreis(room, "K7M2Q9", "Reading circle Rosa")) }
+            vm.kreisMembers.value = mapOf(room to mapOf("@clara-ab12:scagent.de" to "Clara", "@rosa-cd34:scagent.de" to "Rosa"))
+            vm.kreisTimeline.value = mapOf(room to listOf(
+                Matrix.Event("\$1", "m.room.message", "@clara-ab12:scagent.de", "Clara", "Who reads chapter one with me tonight?", now - 120_000, null),
+                Matrix.Event("\$2", "m.room.message", "@rosa-cd34:scagent.de", "Rosa", "Me. The fetish part is the best bit of the whole book, bring coffee.", now - 60_000, null),
+                Matrix.Event("\$3", Matrix.AMEN, "@clara-ab12:scagent.de", "Clara", "", now - 30_000, de.strix.marxversion.logic.today())))
+            tap("Circle", true); tap("Reading circle Rosa"); audit("kreis_chat")
+            tap("Leave circle"); audit("kreis_leave"); tap("Stay", true)
+            back()
+            // 🎧 bar while a chapter loads (th playing bar = parts(), it needs a player)
+            tap("Today", true)
+            vm.bookWant.value = "1" to null; pump(); audit("book_bar_wait"); vm.bookWant.value = null
+            // 🆕 update dialog ("u hv th newest" = no server i tsts)
+            vm.showUpdate.value = true; pump(); audit("update_dialog"); vm.showUpdate.value = false; pump()
+            // 🪝 Hooked screen (🧪 test mode shows its door i th top bar)
+            vm.setTestMode(true); pump()
+            tapDesc("Hooked mode"); audit("hooked"); scroll(); audit("hooked_2"); scroll(); audit("hooked_3")
+            back()
+        } finally {
+            kotlinx.coroutines.runBlocking { app.prefs.dropKreis(room); app.prefs.setTestMode(false) }
+            vm.kreisMembers.value = emptyMap(); vm.kreisTimeline.value = emptyMap(); vm.bookWant.value = null; vm.showUpdate.value = false
+            pump()
+        }
+    }
+
+    /** #710 dialogs + moments + chat pieces th need a server o a reward 2 show up i th app ➡ mounted alone, i th app's theme */
+    private fun parts() {
+        fun show(name: String, heading: Boolean = true, then: () -> Unit = {}, content: @Composable () -> Unit) {
+            ActivityScenario.launch(androidx.activity.ComponentActivity::class.java).use { sc ->
+                // th app's page colour behind it (a bare window = black ➡ evy contrast wd be measured vs black)
+                sc.onActivity { it.setContent { MarxTheme(Lang.EN, null) {
+                    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) { content() } } } }
+                pump(); audit(name, heading); then()
+            }
+        }
+        val now = System.currentTimeMillis()
+        val chat = listOf(
+            Matrix.Event("e1", "m.room.message", "@clara-ab12:scagent.de", "Clara", "Anyone else stuck on the value form?", now - 60_000, null),
+            Matrix.Event("e2", "m.room.message", "@me", "Rosa", "Read it twice, then it clicks.", now - 30_000, null))
+        // 🎧 th bar while it plays (speed + sleep timer set) · tap 🌙 ➡ th float above it
+        show("book_bar", heading = false, then = { rule.onNodeWithTag("bookSleep").performClick(); rule.mainClock.advanceTimeBy(300); rule.waitForIdle(); audit("book_bar_float", false) }) {
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
+                BookBar("b:1,3", true, AppVm.BookUi(), null, {}, {}, 1.25f, {}, 15, {}, {}, {}, {}) } }
+        show("book_bar_failed", heading = false) { Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
+            BookBar(null, false, AppVm.BookUi(failed = true), null, {}, {}, onStop = {}) } }
+        // 🍺 Stammtisch + hold a stranger's msg ➡ report / hide dialog
+        show("stammtisch", heading = false, then = {
+            rule.onNodeWithText("Anyone else stuck on the value form?").performTouchInput { longClick() }; pump(); audit("stammtisch_report") }) {
+            StammtischChat(chat, me = "@me", writer = "Rosa", draft = "", onDraft = {}, canSend = true, busy = false, failed = true,
+                closed = false, onSend = {}, onDelete = {}, onReport = { _, d -> d(true) }, onRefresh = {}, onBlock = { _, d -> d(true) }) }
+        show("stammtisch_closed", heading = false) {
+            StammtischChat(emptyList(), me = null, writer = "Rosa", draft = "", onDraft = {}, canSend = false, busy = false, failed = false,
+                closed = true, onSend = {}, onDelete = {}, onReport = { _, d -> d(false) }, onRefresh = {}) }
+        // 💬 Lesesaal (comments on a book page)
+        val notes = listOf(Matrix.Comment("c1", "@clara-ab12:scagent.de", "Clara", "So the coat is worth two shirts. Why not three?", now - 60_000, 49),
+            Matrix.Comment("c2", "@me", "Rosa", "Because of the labour time in it, see the next page.", now - 30_000, 49))
+        show("comments", then = {
+            rule.onNodeWithText("So the coat is worth two shirts. Why not three?").performTouchInput { longClick() }; pump(); audit("comments_report") }) {
+            CommentsPanel(49, notes, me = "@me", writer = "Rosa", draft = "", onDraft = {}, canSend = true, busy = false, failed = true,
+                onSend = {}, onDelete = {}, onClose = {}, onOlder = {}, onReport = { _, d -> d(true) }, onBlock = { _, d -> d(true) }) }
+        // dialogs
+        show("dlg_whats_new") { WhatsNewDialog(RELEASES.first()) {} }
+        show("dlg_new_badge") { NewOrdenDialog(Orden.entries.take(2)) {} }
+        show("dlg_hooked_unlock") { HookedUnlockDialog({}) {} }
+        show("dlg_plan_unlocked") { PlanUnlockedDialog(listOf(Plan("x", "🤖", "Maschinenstürmer & KI", "Luddites & AI",
+            "Sieben Tage über Maschinen, die Menschen ersetzen.", "Seven days on machines that replace people.", emptyList())), {}) {} }
+        val manifest = BookManifest(v = 1, lang = "en", persona = "omm-en-d", label = "AI voice · omm-en-d",
+            chapters = listOf(BookChapter(1, "1", "Commodities", "01.zip", bytes = 312L shl 20)), bytes = 312L shl 20)
+        show("dlg_book_ask") { BookAskDialog(manifest, {}) {} }
+        show("dlg_book_mobile") { BookMobileDialog(312, {}) {} }
+        show("dlg_book_wish") { BookWishDialog(Lang.FR) {} }
+        show("dlg_voice_ask") { VoiceAskDialog(PackInfo(lang = "en", label = "AI voice · omm-en-d", bytes = 28L shl 20), {}) {} }
+        show("dlg_time") { TimeWheelDialog(8, 30, {}) { _, _ -> } }
+        show("dlg_share_app") { ShareAppPanel("Read Marx with me") {} }
+        // 🏆 moments
+        val chain = List(14) { if (it == 5) Cell.REST else if (it == 9) Cell.STRIKE else Cell.DONE }
+        show("moment_shift") { StempeluhrPane(stampCard(5), 1, 12, 2, "Quota met — no overseer.", "Why does money breed young?", more = false, hooked = false) {} }
+        show("moment_milestone") { MilestoneScreen(14, 2, best = true, chain = chain, strikeEarned = true, hooked = false) {} }
+        show("moment_rank") { PromotionScreen(2, 28, milestone = 30, hooked = false) {} }
     }
 
     private fun run(scale: Float) {
         big = scale > 1f
         RuntimeEnvironment.setFontScale(scale)
         ActivityScenario.launch(MainActivity::class.java).use { walk(it) }
+        parts()
     }
 
     @Test fun everyScreen() {

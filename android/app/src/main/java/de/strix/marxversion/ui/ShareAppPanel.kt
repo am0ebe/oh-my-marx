@@ -115,6 +115,8 @@ fun ShareAppPanel(msg: String, onDismiss: () -> Unit) {
     var copied by remember { mutableStateOf(false) }
     LaunchedEffect(copied) { if (copied) { delay(1200); copied = false } }
     MarxDialog(onDismiss = onDismiss, title = sheetTitle) {
+        // ♿ labels i 3 fixed tiles + 2 half-width btns follow th font scale up 2 130 %, then stop (200 %: "WhatsAp", #710)
+        de.strix.marxversion.ui.ds.CompactScale {
         TARGETS.chunked(3).forEach { row ->
             Row(Modifier.fillMaxWidth().padding(bottom = Space.s), horizontalArrangement = Arrangement.spacedBy(Space.s)) {
                 row.forEach { t -> ShareTile(t, Modifier.weight(1f)) { haptics.confirm(); openTarget(ctx, t.url(msg, APP_LINK)) } }
@@ -124,6 +126,7 @@ fun ShareAppPanel(msg: String, onDismiss: () -> Unit) {
             Tonal(if (copied) "✓ " + tr("Kopiert", "Copied") else tr("Link kopieren", "Copy link"),
                 { copyText(ctx, APP_LINK); haptics.confirm(); copied = true }, Modifier.weight(1f))
             Tonal(tr("Mehr Apps …", "More apps …"), { shareApp(ctx, msg, sheetTitle) }, Modifier.weight(1f))
+        }
         }
         Canvas(Modifier.padding(top = Space.l).size(144.dp).align(Alignment.CenterHorizontally)) {
             val n = QR_ROWS.size

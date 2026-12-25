@@ -131,7 +131,8 @@ fun HookedScreen(go: (String) -> Unit) {
                     Text("📖 " + tr(p.bible), fontSize = 13.sp, lineHeight = 18.sp, color = Blue)
                     Gap(6)
                     Text("☭ " + tr(p.here), fontSize = 13.sp, lineHeight = 18.sp, fontWeight = FontWeight.Medium)
-                    Row { TextButton(onClick = { go(p.dest) }) { Text(tr("Zeig's mir ➡", "Show me ➡")) } }
+                    // ♿ redDeep: th theme's red on a pastel card = 3.9 : 1 (#710)
+                    Row { TextButton(onClick = { go(p.dest) }, colors = androidx.compose.material3.ButtonDefaults.textButtonColors(contentColor = Ds.redDeep)) { Text(tr("Zeig's mir ➡", "Show me ➡")) } }
                 }
             }
         }

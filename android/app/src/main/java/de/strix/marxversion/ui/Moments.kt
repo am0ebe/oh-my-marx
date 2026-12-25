@@ -62,6 +62,8 @@ import de.strix.marxversion.ui.ds.Shapes
 import de.strix.marxversion.ui.ds.OmmType
 import de.strix.marxversion.ui.ds.Primary
 import de.strix.marxversion.ui.ds.StreakStar
+import de.strix.marxversion.ui.ds.CompactScale
+import de.strix.marxversion.ui.ds.asHeading
 import androidx.compose.foundation.clickable
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -175,7 +177,7 @@ fun StempeluhrPane(
             horizontalAlignment = Alignment.CenterHorizontally) {
             Box(Modifier.fillMaxWidth()) { CloseStar(onClose, Modifier.align(Alignment.TopEnd)) }
             Text(tr("STEMPELKARTE %d", "STAMP CARD %d").f(cardNo), style = OmmType.bookMeta, color = Ds.inkMuted,
-                modifier = Modifier.fillMaxWidth())
+                modifier = Modifier.fillMaxWidth().asHeading())
             // the card: today's slot = card.filled - 1 (just stamped) · full card (filled 0 aftr wrap) ➡ all 10
             val stamped = if (card.filled == 0) CARD else card.filled
             // 🎖️ level-2 perk (D-050): th card turns blue cloth
@@ -187,7 +189,8 @@ fun StempeluhrPane(
                     Box(Modifier.size(22.dp).then(if (today) Modifier.scale(thump.value).rotate(tilt.value) else Modifier)
                         .clip(CircleShape).then(if (i < stamped) Modifier.background(Ds.gold) else Modifier.border(1.5.dp, Ds.outline, CircleShape)),
                         contentAlignment = Alignment.Center) {
-                        if (i < stamped) Text("☭", style = MaterialTheme.typography.labelMedium, color = Ds.red, fontWeight = FontWeight.Bold)
+                        // ♿ a glyph i a fixed 22 dp disc follows no font scale (200 % cut it, #710)
+                        if (i < stamped) CompactScale(1f) { Text("☭", style = MaterialTheme.typography.labelMedium, color = Ds.red, fontWeight = FontWeight.Bold) }
                     }
                 }
             }
@@ -241,7 +244,7 @@ fun MilestoneScreen(n: Int, tier: Int, best: Boolean, chain: List<Cell>, strikeE
             horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
             StreakStar(n, tier, size = 160.dp, grow = grow.value)
             Text(tr("%d Tage ununterbrochen", "%d days unbroken").f(n), style = OmmType.display, color = Ds.white,
-                textAlign = TextAlign.Center, modifier = Modifier.padding(top = 16.dp).alpha(head.value))
+                textAlign = TextAlign.Center, modifier = Modifier.padding(top = 16.dp).alpha(head.value).asHeading())
             if (best) Text(tr("Rekord!", "Record!"), style = MaterialTheme.typography.labelMedium, color = Ds.gold, modifier = Modifier.alpha(head.value))
             // recap chain: last 14 · 🕊 + ✊ = own icon
             val shown = (chain.size * fill.value).toInt()
@@ -253,8 +256,10 @@ fun MilestoneScreen(n: Int, tier: Int, best: Boolean, chain: List<Cell>, strikeE
                         c == Cell.EMPTY -> Ds.white.copy(alpha = .12f)
                         else -> Ds.white.copy(alpha = .8f)
                     }), contentAlignment = Alignment.Center) {
-                        if (i < shown && c == Cell.REST) Text("🕊", style = MaterialTheme.typography.labelSmall)
-                        if (i < shown && c == Cell.STRIKE) Text("✊", style = MaterialTheme.typography.labelSmall)
+                        CompactScale(1f) {   // ♿ 16 dp cell = fixed ➡ its glyph too (#710)
+                            if (i < shown && c == Cell.REST) Text("🕊", style = MaterialTheme.typography.labelSmall)
+                            if (i < shown && c == Cell.STRIKE) Text("✊", style = MaterialTheme.typography.labelSmall)
+                        }
                     }
                 }
             }
@@ -328,7 +333,7 @@ fun PromotionScreen(rankIdx: Int, totalDays: Int, milestone: Int?, hooked: Boole
                 Column(Modifier.alpha(txt.value), horizontalAlignment = Alignment.CenterHorizontally) {
                     // (RANG N / 7 line rm'd: th LEVEL pill says it, D-060)
                     Text(tr(rank(rankIdx)).substringAfter(' '), style = MaterialTheme.typography.titleLarge, fontFamily = FontFamily.Serif,
-                        color = Ds.white, textAlign = TextAlign.Center)
+                        color = Ds.white, textAlign = TextAlign.Center, modifier = Modifier.asHeading())
                     // perk line only once th perk is real (D-004 honest) · PERKS_LIVE grows as each perk ships (🔵 todo)
                     if (rankIdx in PERKS_LIVE) Text(tr(PERKS[rankIdx]), style = MaterialTheme.typography.bodyMedium, color = Ds.white,
                         textAlign = TextAlign.Center, modifier = Modifier.padding(top = 6.dp))

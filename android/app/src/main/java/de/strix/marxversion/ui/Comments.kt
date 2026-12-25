@@ -51,6 +51,7 @@ import de.strix.marxversion.ui.ds.OtherBubble
 import de.strix.marxversion.ui.ds.Primary
 import de.strix.marxversion.ui.ds.Space
 import de.strix.marxversion.ui.ds.TextBtn
+import de.strix.marxversion.ui.ds.asHeading
 
 /**
  * 💬 comments on 1 book page (bottom sheet) · Matrix room o th chapter, filtered 2 this MEW page.
@@ -127,9 +128,9 @@ fun CommentsPanel(
         // ★ close top-end, like evy window (MarxDialog)
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(tr("Lesesaal · S. %s", "Reading room · p. %s").f(page?.toString() ?: "—"), style = typo.titleMedium, color = Ds.ink,
-                modifier = Modifier.weight(1f))
+                modifier = Modifier.weight(1f).asHeading())
             InfoButton(tr("Hinweise zum Lesesaal", "About the reading room")) { legal = true }
-            CloseButton(onClose)
+            CloseButton(onClose, Modifier.padding(start = Space.s))   // ♿ its 48 dp box ran into ⓘ (#710)
         }
         if (list.isEmpty()) Text(tr("Was denkst du? Frag, widersprich, erzähl aus deinem Alltag.", "What do you think? Ask, disagree, share from your own life."),
             style = typo.bodyMedium, color = Ds.inkMuted, modifier = Modifier.padding(top = Space.xs))

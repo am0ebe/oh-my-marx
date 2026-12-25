@@ -38,6 +38,9 @@ fun CompactScale(max: Float = COMPACT_SCALE, content: @Composable () -> Unit) {
     if (d.fontScale <= max) content() else CompositionLocalProvider(LocalDensity provides Density(d.density, max), content = content)
 }
 
+/** a 1-line label i a slot th can't grow: shrinks (down 2 10 sp) b4 it is cut · `Text(…, maxLines = 1, autoSize = shrinkToFit(style.fontSize))` */
+fun shrinkToFit(max: androidx.compose.ui.unit.TextUnit) = TextAutoSize.StepBased(minFontSize = 10.sp, maxFontSize = max, stepSize = 0.5.sp)
+
 /** label o a bottom-nav tab: 1 line, nvr cut — capped scale + shrinks th last bit 2 fit its tab ("Mein Kapital" · "Мой капитал") */
 @Composable
 fun NavLabel(text: String, color: Color = LocalContentColor.current) = CompactScale {
