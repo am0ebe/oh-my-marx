@@ -1,10 +1,10 @@
-① new (#717 + #727 @1225, **partial**: cut by th usage limit): 🛡️ whole-repo review ➡ [review_1225.md](review_1225.md) · 25 fixes, each w its tst (counter API 6 holes · dead token = N accounts · tsts hit th LIVE counter · `andacht --redo` data loss · ⚡ page turn woke evy screen) · gitleaks 0 / 554 commits · trivy 0 · CI 1704 ✅ (pt4 = 1706 unread · pt5 local, unpushed) · **no DEV deploy yet**
+① new (#717 + #727 @1225, ended by /eos): 🛡️ whole-repo review ➡ [review_1225.md](review_1225.md) · 30 fixes, each w its tst (counter API: 6 holes + hard cap + `/stats` limit · dead token = N accounts · tsts hit th LIVE counter · `andacht --redo` data loss · ⚡ page turn woke evy screen · zip bomb caps · exact link ids) · gitleaks 0 / 554 commits · trivy 0 · all pushed, CI 1713 ✅ · **🦊 not ✔️ (3× 🔄, each fixed, run 4 owed) · no DEV deploy yet**
 ② look: [review_1225.md](review_1225.md) [🌲](http://tow:8020/pr/omm/review_1225.html) = top 5 + 4 tables
 ③ ⏱ 🦠: 3 min (top 5 + 3 ❓) · + th release-key backup (hands-on, top 1 there)
 ④ privacy txt says "only on ur fon", th account also sits i ur Google backup ➡ fix th txt (rec) ⬄ drop it fr th backup ❓
 ④ counter cap 50 000 readers / day ([D-117](adr.md)) keep · lower · none ❓
-④ leave a Kreis while offline: drop locally (as built, rec) ⬄ block til online ❓
-⑤ nxt 🤖: resume ➡ [eos.md](eos.md) top block (suite verdict ➡ push ➡ CI ➡ 🦊 ➡ DEV deploy + box 19) ➡ then tst gaps · audiobook rows · crash hunt redo
+④ review file i th public repo ok ⬄ move 2 `priv/` ([D-118](adr.md)) ❓ (+ leave-Kreis offline ❓ = i th review file)
+⑤ nxt 🤖: resume ➡ [eos.md](eos.md) top block (🦊 run 4 ➡ DEV deploy + deploylog ➡ sheet box 19) ➡ then weak tsts ×2 · tst gaps ×3 · audiobook rows · crash hunt redo
 
 ## #717 blast 6 @1225 — phase log (cut by th usage limit)
 - 1 counter API · 001ba35 · 6 ➡ 15 tsts, ruff + bandit, cov 95 % · live aftr ops rebuilds `omm-api`
@@ -12,7 +12,10 @@
 - 3 scripts · 44811df · test_bin 93 ➡ 99 · old `gpu_night.sh` = red · CI 1704 ✅
 - 4 tsts 4 th untested fixes + review file · 0e3163a · 262 tsts · 🦊 run 1 🔄 (fixes wo tst) ➡ fixed · session-lock tst red wo th lock (8 accounts)
 - 5 crash paths + perf (`readPos` own flow · bad date row · own file per share · note-rotate guard) · 266 tsts, lint 0 · CI 1706 ✅ (pt4) · 🦊 run 2 🔄 (backlog + phase log missing) ➡ written here + todo 🔵
-- gaps: no DEV deploy · 🦊 not ✔️ yet · ② build = only pt5 · 🦊 reads diffs, so "critic on th full tree" = 3 reviewer passes + my read instead · reviewer rows marked ◦ = not reproduced
+- 6 (#727) counter hard cap + `/stats` limit + JSON errors · unzip caps · exact invite / book link ids · Kreis worker rule · `bin/ktstr.py` · 1bbbe39 · 278 tsts, lint 0 · server 18 · test_bin 101 · 🦊 run 3 🔄 (limiter claim only true 4 idle clients · docs out o sync) ➡ cap fixed + tst, docs = this rewrite
+- 7 ♿ a11y audit walks th book search (hits · typo · nothing, 100 + 200 %) · 8361b31 · 0 findings · CI 1713 ✅ (covers pt5-7 · 1708 = 4 jobs ✅, then cancelled by th nxt push)
+- 8 weak tsts 2 o 4: `tierFalls1PerDay` asserts unconditional · new quote-spread tst (found: a year = ~199 o 271 quotes ➡ todo 💭) · eos commit · targeted green, full suite = its CI run
+- gaps: **no DEV deploy** (#710 search + all o th above = not on 🦠's fon) · **🦊 not ✔️** (run 4 not run) · counter fixes live only aftr ops rebuilds `omm-api` · 🦊 reads diffs, so "critic on th full tree" = 3 reviewer passes + my read instead · reviewer rows marked ◦ = not reproduced · crash hunt redo not run (box RAM 23 / 30 G used)
 - 🗣️ push guard blocks doc-range IPs i tsts (cost 1 rebase) · usage limit cut th run 3× · #727's lanes (playable ➡ multiplayer …) read like anoth crew's ➡ I followed my own ⑤
 
 ## #710 top 5 as reported @1225 (history)

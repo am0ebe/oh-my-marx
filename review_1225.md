@@ -77,7 +77,7 @@ _not tst-proven, hardening only (no behaviour change seen):_ `book.html` `?v=val
 | non-atomic multi-file writes · a cut last jsonl line crashes th resumable tools ◦ | `split.py` · `frac.py` · resumable `*.py` | low | tmp + rename · skip a bad last line |
 | dead code | `setCommunity` · `milestoneHit` · `strikes()` · `Matrix.comments()` · `andachtId` · ds `HookPostIt` `MarxVoice` `StampRow` `SuggestChip` · `lib.sh md()` · `sbom.py --version-stamp` · `eggs.py --no-png` | low | rm aftr 1 grep each (not removed blind) |
 | tst gaps left: `deleteAccount` only i `-Plive` · Db v1 migration · i18n files nvr decoded i a tst · download range edge cases | `android/app/src/test` | med | o th 10 named: done pt4-6 = InstallZipHostile · PrefsCorruptStore (`brokenSettingsFileStartsFresh_andWritesWorkAgain`) · DeepLinkIntent · KreisWorker (its rule) · MxcAndMediaGuards · MatrixHostileEvents (partly) · open = DeleteAccountFlow · DownloadRangeEdgeCases · appkit's 2 (UpdateApkVerification · GoneReReadNeverDowngrades) |
-| weak tsts: `verseOfDayIsStablePerDay` compares w itself · `tierFalls1PerDay` asserts inside an `if` · `modeFlipsBeforeStored` skipped on CI · time-based `DownloadTest` | same | low | rewrite th 4 |
+| weak tsts, 2 o 4 left: `modeFlipsBeforeStored` skipped on CI · time-based `DownloadTest` (done pt8: `tierFalls1PerDay` asserts unconditional + guards its fixture · new `verseOfDayChangesWithTheDay_notWithTheCall` — found: a year = ~199 dif quotes o 271, a draw w repeats ➡ idea i todo 💭) | same | low | rewrite th 2 |
 
 _◦ = reviewer's claim, read but not reproduced by me_
 

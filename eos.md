@@ -1,6 +1,14 @@
 # eos omm — resume log · newest on TOP
 _1 block per /eos · written by /eos § 3 · todo keeps 1 line: `▶ resume ➡ eos.md`_
 
+## 261225 22:10 · #717 + #727 (M8 blast 6 / 7) ended by /eos: review pt1-8 pushed · 🦊 run 4 + DEV deploy owed
+- **at** · all pushed · CI 1713 ✅ = HEAD 8361b31 (pt5-7: `readPos` flow · counter hard cap + `/stats` limit · unzip caps · exact link ids · `kreisLook` · `bin/ktstr.py` · search i th a11y walk) · local b4 it: 278 unit + lint 0 · server 18 · test_bin 101
+  - pt8 = th eos commit: 2 weak tsts rewritten (`StreakGameTest` · `ContentTest`), targeted green only ➡ **read its CI run 1st** (`cilog`)
+- **▶ NEXT** · `cilog` (eos commit ✅?) ➡ 🦊 `critic -H -b ce3be60 -o "#727 r7 …" -l auto` on a quiet tree (runs 1-3 = 🔄: fixes wo tst · docs missing · limiter claim + docs out o sync ➡ all fixed, docs synced i this commit) ➡ `bin/deploy.sh` + `deploylog --crew omm --what "tow DEV <version>" --rollback "…"` ➡ add box 19 (search) + new DEV line i [fon_sesh_1223.md](fon_sesh_1223.md) ➡ tick th 2 🤖 boxes i todo 👀 (#710 · #717) ➡ report 2 M8
+  - then: weak tsts ×2 (`modeFlipsBeforeStored` · `DownloadTest`) · tst gaps (DeleteAccountFlow · DownloadRangeEdgeCases · Db v1 migration) · audiobook rows · crash hunt redo (emulator fr th scratchpad, `ulimit -c 0`, needs free RAM)
+- **👤 🦠** · [review_1225.md](review_1225.md) top 5 + 3 ❓ · review file public ⬄ `priv/` ([D-118](adr.md)) · release-key backup (hands-on) · 💭 quote o th day wo repeats
+- **⚠️** · counter API fixes = live only aftr ops rebuilds `omm-api` (M8 routes) · DEV on th fon = still 1.2.0-dev.1224.0539 (no search) · `grep -c` w 0 hits = rc 1 ➡ breaks a `&&` commit chain
+
 ## 261225 ~09:00 · #717 + #727 (M8 blast 6 / 7) cut by th usage limit: review pt1-4 pushed · pt5 committed, NOT pushed
 - **at** · pushed: 001ba35 (counter API) · f724f61 (app) · 44811df (scripts) · 0e3163a (tsts 4 th untested fixes + [review_1225.md](review_1225.md)) · CI 1704 ✅ (pt1-3, 1700's red gone) · **CI 1706 (pt4) = running at write ti, unread**
   - pt5 = local commit only: ⚡ `readPos` out o `Settings` · bad date row · own file per share · note-rotate guard tst · review + todo 🔵 updated · targeted tsts green (`CrashPaths*` · `DesignGuardTest`) · **full suite + lint were running at th cut: verdict unread** ➡ log `…/scratchpad/pt5_full.log` (may be gone) ➡ just re-run

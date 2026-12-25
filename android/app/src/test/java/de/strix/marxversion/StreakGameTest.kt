@@ -81,19 +81,19 @@ class StreakGameTest {
         val g2 = streakGame(days, last.plusDays(3))
         val g3 = streakGame(days, last.plusDays(4))
         val g9 = streakGame(days, last.plusDays(9))
-        if (noStrikes) {
-            assertEquals("today open ➡ not broken yet", 30, g1.streak)
-            assertEquals(3, g1.tier)
-            assertEquals(0, g2.streak)
-            assertEquals(2, g2.tier)
-            assertEquals(1, g3.tier)
-            assertTrue(g3.depreciating)
-            assertEquals("floor 0", 0, g9.tier)
-        }
+        // review_1225: th asserts sat inside `if (noStrikes)` ➡ a moved STRIKES_FROM = a green tst th checks nothing
+        assertTrue("fixture must lie b4 STRIKES_FROM (no ✊ = clean break), else move it", noStrikes)
+        assertEquals("today open ➡ not broken yet", 30, g1.streak)
+        assertEquals(3, g1.tier)
+        assertEquals(0, g2.streak)
+        assertEquals(2, g2.tier)
+        assertEquals(1, g3.tier)
+        assertTrue(g3.depreciating)
+        assertEquals("floor 0", 0, g9.tier)
         // read again aftr 1 lost tier ➡ held at 2 (not 0, not 3) til th new streak passes it
         val again = last.plusDays(3)
         val g = streakGame(logs(*(d + again).toTypedArray()), again)
-        if (noStrikes) { assertEquals(1, g.streak); assertEquals(2, g.tier) }
+        assertEquals(1, g.streak); assertEquals(2, g.tier)
     }
 
     @Test fun tiers() {

@@ -65,6 +65,22 @@ class ContentTest {
         assertNotNull(marxoskop(verses, "ueberstunden"))
     }
 
+    /** review_1225: th tst above compares a pure fn w itself · wh matters: a year o days = a year o dif quotes */
+    @Test fun verseOfDayChangesWithTheDay_notWithTheCall() {
+        val pool = dailyPool(verses)
+        val year = (0 until 365).map { java.time.LocalDate.of(2026, 1, 1).plusDays(it.toLong()).toString() }
+        val picks = year.map { verseOfDay(pool, it)!!.id }
+        // a random draw per day (w replacement): 365 draws fr a pool o ~270 = ~200 dif quotes, th rest r repeats
+        //   (measured @1225: 199 o 271 · = pool × (1 − e^(−365 / pool))) ➡ this guards "spread like a fair draw",
+        //   not "no repeats" · a no-repeat cycle = an idea i todo 💭, a product change
+        val fair = pool.size * (1 - Math.exp(-365.0 / pool.size))
+        assertTrue("365 days ➡ ${picks.toSet().size} dif quotes, a fair draw gives ~${fair.toInt()} (pool ${pool.size})",
+            picks.toSet().size > fair * 0.85)
+        assertTrue("same quote 2 days i a row = rare", picks.zipWithNext().count { (a, b) -> a == b } <= 4)
+        assertTrue("🧪 reroll gives anoth one", (1..5).any { verseOfDay(pool, "2026-10-28", reroll = it) != verseOfDay(pool, "2026-10-28") })
+        assertEquals(null, verseOfDay(emptyList(), "2026-10-28"))
+    }
+
     /** 🔍 "Chef" = 1233/1511 quotes ≈ random (padded `t`) ➡ retag `tw` weight ≥ 2 · < 30 ➡ ≥ 1 · none ➡ old `t` */
     @Test fun marxoskopPoolPrefersAboutTopicsWithGuard() {
         fun v(i: Int, tw: Map<String, Int>, t: List<String> = listOf("kapitalist")) =

@@ -62,8 +62,13 @@ _✂️ rule (🦠 @1113): drop candidate ➡ flag `✂️` on its line, nvr rm 
   - [ ] 🦠🧪 right aftr "ship", 1 min: stable app ➡ Today · Read · a chapter · 🎧 play 10 s ➡ all fine? (th DEV app = unshrunk code, so this = th 1st real fon run o R8 · broken ➡ 🤖 ships 1.1.2 unshrunk · o say "ship, no R8") ❓ ➡ sheet § aftr
 - 🔍 **#710 book search + ♿ a11y rest** (@1225 · 59636fc + 4df2e37 · [D-116](adr.md)) · field on top o 📚 Read ➡ hits replace th chapters ➡ tap = reader at that ¶ · typo fix · refs · 13 langs · a11y: 26 findings i th screens #693 skipped ➡ fixed ➡ [blast_1223.md](blast_1223.md) § #710
   - [x] 🤖 local: full unit suite + lint rc 0 (`BookSearchTest` 10 · `BookSearchUiTest` 2 · `A11yAuditTest` baseline 6) · 93 py · check_langs ✔️
-  - [ ] 🤖 CI 1699 ✅ ➡ 🦊 ➡ DEV deploy + deploylog ➡ sheet box 19
+  - [ ] 🤖 CI ✅ (1713 @1225 · a11y audit walks th search too, 0 findings) · left: DEV deploy + deploylog ➡ sheet box 19
   - [ ] 🦠 search on 4 evybody at th nxt stable ⬄ DEV only (`SEARCH_ON`) ❓
+- 🛡️ **#717 + #727 whole-repo review** (@1225 · 001ba35 ➡ 8361b31 · [D-117](adr.md) · [D-118](adr.md)) ➡ [review_1225.md](review_1225.md) = top 5 + 4 tables · 30 fixes, each w its tst · gitleaks 0 / 554 commits · trivy 0 · not on DEV yet
+  - [x] 🤖 278 unit + lint 0 · server 18 (ruff · bandit · cov 95 %) · test_bin 101 · check_langs ✔️ · CI 1713 ✅
+  - [ ] 🤖 🦊 ✔️ (runs 1-3 = 🔄, each fixed · run 4 owed) ➡ DEV deploy + deploylog (same deploy as #710's box)
+  - [ ] 🦠 3 min: top 5 + th 3 ❓ there (privacy txt ⬄ backup · counter cap 50 000 · leave-Kreis offline) · top 1 = release-key backup, hands-on ❓
+  - [ ] 🦠 review file i th public repo ok ⬄ move 2 `priv/` ([D-118](adr.md)) ❓
 - ♿ **#693 a11y deep pass** (@1224) · audit tst walks th real app (20 screens · 1× + font 200 %): ~110 findings ➡ 6 left i `a11y_baseline.txt` (5 by design · 1 = th hero ❓ above) ➡ [blast_1223.md](blast_1223.md)
   - [x] 🤖 `A11yAuditTest` green (names · 48 dp targets · headings · contrast fr pixels · cuts at 200 %) + 231 unit · lint 0 · check_langs ✔️ · CI 1685 ✅ (1676 red = 1 real finding only th runner saw: page 2's running head cut at 200 % ➡ fixed, audit walks there now)
   - [ ] 🦠 look, 1 min: `o android/app/build/a11y/200_01_today.png` (+ `200_02` · `200_06` · `200_15`) = th app at font 200 % · week row = dark discs + white letters now (was light discs) ➡ ok? ❓
@@ -153,7 +158,7 @@ _✂️ rule (🦠 @1113): drop candidate ➡ flag `✂️` on its line, nvr rm 
 ## 🔵
 _maintenance @1206 (#544): 🔵 = bugs + infra only · rest moved ➡ `## 💭` (bottom)_
 - 🛡️ 🤖 review_1225 leftovers (#717) ➡ table = SSOT: [review_1225.md](review_1225.md) § 📋 listed (13 rows, all low / med) · by size:
-  - ⚡ quick: exec bit on `translate.py` `frac.py` `eggs.py` (chmod = guarded ➡ 🦠 o outside a blast) · weak tsts ×4
+  - ⚡ quick: exec bit on `translate.py` `frac.py` `eggs.py` (chmod = guarded ➡ 🦠 o outside a blast) · weak tsts ×2 left (`modeFlipsBeforeStored` skipped on CI · time-based `DownloadTest`)
   - 🟡 audiobook: nxt-chapter queue off main · controller release · old-lang book stops (manifest null) · `pageSeen` debounce · search snippet reuses th folded copy · DST re-arm · pack size caps
   - 🧪 tst gaps: DeleteAccountFlow · DownloadRangeEdgeCases · Db v1 migration (done pt6: hostile zip · corrupt settings · deep links · Kreis worker rule)
   - 🧹 dead code (11 names i th table) ➡ rm aftr 1 grep each
@@ -254,6 +259,7 @@ _maintenance @1206 (#544): 🔵 = bugs + infra only · rest moved ➡ `## 💭` 
 
 ## 💭
 _moved fr 🔵 + v1 🏔️ @1206 (#544 maintenance mode) · pull up only on feedback o 🦠 "go" · nothing dropped_
+- 🎲 quote o th day wo repeats (@1225, tst found it): today = a fresh random draw per day ➡ a year shows ~199 o 271 quotes, th rest r repeats (same one 2 days running can happen) ➡ shuffle th pool once per cycle, walk it, reshuffle · changes evy reader's daily quote ➡ 🦠 pick
 - 🦠 v1.1 picks (@1206): avatar style [sheet](priv/img/avatar_styles_1206.jpg) · EN voice a-d (`audio/voice/out/listen/en_voice_1205/`) · leveling A/B (`…/listen/norm_1206/`) ➡ 🤖 avatar set + EN book job
 - 💬 ‼️ **Matrix v1** · done line Th 12/03: chat tst green on 🦠's fon + D-100 Accepted (absorbs D-092 ❓) + public room live + stable release · app side = alr built (Kreis · comments · delete account · grey id · report)
 - 🎧 ‼️ **audio packs** ([D-085](adr.md) quotes · [D-096 D-097](adr.md) audiobook · [D-098](adr.md) 1 voice) · done line Th 12/03: DE + EN quote packs live + 🔊 plays on th fon · audiobook Kap 1 plays fr a DL'd chapter, page follows (rest o th book = as th render lands)
