@@ -39,6 +39,14 @@ def ask(model, prompt, url):
     req = urllib.request.Request(url, data=json.dumps(body).encode(), headers={"Content-Type": "application/json"})
     return json.loads(json.load(urllib.request.urlopen(req, timeout=600))["response"])
 
+def kept(rows, plans, redo):
+    """th rows a run starts from · --redo drops only th chosen plans' rows (no --plans = evy plan's), th rest stays
+    review_1225: `--plans vampir --redo` opened th file w "w" ➡ evy OTHER plan's Andachten were gone b4 th 1st new one"""
+    if not redo:
+        return rows
+    return [x for x in rows if plans and x["plan"] not in plans]
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("-m", "--model", default="qwen3:30b-a3b-instruct-2507-q4_K_M")
@@ -48,14 +56,17 @@ def main():
     a = ap.parse_args()
     verses = {json.loads(l)["id"]: json.loads(l) for l in open(ROOT / "data" / "verses.jsonl", encoding="utf-8")}
     plans = json.load(open(ROOT / "data" / "plans.json", encoding="utf-8"))
-    done = {}
-    if OUT.exists() and not a.redo:
-        for l in open(OUT, encoding="utf-8"):
-            x = json.loads(l); done[(x["plan"], x["day"])] = x
+    rows = [json.loads(l) for l in OUT.read_text(encoding="utf-8").splitlines() if l.strip()] if OUT.exists() else []
+    rows = kept(rows, a.plans, a.redo)
+    done = {(x["plan"], x["day"]): x for x in rows}
     todo = [(p, i, d) for p in plans if p["id"] not in SKIP and (not a.plans or p["id"] in a.plans)
             for i, d in enumerate(p["days"]) if done.get((p["id"], i), {}).get("v") != d["v"]]
     print(f"{len(todo)} Andachten to write", file=sys.stderr)
-    with open(OUT, "w" if a.redo else "a", encoding="utf-8") as out:
+    if a.redo:   # th kept rows 1st, as 1 swap (a crash here leaves th old file, not half o it) ➡ then append like any run
+        tmp = OUT.with_name(OUT.name + ".tmp")
+        tmp.write_text("".join(json.dumps(x, ensure_ascii=False) + "\n" for x in rows), encoding="utf-8")
+        tmp.replace(OUT)
+    with open(OUT, "a", encoding="utf-8") as out:
         for n, (p, i, d) in enumerate(todo, 1):
             t = time.time()
             de = "\n\n".join(verses[v]["de"] for v in d["v"])[:5000]

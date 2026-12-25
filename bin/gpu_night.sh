@@ -12,12 +12,15 @@
 #   echo 'bin/gpu_night.sh bin/translate.py --only a' | at 03:00     # tonight · see it: atq · at -c <nr> | tail -3
 #   GPU_UNTIL=12:00 bin/gpu_night.sh bin/translate.py --only ui      # allow waiting til noon
 set -uo pipefail
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")/.." || exit 1
 
 if [[ "${1:-}" == "-h" || "${1:-}" == "--help" || $# -eq 0 ]]; then sed -n '2,14p' "$0" | sed 's/^# \{0,1\}//'; exit 0; fi
 
 need=${GPU_NEED_MB:-20000}
-deadline=$(date -d "${GPU_UNTIL:-08:00}" +%s)
+deadline=$(date -d "${GPU_UNTIL:-08:00}" +%s) || exit 1
+# GPU_UNTIL = th NEXT time th clock shows it (review_1225: started at 22:00, "08:00" was today's = 14 h ago ➡ gave up at
+#   th 1st "GPU busy" instead o waiting th night)
+(( deadline <= $(date +%s) )) && deadline=$(( deadline + 86400 ))
 log() { echo "$(date '+%F %T') $*"; }
 total_mb() { nvidia-smi --query-gpu=memory.total --format=csv,noheader,nounits | head -1; }
 others_mb() {  # VRAM o evy compute process th isn't ollama (ollama evicts its own idle models itself)

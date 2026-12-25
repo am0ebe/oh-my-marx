@@ -720,6 +720,93 @@ class GpuNight(unittest.TestCase):
         self.assertNotIn("commit + deploy", out)
         self.assertIn("nothing new 2 commit", out)
 
+    def test_deadline_alr_past_today_means_tomorrow(self):
+        # review_1225: run at 22:00 w GPU_UNTIL 08:00 = "today 08:00" = 14 h ago ➡ gave up at th 1st busy check
+        with tempfile.TemporaryDirectory() as d:
+            (pathlib.Path(d) / "nvidia-smi").write_text(
+                '#!/bin/sh\ncase "$*" in *memory.total*) echo 24564;; *compute-apps*) echo "python, 24000";; esac\n')
+            (pathlib.Path(d) / "sleep").write_text('#!/bin/sh\necho "SLEPT $1"\nkill $PPID\n')   # th wait = proof enough, don't sit it out
+            for f in ("nvidia-smi", "sleep"):
+                (pathlib.Path(d) / f).chmod(0o755)
+            job = pathlib.Path(d) / "job.py"; job.write_text("print('ran')\n")
+            past = subprocess.run(["date", "-d", "2 minutes ago", "+%H:%M"], capture_output=True, text=True).stdout.strip()
+            env = {"PATH": f"{d}:/usr/bin:/bin", "GPU_NEED_MB": "20000", "GPU_UNTIL": past, "HOME": d}
+            p = subprocess.run(["bash", str(BIN / "gpu_night.sh"), str(job)], env=env, capture_output=True, text=True, timeout=60)
+            self.assertIn("SLEPT 300", p.stdout, p.stdout + p.stderr)
+            self.assertNotIn("gave up", p.stdout)
+            self.assertNotIn("ran", p.stdout.replace("nothing ran", ""))
+
+
+class PublishHook(unittest.TestCase):
+    """lib.sh publish_done w stub ssh / rsync / python3 (nothing leaves th box) · review_1225"""
+
+    def run_hook(self, book_web_ok=True, rsync_b_ok=True):
+        d = tempfile.TemporaryDirectory(); self.addCleanup(d.cleanup)
+        root = pathlib.Path(d.name); stub = root / "stub"; stub.mkdir(); tmp = root / "tmp"; tmp.mkdir()
+        log = root / "calls.log"
+        (stub / "ssh").write_text(f'#!/bin/sh\necho "ssh $*" >> {log}\n')
+        (stub / "rsync").write_text(f'#!/bin/sh\necho "rsync $*" >> {log}\n'
+                                    + ('' if rsync_b_ok else 'case "$*" in */b/) exit 23;; esac\n'))
+        (stub / "python3").write_text('#!/bin/sh\n' + ('' if book_web_ok else 'case "$1" in bin/book_web.py) mkdir -p "$3/v"; echo half > "$3/v/1.json"; exit 1;; esac\n')
+                                      + f'exec {sys.executable} "$@"\n')
+        for f in stub.iterdir():
+            f.chmod(0o755)
+        env = {"PATH": f"{stub}:/usr/bin:/bin", "TMPDIR": str(tmp), "HOME": str(root)}
+        r = subprocess.run(["bash", "-ec", "source bin/lib.sh; publish_done x ''; echo AFTER"], cwd=ROOT, env=env, capture_output=True, text=True)
+        return r, (log.read_text() if log.exists() else ""), list(tmp.iterdir())
+
+    def test_all_fine(self):
+        r, calls, left = self.run_hook()
+        self.assertEqual((r.returncode, r.stderr, left), (0, "", []))
+        self.assertIn("/k/index.html", calls); self.assertRegex(calls, r"rsync -rc .*/b/\n")
+
+    def test_broken_book_build_is_not_uploaded(self):
+        r, calls, left = self.run_hook(book_web_ok=False)
+        self.assertIn("keeps its old files", r.stderr)
+        self.assertNotIn("/b/\n", calls, "th half-written dir must stay here")
+        self.assertIn("/k/index.html", calls, "th oth page still goes up")
+        self.assertEqual((r.returncode, left), (0, []), "ship goes on · temp dir gone")
+
+    def test_failed_upload_is_said_and_the_ship_goes_on(self):
+        r, calls, left = self.run_hook(rsync_b_ok=False)
+        self.assertIn("AFTER", r.stdout, "set -e must not end th ship here: th apk is live alr")
+        self.assertIn("not uploaded", r.stderr); self.assertIn("bin/ship.sh -p", r.stderr)
+        self.assertEqual(left, [], "temp dir gone (was left behind)")
+
+
+class Andacht(unittest.TestCase):
+    """bin/andacht.py · review_1225: `--plans X --redo` wiped evy oth plan's Andachten (hours o GPU) b4 it wrote 1 line"""
+    ROWS = [{"plan": "vampir", "day": 0, "v": ["1,1"], "de": "a", "en": "a"},
+            {"plan": "30tage", "day": 0, "v": ["1,2"], "de": "b", "en": "b"},
+            {"plan": "30tage", "day": 1, "v": ["1,3"], "de": "c", "en": "c"}]
+
+    def test_redo_drops_only_the_chosen_plans(self):
+        a = load("andacht")
+        self.assertEqual(a.kept(self.ROWS, ["vampir"], redo=True), self.ROWS[1:])
+        self.assertEqual(a.kept(self.ROWS, ["vampir", "30tage"], redo=True), [])
+        self.assertEqual(a.kept(self.ROWS, None, redo=True), [])            # --redo alone = all o them, as b4
+        self.assertEqual(a.kept(self.ROWS, ["vampir"], redo=False), self.ROWS)
+
+    def test_redo_one_plan_end_to_end(self):
+        a = load("andacht")
+        with tempfile.TemporaryDirectory() as d:
+            root = pathlib.Path(d); (root / "data").mkdir()
+            (root / "data/verses.jsonl").write_text("".join(json.dumps({"id": i, "de": "txt " + i}) + "\n" for i in ("1,1", "1,2", "1,3")))
+            (root / "data/plans.json").write_text(json.dumps([
+                {"id": "vampir", "tde": "Vampir", "days": [{"v": ["1,1"]}]},
+                {"id": "30tage", "tde": "30 Tage", "days": [{"v": ["1,2"]}, {"v": ["1,3"]}]}]))
+            out = root / "data/andachten.jsonl"
+            out.write_text("".join(json.dumps(x) + "\n" for x in self.ROWS))
+            asked = []
+            with mock.patch.object(a, "ROOT", root), mock.patch.object(a, "OUT", out), \
+                 mock.patch.object(a, "ask", lambda m, p, u: asked.append(p) or {"de": "NEU", "en": "NEW"}), \
+                 mock.patch.object(sys, "argv", ["andacht.py", "--plans", "vampir", "--redo"]), contextlib.redirect_stderr(io.StringIO()):
+                a.main()
+            got = [json.loads(l) for l in out.read_text().splitlines()]
+            self.assertEqual(len(asked), 1, "only th 1 vampir day is written again")
+            self.assertEqual([(x["plan"], x["day"], x["de"]) for x in got], [("30tage", 0, "b"), ("30tage", 1, "c"), ("vampir", 0, "NEU")])
+            self.assertFalse(out.with_name(out.name + ".tmp").exists())
+
 
 class VoiceUp(unittest.TestCase):
     """bin/voice_up.py (D-090): audio's packs ckd w th app's own rules b4 upload · local 'host' (PUBLISH_HOST empty)"""

@@ -243,14 +243,18 @@ EOF
 publish_dir() { if [ -z "$2" ]; then rsync -t --chmod=F644 bin/og.png "$1/llms.txt" "vps:$3/" && rsync -t --mkpath --chmod=F644 img/shots/*.png "vps:$3/shots/"; fi; }
 #   👥 Kreis invite landing page (bin/kreis.html) ➡ <web>/k/ · refreshed on evy publish
 #   🔗 book-link landing page (bin/book.html + bin/book_web.py chapter json) ➡ <web>/b/ (#646 🦠 ✔️ public) · -c = only changed files
+#   review_1225: a failed book_web.py said "keeps its old files" + then uploaded its half-written dir anyway · a failed
+#   rsync (set -e i apptool) killed th ship aftr th apk was live + left th temp dir behind ➡ now: no upload o a broken
+#   build · a failed upload = said on th last line w th retry cmd, th ship goes on (th app is out alr) · temp dir alw gone
 publish_done() {
-    local d b
+    local d b web=1 bad=""
     b=$(mktemp -d)
-    python3 bin/book_web.py --out "$b" >/dev/null || echo "🚧 bin/book_web.py failed ➡ <web>/b/ keeps its old files" >&2
+    python3 bin/book_web.py --out "$b" >/dev/null || { web=; echo "🚧 bin/book_web.py failed ➡ <web>/b/ keeps its old files" >&2; }
     for d in $DIRS; do
-        ssh vps "mkdir -p $d/k $d/b"
-        rsync -t --chmod=F644 bin/kreis.html "vps:$d/k/index.html"
-        rsync -rc --chmod=D755,F644 "$b/" "vps:$d/b/"
+        { ssh vps "mkdir -p $d/k $d/b" && rsync -t --chmod=F644 bin/kreis.html "vps:$d/k/index.html"; } || bad+=" $d/k"
+        if [ -n "$web" ]; then rsync -rc --chmod=D755,F644 "$b/" "vps:$d/b/" || bad+=" $d/b"; fi
     done
     rm -rf "$b"
+    [ -z "$bad" ] || echo "🚧 landing pages not uploaded:$bad ➡ app + download page r live · retry: bin/ship.sh -p" >&2
+    return 0
 }

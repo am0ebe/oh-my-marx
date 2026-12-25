@@ -42,8 +42,8 @@ blockquote{font:19px/1.6 Georgia,serif;text-align:left;background:#2a1c45;border
   }
   show();
   fetch("v/moves.json").then(r => r.json()).catch(() => ({})).then(m => {
-    if (m[v]) v = m[v];   // #610 re-keyed ids: an old link still lands on its ¶
+    if (typeof m[v] === "string") v = m[v];   // #610 re-keyed ids: an old link still lands on its ¶ · string only: ?v=valueOf = a fn off Object.prototype
     const k = v.split(",")[0];
     return k && /^[A-Za-z]?[0-9]{1,2}$/.test(k) ? fetch(`v/${k}.json`).then(r => r.ok ? r.json() : null) : null;
-  }).then(j => { kap = j; row = j && j.v[v] || null; show(); }).catch(() => show());
+  }).then(j => { kap = j; row = j && Object.prototype.hasOwnProperty.call(j.v, v) && j.v[v] || null; show(); }).catch(() => show());
 </script>
