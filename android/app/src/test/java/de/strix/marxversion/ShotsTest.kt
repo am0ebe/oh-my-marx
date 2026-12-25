@@ -53,6 +53,8 @@ class ShotsApp : MarxApp() {
         //   was: red on 🎄 1224 (gift-plan dialog) + 00-04 h (night badge dialog) = th "flaky" reader tsts · a tst th wants
         //   a feast / an hour sets Now.clock itself + puts PLAIN_DAY back
         de.strix.marxversion.logic.Now.clock = PLAIN_DAY
+        // 👥 review_1225: Mitlesen = on by dflt ➡ evy page a UI tst opened was counted on th LIVE server (+ needed th net) ➡ off
+        de.strix.marxversion.data.Community.base = null
         // 2nd test i th same JVM: WorkManager's static instance is still there ➡ "already initialized" = fine
         runCatching { androidx.work.WorkManager.initialize(this, androidx.work.Configuration.Builder().build()) }
         super.onCreate()

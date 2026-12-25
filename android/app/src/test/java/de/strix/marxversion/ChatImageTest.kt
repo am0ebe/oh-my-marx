@@ -57,4 +57,16 @@ class ChatImageTest {
         assertFalse("no path tricks", Matrix.MXC.matches("mxc://scagent.de/../etc"))
         assertFalse(Matrix.MXC.matches("https://evil.example/x"))
     }
+
+    /** review_1225: th server part goes into th download URL + th cache file name as is ➡ it must be a host name */
+    @Test fun mxcServerIsAHostName_notAPath() {
+        for (bad in listOf("mxc://../x", "mxc://./x", "mxc://.scagent.de/x", "mxc://scagent..de/x", "mxc://scagent.de./x",
+            "mxc://-a/x", "mxc:///x", "mxc://a b/x", "mxc://scagent.de/x/y", "mxc://scagent.de/"))
+            assertFalse(bad, Matrix.MXC.matches(bad))
+        for (ok in listOf("mxc://scagent.de/AbC_1-2", "mxc://matrix.org:8448/abc", "mxc://a/x", "mxc://sub.host-1.example/x", "mxc://9.example/x"))
+            assertTrue(ok, Matrix.MXC.matches(ok))
+        // 2 dif mxc nvr land i th same cache file (was: `a:1` + `x` = `a` + `1_x`)
+        assertEquals("a+1_x", Matrix.mediaName("a:1", "x"))
+        assertEquals("a_1_x", Matrix.mediaName("a", "1_x"))
+    }
 }

@@ -16,6 +16,9 @@ import java.net.URLEncoder
  */
 object Community {
     const val BASE = "https://scagent.de/omm/api/v1"
+    /** where th calls go · null = off: evy call fails soft wo touching th net · th app nvr sets it
+     *  review_1225: UI tsts ran w Mitlesen on (th dflt) ➡ evy local + CI run posted page reads 2 th LIVE counter ➡ ShotsApp sets null */
+    @Volatile var base: String? = BASE
 
     data class Stats(val reads: Map<String, Int>, val amenToday: Int, val readersToday: Int)
 
@@ -53,7 +56,7 @@ object Community {
         }.getOrDefault(false)
     }
 
-    private fun open(path: String) = (URL(BASE + path).openConnection() as HttpURLConnection).apply {
+    private fun open(path: String) = (URL((base ?: throw java.io.IOException("community off")) + path).openConnection() as HttpURLConnection).apply {
         connectTimeout = 4000; readTimeout = 4000
     }
 }

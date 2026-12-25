@@ -100,7 +100,9 @@ class ContentRepo(private val context: Context) {
     private lateinit var byId: Map<String, Verse>
     private val tables = java.util.concurrent.ConcurrentHashMap<Lang, java.util.Optional<Tr>>()
 
-    var loaded = false; private set
+    /** @Volatile: written under load()'s lock, read wo it fr oth threads (AppVm flows) ➡ wo th barrier a reader cd see
+     *  `true` b4 th lateinit lists (review_1225 · th 1119.1944 startup crash was this class) */
+    @Volatile var loaded = false; private set
 
     /** ⚡ #693: straight fr th stream — was `readText()` 1st = th whole file as 1 String (verses.json: 4 MB ➡ 8 MB o chars,
      *  thrown away right aftr) · JVM probe on verses.json: 20 ➡ 12 ms warm · same result (ContentDecodeTest) */

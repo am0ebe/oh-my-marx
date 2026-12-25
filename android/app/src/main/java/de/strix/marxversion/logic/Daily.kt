@@ -135,6 +135,7 @@ fun stampCard(totalDays: Int): StampCard =
 
 /** 📖 plan day 2 show today: today's logged day · else last done + 1 · null = plan finished (nvr repeat th last page) */
 fun planIndex(done: List<DayLog>, planSize: Int, now: String = today()): Int? {
+    if (planSize <= 0) return null   // a plan wo days (broken content) = finished, not `coerceIn(0, -1)` = crash on Today
     done.firstOrNull { it.date == now }?.let { return it.planDay.coerceIn(0, planSize - 1) }
     val next = (done.maxOfOrNull { it.planDay } ?: -1) + 1
     return if (next >= planSize) null else next

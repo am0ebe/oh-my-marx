@@ -53,6 +53,8 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -134,8 +136,11 @@ fun CardCarousel(
             Box(Modifier.fillMaxWidth().aspectRatio(CARD_RATIO).shadow(10.dp, Shapes.l).clip(Shapes.l)
                 .background(Brush.verticalGradient(listOf(Color(0xFF2B1B4F), Color(0xFFB3261E), Color(0xFFF29E4C))))
                 .then(if (amenHere) Modifier.clickable(role = androidx.compose.ui.semantics.Role.Button, onClickLabel = "Amen") { onAmen(it.v) }
-                      else Modifier)) {
-                bmp?.let { b -> Image(b, contentDescription = q, modifier = Modifier.fillMaxWidth().aspectRatio(CARD_RATIO)) }
+                      else Modifier)
+                // ♿ th quote = th card's name, on th card itself (CI 1700: it sat on th bitmap, which is drawn off th main
+                //   thread ➡ til it arrived a screen reader met a big tappable "button" th said nothing · slow fon = seconds)
+                .semantics { contentDescription = q }) {
+                bmp?.let { b -> Image(b, contentDescription = null, modifier = Modifier.fillMaxWidth().aspectRatio(CARD_RATIO)) }
             }
         }
     }

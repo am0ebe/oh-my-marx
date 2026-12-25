@@ -296,12 +296,12 @@ fun ChapterScreen(vm: AppVm, kap: String, focus: String?, @Suppress("UNUSED_PARA
     // 👉 turn by code (double-tap · dog-ear · hint) = same animation as a finished drag · ignored mid-turn
     val fwd: () -> Unit = {
         if (index < pages.lastIndex && !turn.isRunning && turn.value == 0f) scope.launch {
-            turn.animateTo(-1f, tween(320)); index++; turn.snapTo(0f)
+            turn.animateTo(-1f, tween(320)); index = (index + 1).coerceAtMost(pages.lastIndex); turn.snapTo(0f)   // 🎧 follow may hv moved it mid-turn
         }
     }
     val back: () -> Unit = {
         if (index > 0 && !turn.isRunning && turn.value == 0f) scope.launch {
-            turn.animateTo(1f, tween(320)); index--; turn.snapTo(0f)
+            turn.animateTo(1f, tween(320)); index = (index - 1).coerceAtLeast(0); turn.snapTo(0f)
         }
     }
     // ♿ QA @1223: page turn = swipe / tap halves only (th left dog-ear is gone) ➡ TalkBack had no way back a page ·
@@ -392,8 +392,10 @@ fun ChapterScreen(vm: AppVm, kap: String, focus: String?, @Suppress("UNUSED_PARA
                             scope.launch {
                                 val t = turn.value
                                 when {
-                                    t < -0.25f -> { turn.animateTo(-1f, tween(260)); index++; turn.snapTo(0f) }
-                                    t > 0.25f -> { turn.animateTo(1f, tween(260)); index--; turn.snapTo(0f) }
+                                    // bounds again aftr th animation (review_1225): th 🎧 follow can move `index` 2 th last page
+                                    //   while a half-turn is held ➡ `index++` = pages.size ➡ pages[index] = crash
+                                    t < -0.25f -> { turn.animateTo(-1f, tween(260)); index = (index + 1).coerceAtMost(pages.lastIndex); turn.snapTo(0f) }
+                                    t > 0.25f -> { turn.animateTo(1f, tween(260)); index = (index - 1).coerceAtLeast(0); turn.snapTo(0f) }
                                     else -> turn.animateTo(0f, tween(180))
                                 }
                             }

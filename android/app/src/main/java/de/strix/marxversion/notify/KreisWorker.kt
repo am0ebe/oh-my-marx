@@ -37,14 +37,21 @@ import java.util.concurrent.TimeUnit
 
 private const val CHANNEL = "kreis"
 private const val WORK = "marx_kreis"
-private const val NOTIF_MSG = 20
-private const val NOTIF_NUDGE = 21
+private const val NOTIF_NUDGE = 21   // (20 = th old per-Kreis slot, now kreisNotifId)
 
 private val NEW_MSG = T("👥 %s · %s: %s", "👥 %s · %s: %s")
 private val MORE = T("(+%d weitere)", "(+%d more)")
 private val PHOTO = T("🖼️ Foto", "🖼️ Photo")
 
 /** wh th notification says 4 1 chat msg: a photo = [photo] (its Matrix body = th file name "image.jpg", 🐛 #618) */
+/** 1 notification slot per Kreis, 1000..100 999 · review_1225: was `20 + hash % 1000` = −979..1019 ➡ a room cd land on 21
+ *  (evening nudge) o 30 (🆕 update, appkit) + replace that notification, + `%` o a negative hash = a negative id */
+/** th "seen up 2 here" mark a Kreis gets on th worker's 1st look · nvr 0 = "no mark yet" */
+internal fun firstSeenMark(newest: Long) = maxOf(newest, 1L)
+
+internal fun kreisNotifId(room: String) = NOTIF_MSG_BASE + Math.floorMod(room.hashCode(), 100_000)
+private const val NOTIF_MSG_BASE = 1000
+
 internal fun kreisPreview(m: Matrix.Event, photo: String) = if (m.image != null) photo else m.text
 private val NUDGE_T = T("👥 Dein Lesekreis hat heute gelesen", "👥 Your reading circle read today")
 private val NUDGE_X = T("%s — magst du dazukommen? Ein Vers reicht.", "%s — want to join in? One verse is enough.")
@@ -64,12 +71,14 @@ class KreisWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx,
             // 1) chat
             val seen = app.prefs.kreisSeen(k.room)
             val newest = tl.maxOfOrNull { it.ts } ?: 0
-            if (seen == null) { app.prefs.setKreisSeen(k.room, newest); continue }  // 1st run: no backlog flood
+            // 1st run: no backlog flood · ≥ 1 (review_1225): an empty Kreis = newest 0 = a mark th nvr got stored
+            //   (setKreisSeen only raises) ➡ "1st run" again on its 1st real msg ➡ that one was nvr announced
+            if (seen == null) { app.prefs.setKreisSeen(k.room, firstSeenMark(newest)); continue }
             val fresh = tl.filter { it.type == "m.room.message" && it.sender != s.userId && it.ts > seen }
             fresh.lastOrNull()?.let { m ->
                 val more = if (fresh.size > 1) " " + table.t(lang, MORE.first, MORE.second).f(fresh.size - 1) else ""
                 val txt = kreisPreview(m, table.t(lang, PHOTO.first, PHOTO.second))
-                notify(applicationContext, NOTIF_MSG + k.room.hashCode() % 1000,
+                notify(applicationContext, kreisNotifId(k.room),
                     table.t(lang, NEW_MSG.first, NEW_MSG.second).f(k.name, m.name, txt) + more, txt)
             }
             if (newest > seen) app.prefs.setKreisSeen(k.room, newest)

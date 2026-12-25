@@ -50,6 +50,7 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 /**
@@ -149,7 +150,12 @@ class AppVm(app: Application) : AndroidViewModel(app) {
 
     /** existing account · o (name given) make one now */
     private var mxChecked = false
-    private suspend fun session(name: String? = null): Matrix.Session? {
+    private val mxLock = kotlinx.coroutines.sync.Mutex()
+    /** 1 caller at a ti (review_1225): th Kreis tab loads N rooms + evy chat photo at once ➡ on a dead token (D-075) each
+     *  saw th 401, dropped th session + registered ITS OWN account = N accounts, 1 kept, th rest orphans nobody can delete
+     *  (+ N signups i a burst = ops' f2b line) · th 2nd caller now waits + finds th fresh session */
+    private suspend fun session(name: String? = null): Matrix.Session? = mxLock.withLock { sessionLocked(name) }
+    private suspend fun sessionLocked(name: String?): Matrix.Session? {
         var dead = false
         marx.prefs.mxSession()?.let { s ->
             if (mxChecked) return s

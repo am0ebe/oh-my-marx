@@ -371,6 +371,34 @@ class MatrixTest {
         assertNull(Matrix.handle("@leo-ab12:scagent.de", "leo-ab12"))   // fallback name = localpart ➡ no dup
     }
 
+    /** review_1225: th name is sender-set ➡ no char th can flip / break th row it stands in (th real id sits right aftr it) */
+    @Test fun namesLoseBidiAndControlChars() {
+        val me = "@eve-ab12:scagent.de"
+        assertEquals("strix", Matrix.cleanName("str\u202Eix", me))                         // RLO: flips evythg aftr it
+        assertEquals("a b", Matrix.cleanName("a\u2066\u2069\n\t\u200Bb", me))              // isolates · newline · zero-width
+        assertEquals("Rosa Luxemburg", Matrix.cleanName("  Rosa   Luxemburg ", me))
+        assertEquals(Matrix.NAME_MAX, Matrix.cleanName("x".repeat(60_000), me).length)
+        assertEquals("eve-ab12", Matrix.cleanName("\u202E\u200F \n", me))                  // nothing left = th id
+        assertEquals("eve-ab12", Matrix.cleanName("", me))
+        // wh must stay: joiners inside words + emoji (Persian · Hindi · 👩‍🚀)
+        assertEquals("می\u200Cخواهم", Matrix.cleanName("می\u200Cخواهم", me))
+        assertEquals("क्\u200Dष 👩\u200D🚀", Matrix.cleanName("क्\u200Dष 👩\u200D🚀", me))
+    }
+
+    /** review_1225: 1 odd event (body no string · no sender) took th whole page w it ➡ only that 1 is dropped */
+    @Test fun oneBrokenEventDoesNotBlankThePage() {
+        fun ev(id: String, content: JSONObject, sender: String? = "@a-1:scagent.de") = JSONObject().put("type", "m.room.message")
+            .put("event_id", id).put("origin_server_ts", 5).put("content", content).also { if (sender != null) it.put("sender", sender) }
+        routes["$P/rooms/"] = { 200 to JSONObject().put("chunk", JSONArray()
+            .put(ev("\$3", JSONObject().put("body", "newest").put("de.ohmymarx.name", "Eve\u202E")))
+            .put(ev("\$2", JSONObject().put("body", "no sender"), sender = null))
+            .put(ev("\$1", JSONObject().put("body", "oldest")))) }
+        val page = runBlocking { Matrix.comments(S, "!r:scagent.de") }
+        assertEquals(listOf("oldest", "newest"), page.map { it.text })
+        assertEquals("Eve", page.last().name)
+        assertEquals(listOf("oldest", "newest"), runBlocking { Matrix.timeline(S, "!r:scagent.de") }!!.map { it.text })
+    }
+
     /** D-075: 401 = server forgot th token (homeserver replaced @1113) ➡ false = re-register · any oth answer ➡ null = keep th session */
     @Test fun tokenValidTellsDeadFromOffline() {
         routes["$P/account/whoami"] = { 200 to JSONObject().put("user_id", S.userId) }

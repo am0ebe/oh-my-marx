@@ -36,6 +36,23 @@ object Matrix {
         return h.takeIf { name.trim() != h }   // ⚠️ not `!= local`: "strix" fr @strix:matrix.org = th spoof itself
     }
 
+    /** th part o a user id b4 th server: `@rosa-ab12:scagent.de` ➡ `rosa-ab12` */
+    private fun local(sender: String) = sender.substringAfter('@').substringBefore(':')
+
+    // bidi marks / overrides / isolates · zero-width space · word joiner + invisible ops · BOM ➡ out (control chars = a space)
+    //   ZWJ / ZWNJ (U+200C/D) stay: Persian, Hindi, Bengali + emoji sequences need them
+    private val NAME_JUNK = Regex("[\\u200B\\u200E\\u200F\\u202A-\\u202E\\u2060-\\u2069\\u061C\\uFEFF]")
+    private val NAME_GAP = Regex("[\\p{Cc}\\s]+")
+    const val NAME_MAX = 40
+
+    /**
+     * 🪪 a display name as th app shows it (review_1225, same threat as D-077): th name is sender-set per msg ➡ U+202E
+     * flips th txt aftr it (= th real id we show next 2 it), a newline / 60 KB name breaks th row ➡ those chars out,
+     * 1 line, ≤ [NAME_MAX] · nothing left = th id's local part
+     */
+    fun cleanName(raw: String, sender: String): String =
+        raw.replace(NAME_JUNK, "").replace(NAME_GAP, " ").trim().take(NAME_MAX).trim().ifBlank { local(sender) }
+
     /** new account: username fr th display name + 4 random hex · pw random (kept on th fon only) */
     suspend fun register(name: String, regToken: String): Pair<Session, String>? = withContext(Dispatchers.IO) {
         runCatching {
@@ -101,12 +118,12 @@ object Matrix {
             val chunk = r.getJSONArray("chunk")
             val list = (0 until chunk.length()).map { chunk.getJSONObject(it) }
                 .filter { it.optString("type") == "m.room.message" && it.optJSONObject("content")?.has("body") == true }
-                .map { e ->
+                .mapNotNull { e -> runCatching {   // 1 odd event (body not a string · no sender) = that 1 dropped, not th whole page
                     val c = e.getJSONObject("content")
                     val sender = e.getString("sender")
-                    Comment(e.getString("event_id"), sender, c.optString("de.ohmymarx.name").ifBlank { sender.substringAfter('@').substringBefore(':') },
+                    Comment(e.getString("event_id"), sender, cleanName(c.optString("de.ohmymarx.name"), sender),
                         c.getString("body"), e.optLong("origin_server_ts"), if (c.has("de.ohmymarx.page")) c.optInt("de.ohmymarx.page") else null)
-                }
+                }.getOrNull() }
                 .reversed()
             CommentPage(list, r.optString("end").takeIf { it.isNotEmpty() && chunk.length() > 0 && it != from })
         }.getOrDefault(CommentPage(emptyList(), from))
@@ -181,7 +198,7 @@ object Matrix {
     suspend fun members(s: Session, room: String): Map<String, String> = withContext(Dispatchers.IO) {
         runCatching {
             val j = call("GET", "/rooms/${enc(room)}/joined_members", null, s.token).second.getJSONObject("joined")
-            j.keys().asSequence().associateWith { uid -> j.getJSONObject(uid).optString("display_name").ifBlank { uid.substringAfter('@').substringBefore(':') } }
+            j.keys().asSequence().associateWith { uid -> cleanName(j.optJSONObject(uid)?.optString("display_name").orEmpty(), uid) }
         }.getOrDefault(emptyMap())
     }
 
@@ -198,14 +215,14 @@ object Matrix {
             val chunk = r.getJSONArray("chunk")
             (0 until chunk.length()).map { chunk.getJSONObject(it) }
                 .filter { (it.optString("type") == "m.room.message" && it.optJSONObject("content")?.has("body") == true) || it.optString("type") == AMEN }
-                .map { e ->
+                .mapNotNull { e -> runCatching {   // 1 odd event = that 1 dropped, not th whole chat
                     val c = e.optJSONObject("content") ?: JSONObject()
                     val sender = e.getString("sender")
                     Event(e.getString("event_id"), e.getString("type"), sender,
-                        c.optString("de.ohmymarx.name").ifBlank { sender.substringAfter('@').substringBefore(':') },
+                        cleanName(c.optString("de.ohmymarx.name"), sender),
                         c.optString("body"), e.optLong("origin_server_ts"), c.optString("day").ifBlank { null },
                         image = c.optString("url").takeIf { c.optString("msgtype") == "m.image" && MXC.matches(it) })
-                }.reversed()
+                }.getOrNull() }.reversed()
         }.getOrNull()
     }
 
@@ -305,8 +322,12 @@ object Matrix {
     // ── 🖼️ #618 images i a Kreis: upload (media v3) ➡ m.image · download = authenticated media (client v1, Matrix 1.11) ──
     private const val MEDIA_UP = "https://scagent.de/_matrix/media/v3/upload"
     private const val MEDIA_DL = "https://scagent.de/_matrix/client/v1/media/download/"
-    /** mxc://<server>/<id> · both parts = file-name safe ➡ also th cache name */
-    val MXC = Regex("mxc://([A-Za-z0-9.-]{1,253}(?::[0-9]{1,5})?)/([A-Za-z0-9_-]{1,255})")
+    /** mxc://<server>/<id> · both parts = file-name safe ➡ also th cache name
+     *  server = a host name: starts w a letter / digit, a dot only b4 one ➡ no `.` / `..` (review_1225: `mxc://../x` matched
+     *  ➡ th download URL became `…/media/download/../x` = a GET w my token at whatever th proxy normalises th 2) */
+    val MXC = Regex("mxc://([A-Za-z0-9](?:[A-Za-z0-9-]|\\.(?=[A-Za-z0-9])){0,252}(?::[0-9]{1,5})?)/([A-Za-z0-9_-]{1,255})")
+    /** cache file 4 an mxc · `+` can't stand i an id, `_` can't i a server ➡ 2 dif mxc nvr share a file (was `:` ➡ `_`: `a:1`/`x` = `a`/`1_x`) */
+    fun mediaName(server: String, id: String) = server.replace(':', '+') + "_" + id
     /** biggest image th app downloads (th app sends ≤ [ChatImage.MAX_OUT]) */
     const val MEDIA_MAX = 5_000_000L
 
@@ -332,19 +353,23 @@ object Matrix {
     /** mxc ➡ local file (cached by id i `dir`) · > [MEDIA_MAX] / not an mxc / offline = null */
     suspend fun media(s: Session, mxc: String, dir: File): File? = withContext(Dispatchers.IO) {
         val (server, id) = MXC.matchEntire(mxc)?.destructured ?: return@withContext null
-        val f = File(dir, "${server.replace(':', '_')}_$id")
+        val f = File(dir, mediaName(server, id))
         if (f.length() > 0) return@withContext f
         runCatching {
             dir.mkdirs()
             val c = (URL(MEDIA_DL + server + "/" + id).openConnection() as HttpURLConnection).apply {
                 connectTimeout = 8000; readTimeout = 30000; setRequestProperty("Authorization", "Bearer ${s.token}") }
             if (c.responseCode != 200 || c.contentLengthLong > MEDIA_MAX) return@runCatching null
-            val tmp = File(dir, f.name + ".part")
-            c.inputStream.use { i -> tmp.outputStream().use { o ->
-                val b = ByteArray(1 shl 16); var n = 0L
-                while (true) { val r = i.read(b); if (r < 0) break; n += r; if (n > MEDIA_MAX) throw java.io.IOException("too big"); o.write(b, 0, r) }
-            } }
-            if (tmp.renameTo(f)) f else null
+            // own part file per call (review_1225: 1 name 4 all ➡ th same photo shown twice = 2 downloads into 1 file)
+            //   + gone on evy failure (too big · link cut), not left i th cache
+            val tmp = File.createTempFile(f.name.take(40) + "-", ".part", dir)
+            try {
+                c.inputStream.use { i -> tmp.outputStream().use { o ->
+                    val b = ByteArray(1 shl 16); var n = 0L
+                    while (true) { val r = i.read(b); if (r < 0) break; n += r; if (n > MEDIA_MAX) throw java.io.IOException("too big"); o.write(b, 0, r) }
+                } }
+                if (tmp.renameTo(f)) f else null
+            } finally { tmp.delete() }
         }.getOrNull()
     }
 

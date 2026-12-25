@@ -68,11 +68,14 @@ fun PlansScreen(vm: AppVm, openPlan: (String) -> Unit) {
         // 🎨 @1106 "make colors nicer": evy plan its own accent (stripe + emoji disc + day tag) · active = gold ring
         itemsIndexed(vm.content.plans) { i, p ->
             val active = s.activePlan == p.id
-            if (p.id !in open) {
+            // a plan wo a lock is alw open (review_1225: `open` starts empty til its flow lands ➡ Plans tab composed 1st,
+            //   eg restored there aftr a process death ➡ `p.lock!!` on an unlocked plan = NPE)
+            val lock = p.lock
+            if (lock != null && p.id !in open) {
                 // 🔒 progressive disclosure (D-043): no title, no content ➡ only HOW it opens · a bonus level, not a paywall
                 AccentPanel(Ds.inkMuted, "🔒", head = {
                     Text(tr("Geheimer Leseplan", "Secret reading plan"), style = MaterialTheme.typography.titleMedium, color = Ds.inkMuted)
-                }) { Text(lockHint(p.lock!!), style = MaterialTheme.typography.bodyMedium, color = Ds.inkMuted) }
+                }) { Text(lockHint(lock), style = MaterialTheme.typography.bodyMedium, color = Ds.inkMuted) }
                 return@itemsIndexed
             }
             AccentPanel(planAccent(i), p.emoji, active = active, onClick = { openPlan(p.id) },

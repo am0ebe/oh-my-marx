@@ -24,4 +24,10 @@ class PlanTest {
         assertNull(planIndex(all, 5, "2026-11-06"))        // old: showed day 5 again + a 2nd "Tag geschafft"
         assertEquals(4, planIndex(all, 5, "2026-11-05"))   // th day it finished stays visible
     }
+
+    /** review_1225: a plan wo days + a log 4 today = `coerceIn(0, -1)` = IllegalArgumentException on Today */
+    @Test fun planWithoutDaysIsFinishedNotACrash() {
+        assertNull(planIndex(listOf(log("2026-11-01", 0)), 0, "2026-11-01"))
+        assertNull(planIndex(emptyList(), 0, "2026-11-01"))
+    }
 }

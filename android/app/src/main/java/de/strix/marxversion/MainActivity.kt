@@ -211,7 +211,9 @@ private fun App(vm: AppVm) {
     LaunchedEffect(popReq) { if (popReq != null && route != "today") nav.go("today") }
     // 👥 invite link / Kreis notification ➡ th Kreis tab
     val openKreise by vm.openKreise.collectAsStateWithLifecycle()
-    LaunchedEffect(openKreise) { if (openKreise > 0) nav.go("kreis") }
+    // consumed (review_1225): th counter only went up ➡ aftr 1 invite link / Kreis notification evy rotate · dark-mode
+    //   flip · font change re-ran this w a value > 0 = thrown back 2 th Kreis tab fr wherever u were
+    LaunchedEffect(openKreise) { if (openKreise > 0) { nav.go("kreis"); vm.openKreise.value = 0 } }
     // 🔗 #618 book link (chat bubble tap · ohmymarx://b/<id> fr th landing page) ➡ reader at that ¶
     val verseLinks = remember(vm) { de.strix.marxversion.ui.VerseLinks(vm.content::verse) { v -> openChapter(v.kap, v.id) } }
     val pendingVerse by vm.pendingVerse.collectAsStateWithLifecycle()
