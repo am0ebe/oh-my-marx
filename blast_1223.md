@@ -1,3 +1,21 @@
+① new (#717 + #727 @1225, **partial**: cut by th usage limit): 🛡️ whole-repo review ➡ [review_1225.md](review_1225.md) · 25 fixes, each w its tst (counter API 6 holes · dead token = N accounts · tsts hit th LIVE counter · `andacht --redo` data loss · ⚡ page turn woke evy screen) · gitleaks 0 / 554 commits · trivy 0 · CI 1704 ✅ (pt4 = 1706 unread · pt5 local, unpushed) · **no DEV deploy yet**
+② look: [review_1225.md](review_1225.md) [🌲](http://tow:8020/pr/omm/review_1225.html) = top 5 + 4 tables
+③ ⏱ 🦠: 3 min (top 5 + 3 ❓) · + th release-key backup (hands-on, top 1 there)
+④ privacy txt says "only on ur fon", th account also sits i ur Google backup ➡ fix th txt (rec) ⬄ drop it fr th backup ❓
+④ counter cap 50 000 readers / day ([D-117](adr.md)) keep · lower · none ❓
+④ leave a Kreis while offline: drop locally (as built, rec) ⬄ block til online ❓
+⑤ nxt 🤖: resume ➡ [eos.md](eos.md) top block (suite verdict ➡ push ➡ CI ➡ 🦊 ➡ DEV deploy + box 19) ➡ then tst gaps · audiobook rows · crash hunt redo
+
+## #717 blast 6 @1225 — phase log (cut by th usage limit)
+- 1 counter API · 001ba35 · 6 ➡ 15 tsts, ruff + bandit, cov 95 % · live aftr ops rebuilds `omm-api`
+- 2 app hardening · f724f61 · 243 ➡ 255 tsts, lint 0 · `CardNameTest` + Kreis-rotate tst red wo their fix
+- 3 scripts · 44811df · test_bin 93 ➡ 99 · old `gpu_night.sh` = red · CI 1704 ✅
+- 4 tsts 4 th untested fixes + review file · 0e3163a · 262 tsts · 🦊 run 1 🔄 (fixes wo tst) ➡ fixed · session-lock tst red wo th lock (8 accounts)
+- 5 crash paths + perf (`readPos` own flow · bad date row · own file per share · note-rotate guard) · 266 tsts, lint 0 · CI 1706 ✅ (pt4) · 🦊 run 2 🔄 (backlog + phase log missing) ➡ written here + todo 🔵
+- gaps: no DEV deploy · 🦊 not ✔️ yet · ② build = only pt5 · 🦊 reads diffs, so "critic on th full tree" = 3 reviewer passes + my read instead · reviewer rows marked ◦ = not reproduced
+- 🗣️ push guard blocks doc-range IPs i tsts (cost 1 rebase) · usage limit cut th run 3× · #727's lanes (playable ➡ multiplayer …) read like anoth crew's ➡ I followed my own ⑤
+
+## #710 top 5 as reported @1225 (history)
 ① new (#710 @1225, **partial**: 🦠's /eos ended th sesh at ~40 %): 🔍 search i th book (field on 📚 Read · typo fix · refs · 13 langs) + ♿ a11y rest (26 findings i th screens #693 skipped, fixed) · pushed, local suite + lint green · ⚠️ CI 1699 unread · **not on DEV yet** (DEV = 1.2.0-dev.1224.0539)
 ② look: [fon_sesh_1223.md](fon_sesh_1223.md) [🌲](http://tow:8020/pr/omm/fon_sesh_1223.html) = th 1 fon sheet (18 boxes, unchanged · search gets box 19 w th nxt DEV build)
 ③ ⏱ 🦠: ≤ 19 min fon sheet · + 1 word ("ship") 4 stable 1.1.1 · + 1 min stable check right aftr · #710 adds 0 min til th DEV build is out

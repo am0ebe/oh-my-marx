@@ -64,7 +64,7 @@ data class StreakGame(
  * - today not done yet = not missed (still time)
  */
 fun streakGame(days: List<DayLog>, now: LocalDate = Now.date()): StreakGame {
-    val done = days.mapNotNull { runCatching { LocalDate.parse(it.date) }.getOrNull() }.filter { !it.isAfter(now) }.toSortedSet()
+    val done = readDates(days).filter { !it.isAfter(now) }.toSortedSet()
     if (done.isEmpty()) return StreakGame()
     var n = 0; var best = 0; var strikes = 0; var tier = 0
     var rest = mutableSetOf<LocalDate>(); var struck = mutableSetOf<LocalDate>()
@@ -132,6 +132,11 @@ data class StampCard(val no: Int, val filled: Int, val gift: Int) {
 fun stampCard(totalDays: Int): StampCard =
     if (totalDays < CARD - GIFT) StampCard(1, totalDays + GIFT, GIFT)
     else (totalDays - (CARD - GIFT)).let { r -> StampCard(2 + r / CARD, r % CARD, 0) }
+
+/** a stored date ➡ LocalDate · junk (half-written row · restored backup fr elsewhere) = null, nvr a crash (review_1225:
+ *  th badge + plan-unlock flows parsed bare ➡ 1 bad row = an exception i a flow th runs fr app start = no app) */
+fun dateOrNull(s: String?): LocalDate? = s?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+fun readDates(days: List<DayLog>): Set<LocalDate> = days.mapNotNull { dateOrNull(it.date) }.toSet()
 
 /** 📖 plan day 2 show today: today's logged day · else last done + 1 · null = plan finished (nvr repeat th last page) */
 fun planIndex(done: List<DayLog>, planSize: Int, now: String = today()): Int? {

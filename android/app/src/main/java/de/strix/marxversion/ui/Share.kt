@@ -238,8 +238,7 @@ fun shareCard(ctx: Context, make: () -> Bitmap, text: String, chooserTitle: Stri
     val app = ctx.applicationContext as? MarxApp ?: return
     app.scope.launch(Dispatchers.Default) {
         val bmp = make()
-        val dir = File(ctx.cacheDir, "share").apply { mkdirs() }
-        val f = File(dir, "marx.png")
+        val f = shareFile(File(ctx.cacheDir, "share"))
         f.outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
         val uri = FileProvider.getUriForFile(ctx, ctx.packageName + ".files", f)
         val send = Intent(Intent.ACTION_SEND).apply {
@@ -250,6 +249,16 @@ fun shareCard(ctx: Context, make: () -> Bitmap, text: String, chooserTitle: Stri
         }
         withContext(Dispatchers.Main) { launchChooser(ctx, send, chooserTitle) }
     }
+}
+
+private val shareNo = java.util.concurrent.atomic.AtomicInteger()
+private const val SHARE_KEEP_MS = 3_600_000L
+/** own file per share (review_1225: 1 `marx.png` 4 all ➡ a 2nd share rewrote th file th 1st target was still reading)
+ *  · files older than 1 h go, th cache dir stays small */
+internal fun shareFile(dir: File, now: Long = System.currentTimeMillis()): File {
+    dir.mkdirs()
+    dir.listFiles()?.filter { now - it.lastModified() > SHARE_KEEP_MS }?.forEach { it.delete() }
+    return File(dir, "marx-$now-${shareNo.incrementAndGet()}.png")
 }
 
 /** same, bitmap alr there (popup) — still compresses off-main */

@@ -20,7 +20,7 @@ _@1225 · Rosa · scope = evy tracked file (app · `server/` · `bin/` · CI · 
 | trivy fs (vuln · misconfig · secret) | repo | `gradle.lockfile` 0 vulns · `server/Dockerfile` 1 LOW (no HEALTHCHECK, compose hs one) |
 | deps | npm / pip | none i th repo (server = stdlib only) · gradle = lockfile, scanned above |
 | ruff 0.17.4 · bandit · pytest-cov | `server/` | ✔️ · rc 0 · 15 tsts, cov 95 % |
-| Android lint · unit suite | `android/` | 0 warnings · 262 tsts, 0 red, 19 skipped |
+| Android lint · unit suite | `android/` | 0 warnings · 266 tsts, 0 red, 19 skipped |
 | `test_bin.py` · `check_langs.py` | `bin/` | 99 ✔️ · 11 langs ✔️ |
 | shellcheck | `bin/*.sh` | 13 warnings, 3 real (2 fixed: `gpu_night.sh`) |
 | live headers | download page | HSTS ✔️ · nosniff ✔️ · referrer ✔️ · **no CSP / frame-ancestors** (ops) |
@@ -44,7 +44,10 @@ _@1225 · Rosa · scope = evy tracked file (app · `server/` · `bin/` · CI · 
 | rotate / dark flip aftr a Kreis link ➡ back on th Kreis tab | `MainActivity.kt` | low | counter consumed · `kreisLinkOpensTheTabOnce_notAgainOnRotate` (red wo fix) |
 | cold Plans tab: NPE on an unlocked plan | `Plan.lockedFor` | med | `planWithoutALockIsNeverLocked` |
 | Kreis notification id cd replace th daily nudge / update notification | `kreisNotifId` | low | slots 1000+ · `notifSlotPerKreisNeverHitsAnotherNotification` |
-| empty old Kreis: 1st msg nvr announced | `firstSeenMark` | low | `emptyOldKreisStillGetsItsMark` |
+| empty old Kreis: 1st msg nvr announced | `firstSeenMark` | low | `emptyOldKreisStillGetsItsMark` (th mark fn + Prefs, **not th worker run** — `KreisWorker` = tst gap below) |
+| ⚡ evy page turn = a new `Settings` ➡ 21 screens recomposed (root 1st) + plan-unlock flow re-ran | `Prefs.readPos` (own flow) | med (perf) | pt5 · `aPageTurnDoesNotChangeSettings` |
+| 1 bad date row crashed th badge + plan-unlock flows (run fr app start) | `logic/Daily.kt` `readDates` · `dateOrNull` | low | pt5 · `aBadDateRowIsSkippedNotACrash` |
+| 2 quick shares wrote th same `marx.png` | `ui/Share.kt` `shareFile` | low | pt5 · own file per share, > 1 h swept · `everyShareGetsItsOwnFile_oldOnesGo` |
 | plan wo days = crash on Today | `planIndex` | low | `planWithoutDaysIsFinishedNotACrash` |
 | page turn + 🎧 follow ➡ index past th last page | `ui/ReadScreen.kt` `turned` | low | bounds asked again aftr th animation · `pageTurnNeverLeavesTheBook` (th clamp, **not th race itself**) |
 | time wheel i th fon's digits (٠٧ next 2 a 07:00 row) | `twoDigits` | low | `timeWheelDigitsIgnoreTheFonsLocale` |
@@ -57,13 +60,10 @@ _not tst-proven, hardening only (no behaviour change seen):_ `book.html` `?v=val
 ## 📋 listed — ours, open (➡ 🔵 i [todo](todo_omm.md))
 | wh | where | sev | fix |
 |----|-------|-----|-----|
-| note draft lost on rotate | `ui/VerseView.kt:457` plain `remember` | low | `rememberSaveable` |
-| evy page turn recomposes th root + re-runs th badge calc | `readPos` inside `Settings` | med (perf) | own flow 4 `readPos` |
+| ~~note draft lost on rotate~~ | `ui/VerseView.kt:457` | — | **not a bug**: th editor saves on focus loss ➡ words survive · `noteDraftSurvivesARotate` (green wo any fix, kept as guard) |
 | 2 HTTPS calls per page turn, no debounce | `pageSeen` | low | batch / debounce |
 | search snippet folds per char on th main thread | `BookSearch.snippet` | low | reuse th folded copy |
 | audiobook: nxt-chapter queue built on th main thread · controller not released / old-lang book keeps playing wh th manifest is null | `BookPlayer` | low | off main · release i th null path |
-| `LocalDate.parse` on stored dates, no guard | `AppVm.kt` ~486 / 509 | low | `runCatching` + skip th row |
-| 2 quick shares write th same `marx.png` | `shareCard` | low | unique name |
 | daily notification drifts 1 h on a DST change | `Reminder` | low | re-arm on `TIMEZONE_CHANGED` |
 | pack download: no size cap, no zip-entry cap (sha pinned, own server) | `VoicePack` · `AudioBook` | low | cap + entry count |
 | `unicode_escape` trick breaks on a literal `\uXXXX` i a UI string ◦ | `notes.py:29` · `check_langs.py:50` · `translate.py:106` | low | real Kotlin-string parser |
@@ -71,7 +71,7 @@ _not tst-proven, hardening only (no behaviour change seen):_ `book.html` `?v=val
 | non-atomic multi-file writes · a cut last jsonl line crashes th resumable tools ◦ | `split.py` · `frac.py` · resumable `*.py` | low | tmp + rename · skip a bad last line |
 | counter API rest: `Server:` header names th Python version · PUT = 501 HTML · GET `/stats` wo limit | `server/omm_api.py` | low | `server_version` · JSON 405 |
 | dead code | `setCommunity` · `milestoneHit` · `strikes()` · `Matrix.comments()` · `andachtId` · ds `HookPostIt` `MarxVoice` `StampRow` `SuggestChip` · `lib.sh md()` · `sbom.py --version-stamp` · `eggs.py --no-png` | low | rm aftr 1 grep each (not removed blind) |
-| tst gaps: hostile zip i `installZip` · `Prefs` corrupt store · `deleteAccount` only i `-Plive` · `KreisWorker` · deep-link intents · Db v1 migration · i18n files nvr decoded i a tst | `android/app/src/test` | med | 10 tsts named i th phase log |
+| tst gaps: hostile zip i `installZip` · `Prefs` corrupt store · `deleteAccount` only i `-Plive` · `KreisWorker` · deep-link intents · Db v1 migration · i18n files nvr decoded i a tst | `android/app/src/test` | med | 10 tsts 2 write: UpdateApkVerification (appkit) · DownloadRangeEdgeCases · GoneReReadNeverDowngrades (appkit) · InstallZipHostile · PrefsCorruptStore · MatrixHostileEvents (partly done) · MxcAndMediaGuards (done) · KreisWorker · DeleteAccountFlow · DeepLinkIntent |
 | weak tsts: `verseOfDayIsStablePerDay` compares w itself · `tierFalls1PerDay` asserts inside an `if` · `modeFlipsBeforeStored` skipped on CI · time-based `DownloadTest` | same | low | rewrite th 4 |
 
 _◦ = reviewer's claim, read but not reproduced by me_

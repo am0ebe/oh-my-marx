@@ -111,6 +111,7 @@ private val ABSCHNITTE = listOf(
 fun ReadScreen(vm: AppVm, resume: (String, String) -> Unit = { _, _ -> }, openChapter: (String) -> Unit) {
     val readIds by vm.readIds.collectAsStateWithLifecycle()
     val s by vm.settings.collectAsStateWithLifecycle()
+    val readPos by vm.readPos.collectAsStateWithLifecycle()
     val done = remember(readIds) { chapterDone(vm.content.verses, readIds) }
     val n = done.values.count { it }
     val typo = MaterialTheme.typography
@@ -133,7 +134,7 @@ fun ReadScreen(vm: AppVm, resume: (String, String) -> Unit = { _, _ -> }, openCh
                     Text("%d %%".f(pct), style = typo.labelMedium, color = Ds.inkMuted, modifier = Modifier.padding(start = Space.m))
                 }
                 // 📍 qa_1120 "app shd remember where i was" ➡ 1 tap back 2 th last passage on screen (📖 o 📜)
-                s.readPos?.let { id -> vm.content.verse(id) }?.let { v ->
+                readPos?.let { id -> vm.content.verse(id) }?.let { v ->
                     val ch = vm.content.chapters.firstOrNull { it.kap == v.kap }
                     de.strix.marxversion.ui.ds.Tonal(tr("📖 Weiterlesen · %s · MEW %s", "📖 Continue · %s · MEW %s")
                         .f(ch?.let { chapterTitle(it) } ?: v.kap, v.page ?: "–"), { resume(v.kap, v.id) },

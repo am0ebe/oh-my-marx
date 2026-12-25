@@ -476,7 +476,7 @@ class AppVm(app: Application) : AndroidViewModel(app) {
     // ── 🎖️ Orden (logic/Orden.kt): recomputed whenever reading/marks/circles/counters change ──
     val orden: StateFlow<Set<Orden>> = combine(combine(days, _loaded) { d, _ -> d }, readIds, marks, kreise, marx.prefs.orden) { d, read, m, k, o ->
         if (!content.loaded) return@combine emptySet()
-        val dates = d.map { java.time.LocalDate.parse(it.date) }.toSet()
+        val dates = de.strix.marxversion.logic.readDates(d)
         val (st, rest) = streakInfo(d)
         val chapters = content.chapters.map { it.kap }.filter { kap -> content.chapter(kap).let { v -> v.isNotEmpty() && v.all { it.id in read } } }.toSet()
         val plansDone = plansDone(content.plans, planDays(d))
@@ -499,7 +499,7 @@ class AppVm(app: Application) : AndroidViewModel(app) {
     /** ids o all plans u can open now */
     val plansOpen: StateFlow<Set<String>> = combine(combine(days, _loaded) { d, _ -> d }, orden, settings) { d, o, s ->
         if (!content.loaded) return@combine emptySet()
-        val dates = d.map { java.time.LocalDate.parse(it.date) }.toSet()
+        val dates = de.strix.marxversion.logic.readDates(d)
         val stats = UnlockStats(plansDone(content.plans, planDays(d)), o.size, maxOf(streakInfo(d).first, bestStreak(dates)),
             rank = de.strix.marxversion.logic.cardsDone(dates.size))   // 🎖️ rank 3 perk (D-050)
         content.plans.filter { isOpen(it, stats, s.plansOpen, IS_DEV && s.devUnlock) }.map { it.id }.toSet()
@@ -681,6 +681,8 @@ class AppVm(app: Application) : AndroidViewModel(app) {
     fun setReadScale(s: Float) = scope.launch { marx.prefs.setReadScale(s.coerceIn(0.7f, 2f)) }
     fun setReadScroll(on: Boolean) = scope.launch { marx.prefs.setReadScroll(on) }
     fun setReadPos(id: String) = scope.launch { marx.prefs.setReadPos(id) }
+    /** 📍 where th reader was last · own flow, not i `settings` (a page turn must not wake evy screen) */
+    val readPos: StateFlow<String?> = marx.prefs.readPos.stateIn(scope, SharingStarted.Eagerly, null)
     fun popupDone() = scope.launch { forcePopup.value = false; marx.prefs.popupSeen(today()) }
     fun setNotif(on: Boolean, h: Int, m: Int) = scope.launch {
         marx.prefs.setNotif(on, h, m)

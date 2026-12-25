@@ -6,6 +6,10 @@ import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.doubleClick
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTouchInput
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import de.strix.marxversion.data.Kreis
@@ -13,6 +17,8 @@ import de.strix.marxversion.data.Prefs
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -65,6 +71,47 @@ class CrashPathsTest {
         assertEquals("a 2nd add must not reset wh was seen", later, p.kreisSeen("!fresh:scagent.de"))
     }
 
+    /** ⚡ review_1225: th reading position sat i `Settings` ➡ evy page turn = a new Settings = evy screen th reads settings
+     *  recomposed (th root 1st) + th plan-unlock flow ran again · now: own flow, Settings stays th same object-equal value */
+    @Test fun aPageTurnDoesNotChangeSettings() = runBlocking {
+        val p = Prefs(ctx)
+        val seen = java.util.concurrent.CopyOnWriteArrayList<de.strix.marxversion.data.Settings>()
+        val job = CoroutineScope(SupervisorJob() + Dispatchers.Default).launch {
+            p.settings.distinctUntilChanged().collect { seen += it }   // = wh a StateFlow hands 2 th screens
+        }
+        while (seen.isEmpty()) kotlinx.coroutines.delay(10)
+        listOf("1,1", "1,5", "1,9", "13,105").forEach { p.setReadPos(it) }
+        assertEquals("13,105", p.readPos.first())
+        val was = seen.first().readScale
+        try {
+            p.setReadScale(was + 0.25f)                               // a real setting still arrives
+            kotlinx.coroutines.withTimeout(5_000) { while (seen.size < 2) kotlinx.coroutines.delay(10) }
+            job.cancel()
+            assertEquals("4 page turns = 0 new Settings · 1 real change = 1", 2, seen.size)
+            assertEquals(was + 0.25f, seen.last().readScale)
+        } finally { p.setReadScale(was) }                             // prefs outlive th tst method (Robolectric)
+    }
+
+    /** review_1225: 1 bad date row (half-written · a backup fr elsewhere) crashed th badge + plan-unlock flows = th app at start */
+    @Test fun aBadDateRowIsSkippedNotACrash() {
+        val days = listOf("2026-11-01", "not a date", "2026-13-45", "", "2026-11-02").map { de.strix.marxversion.data.DayLog(it, "p", 0) }
+        assertEquals(setOf(java.time.LocalDate.of(2026, 11, 1), java.time.LocalDate.of(2026, 11, 2)), de.strix.marxversion.logic.readDates(days))
+        assertNull(de.strix.marxversion.logic.dateOrNull(null)); assertNull(de.strix.marxversion.logic.dateOrNull("gestern"))
+        assertEquals(2, de.strix.marxversion.logic.streakGame(days, java.time.LocalDate.of(2026, 11, 2)).streak)
+    }
+
+    /** review_1225: 2 shares i a row = 2 files (th 2nd rewrote th PNG th 1st target was still reading) · old ones r swept */
+    @Test fun everyShareGetsItsOwnFile_oldOnesGo() {
+        val dir = java.nio.file.Files.createTempDirectory("share").toFile()
+        val a = de.strix.marxversion.ui.shareFile(dir, 1_000_000).apply { writeText("a"); setLastModified(1_000_000) }
+        val b = de.strix.marxversion.ui.shareFile(dir, 1_000_000).apply { writeText("b"); setLastModified(1_000_000) }
+        assertTrue(a != b && a.exists() && b.exists())
+        val later = de.strix.marxversion.ui.shareFile(dir, 1_000_000 + 3_600_001)
+        assertTrue("older than 1 h = gone", !a.exists() && !b.exists())
+        assertTrue(later.name.endsWith(".png") && later.parentFile == dir)
+        dir.deleteRecursively()
+    }
+
     /** review_1225: a Kreis fr b4 that fix, still empty: th worker's 1st look marked it w `newest` = 0, which setKreisSeen
      *  drops (it only raises) ➡ no mark ➡ "1st run" again on its 1st real msg = nvr announced */
     @Test fun emptyOldKreisStillGetsItsMark() = runBlocking {
@@ -101,6 +148,27 @@ class CrashPathsUiTest {
             idle(); repeat(5) { pump() }
             assertTrue("still on 📚 Read aftr th re-create", has("Search the book"))
             assertTrue("not back on th Kreis tab", !has("Solidarity, not competition"))
+        }
+    }
+
+    /** review_1225: th note editor's state was plain `remember` ➡ rotate / dark-mode flip while typing = th words gone */
+    @Test fun noteDraftSurvivesARotate() {
+        ActivityScenario.launch(MainActivity::class.java).use { sc ->
+            idle()
+            rule.waitUntil(30_000) { pump(); has("Read") }
+            rule.onAllNodesWithText("Read").onFirst().performClick()
+            rule.waitUntil(15_000) { pump(); has("p. 49") }
+            rule.onAllNodesWithText("p. 49", substring = true).onFirst().performClick()
+            rule.waitUntil(15_000) { pump(); has("wealth of those societies") }
+            rule.onAllNodesWithText("wealth of those societies", substring = true).onFirst().performTouchInput { doubleClick() }
+            rule.waitUntil(15_000) { pump(); rule.onAllNodesWithText("Note").fetchSemanticsNodes().isNotEmpty() }
+            rule.onAllNodesWithText("Note").onFirst().performClick()
+            rule.waitUntil(15_000) { pump(); rule.onAllNodes(hasSetTextAction()).fetchSemanticsNodes().isNotEmpty() }
+            rule.onAllNodes(hasSetTextAction()).onFirst().performTextInput("Mehrwert, merken")
+            pump()
+            sc.recreate()
+            idle(); repeat(5) { pump() }
+            assertTrue("th words r still there (i th editor o saved as th note)", has("Mehrwert, merken"))
         }
     }
 }

@@ -55,7 +55,6 @@ import de.strix.marxversion.logic.streakGame
 import de.strix.marxversion.logic.today
 import de.strix.marxversion.ui.ds.PlanAccents
 import de.strix.marxversion.ui.ds.Shapes
-import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 
 // 📚 th active plan's day (🦠 @1205 "mv cur leseplan snippet 2 th 2nd tab, top o plans" ➡ Today = cards + Marxoskop only)
@@ -215,7 +214,7 @@ fun PlanToday(vm: AppVm, st: RewardState) {
             modifier = Modifier.fillMaxWidth().padding(top = 10.dp).height(4.dp).clip(Shapes.pill))
         Gap(8)
         // Hooked ch7: day-1 missed ➡ suggest a less challenging plan
-        val started = s.planStart?.let { LocalDate.parse(it) }
+        val started = de.strix.marxversion.logic.dateOrNull(s.planStart)
         if (done.isEmpty() && started != null && ChronoUnit.DAYS.between(started, de.strix.marxversion.logic.Now.date()) >= 2 && plan.id != "erschoepft") {
             Card(Modifier.padding(vertical = 8.dp)) {
                 Column(Modifier.padding(12.dp)) {

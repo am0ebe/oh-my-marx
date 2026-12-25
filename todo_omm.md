@@ -152,6 +152,12 @@ _✂️ rule (🦠 @1113): drop candidate ➡ flag `✂️` on its line, nvr rm 
 
 ## 🔵
 _maintenance @1206 (#544): 🔵 = bugs + infra only · rest moved ➡ `## 💭` (bottom)_
+- 🛡️ 🤖 review_1225 leftovers (#717) ➡ table = SSOT: [review_1225.md](review_1225.md) § 📋 listed (13 rows, all low / med) · by size:
+  - ⚡ quick: counter API rest (`Server:` header · JSON 405 · `/stats` limit) · exec bit on `translate.py` `frac.py` `eggs.py` (chmod = guarded ➡ 🦠 o outside a blast) · weak tsts ×4
+  - 🟡 audiobook: nxt-chapter queue off main · controller release · old-lang book stops (manifest null) · `pageSeen` debounce · search snippet reuses th folded copy · DST re-arm · pack size caps
+  - 🧪 tst gaps: InstallZipHostile · PrefsCorruptStore · KreisWorker · DeleteAccountFlow · DeepLinkIntent · DownloadRangeEdgeCases
+  - 🧹 dead code (11 names i th table) ➡ rm aftr 1 grep each
+  - 📮 oth crews' rows (ops 5 · appkit 6) = § 📮 there ➡ M8 routes · not ours 2 fix
 - ⚡ 🤖 perf rest aftr #693 ([D-113](adr.md): R8 + baseline profile + stream parse = built + measured) · left: splash screen (1st frame = a bare spinner 4 ~120 ms) · card bitmap cache (1080×1200 re-rendered per swipe) · measure each on th emulator 1st (`bin/baseline_profile.sh` neighbours, [D-114](adr.md)) · ⚠️ DEV = debug build = unshrunk ➡ wh 🦠 feels on DEV ≠ stable
   - ❓ 🦠 DEV as a non-debuggable build (real speed, slower 2 build) ⬄ keep debug ❓ · rec: keep, + R8 on release 1st
 - 📜 🤖 `te/ref/cmds_*.sh` rows 4 th 3 scripts o #693 (`sbom.py` · `perf_bench.sh` · `baseline_profile.sh`) · skipped i th blast (te = oth crew's file) ➡ add outside a blast

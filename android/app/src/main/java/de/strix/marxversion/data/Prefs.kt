@@ -11,6 +11,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
@@ -38,7 +39,8 @@ data class Settings(
     val plansOpen: Set<String> = emptySet(),   // 🔒 plans opened by a one-off event (🎁 feast gift · lucky draw) ➡ stay open
     val readScale: Float = 1f,          // 🤏 pinch i th reader ➡ font size × this
     val readScroll: Boolean = false,    // 📜 reader mode: false = 📖 book pages · true = endless scroll (qa_1116 Q4/Q7, remembers last)
-    val readPos: String? = null,        // 📍 qa_1120: last passage on screen i th reader (📖 page's 1st o 📜 top) ➡ "Continue reading"
+    // 📍 readPos = NOT here (review_1225): it changes on evy page turn ➡ a new Settings ➡ evy screen reading `settings`
+    //   (21 spots, th root 1st) recomposed + th plan-unlock flow ran again, per page · own flow ➡ [Prefs.readPos]
     val community: Boolean = true,      // 👥 Mitlesen: anonymous daily-token counts + comments · always on since QA r5 (D-020, no ⚙️ toggle)
     val autoUpdate: Boolean = appkit.selfupdate.Update.AUTO_DEFAULT,   // 🆕 browser installs: install updates wo asking (Android 12+) · dflt OFF (D-083 @1126, was ON D-078) · set ON = stays ON
 )
@@ -156,7 +158,6 @@ class Prefs(private val context: Context) {
             readScale = p[K.readScale] ?: 1f,
             bookSpeed = de.strix.marxversion.playback.BookPlayer.known(p[K.bookSpeed] ?: 1f),   // 3× stored (#618 out) ➡ 1×
             readScroll = p[K.readScroll] ?: false,
-            readPos = p[K.readPos],
             community = true,   // QA r5 (D-020): Mitlesen always on, toggle gone ➡ an old stored "off" no longer counts
             autoUpdate = appkit.selfupdate.Update.autoOn(p[K.autoUpdate]),   // D-083: key absent (nvr touched) ➡ kit dflt OFF · stored ON stays ON
         )
@@ -175,6 +176,8 @@ class Prefs(private val context: Context) {
     suspend fun setBookSpeed(s: Float) = context.store.edit { it[K.bookSpeed] = s }
     suspend fun setReadScroll(on: Boolean) = context.store.edit { it[K.readScroll] = on }
     suspend fun setReadPos(id: String) = context.store.edit { it[K.readPos] = id }
+    /** 📍 qa_1120: last passage on screen i th reader (📖 page's 1st o 📜 top) ➡ "Continue reading" · same key as b4, own flow */
+    val readPos: Flow<String?> = context.store.data.map { it[K.readPos] }.distinctUntilChanged()
     suspend fun popupSeen(date: String?) = context.store.edit { if (date == null) it.remove(K.popupSeen) else it[K.popupSeen] = date }
     suspend fun setNotif(on: Boolean, hour: Int, minute: Int) = context.store.edit {
         it[K.notifOn] = on; it[K.notifHour] = hour; it[K.notifMinute] = minute

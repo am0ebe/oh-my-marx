@@ -1,6 +1,14 @@
 # eos omm — resume log · newest on TOP
 _1 block per /eos · written by /eos § 3 · todo keeps 1 line: `▶ resume ➡ eos.md`_
 
+## 261225 ~09:00 · #717 + #727 (M8 blast 6 / 7) cut by th usage limit: review pt1-4 pushed · pt5 committed, NOT pushed
+- **at** · pushed: 001ba35 (counter API) · f724f61 (app) · 44811df (scripts) · 0e3163a (tsts 4 th untested fixes + [review_1225.md](review_1225.md)) · CI 1704 ✅ (pt1-3, 1700's red gone) · **CI 1706 (pt4) = running at write ti, unread**
+  - pt5 = local commit only: ⚡ `readPos` out o `Settings` · bad date row · own file per share · note-rotate guard tst · review + todo 🔵 updated · targeted tsts green (`CrashPaths*` · `DesignGuardTest`) · **full suite + lint were running at th cut: verdict unread** ➡ log `…/scratchpad/pt5_full.log` (may be gone) ➡ just re-run
+- **▶ NEXT** · full suite + lint (`mtool q run --need 0 --ram 5 --tool gradle -- ./gradlew lintDebug testDebugUnitTest`, expect 266 tsts) ➡ green ➡ `cilog` 1706 ➡ `git push` ➡ CI ✅ ➡ 🦊 `critic -H -o "#717 …"` (run 1 🔄 fixes wo tst ➡ done · run 2 🔄 "backlog + phase log not written" ➡ todo 🔵 done, **blast_1223.md top 5 + phase log still 2 write**) ➡ `bin/deploy.sh` + `deploylog -c omm …` ➡ fon sheet box 19 (search) ➡ tick th #710 👀 box ➡ report 2 M8 ≤ 6 lines
+  - then ② build: tst gaps (InstallZipHostile · PrefsCorruptStore · KreisWorker · DeepLinkIntent) · audiobook rows · crash hunt redo (emulator fr th scratchpad, `ulimit -c 0`)
+- **👤 🦠** · 3 ❓ on top o [review_1225.md](review_1225.md): privacy txt vs backup · counter cap 50 000 ([D-117](adr.md)) · leave-Kreis offline · + top 1 there = release key backup (hands-on)
+- **⚠️** · push guard reads IP-shaped literals i tsts as PII ➡ build addresses fr numbers, no allow rule · `critic` wants docs i th same diff as th code · review file sits i th public repo: rows = fixed / alr i public adr / visible i public code, no abuse recipes (crew default ❓)
+
 ## 261225 ~00:30 · #710 (M8 blast 5) cut by /eos at ~40 %: ♿ a11y rest + 🔍 book search pushed · rest open
 - **at** · 59636fc (♿) + 4df2e37 (🔍) pushed · local: full unit suite + lint rc 0 · 93 py · check_langs ✔️ · **CI 1699 = queued at write ti, verdict unread** · DEV still 1.2.0-dev.1224.0539 (no deploy this sesh) · report ➡ [blast_1223.md](blast_1223.md) top + § #710
 - **▶ NEXT** · `cilog` ➡ 1699 verdict (red ➡ fix 1st, ntfy 🦠) ➡ 🦊 `critic -b f8d7cd3 -o "#710 a11y rest + book search"` ➡ green + ✔️ ➡ `bin/deploy.sh` + `deploylog -c omm …` ➡ fon sheet box 19 (search) · then th order's rest, i th order: 💥 crash hunt redo · ⚡ perf rest (splash · card bitmap cache, `bin/perf_bench.sh` pair) · 🎧 audiobook resume per chapter · nightly proof (1st run aftr ops' rebuild = 261225 03:15 UTC ➡ `cilog`, omm nightly row)
