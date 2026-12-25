@@ -358,6 +358,22 @@ object Matrix {
         }.getOrDefault(false)
     }
 
+    /**
+     * 🗑️ th whole delete, i th only safe order (D-072 + D-076) · was inline i AppVm ➡ here = plain JVM tst vs th fake homeserver (#727)
+     * token ok ➡ redact evy own msg ➡ blank th name ➡ deactivate · 1 redact fails ➡ stop, account kept ("try again" redacts th rest)
+     * token alr dead ➡ nothing left 2 redact w it ➡ deactivate answers M_UNKNOWN_TOKEN = gone
+     * offline / server error ➡ false, nvr deactivate wo th redact pass (aftr it th token is gone + th msgs stay 4ever)
+     */
+    suspend fun deleteAccount(s: Session, pw: String): Boolean {
+        when (tokenValid(s)) {
+            true -> if (!redactAllMine(s)) return false
+            false -> {}
+            null -> return false
+        }
+        setName(s, "")   // best effort: blank th profile name i evy room b4 leaving
+        return deactivate(s, pw)
+    }
+
     // ── 🖼️ #618 images i a Kreis: upload (media v3) ➡ m.image · download = authenticated media (client v1, Matrix 1.11) ──
     private const val MEDIA_UP = "https://scagent.de/_matrix/media/v3/upload"
     private const val MEDIA_DL = "https://scagent.de/_matrix/client/v1/media/download/"

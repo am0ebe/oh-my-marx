@@ -116,6 +116,12 @@ class BookSearch(private val ids: List<String>, private val pages: List<Int?>, t
             val src = IntArray(text.length * 2 + 2); val b = StringBuilder(text.length)
             var gap = true
             for ((i, c0) in text.withIndex()) {
+                // ⚡ #727 (review_1225): plain ASCII = most o a DE / EN ¶ ➡ no Normalizer call + 2 Strings per char (same result)
+                if (c0 < '\u0080') {
+                    if (c0.isLetterOrDigit()) { src[b.length] = i; b.append(c0.lowercaseChar()); gap = false }
+                    else if (!gap) { src[b.length] = i; b.append(' '); gap = true }
+                    continue
+                }
                 for (ch in Normalizer.normalize(c0.toString(), Normalizer.Form.NFD)) {
                     val add: String = when {
                         ch in LATIN_MARKS || ch in ARABIC_MARKS || ch == '\u0670' || ch == '\u00AD' -> ""

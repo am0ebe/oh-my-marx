@@ -31,6 +31,7 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -350,6 +351,17 @@ class BookUiTest {
         rule.waitUntil(10_000) { has("¶ 1,3") }
         rule.onAllNodesWithTag("bookWhere").onFirst().performClick(); settle()
         assertEquals(1, where)
+    }
+
+    /** 🧵 #727: th nxt chapter's clips come back fr th IO thread later ➡ added only if th queue still ends w th chapter th asked */
+    @Test fun nextChapterIsAddedOnlyIfTheQueueStillEndsThere() {
+        assertTrue("still on chapter 1's tail", BookPlayer.appendOk("b:1,99", "1", follow = true))
+        assertTrue("tail = a heading clip", BookPlayer.appendOk("b:V2:s1", "V2", follow = true))
+        assertFalse("alr added (2 asks 4 th same tail) ➡ not twice", BookPlayer.appendOk("b:2,40", "1", follow = true))
+        assertFalse("a new ▶ on anoth chapter meanwhile", BookPlayer.appendOk("b:13,5", "1", follow = true))
+        assertFalse("stopped meanwhile = empty queue", BookPlayer.appendOk(null, "1", follow = true))
+        assertFalse("a Leseplan day ends aftr its last ¶", BookPlayer.appendOk("b:1,99", "1", follow = false))
+        assertFalse("chapter 1 ≠ chapter 13 (prefix)", BookPlayer.appendOk("b:13,1", "1", follow = true))
     }
 
     /** ▶ fr a verse = its clip, o th title / heading(s) right b4 it · unknown / null = chapter start */

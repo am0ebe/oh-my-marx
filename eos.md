@@ -1,6 +1,13 @@
 # eos omm — resume log · newest on TOP
 _1 block per /eos · written by /eos § 3 · todo keeps 1 line: `▶ resume ➡ eos.md`_
 
+## 261225 late · #727 r7 (M8 "full steam") cut by th usage limit aftr pt9 · docs + 🦊 + DEV deploy owed
+- **at** · pt9 committed + pushed · local: full suite 303 tsts, 0 failed (19 skipped = `-Pshots` / `-Plive` gates) + lint rc 0 · **its CI run unread** · CI 1715 (pt8) was still running at th cut ➡ read both 1st (`cilog`)
+  - pt9 = 🦊 run 4 🔄 points (D-118 said 17 server tsts ➡ 18 · review tools row runs 2-4) · `modeFlipsBeforeStored`: skip ➡ hard assert (5 / 5 CI runs staged it) + `SkipGuardTest` (only shots / live gates may skip) · tst gaps: `Matrix.deleteAccount` (order out o AppVm, 5 tsts) · `DbShippedSchemaTest` 3 (a v1 fon's file opens, rows kept) · i18n + full files decode (found: HI 13,17 + UR 23,182 untranslated · 81 orphan ids / lang) · pack download cap (`PackDownloadCapTest` 6) · 🎧 nxt-chapter queue off Main + handle alw released + old-lang book stops · page-read counter batched (`Community.PageSeen`, 5 tsts) · search snippet ASCII fast path + whole-book tst
+- **▶ NEXT** · `cilog` (1715 + pt9 ✅?) ➡ **docs not synced yet**: [review_1225.md](review_1225.md) rows ➡ fixed (pageSeen · snippet · audiobook · download cap · tst gaps · weak tst) + `DownloadTest` / DownloadRange = appkit's ➡ 📮 · [blast_1223.md](blast_1223.md) top 5 + phase log pt9 · todo 🔵 (+ new: HI / UR ¶ + 81 orphans i `full_*.json` ➡ translate export) + 👀 counts ➡ 🦊 `critic -H -b ce3be60 -o "#727 r7 …" -l auto` (run 5) ➡ `bin/deploy.sh` + `deploylog --crew omm …` ➡ sheet box 19 ➡ tick 🤖 boxes ➡ report 2 M8 ≤ 6 lines
+  - then: dead code (11 names) · DST re-arm (needs a WorkManager UPDATE ck on th emulator 1st, not done blind) · crash hunt redo (`ulimit -c 0`, scratchpad)
+- **⚠️** · page count under a ¶ now shows ~1.5 s aftr th reader rests (was right aftr th turn) = crew default ❓ · audiobook changes = no fon / emulator run yet (only th pure rule `appendOk` is tsted)
+
 ## 261225 22:10 · #717 + #727 (M8 blast 6 / 7) ended by /eos: review pt1-8 pushed · 🦊 run 4 + DEV deploy owed
 - **at** · all pushed · CI 1713 ✅ = HEAD 8361b31 (pt5-7: `readPos` flow · counter hard cap + `/stats` limit · unzip caps · exact link ids · `kreisLook` · `bin/ktstr.py` · search i th a11y walk) · local b4 it: 278 unit + lint 0 · server 18 · test_bin 101
   - pt8 = th eos commit: 2 weak tsts rewritten (`StreakGameTest` · `ContentTest`), targeted green only ➡ **read its CI run 1st** (`cilog`)

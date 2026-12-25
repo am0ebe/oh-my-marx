@@ -26,6 +26,7 @@ import de.strix.marxversion.notify.LosungWorker
 import de.strix.marxversion.notify.schedule
 import appkit.selfupdate.Update
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.asExecutor
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.SharingStarted
@@ -105,15 +106,10 @@ class AppVm(app: Application) : AndroidViewModel(app) {
         if (on) refreshCrowd() else { crowd.value = null; pageReads.value = emptyMap() }
     }
     fun refreshCrowd() = scope.launch { if (on) Community.stats()?.let { crowd.value = it } }
-    /** book page shown ➡ count me (once/day, server-side) ➡ fetch its total */
-    fun pageSeen(page: Int?) = scope.launch {
-        if (!on || page == null) return@launch
-        val k = Community.pageKey(page)
-        Community.read(marx.prefs.commToken(today()), listOf(k))
-        Community.stats(listOf(k))?.let { s ->
-            pageReads.value = pageReads.value + (page to (s.reads[k] ?: 0)); crowd.value = s
-        }
-    }
+    /** book page shown ➡ count me (once/day, server-side) ➡ fetch its total · batched: 1 call pair per rest, not per turn (#727) */
+    private val seenPages = Community.PageSeen(scope, token = { marx.prefs.commToken(today()) },
+        got = { counts, s -> if (on) { pageReads.value = pageReads.value + counts; crowd.value = s } })
+    fun pageSeen(page: Int?) { if (on && page != null) seenPages.seen(page) }
 
     // ── 💬 comments per book page (Matrix, data/Matrix.kt) · needs Mitlesen ON + a token i th build ──
     val commentsAvailable get() = BuildConfig.OMM_REG_TOKEN.isNotBlank()
@@ -230,15 +226,8 @@ class AppVm(app: Application) : AndroidViewModel(app) {
     fun deleteAccount(done: (Boolean) -> Unit) = scope.launch {
         val s = marx.prefs.mxSession() ?: return@launch done(true)
         val pw = marx.prefs.mxPw() ?: return@launch done(false)
-        // D-076: continuwuity ignores `erase` ➡ redact evy own msg 1st · any fail ➡ stop (account kept, "try again" redacts th rest)
-        // token alr dead (401 on joined_rooms) ➡ nothing left 2 redact w it ➡ deactivate says M_UNKNOWN_TOKEN = gone
-        when (Matrix.tokenValid(s)) {
-            true -> if (!Matrix.redactAllMine(s)) return@launch done(false)
-            false -> {}
-            null -> return@launch done(false)   // offline: nvr deactivate wo th redact pass
-        }
-        Matrix.setName(s, "")   // best effort: blank th profile name i evy room b4 leaving
-        if (!Matrix.deactivate(s, pw)) return@launch done(false)
+        // server side = Matrix.deleteAccount (redact ➡ blank name ➡ deactivate, D-076) · false ➡ account + local session kept
+        if (!Matrix.deleteAccount(s, pw)) return@launch done(false)
         marx.prefs.forgetMx()
         rooms.clear(); comments.value = emptyMap(); commentsOlder.value = emptyMap(); paged.clear(); kreisMembers.value = emptyMap(); kreisTimeline.value = emptyMap()
         pub.value = emptyList(); blocked.value = emptySet(); blockedLoaded = false
@@ -432,7 +421,9 @@ class AppVm(app: Application) : AndroidViewModel(app) {
         // 🎧 #568 DE ⬄ EN book: lang flip ➡ th oth lang's voice stops + its manifest loads (1st emit = app start, no stop)
         scope.launch {
             bookFlips(settings.map { it.lang }) { bookOf(it).lang }.collect {
-                if (book.value.manifest != null) bookPlayer.stop(); bookWant.value = null; refreshBook() }
+                // #727 (review_1225): was only "if th manifest is loaded" ➡ a book picked up fr a running service (attach) while
+                //   th manifest wasn't there (offline start) kept reading th old lang · stop wo a handle = a no-op
+                bookPlayer.stop(); bookWant.value = null; refreshBook() }
         }
         scope.launch { update.value = Update.check(app) }
         scope.launch(Dispatchers.IO) { checkWhatsNew() }
@@ -616,7 +607,8 @@ class AppVm(app: Application) : AndroidViewModel(app) {
             title = { k -> content.chapters.firstOrNull { it.kap == k }?.let { c -> if (bk.lang == "en") c.en else c.de } ?: k },
             album = { book.value.manifest?.label ?: "KI-Stimme · scholar-lite" },
             next = { k -> kapAfter(k)?.let { bookQueue(it, null) }.orEmpty() },
-            onSpeed = { s -> scope.launch { marx.prefs.setBookSpeed(s) } })   // 🔒 lock-screen ⏩ ➡ same pref as th bar
+            onSpeed = { s -> scope.launch { marx.prefs.setBookSpeed(s) } },   // 🔒 lock-screen ⏩ ➡ same pref as th bar
+            io = Dispatchers.IO.asExecutor())
     }
     // 🎧 th book still plays fr b4 this ViewModel (Activity was finished, service lived on) ➡ show its bar again (QA @1223)
     init { if (de.strix.marxversion.playback.BookService.alive) bookPlayer.attach() }
@@ -676,7 +668,8 @@ class AppVm(app: Application) : AndroidViewModel(app) {
         kotlinx.coroutines.withContext(Dispatchers.Main) { bookPlayer.stop() }
         bk.delete(); refreshBook().join()
     }
-    override fun onCleared() { if (book.value.manifest != null) bookPlayer.release(); super.onCleared() }
+    /** alw (#727, review_1225): was only "if th manifest is loaded" ➡ an attached handle wo a manifest (offline start) leaked */
+    override fun onCleared() { bookPlayer.release(); super.onCleared() }
     fun deleteVoice(lang: Lang) =scope.launch(Dispatchers.IO) { marx.voice.delete(lang.code); refreshVoice(lang).join() }
     fun setReadScale(s: Float) = scope.launch { marx.prefs.setReadScale(s.coerceIn(0.7f, 2f)) }
     fun setReadScroll(on: Boolean) = scope.launch { marx.prefs.setReadScroll(on) }

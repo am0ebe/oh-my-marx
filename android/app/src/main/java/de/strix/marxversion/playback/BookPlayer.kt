@@ -29,6 +29,8 @@ class BookPlayer(
     private val onSpeed: (Float) -> Unit = {},
     /** lock-screen "album" line = th pack's voice label (DE "KI-Stimme · scholar-lite" · EN "AI voice · omm-en-d") */
     private val album: () -> String = { "KI-Stimme · scholar-lite" },
+    /** where [next] runs (disk) · th app passes its IO pool · dflt = th caller's thread */
+    private val io: java.util.concurrent.Executor = java.util.concurrent.Executor { it.run() },
 ) {
     private val _now = MutableStateFlow<String?>(null)
     private val _playing = MutableStateFlow(false)
@@ -60,6 +62,9 @@ class BookPlayer(
         fun kapOf(id: String) = id.removePrefix("b:").substringBefore(',').substringBefore(':')
         /** `b:13,5` ➡ "13,5" (reader verse id) · title / heading clip ➡ null */
         fun verseOf(id: String) = id.removePrefix("b:").takeIf { ',' in it }
+        /** may th nxt chapter (asked 4 while `kap`'s last clip started) still be added? only if th queue still ends w `kap`
+         *  + th book reads on (not a Leseplan day) · `last` = th queue's last item id now, null = empty */
+        fun appendOk(last: String?, kap: String, follow: Boolean) = follow && last != null && kapOf(last) == kap
         /** queue index 4 ▶ fr verse `from`: its clip, o th title / section heading(s) right b4 it (heard 1st) · null / not there = 0 */
         fun startAt(ids: List<String>, from: String?): Int {
             var i = from?.let { ids.indexOf("b:$it") }?.takeIf { it >= 0 } ?: return 0
@@ -88,9 +93,18 @@ class BookPlayer(
         }
     }
 
+    /** 🧵 #727 (review_1225): th nxt chapter's queue = disk reads (its index.json · a length() per clip, ~300) + a hash per ¶
+     *  ➡ was on th main thread, at th start o evy chapter's last clip ➡ now on [io], back on Main only 2 add th items
+     *  · a new ▶ / stop / plan day meanwhile ➡ th queue no longer ends w `kap` ➡ dropped ([appendOk]) */
     private fun append(mc: MediaController, kap: String) {
-        val more = next(kap)
-        if (more.isNotEmpty()) mc.addMediaItems(more.map { item(it) })
+        io.execute {
+            val more = runCatching { next(kap) }.getOrDefault(emptyList())
+            if (more.isEmpty()) return@execute
+            ContextCompat.getMainExecutor(ctx).execute {
+                val last = if (mc.mediaItemCount > 0) mc.getMediaItemAt(mc.mediaItemCount - 1).mediaId else null
+                if (c === mc && appendOk(last, kap, follow)) mc.addMediaItems(more.map { item(it) })
+            }
+        }
     }
 
     private fun item(p: Pair<String, File>): MediaItem {
@@ -143,6 +157,11 @@ class BookPlayer(
         _sleep.value = min
         mc.sendCustomCommand(SessionCommand(BookService.SLEEP, Bundle.EMPTY), Bundle().apply { putInt(BookService.MIN, min ?: 0) })
     }
-    fun stop() { c?.run { stop(); clearMediaItems() }; _now.value = null; _playing.value = false; _sleep.value = null }
+    /** also while still connecting (#727): a ▶ queued behind th connect + a stop right aftr (lang flip · delete) ➡ th stop
+     *  queues behind it, was dropped (`c` still null) = th book started anyway */
+    fun stop() {
+        if (c != null || fut != null) with { it.stop(); it.clearMediaItems() }
+        _now.value = null; _playing.value = false; _sleep.value = null
+    }
     fun release() { c?.release(); c = null; fut?.let { MediaController.releaseFuture(it) }; fut = null }
 }

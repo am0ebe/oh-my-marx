@@ -80,6 +80,75 @@ class CommunityTest {
         assertEquals(Community.Stats(emptyMap(), 0, 0), runBlocking { Community.stats() })
     }
 
+    // ── 📦 #727 PageSeen: 1 call pair per rest, not per page turn · th pause = a gate th tst opens (no real time) ──
+    private class Gate { val waits = CopyOnWriteArrayList<kotlinx.coroutines.CompletableDeferred<Unit>>()
+        val wait: suspend (Long) -> Unit = { kotlinx.coroutines.CompletableDeferred<Unit>().also { waits += it }.await() }
+        fun open() = waits.forEach { it.complete(Unit) } }
+    private fun keysOf(body: String) = JSONObject(body).getJSONArray("keys").let { a -> List(a.length()) { a.getString(it) } }
+
+    @Test fun leafingThroughPagesSendsOnePairOfCalls() = runBlocking {
+        answer = """{"reads":{"p:10":3,"p:12":7},"amen_today":1,"readers_today":9}"""
+        val gate = Gate(); val got = CopyOnWriteArrayList<Map<Int, Int>>()
+        val ps = Community.PageSeen(this, { "t".repeat(32) }, { counts, _ -> got += counts }, wait = gate.wait)
+        val jobs = listOf(10, 11, 12, 11).map { ps.seen(it) }
+        kotlinx.coroutines.yield()
+        assertTrue("still leafing ➡ nothing on th wire", seen.isEmpty())
+        gate.open(); jobs.forEach { it.join() }
+        assertEquals("1 write + 1 read 4 3 pages (was 8 calls)", listOf("POST /v1/read HTTP/1.1", "GET /v1/stats?keys=p%3A10%7Cp%3A11%7Cp%3A12 HTTP/1.1"), seen.map { it.first })
+        assertEquals("evy page once, i th order seen", listOf("p:10", "p:11", "p:12"), keysOf(seen[0].second))
+        assertEquals("evy page gets its count, unknown = 0", listOf(mapOf(10 to 3, 11 to 0, 12 to 7)), got.toList())
+        assertEquals("th 3 replaced pauses were cancelled, th last one sent", listOf(true, true, true, false), jobs.map { it.isCancelled })
+    }
+
+    @Test fun aFullBatchGoesAtOnce_theRestWaits() = runBlocking {
+        val gate = Gate()
+        val ps = Community.PageSeen(this, { "t".repeat(32) }, { _, _ -> }, wait = gate.wait)
+        fun posts() = seen.filter { it.first.startsWith("POST") }.map { keysOf(it.second) }
+        (1..Community.PageSeen.MAX).map { ps.seen(it) }.last().join()   // th 20th page = full ➡ sent wo th pause
+        assertTrue("nobody waited", gate.waits.isEmpty())
+        assertEquals(listOf((1..20).map { "p:$it" }), posts())
+        val late = listOf(21, 22).map { ps.seen(it) }
+        kotlinx.coroutines.yield()
+        assertEquals("th nxt 2 wait 4 a rest again", 1, posts().size)
+        gate.open(); late.forEach { it.join() }
+        assertEquals(listOf("p:21", "p:22"), posts()[1])
+    }
+
+    /** 45 pages i 1 burst (a fling through th book): evy page counted once, none left waiting wo a timer */
+    @Test fun aBurstOverTheBatchSizeLosesNoPage() = runBlocking {
+        val gate = Gate()
+        val ps = Community.PageSeen(this, { "t".repeat(32) }, { _, _ -> }, wait = gate.wait)
+        val jobs = (1..45).map { ps.seen(it) }
+        jobs.forEach { it.join() }
+        val posts = seen.filter { it.first.startsWith("POST") }.map { keysOf(it.second) }
+        assertEquals("no page lost, none twice", (1..45).map { "p:$it" }, posts.flatten())
+        assertEquals("3 writes (20 + 20 + 5), was 45", listOf(20, 20, 5), posts.map { it.size })
+    }
+
+    /** a page turn while a batch is on th wire must not cancel it (else: counted on th server, its number nvr shown) */
+    @Test fun aTurnDuringTheSendDoesNotLoseTheBatch() = runBlocking {
+        answer = """{"reads":{"p:1":5}}"""
+        val gate = Gate(); val got = CopyOnWriteArrayList<Map<Int, Int>>()
+        val onWire = kotlinx.coroutines.CompletableDeferred<Unit>(); val go = kotlinx.coroutines.CompletableDeferred<Unit>()
+        val ps = Community.PageSeen(this, { onWire.complete(Unit); go.await(); "t".repeat(32) }, { counts, _ -> got += counts }, wait = gate.wait)
+        val first = ps.seen(1)
+        kotlinx.coroutines.yield(); gate.open()
+        onWire.await()                 // batch [1] taken, th send hs begun
+        val second = ps.seen(2)        // cancels `first`, mid-send
+        go.complete(Unit); first.join()
+        assertEquals("page 1's count landed anyway", listOf(mapOf(1 to 5)), got.toList())
+        kotlinx.coroutines.yield(); gate.open(); second.join()
+        assertEquals(listOf(listOf("p:1"), listOf("p:2")), seen.filter { it.first.startsWith("POST") }.map { keysOf(it.second) })
+    }
+
+    @Test fun offlineIsQuiet_noCrash_noCounts() = runBlocking {
+        Community.base = null
+        val gate = Gate(); val got = CopyOnWriteArrayList<Map<Int, Int>>()
+        val ps = Community.PageSeen(this, { "t".repeat(32) }, { counts, _ -> got += counts }, wait = gate.wait)
+        val j = ps.seen(1); kotlinx.coroutines.yield(); gate.open(); j.join()
+        assertTrue(got.isEmpty() && seen.isEmpty())
+    }
+
     /** th switch th UI tsts use (ShotsApp): off = evy call fails soft + not 1 request leaves */
     @Test fun offMeansNoRequestAtAll() {
         Community.base = null

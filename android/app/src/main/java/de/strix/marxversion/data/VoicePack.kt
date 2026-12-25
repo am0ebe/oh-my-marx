@@ -53,13 +53,24 @@ class VoicePacks(
         private fun open(url: String) = (URL(url).openConnection() as HttpURLConnection).apply { connectTimeout = 8000; readTimeout = 20000 }
         fun httpText(url: String): String = open(url).run {
             if (responseCode != 200) throw IOException("$responseCode $url"); inputStream.bufferedReader().use { it.readText() } }
-        fun httpTo(url: String, out: File, progress: (Float) -> Unit) = open(url).run {
-            if (responseCode != 200) throw IOException("$responseCode $url")
-            val total = contentLengthLong
-            inputStream.use { i -> out.outputStream().use { o ->
-                val b = ByteArray(1 shl 16); var done = 0L
-                while (true) { val n = i.read(b); if (n < 0) break; o.write(b, 0, n); done += n; if (total > 0) progress(done.toFloat() / total) }
-            } }
+        fun httpTo(url: String, out: File, progress: (Float) -> Unit) = httpTo(url, out, ZIP_MAX_BYTES, progress)
+        /** 🛡️ #727 (review_1225): th download hd no size cap (th unpack hs one since pt6) ➡ a broken o taken-over server cd fill th fon
+         *  b4 th hash check ever runs · a zip o .opus ≈ its unpacked size ➡ same cap · said length over it = refused b4 a byte is written,
+         *  no / a lying length = cut at th cap · caller (`installZip`) drops th part file */
+        fun httpTo(url: String, out: File, max: Long, progress: (Float) -> Unit) = open(url).run {
+            try {
+                if (responseCode != 200) throw IOException("$responseCode $url")
+                val total = contentLengthLong
+                if (total > max) throw IOException("too big: $total > $max $url")
+                inputStream.use { i -> out.outputStream().use { o ->
+                    val b = ByteArray(1 shl 16); var done = 0L
+                    while (true) {
+                        val n = i.read(b); if (n < 0) break
+                        done += n; if (done > max) throw IOException("too big: > $max $url")
+                        o.write(b, 0, n); if (total > 0) progress(done.toFloat() / total)
+                    }
+                } }
+            } finally { disconnect() }
         }
     }
 

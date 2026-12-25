@@ -101,6 +101,21 @@ class BookSearchTest {
         }
     }
 
+    /** ⚡ #727: th snippet folds th txt itself (2 K where each char came fr) + took a shortcut 4 plain ASCII ➡ on th whole
+     *  real book, DE + EN: th bold range o a word fr [BookSearch.fold] must fold back 2 exactly that word (= both folds agree) */
+    @Test fun snippetMarksAgreeWithTheFold_onTheWholeBook() {
+        var n = 0
+        for (v in verses) for (t in listOf(v.de, v.en)) {
+            val word = BookSearch.fold(t).split(' ').lastOrNull { it.length >= 5 } ?: continue
+            val sn = BookSearch.snippet(t, word, width = t.length + 1)   // whole ¶ ➡ evy hit is inside th cut
+            assertTrue("${v.id}: “$word” not marked", sn.marks.isNotEmpty())
+            sn.marks.forEach { m -> assertTrue("${v.id}: bold “${sn.text.substring(m.first, m.last + 1)}” ≠ “$word”",
+                BookSearch.fold(sn.text.substring(m.first, m.last + 1)) == word) }
+            n++
+        }
+        assertTrue("checked th book ($n texts)", n > 3000)
+    }
+
     @Test fun snippetShowsTheHitInBold() {
         val id = de.find("ungeheure Warensammlung").hits[0].id
         val sn = BookSearch.snippet(text(id), "ungeheure warensammlung")

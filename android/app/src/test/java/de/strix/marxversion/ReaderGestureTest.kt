@@ -144,10 +144,14 @@ class ReaderGestureTest {
             //   on th mode flip ➡ skip, not fail (local + most CI runs stage it; root cause 🔵 todo)
             // 🔍 #693 CI 1671 still SKIPPED: th vm's writes (viewModelScope = Main) run their DataStore transform on th MAIN
             //   looper · a slow runner hs one i flight aftr settle() ➡ its transform sits i th paused looper's queue, ours behind it
-            //   ➡ idle th looper i th wait (Thread.sleep alone nvr runs it) · still not staged ➡ skip as b4
+            //   ➡ idle th looper i th wait (Thread.sleep alone nvr runs it)
+            // 🧪 #727: th skip is gone · since th looper fix th race was staged i evy CI run read (1674 · 1685 · 1704 · 1706 · 1713:
+            //   STARTED, no SKIPPED line) ➡ a skip here = a green tst th checks nothing ➡ not staged = red, w th reason
+            //   (`SkipGuardTest`: only th -Pshots / -Plive gates may skip)
             val staged = runCatching { rule.waitUntil(30_000) {
                 org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle(); held.isCompleted } }.isSuccess
-            org.junit.Assume.assumeTrue("store busy 30 s ➡ race not staged", staged)
+            assertTrue("store busy 30 s ➡ th held write nvr started = race not staged, no verdict on th mode flip " +
+                "(an earlier write still queued? ➡ ck wh writes aftr settle())", staged)
             tap("Scroll"); settle()
             assertTrue("write still held", writer.isActive)
             assertTrue("chip flipped 2 📖 Pages b4 th write", has("Pages"))

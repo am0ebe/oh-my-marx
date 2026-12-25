@@ -42,6 +42,32 @@ class ContentDecodeTest {
         both<List<Note>>("notes.json").let { (a, b) -> assertTrue(a.isNotEmpty()); assertEquals(a, b) }
     }
 
+    /** 🌍 #727 (review_1225 tst gap "i18n files nvr decoded i a tst"): `ContentRepo.tr` + `.full` swallow a decode error
+     *  (`runCatching … getOrNull` ➡ EN fallback) ➡ a broken shipped table = that language silently turns English, nothing red
+     *  ➡ evy translated lang: both files there, decode into th app's own classes (stream = string), no table empty */
+    @Test fun everyTranslatedLangDecodes_noTableEmpty() {
+        val langs = de.strix.marxversion.data.Lang.entries.filter { it.ordinal > 1 }   // DE + EN live i th code
+        assertEquals("11 translated langs @1225", 11, langs.size)
+        val book = json.decodeFromString<List<Verse>>(File(dir, "verses.json").readText()).map { it.id }.toSet()
+        langs.forEach { l ->
+            val (tr, tr2) = both<de.strix.marxversion.data.Tr>(l.file)
+            assertEquals("${l.name} ui table: stream ≠ string", tr, tr2)
+            mapOf("ui" to tr.ui, "q" to tr.q, "a" to tr.a, "x" to tr.x, "plan" to tr.plan, "chap" to tr.chap, "sec" to tr.sec)
+                .forEach { (name, m) -> assertTrue("${l.name}: table `$name` is empty", m.isNotEmpty()) }
+            assertTrue("${l.name}: blank UI strings", tr.ui.values.none { it.isBlank() })
+            assertTrue("${l.name}: a plan row isn't [title, desc]", tr.plan.values.all { it.size == 2 })
+            assertTrue("${l.name}: quote ids th book doesn't hv: ${(tr.q.keys - book).take(3)}", book.containsAll(tr.q.keys))
+            val (full, full2) = both<de.strix.marxversion.data.Full>("full_${l.name.lowercase()}.json")
+            assertEquals("${l.name} full text: stream ≠ string", full, full2)
+            // found by this tst @1225: 2 ¶ wo a translation (th reader shows EN there) · 81 ids per lang th book no longer hs
+            //   (¶ moved / merged since th translation = dead weight i th APK, nvr looked up) ➡ both = ratchets, todo 🔵
+            val gaps = mapOf("HI" to setOf("13,17"), "UR" to setOf("23,182"))
+            assertEquals("${l.name}: ¶ wo a translation", gaps[l.name] ?: emptySet<String>(), book - full.v.keys)
+            assertTrue("${l.name}: ${(full.v.keys - book).size} full-text ids th book doesn't hv (ratchet 81)", (full.v.keys - book).size <= 81)
+            assertTrue("${l.name}: footnotes", full.fn.isNotEmpty())
+        }
+    }
+
     /** a tiny buffer = evy char lands on a border sooner o later ➡ th worst case 4 th stream lexer */
     @Test fun tinyBufferStillSame() {
         val f = File(dir, "plans.json")

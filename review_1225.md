@@ -24,7 +24,7 @@ _@1225 · Rosa · scope = evy tracked file (app · `server/` · `bin/` · CI · 
 | `test_bin.py` · `check_langs.py` | `bin/` | 101 ✔️ · 11 langs ✔️ |
 | shellcheck | `bin/*.sh` | 13 warnings, 3 real (2 fixed: `gpu_night.sh`) |
 | live headers | download page | HSTS ✔️ · nosniff ✔️ · referrer ✔️ · **no CSP / frame-ancestors** (ops) |
-| 🦊 critic | th order's diff (th tool reads diffs, not a tree) | run 1 🔄 "fixes wo a tst" ➡ pt4 adds them · run 2 ➡ phase log i `blast_1223.md` |
+| 🦊 critic | th order's diff (th tool reads diffs, not a tree) | run 1 🔄 "fixes wo a tst" ➡ pt4 adds them · run 2 🔄 "backlog + phase log missing" ➡ phase log i `blast_1223.md` + todo 🔵 · run 3 🔄 "limiter 'held ≤ 10 000' only true 4 idle clients · docs out o sync" ➡ pt6 hard cap + tst, docs rewritten · run 4 🔄 "pt8's CI unread but ① says green · D-118 said 17 server tsts · this row stopped at run 2" ➡ fixed i pt9 |
 
 ## ✔️ fixed (ours · reversible · tst-proven)
 _th tst named i a row proves th rule, 2 rows say where it stops short (page-turn race · th Kreis notification post)_

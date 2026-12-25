@@ -308,6 +308,61 @@ class MatrixTest {
         assertFalse("1 redact refused ➡ don't deactivate", runBlocking { Matrix.redactAllMine(S) })
     }
 
+    // ── 🗑️ #727 DeleteAccountFlow (review_1225 tst gap: th order lived inline i AppVm, only run i -Plive) ──
+    private fun ownMsg(id: String) = JSONObject().put("event_id", id).put("sender", S.userId).put("type", "m.room.message")
+        .put("content", JSONObject().put("body", "hi"))
+    /** a server w 1 room + 1 own msg · knobs: whoami · redact · deactivate status */
+    private fun deleteServer(whoami: Int = 200, redact: Int = 200, deactivate: Pair<Int, String?> = 200 to null) {
+        routes["$P/account/whoami"] = { whoami to JSONObject() }
+        routes["$P/joined_rooms"] = { 200 to JSONObject().put("joined_rooms", JSONArray().put("!a:scagent.de")) }
+        routes["$P/rooms/"] = { r -> if ("/redact/" in r.path) redact to JSONObject() else 200 to JSONObject().put("chunk", JSONArray().put(ownMsg("\$e1"))) }
+        routes["$P/profile/"] = { 200 to JSONObject() }
+        routes["$P/account/deactivate"] = { deactivate.first to JSONObject().apply { deactivate.second?.let { put("errcode", it) } } }
+    }
+    /** wh th server saw, i order: whoami · redact · name · deactivate (reads left out) */
+    private fun steps() = seen.mapNotNull { r -> when {
+        r.path.endsWith("/account/whoami") -> "whoami"
+        "/redact/" in r.path -> "redact"
+        r.method == "PUT" && "/displayname" in r.path -> "name"
+        r.path.endsWith("/account/deactivate") -> "deactivate"
+        else -> null } }
+
+    @Test fun deleteAccount_redactsThenBlanksTheNameThenDeactivates() {
+        deleteServer()
+        assertTrue(runBlocking { Matrix.deleteAccount(S, "pw1") })
+        assertEquals("th only safe order", listOf("whoami", "redact", "name", "deactivate"), steps())
+        assertEquals("name blanked", "", seen.single { it.method == "PUT" && "/displayname" in it.path }.body.getString("displayname"))
+    }
+
+    @Test fun deleteAccount_aRefusedRedactKeepsTheAccount() {
+        deleteServer(redact = 403)
+        assertFalse(runBlocking { Matrix.deleteAccount(S, "pw1") })
+        assertFalse("deactivate aftr a failed redact = msgs stay 4ever, token gone", "deactivate" in steps())
+        assertFalse("name untouched too", "name" in steps())
+    }
+
+    @Test fun deleteAccount_offlineNeverDeactivates() {
+        deleteServer(whoami = 502)
+        assertFalse("server error on th token check", runBlocking { Matrix.deleteAccount(S, "pw1") })
+        assertEquals(listOf("whoami"), steps())
+        seen.clear(); routes.remove("$P/account/whoami")   // 404 = not a clean yes / no either
+        assertFalse(runBlocking { Matrix.deleteAccount(S, "pw1") })
+        assertEquals(listOf("whoami"), steps())
+    }
+
+    @Test fun deleteAccount_deadTokenSkipsTheRedactAndCountsAsGone() {
+        deleteServer(whoami = 401, deactivate = 401 to "M_UNKNOWN_TOKEN")
+        assertTrue("token unknown = th account is alr gone", runBlocking { Matrix.deleteAccount(S, "pw1") })
+        assertFalse("nothing 2 redact w a dead token", "redact" in steps())
+        assertEquals("deactivate", steps().last())
+    }
+
+    @Test fun deleteAccount_wrongPasswordIsNotGone() {
+        deleteServer(deactivate = 401 to "M_FORBIDDEN")
+        assertFalse(runBlocking { Matrix.deleteAccount(S, "pw1") })
+        assertEquals("redact ran (repeatable), th account stays", listOf("whoami", "redact", "name", "deactivate"), steps())
+    }
+
     /** 🚩 D-088: report = POST /rooms/<room>/report/<event> w reason, auth'd · refused o offline = false (UI says so), nvr a crash */
     @Test fun reportPostsReasonToTheEvent() {
         routes["$P/rooms/"] = { 200 to JSONObject() }

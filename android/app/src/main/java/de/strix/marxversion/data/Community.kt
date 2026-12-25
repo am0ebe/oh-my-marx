@@ -1,6 +1,7 @@
 package de.strix.marxversion.data
 
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
@@ -43,6 +44,45 @@ object Community {
                 )
             }
         }.getOrNull()
+    }
+
+    /**
+     * 📦 #727 (review_1225 "2 HTTPS calls per page turn, no debounce"): leafing through 30 pages = 60 calls, each its own
+     * TLS handshake on mobile data ➡ pages collect til th reader rests on one ([quietMs]) o [MAX] wait ➡ 1 `/read` + 1 `/stats`
+     * 4 all o them (th API takes 20 keys a call) · a page turn while a batch is on th wire nvr cancels it (its counts still land)
+     * `wait` = th pause (tsts hand in their own, no real time) · `got(page ➡ count, stats)` runs on th scope's thread
+     */
+    class PageSeen(
+        private val scope: kotlinx.coroutines.CoroutineScope,
+        private val token: suspend () -> String,
+        private val got: (Map<Int, Int>, Stats) -> Unit,
+        private val quietMs: Long = 1500,
+        private val wait: suspend (Long) -> Unit = { kotlinx.coroutines.delay(it) },
+    ) {
+        companion object { const val MAX = 20 }
+        private val pending = LinkedHashSet<Int>()
+        private var timer: kotlinx.coroutines.Job? = null
+
+        /** th job th sends this page's batch (o th one th replaced it) */
+        fun seen(page: Int): kotlinx.coroutines.Job = synchronized(pending) {
+            pending += page
+            val full = pending.size >= MAX
+            timer?.cancel()   // only its pause can be cancelled, th send below can't
+            scope.launch {
+                if (!full) wait(quietMs)
+                withContext(kotlinx.coroutines.NonCancellable) { while (flush()) { /* > MAX pages waited ➡ th rest right aftr */ } }
+            }.also { timer = it }
+        }
+
+        /** sends ≤ MAX waiting pages · true = more r still waiting */
+        private suspend fun flush(): Boolean {
+            val (batch, more) = synchronized(pending) { pending.take(MAX).also { pending.removeAll(it.toSet()) } to pending.isNotEmpty() }
+            if (batch.isEmpty()) return false
+            val keys = batch.map { pageKey(it) }
+            read(token(), keys)
+            stats(keys)?.let { s -> got(batch.associateWith { s.reads[pageKey(it)] ?: 0 }, s) }
+            return more
+        }
     }
 
     private suspend fun post(path: String, body: JSONObject): Boolean = withContext(Dispatchers.IO) {
