@@ -20,6 +20,13 @@ _SDD: code says **wh** · th file says **y** · drift = a bug · fmt ➡ `pr/vib
 ## 🧾 decisions (newest on top)
 _Template v2.1 since 20 Nov (converted via `pr/vibe++/adr_convert.md`). Field names: Y = why · Ctx = what forced it · Scope = what it covers · Ck = how to check._
 
+### D-117 @1225 · 🛡️ Counter API holds ≤ 50 000 readers a day + counts IPv6 per /64 · Proposed (crew default ❓ · #717 review)
+- **ctx**: review_1225 · a token is free 2 make + leaves ≤ 21 `seen` rows til midnight ➡ th rate limit alone (120 writes / min / IP) = 3.6 M rows a day per IP on th VPS disk, + 1 home line owns a whole IPv6 /64 ➡ "per IP" = no limit
+- **dc**: `server/omm_api.py` · `MAX_TOKENS = 50_000` distinct tokens a day ➡ th nxt NEW token gets `429 {"error":"full today"}`, known ones go on, totals untouched · rate-limit key = IPv4 address o IPv6 /64 (`rate_key`) · same pass, no design choice: limiter forgets idle clients (it nvr did) · 10 s socket timeout · bad `Content-Length` / deep JSON / sqlite error = an answer (400 / 503) + ROLLBACK, nvr a dead thread o a store stuck i `BEGIN`
+- **y**: th counter = social proof (README), so "stops counting new readers on a flooded day" costs nothing real · th disk is shared w evy oth service on th box · today's real readers = dozens, 50 000 = far above
+- **alt**: per-IP token cap (rejected: needs IPs kept 4 a day = against th privacy promise) · proof-o-work / signed tokens (rejected: 200 lines 4 a vanity number) · no cap + ops disk alert only (rejected: th alert comes aftr th disk is full)
+- **ck**: `test_omm_api.py` 15 (9 new: cap · cap aftr restart · stalled body · bad length · deep JSON · failed write · limiter prune · /64) · ruff + bandit + cov 95 % local · ⚠️ a flooder can spend th day's 50 000 ➡ real new readers uncounted til midnight (accepted) · live only aftr ops rebuilds `omm-api` (👤 ops) · 50 000 = a guess ➡ 🦠 ❓
+
 ### D-116 @1225 · 🔍 Book search runs i memory on a folded copy o th shown lang's txt, no FTS index · Proposed (crew default ❓ · #710)
 - **ctx**: 💭 item (#568 🦠 "fuzzy search") planned step 1 = SQLite FTS5 trigram · th book alr sits i memory as JSON (`verses.json` + `full_<xx>.json`), th DB holds only user state · 13 langs, 1 o them wo spaces (zh)
 - **dc**: `logic/BookSearch.kt` folds evy ¶ once (lowercase · accents / umlauts / harakat off · ß ➡ ss · non-letters ➡ 1 space) ➡ substring match · rank: ref jump ("13,105" · "S. 49") > phrase > all words, book order inside a rank · typo: a word ≥ 4 letters found nowhere ➡ nearest word o th book (edit distance 1, 2 fr 8 letters) + th UI says "Showing results for …" · index built off th main thread while th field hs txt, dropped when empty · UI = field on top o 📚 Read, hits replace th chapters (`ui/BookSearchUi.kt`) · `SEARCH_ON = true`

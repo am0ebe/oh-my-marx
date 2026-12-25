@@ -20,6 +20,7 @@ stdlib only (http.server + sqlite3) ➡ a 50 MB alpine image, nothing 2 patch.
 from __future__ import annotations
 
 import argparse
+import ipaddress
 import json
 import re
 import sqlite3
@@ -36,7 +37,27 @@ TOKEN = re.compile(r"^[A-Za-z0-9_-]{16,64}$")
 KEY = re.compile(r"^p:[1-9][0-9]{0,3}$")   # p:247 = MEW page = th only key th app sends · ≤ 9999 rows i `reads` 4ever (night F8: free keys ≈ 3.4 M rows/day/IP) · new key kind ➡ add its exact shape here
 MAX_KEYS = 20
 MAX_BODY = 4096
-RATE = 120                               # writes per IP per minute
+RATE = 120                               # writes per client per minute (client = IPv4 addr · IPv6 /64, rate_key)
+# 🛡️ review_1225 (D-117): a fresh token costs nothing + leaves ≤ 21 `seen` rows til midnight ➡ RATE alone = 3.6 M rows / day / IP
+#   on th VPS disk ➡ a day holds this many readers, th nxt new one gets 429 (known tokens go on · totals untouched)
+MAX_TOKENS = 50_000
+# 🛡️ review_1225: 1 thread per connection + no socket timeout = a client th sends headers + no body holds its thread 4ever
+TIMEOUT = 10                             # s per socket read / write
+
+
+def rate_key(ip: str) -> str:
+    """who th rate limit counts: IPv4 = th address · IPv6 = its /64 (1 line = 2^64 addrs ➡ per-address = no limit)
+    · v4-mapped = th v4 client · not an IP (junk header) = th txt, cut 2 64 chars"""
+    ip = ip.strip()[:64] or "?"
+    try:
+        a = ipaddress.ip_address(ip)
+    except ValueError:
+        return ip
+    if a.version == 4:
+        return str(a)
+    if a.ipv4_mapped:
+        return str(a.ipv4_mapped)
+    return str(ipaddress.ip_address(int(a) >> 64 << 64)) + "/64"
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS seen  (day TEXT, token TEXT, key TEXT, PRIMARY KEY (day, token, key));
@@ -53,41 +74,65 @@ def today() -> str:
 class Store:
     """1 sqlite file, 1 lock (tiny traffic) · seen = today's dedupe rows only"""
 
-    def __init__(self, path: str):
+    def __init__(self, path: str, max_tokens: int = MAX_TOKENS):
         self.db = sqlite3.connect(path, check_same_thread=False, isolation_level=None)
         self.db.execute("PRAGMA journal_mode=WAL")
         self.db.executescript(SCHEMA)
         self.lock = threading.Lock()
+        self.max_tokens = max_tokens
+        # th day th `seen` rows belong 2 + how many readers it holds (= readers_today · th cap) · kept i RAM: counting
+        #   them per request = a scan o up 2 a million rows under th lock, on a GET nobody rate-limits
+        row = self.db.execute("SELECT v FROM meta WHERE k='day'").fetchone()
+        self.day = row[0] if row else None
+        self.tokens = self._count(self.day)
+
+    def _count(self, day: str | None) -> int:
+        return self.db.execute("SELECT COUNT(*) FROM seen WHERE day = ? AND key = '_any'", (day,)).fetchone()[0] if day else 0
 
     def _roll(self, day: str) -> None:
         # new day ➡ forget all tokens (privacy: no token outlives its day)
-        row = self.db.execute("SELECT v FROM meta WHERE k='day'").fetchone()
-        if row is None or row[0] != day:
+        if self.day != day:
             self.db.execute("DELETE FROM seen WHERE day < ?", (day,))
             self.db.execute("INSERT OR REPLACE INTO meta VALUES ('day', ?)", (day,))
 
-    def read(self, token: str, keys: list[str]) -> None:
+    def _write(self, token: str, rows) -> bool:
+        """1 reader's write as 1 transaction · False = th day is full + this token is new (nothing written)
+        any error ➡ ROLLBACK + raise: th connection must nvr stay inside a BEGIN (disk full once = evy later write dead)"""
         day = today()
         with self.lock:
             self.db.execute("BEGIN")
-            self._roll(day)
+            try:
+                self._roll(day)
+                held = self.tokens if self.day == day else self._count(day)
+                new = self.db.execute("INSERT OR IGNORE INTO seen VALUES (?, ?, '_any')", (day, token)).rowcount  # readers_today
+                if new and held >= self.max_tokens:
+                    self.db.execute("ROLLBACK")
+                    return False
+                rows(day)
+                self.db.execute("COMMIT")
+            except BaseException:
+                try:
+                    self.db.execute("ROLLBACK")
+                except sqlite3.Error:
+                    pass          # nothing open (BEGIN itself failed) = fine
+                raise
+            self.day, self.tokens = day, held + new   # only what's committed counts
+            return True
+
+    def read(self, token: str, keys: list[str]) -> bool:
+        def rows(day: str) -> None:
             for k in keys:
                 cur = self.db.execute("INSERT OR IGNORE INTO seen VALUES (?, ?, ?)", (day, token, k))
                 if cur.rowcount:  # 1st time this token read this key today
                     self.db.execute("INSERT INTO reads VALUES (?, 1) ON CONFLICT(key) DO UPDATE SET n = n + 1", (k,))
-            self.db.execute("INSERT OR IGNORE INTO seen VALUES (?, ?, '_any')", (day, token))  # readers_today
-            self.db.execute("COMMIT")
+        return self._write(token, rows)
 
-    def amen(self, token: str) -> None:
-        day = today()
-        with self.lock:
-            self.db.execute("BEGIN")
-            self._roll(day)
+    def amen(self, token: str) -> bool:
+        def rows(day: str) -> None:
             cur = self.db.execute("INSERT OR IGNORE INTO seen VALUES (?, ?, '_amen')", (day, token))
             if cur.rowcount:
                 self.db.execute("INSERT INTO amen VALUES (?, 1) ON CONFLICT(day) DO UPDATE SET n = n + 1", (day,))
-            self.db.execute("INSERT OR IGNORE INTO seen VALUES (?, ?, '_any')", (day, token))
-            self.db.execute("COMMIT")
+        return self._write(token, rows)
 
     def stats(self, keys: list[str]) -> dict:
         day = today()
@@ -95,17 +140,20 @@ class Store:
             q = ",".join("?" * len(keys))  # f-string below = only "?" placeholders, values bound ➡ B608 false alarm
             reads = dict(self.db.execute(f"SELECT key, n FROM reads WHERE key IN ({q})", keys).fetchall()) if keys else {}  # nosec B608
             amen = (self.db.execute("SELECT n FROM amen WHERE day = ?", (day,)).fetchone() or (0,))[0]
-            readers = self.db.execute("SELECT COUNT(*) FROM seen WHERE day = ? AND key = '_any'", (day,)).fetchone()[0]
+            readers = self.tokens if self.day == day else 0   # no write yet today = nobody yet
         return {"reads": reads, "amen_today": amen, "readers_today": readers}
 
 
 class Limiter:
-    """sliding 60 s window per IP, RAM only"""
+    """sliding 60 s window per client (rate_key), RAM only"""
+
+    MAX_IPS = 10_000
 
     def __init__(self, per_min: int):
         self.per_min = per_min
         self.hits: dict[str, deque] = defaultdict(deque)
         self.lock = threading.Lock()
+        self.pruned = 0.0
 
     def ok(self, ip: str) -> bool:
         now = time.monotonic()
@@ -113,17 +161,21 @@ class Limiter:
             q = self.hits[ip]
             while q and now - q[0] > 60:
                 q.popleft()
-            if len(q) >= self.per_min:
-                return False
-            q.append(now)
-            if len(self.hits) > 10_000:  # don't grow forever
-                self.hits = defaultdict(deque, {k: v for k, v in self.hits.items() if v})
-            return True
+            full = len(q) >= self.per_min
+            if not full:
+                q.append(now)
+            # don't grow forever: drop evy client whose NEWEST hit is > 60 s old (review_1225: was "drop empty queues" =
+            #   only clients th came back ➡ a 1-hit IP stayed 4ever + past 10 k evy request rebuilt th dict) · ≤ 1× / s
+            if len(self.hits) > self.MAX_IPS and now - self.pruned >= 1:
+                self.pruned = now
+                self.hits = defaultdict(deque, {k: v for k, v in self.hits.items() if v and now - v[-1] <= 60})
+            return not full
 
 
 def make_handler(store: Store, limiter: Limiter):
     class H(BaseHTTPRequestHandler):
         server_version = "omm/1"
+        timeout = TIMEOUT           # socket timeout (StreamRequestHandler.setup) · a stalled client frees its thread
 
         def log_message(self, *a):  # no access log = no IPs on disk
             pass
@@ -141,7 +193,7 @@ def make_handler(store: Store, limiter: Limiter):
             # behind Caddy: th real client = X-Forwarded-For's 1st hop
             # ⚠️ night F9: trusts XFF blindly ➡ only safe behind a proxy th REPLACES a client-sent XFF (Caddy ≥ 2.5 does,
             #    untrusted XFF dropped) · port reachable wo th proxy ➡ anyone picks their own rate-limit key (SERVICE.md § 1)
-            return (self.headers.get("X-Forwarded-For") or self.client_address[0]).split(",")[0].strip()
+            return rate_key((self.headers.get("X-Forwarded-For") or self.client_address[0]).split(",")[0])
 
         def do_GET(self):
             u = urlparse(self.path)
@@ -152,34 +204,51 @@ def make_handler(store: Store, limiter: Limiter):
                 keys = [k for k in parse_qs(u.query).get("keys", [""])[0].split("|") if k][:MAX_KEYS]
                 if not all(KEY.match(k) for k in keys):
                     return self._send(400, {"error": "bad key"})
-                return self._send(200, store.stats(keys))
+                try:
+                    return self._send(200, store.stats(keys))
+                except sqlite3.Error:
+                    return self._send(503, {"error": "store"})
             self._send(404, {"error": "not found"})
 
         def do_POST(self):
             if not limiter.ok(self._ip()):
                 return self._send(429, {"error": "slow down"})
-            n = int(self.headers.get("Content-Length") or 0)
+            # evy bad input below = an answer, nvr an exception: an uncaught one kills th thread wo a reply + socketserver
+            #   prints a traceback w th peer address (review_1225: "Content-Length: abc" did)
+            try:
+                n = int(self.headers.get("Content-Length") or 0)
+            except ValueError:
+                return self._send(400, {"error": "body"})
             if n <= 0 or n > MAX_BODY:
                 return self._send(413 if n > MAX_BODY else 400, {"error": "body"})
             try:
-                data = json.loads(self.rfile.read(n))
-            except (ValueError, UnicodeDecodeError):
+                raw = self.rfile.read(n)
+            except OSError:                     # body nvr came (TIMEOUT) / link cut ➡ just hang up
+                self.close_connection = True
+                return
+            try:
+                data = json.loads(raw)
+            except (ValueError, UnicodeDecodeError, RecursionError):   # "[[[[…" deeper than th interpreter's stack
                 return self._send(400, {"error": "json"})
             token = data.get("token") if isinstance(data, dict) else None
             if not isinstance(token, str) or not TOKEN.match(token):
                 return self._send(400, {"error": "token"})
             path = urlparse(self.path).path
-            if path == "/v1/read":
-                keys = data.get("keys")
-                if not isinstance(keys, list) or not 0 < len(keys) <= MAX_KEYS or not all(isinstance(k, str) and KEY.match(k) for k in keys):
-                    return self._send(400, {"error": "keys"})
-                store.read(token, keys)
-                return self._send(200, {"ok": True})
-            if path == "/v1/amen":
-                store.amen(token)
-                return self._send(200, {"ok": True})
-            self._send(404, {"error": "not found"})
+            try:
+                if path == "/v1/read":
+                    keys = data.get("keys")
+                    if not isinstance(keys, list) or not 0 < len(keys) <= MAX_KEYS or not all(isinstance(k, str) and KEY.match(k) for k in keys):
+                        return self._send(400, {"error": "keys"})
+                    ok = store.read(token, keys)
+                elif path == "/v1/amen":
+                    ok = store.amen(token)
+                else:
+                    return self._send(404, {"error": "not found"})
+            except sqlite3.Error:               # disk full · locked · … ➡ say so, th nxt write starts clean (Store._write)
+                return self._send(503, {"error": "store"})
+            self._send(200, {"ok": True}) if ok else self._send(429, {"error": "full today"})
 
+    H.store, H.limiter = store, limiter         # 🧪 seam: tsts reach th live objects
     return H
 
 

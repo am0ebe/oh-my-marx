@@ -33,4 +33,6 @@ This repo doesn't touch prod: code changes here ➡ ask ops to roll them out.
 | `GET /v1/stats?keys=p:247\|p:248` | `{"reads":{…},"amen_today":n,"readers_today":n}` |
 | `GET /v1/health` | `{"ok":true}` |
 
-Rate limit 120 writes / IP / min · body ≤ 4 KB · keys `^[a-z]:[A-Za-z0-9.,_-]{1,40}$`.
+Rate limit 120 writes / client / min (client = IPv4 address or IPv6 /64) · body ≤ 4 KB · keys `^p:[1-9][0-9]{0,3}$` (a MEW page) ·
+at most 50 000 readers a day: a new token after that gets `429 {"error":"full today"}` (known ones go on, D-117) ·
+a stalled request is dropped after 10 s · a storage error answers `503 {"error":"store"}`.
