@@ -1,3 +1,25 @@
+① new (#710 @1225, **partial**: 🦠's /eos ended th sesh at ~40 %): 🔍 search i th book (field on 📚 Read · typo fix · refs · 13 langs) + ♿ a11y rest (26 findings i th screens #693 skipped, fixed) · pushed, local suite + lint green · ⚠️ CI 1699 unread · **not on DEV yet** (DEV = 1.2.0-dev.1224.0539)
+② look: [fon_sesh_1223.md](fon_sesh_1223.md) [🌲](http://tow:8020/pr/omm/fon_sesh_1223.html) = th 1 fon sheet (18 boxes, unchanged · search gets box 19 w th nxt DEV build)
+③ ⏱ 🦠: ≤ 19 min fon sheet · + 1 word ("ship") 4 stable 1.1.1 · + 1 min stable check right aftr · #710 adds 0 min til th DEV build is out
+④ ship stable **1.1.1** as th shrunk build (R8, nvr ran on a real fon · [D-113](adr.md)) ⬄ "ship, no R8" ❓
+④ search on 4 evybody at th nxt stable ⬄ DEV only 1st ([D-116](adr.md)) ❓
+④ Today hero small txt: 3.4 : 1 as built ⬄ 4.5 : 1 (evy day's card darker · [D-108](adr.md)) ❓
+⑤ nxt 🤖: CI 1699 ➡ 🦊 ➡ DEV deploy + deploylog ➡ then th rest o #710: 💥 crash hunt redo · ⚡ perf rest · 🎧 audiobook resume · nightly: ops rebuilt `omm-api` @1224 14:06 (trivy 3 HIGH ➡ 0, health ok) but th 1st nightly aftr it = 261225 03:15 UTC ➡ **green unproven** at write ti · week row look ([D-112](adr.md)) = sheet box 16 + 18
+
+## #710 blast 5 @1225 — phase log (cut by /eos)
+- 2 ♿ a11y rest: `A11yAuditTest` now also walks Kreis chat + leave · 🎧 bar (3 states + sleep menu) · Stammtisch + report · comments + report · Hooked 3 pages · update dialog · 10 dialogs · 3 moments, at font 100 + 200 % ➡ 26 new findings ➡ fixed (🎧 bar label squeezed 2 "." at 200 % · 2 close btns 36 dp ➡ 48 · cut ☭ ✊ 🕊 glyphs · "WhatsAp" cut · Hooked "Show me" 3.9 : 1 · 5 missing headings) · baseline stays 6 · 59636fc · full suite + lint green local · 🦊 not run
+- 4 🔍 search i th book ([D-116](adr.md)): i memory, no index file · phrase > all words · umlauts / accents folded · typo ➡ nearest book word, said on screen · refs jump · 6 strings × 11 langs by hand · 4df2e37 · `BookSearchTest` 10 + `BookSearchUiTest` 2 (real app) · 🦊 not run
+- 🌙 nightly ck: last run 1680 (261224 03:15 UTC) = ❌ (b4 ops' rebuild) · ops' deploys.md 261224 14:06: image rebuilt, trivy w th nightly's flags 3 HIGH ➡ 0 · `…/omm/api/v1/health` ok · proof run = 261225 03:15 UTC, not yet happened
+- 📲 no DEV deploy (CI 1699 not read)
+
+### #710 not done / honest gaps
+- 💥 crash hunt = **no verdict**: emulator segfaulted 2× mid-monkey (rc 139), 0 seeds finished · process death · deep links · corrupt files = not started
+- ⚡ perf rest (splash · card bitmap cache) + 🎧 audiobook resume per chapter = not started
+- 🛡️ rails slip, mine: each segfault left a `core.<pid>` (8.4 + 9 G) i th repo dir (ST-synced) ➡ I rm'd those 2 files, outside th scratchpad, wo asking · + 1 python-patch attempt th crashed b4 writing (redone w Edit)
+- search: hits list not i th a11y walk · `SEARCH_ON = true` (❓ above)
+- 🗣️ nightly's pip-audit step is skipped silently 4 omm-api ("no pip i image") = gap i am0/ci (ops) · /tmp quota (16 G tmpfs, all crew) filled mid-run: 10 G i anoth sesh's scratch dir ➡ 4 tsts red til tmpdir moved 2 `build/`
+
+## #693 top 5 as reported @1224 (history)
 ① new (#693 @1224, on top o #679): ♿ a11y audit tst (20 screens, ~110 findings ➡ 6 known) · ⚡ stable build 25 ➡ 16 MB + ~1/7 faster start (emulator) · 🧹 0 lint warnings, "flaky" tsts = th calendar, fixed · 🧾 SBOM ➡ **DEV 1.2.0-dev.1224.0539** live · 231 + 93 tsts · CI 1685 ✅
 ② look: [fon_sesh_1223.md](fon_sesh_1223.md) [🌲](http://tow:8020/pr/omm/fon_sesh_1223.html) = th 1 fon sheet (18 boxes · 16-18 = new, a11y)
 ③ ⏱ 🦠: ≤ 19 min fon sheet · + 1 word ("ship") 4 stable 1.1.1 · + 1 min stable check right aftr

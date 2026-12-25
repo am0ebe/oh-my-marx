@@ -1,6 +1,14 @@
 # eos omm — resume log · newest on TOP
 _1 block per /eos · written by /eos § 3 · todo keeps 1 line: `▶ resume ➡ eos.md`_
 
+## 261225 ~00:30 · #710 (M8 blast 5) cut by /eos at ~40 %: ♿ a11y rest + 🔍 book search pushed · rest open
+- **at** · 59636fc (♿) + 4df2e37 (🔍) pushed · local: full unit suite + lint rc 0 · 93 py · check_langs ✔️ · **CI 1699 = queued at write ti, verdict unread** · DEV still 1.2.0-dev.1224.0539 (no deploy this sesh) · report ➡ [blast_1223.md](blast_1223.md) top + § #710
+- **▶ NEXT** · `cilog` ➡ 1699 verdict (red ➡ fix 1st, ntfy 🦠) ➡ 🦊 `critic -b f8d7cd3 -o "#710 a11y rest + book search"` ➡ green + ✔️ ➡ `bin/deploy.sh` + `deploylog -c omm …` ➡ fon sheet box 19 (search) · then th order's rest, i th order: 💥 crash hunt redo · ⚡ perf rest (splash · card bitmap cache, `bin/perf_bench.sh` pair) · 🎧 audiobook resume per chapter · nightly proof (1st run aftr ops' rebuild = 261225 03:15 UTC ➡ `cilog`, omm nightly row)
+- **👤 🦠** · search on 4 evybody at th nxt stable ⬄ DEV only ([D-116](adr.md)) ❓ · still open fr #693: R8 on stable ([D-113](adr.md)) · hero txt ([D-108](adr.md)) · week row ([D-112](adr.md))
+- **⚠️** · 💥 crash hunt = **no verdict**: emulator segfaulted 2× mid-monkey (rc 139, seed 11 both times, ~2 000-5 500 events in) · each left a `core.<pid>` o 8-9 G i th cwd (= th repo, ST-synced) ➡ I rm'd those 2 files (outside scratchpad = a rails slip, named i th report) · redo: start th emulator w `ulimit -c 0` fr th scratchpad dir · b4 monkey: `adb root` + `iptables -I OUTPUT -m owner --uid-owner <app uid> -j REJECT` (+ ip6tables) so it can't post · status bar locked · runner script was scratch only (`monkey.sh`, lost on reboot)
+  - /tmp (16 G tmpfs, shared by all crew) hit its quota mid-run ➡ 4 tsts red w "Disk quota exceeded" / Robolectric native lib ➡ re-run w `JAVA_TOOL_OPTIONS=-Djava.io.tmpdir=$PWD/build/tmp-run` = green · 10 G sat i anoth sesh's scratch dir (`/tmp/claude-1000/s/058898486164/scratchpad/st1`, not mine, untouched)
+  - nightly: pip-audit step skipped silently 4 omm-api ("no pip i image") = a gap i am0/ci (ops' file)
+
 ## 261224 05:5x · #693 (M8 blast 2) done: a11y audit · R8 + profile · code health · SBOM ➡ DEV 1.2.0-dev.1224.0539
 - **at** · all pushed (3fcfb22..HEAD) · 231 unit + 93 py + lint 0 · CI 1685 ✅ · DEV live (deploylog 261224 05:39) · report ➡ [blast_1223.md](blast_1223.md) top + § #693
 - **▶ NEXT** · 🦠 walks [fon_sesh_1223.md](fon_sesh_1223.md) (18 boxes, 16-18 = a11y) ➡ fix wh breaks ➡ his "ship" ➡ `bin/ship.sh patch` = 1.1.1 (shrunk build, o "ship, no R8" ➡ `isMinifyEnabled` off i build.gradle.kts) ➡ he opens stable 1 min · then 🔵: a11y walk rest (chat · Hooked · dialogs · 🎧 bar) · splash screen · te/ref cmds rows 4 th 3 new scripts

@@ -19,6 +19,9 @@ img/IMG_*.jpg
 # 🔒 priv/ = strix's scratch (screenshots · raw thoughts · drafts) ➡ ST-synced, nvr on th public repo
 priv/
 
+# emulator crash dumps (8-9 G each, land i th cwd on a segfault · #710)
+core.[0-9]*
+
 # logs
 data/*.log
 data/i18n_full/*.log
