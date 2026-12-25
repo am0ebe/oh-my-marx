@@ -24,6 +24,9 @@ import pathlib
 import re
 import sys
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from ktstr import unescape  # noqa: E402  (sibling module: th 1 Kotlin-string decoder)
+
 BUILTIN = {"en", "de"}
 I18N_KT = "android/app/src/main/java/de/strix/marxversion/data/I18n.kt"
 CONTENT = "android/app/src/main/assets/content"
@@ -47,7 +50,7 @@ def ui_keys(root):
     keys = set()
     for f in sorted((root / SRC).rglob("*.kt")):
         for m in PAIR.finditer(COMMENT.sub("", f.read_text(encoding="utf-8"))):
-            en = bytes(m.group(2), "utf-8").decode("unicode_escape").encode("latin-1").decode("utf-8")
+            en = unescape(m.group(2))
             if "$" not in en:
                 keys.add(en)
     return keys

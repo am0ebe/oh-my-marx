@@ -18,8 +18,9 @@ import kotlinx.coroutines.flow.map
 // DataStore = async key-value store (replaces SharedPreferences) · 1 file, survives app restarts
 
 // corruptionHandler (QA @1223): a broken file threw on EVERY read = crash on evy start til "clear data" ➡ start fresh instead
+internal val freshOnCorrupt = androidx.datastore.core.handlers.ReplaceFileCorruptionHandler { androidx.datastore.preferences.core.emptyPreferences() }
 internal val Context.store by preferencesDataStore("settings",   // internal: ReaderGestureTest holds a write 2 prove UI ≠ waits 4 it
-    corruptionHandler = androidx.datastore.core.handlers.ReplaceFileCorruptionHandler { androidx.datastore.preferences.core.emptyPreferences() })
+    corruptionHandler = freshOnCorrupt)
 
 data class Settings(
     val lang: Lang = Lang.system(),   // never picked ➡ fon lang if we hv it, else EN (@1106: EN 1st, DE 2nd)

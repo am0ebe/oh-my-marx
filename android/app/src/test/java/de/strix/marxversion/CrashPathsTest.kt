@@ -71,6 +71,29 @@ class CrashPathsTest {
         assertEquals("a 2nd add must not reset wh was seen", later, p.kreisSeen("!fresh:scagent.de"))
     }
 
+    /** review_1225 tst gap (D-109): a broken settings file threw on EVERY read = crash on evy start til "clear data" ➡ th
+     *  app's handler starts fresh · own store file here (th app's store is 1 per process, alr open) w th app's handler */
+    @Test fun brokenSettingsFileStartsFresh_andWritesWorkAgain() = runBlocking {
+        val f = java.io.File(java.nio.file.Files.createTempDirectory("ds").toFile(), "settings.preferences_pb")
+        f.writeBytes(ByteArray(64) { 0xFF.toByte() })   // not a protobuf
+        val key = androidx.datastore.preferences.core.stringPreferencesKey("k")
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+        try {
+            val plain = androidx.datastore.preferences.core.PreferenceDataStoreFactory.create(scope = scope) { f }
+            assertTrue("th trap is real: no handler = th read throws",
+                runCatching { plain.data.first() }.exceptionOrNull() is androidx.datastore.core.CorruptionException)
+        } finally { scope.coroutineContext[kotlinx.coroutines.Job]!!.let { it.cancel(); it.join() } }
+        f.writeBytes(ByteArray(64) { 0xFF.toByte() })
+        val scope2 = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+        try {
+            val ours = androidx.datastore.preferences.core.PreferenceDataStoreFactory.create(
+                corruptionHandler = de.strix.marxversion.data.freshOnCorrupt, scope = scope2) { f }
+            assertTrue("fresh, not a crash", ours.data.first().asMap().isEmpty())
+            ours.updateData { it.toMutablePreferences().apply { set(key, "v") } }
+            assertEquals("v", ours.data.first()[key])
+        } finally { scope2.coroutineContext[kotlinx.coroutines.Job]!!.let { it.cancel(); it.join() }; f.parentFile?.deleteRecursively() }
+    }
+
     /** ⚡ review_1225: th reading position sat i `Settings` ➡ evy page turn = a new Settings = evy screen th reads settings
      *  recomposed (th root 1st) + th plan-unlock flow ran again · now: own flow, Settings stays th same object-equal value */
     @Test fun aPageTurnDoesNotChangeSettings() = runBlocking {
@@ -149,6 +172,43 @@ class CrashPathsUiTest {
             assertTrue("still on 📚 Read aftr th re-create", has("Search the book"))
             assertTrue("not back on th Kreis tab", !has("Solidarity, not competition"))
         }
+    }
+
+    private fun view(uri: String) = Intent(Intent.ACTION_VIEW, android.net.Uri.parse(uri),
+        ApplicationProvider.getApplicationContext<android.app.Application>(), MainActivity::class.java)
+
+    /** review_1225 tst gap: th 2 link doors any app on th fon can knock on (`ohmymarx://kreis/…` · `ohmymarx://b/…`) */
+    @Test fun inviteLinkShowsACleanCode_andOnlyAsks() {
+        assertEquals("K7M2Q9", inviteCode("k7m2q9")); assertEquals("K7M2Q9BX", inviteCode("k7m2-q9<b>xyz12345"))
+        listOf(null, "", "%00", "---", "abc", "кружок", "ⅯⅯⅯⅯⅯⅯ").forEach { assertNull("$it", inviteCode(it)) }
+        ActivityScenario.launch<MainActivity>(view("ohmymarx://kreis/k7m2-q9<b>xyz12345")).use {
+            idle()
+            rule.waitUntil(30_000) { pump(); has("Invitation to a reading circle") }
+            assertTrue("th cleaned code, nothing else o th link", has("K7M2Q9BX") && !has("xyz") && !has("<b>"))
+            assertTrue("it asks, it does not join", has("Join") && has("Not now"))
+        }
+    }
+
+    @Test fun bookLinkOpensThatPassage() {
+        ActivityScenario.launch<MainActivity>(view("ohmymarx://b/1,1")).use {
+            idle()
+            rule.waitUntil(30_000) { pump(); has("wealth of those societies") }
+        }
+    }
+
+    @Test fun junkLinksOpenTheAppAndNothingElse() {
+        for (u in listOf("ohmymarx://b/../../etc/passwd", "ohmymarx://b/99,9999", "ohmymarx://b/", "ohmymarx://b/1,1%00x",
+            "ohmymarx://b/" + "9".repeat(5000), "ohmymarx://kreis/", "ohmymarx://kreis/%00%0A", "ohmymarx://kreis/-", "ohmymarx://nope/x"))
+            ActivityScenario.launch<MainActivity>(view(u)).use {
+                idle()
+                // th app is up on its start screen (a crash = launch throws) · th tab bar = not inside th reader
+                val up = runCatching { rule.waitUntil(20_000) { pump(); has("Read") && has("Plans") } }.isSuccess
+                repeat(3) { pump() }
+                assertTrue("${u.take(40)} ➡ start screen", up)
+                assertTrue(u.take(40), !has("Invitation to a reading circle") && !has("wealth of those societies"))
+            }
+        assertEquals("13,105", de.strix.marxversion.ui.bookId("13,105")); assertEquals("V1,2", de.strix.marxversion.ui.bookId("V1,2"))
+        listOf(null, "", "1,1\u0000x", "1,1/../x", " 1,1", "999,1", "1,99999", "passwd").forEach { assertNull("$it", de.strix.marxversion.ui.bookId(it)) }
     }
 
     /** review_1225: th note editor's state was plain `remember` ➡ rotate / dark-mode flip while typing = th words gone */

@@ -24,6 +24,9 @@ fun bookLink(verse: String) = BOOK_LINK + verse
 
 /** verse ids: "1,3" · "13,105" · "V1,2" (Vorworte) · "25,34" */
 private val BOOK_RX = Regex("""(?:https?://scagent\.de/oh-my-marx/b/?\?v=|ohmymarx://b/)([A-Za-z]?[0-9]{1,2},[0-9]{1,4})""")
+private val BOOK_ID = Regex("[A-Za-z]?[0-9]{1,2},[0-9]{1,4}")
+/** th id out o an `ohmymarx://b/<id>` link · th WHOLE path part must be an id (review_1225: "1,1<anything>" matched its front) */
+fun bookId(raw: String?): String? = raw?.takeIf { BOOK_ID.matches(it) }
 /** th verse ids linked i a msg, i order */
 fun bookLinks(text: String): List<String> = BOOK_RX.findAll(text).map { it.groupValues[1] }.toList()
 

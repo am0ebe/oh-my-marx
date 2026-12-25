@@ -38,6 +38,7 @@ KEY = re.compile(r"^p:[1-9][0-9]{0,3}$")   # p:247 = MEW page = th only key th a
 MAX_KEYS = 20
 MAX_BODY = 4096
 RATE = 120                               # writes per client per minute (client = IPv4 addr · IPv6 /64, rate_key)
+READ_RATE = 600                          # GET /v1/stats per client per minute (was unlimited · th app: 1 per page turn)
 # 🛡️ review_1225 (D-117): a fresh token costs nothing + leaves ≤ 21 `seen` rows til midnight ➡ RATE alone = 3.6 M rows / day / IP
 #   on th VPS disk ➡ a day holds this many readers, th nxt new one gets 429 (known tokens go on · totals untouched)
 MAX_TOKENS = 50_000
@@ -153,29 +154,48 @@ class Limiter:
         self.per_min = per_min
         self.hits: dict[str, deque] = defaultdict(deque)
         self.lock = threading.Lock()
-        self.pruned = 0.0
+        self.pruned = float("-inf")
 
     def ok(self, ip: str) -> bool:
         now = time.monotonic()
         with self.lock:
+            # ≤ MAX_IPS clients held, hard (review_1225): table full + a NEW client ➡ 1st forget evy client whose NEWEST
+            #   hit is > 60 s old (was "drop empty queues" = only clients th came back ➡ a 1-hit IP stayed 4ever), ≤ 1× / s
+            #   · still full (> 10 k live clients i 1 min = a flood, not readers) ➡ th new one waits, known ones go on
+            if ip not in self.hits and len(self.hits) >= self.MAX_IPS:
+                if now - self.pruned >= 1:
+                    self.pruned = now
+                    self.hits = defaultdict(deque, {k: v for k, v in self.hits.items() if v and now - v[-1] <= 60})
+                if len(self.hits) >= self.MAX_IPS:
+                    return False
             q = self.hits[ip]
             while q and now - q[0] > 60:
                 q.popleft()
             full = len(q) >= self.per_min
             if not full:
                 q.append(now)
-            # don't grow forever: drop evy client whose NEWEST hit is > 60 s old (review_1225: was "drop empty queues" =
-            #   only clients th came back ➡ a 1-hit IP stayed 4ever + past 10 k evy request rebuilt th dict) · ≤ 1× / s
-            if len(self.hits) > self.MAX_IPS and now - self.pruned >= 1:
-                self.pruned = now
-                self.hits = defaultdict(deque, {k: v for k, v in self.hits.items() if v and now - v[-1] <= 60})
             return not full
 
 
 def make_handler(store: Store, limiter: Limiter):
+    reads = Limiter(READ_RATE)
+
     class H(BaseHTTPRequestHandler):
         server_version = "omm/1"
+        sys_version = ""            # `Server:` said "omm/1 Python/3.x.y" = th exact runtime 2 anyone (review_1225)
+
+        def version_string(self):
+            return self.server_version
         timeout = TIMEOUT           # socket timeout (StreamRequestHandler.setup) · a stalled client frees its thread
+
+        def send_error(self, code, message=None, explain=None):
+            # http.server's own errors (unknown method · broken request line) = an HTML page th echoes th request
+            #   ➡ same JSON as th rest, th status phrase only (nothing o th client's input comes back)
+            self.close_connection = True
+            try:
+                self._send(code, {"error": self.responses.get(code, ("error",))[0].lower()})
+            except OSError:
+                pass
 
         def log_message(self, *a):  # no access log = no IPs on disk
             pass
@@ -200,6 +220,8 @@ def make_handler(store: Store, limiter: Limiter):
             if u.path == "/v1/health":
                 return self._send(200, {"ok": True})
             if u.path == "/v1/stats":
+                if not reads.ok(self._ip()):
+                    return self._send(429, {"error": "slow down"})
                 # | separated (keys may contain commas: v:8,9)
                 keys = [k for k in parse_qs(u.query).get("keys", [""])[0].split("|") if k][:MAX_KEYS]
                 if not all(KEY.match(k) for k in keys):
@@ -248,7 +270,7 @@ def make_handler(store: Store, limiter: Limiter):
                 return self._send(503, {"error": "store"})
             self._send(200, {"ok": True}) if ok else self._send(429, {"error": "full today"})
 
-    H.store, H.limiter = store, limiter         # 🧪 seam: tsts reach th live objects
+    H.store, H.limiter, H.reads = store, limiter, reads         # 🧪 seam: tsts reach th live objects
     return H
 
 

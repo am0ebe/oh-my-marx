@@ -138,20 +138,24 @@ class MainActivity : ComponentActivity() {
         }
         i?.removeExtra(EXTRA_POP)
         // 👥 invite link: ohmymarx://kreis/K7M2Q9 ➡ Kreis tab w th code ready
-        i?.data?.takeIf { it.scheme == "ohmymarx" && it.host == "kreis" }?.lastPathSegment?.let { code ->
-            vm.pendingKreis.value = code.uppercase().filter { it.isLetterOrDigit() }.take(8)
-            vm.openKreise.value++
+        i?.data?.takeIf { it.scheme == "ohmymarx" && it.host == "kreis" }?.let { link ->
+            inviteCode(link.lastPathSegment)?.let { vm.pendingKreis.value = it; vm.openKreise.value++ }
             i.data = null
         }
         // 🔗 #618 book link: ohmymarx://b/13,105 ➡ reader at that ¶ (unknown id = nothing)
-        i?.data?.takeIf { it.scheme == "ohmymarx" && it.host == "b" }?.lastPathSegment?.let { id ->
-            de.strix.marxversion.ui.bookLinks("ohmymarx://b/$id").firstOrNull()?.let { vm.pendingVerse.value = it }
+        i?.data?.takeIf { it.scheme == "ohmymarx" && it.host == "b" }?.let { link ->
+            de.strix.marxversion.ui.bookId(link.lastPathSegment)?.let { vm.pendingVerse.value = it }
             i.data = null
         }
     }
 
     companion object { const val EXTRA_LOSUNG = "losung"; const val EXTRA_POP = "pop" }
 }
+
+/** 👥 th code out o an invite link (any app can fire one) · A-Z 0-9 only, ≤ 8 · junk / empty = null = no invitation card
+ *  (review_1225: `isLetterOrDigit` let any script through + an empty code still showed th card w a Join btn) */
+internal fun inviteCode(raw: String?): String? =
+    raw?.uppercase(java.util.Locale.ROOT)?.filter { it in 'A'..'Z' || it in '0'..'9' }?.take(8)?.takeIf { it.length >= 4 }
 
 // QA r5 (sweep #2): monochrome icons (were colour emoji next 2 a grey ☭ = mixed look) · ☭ stays ours, tinted like th rest · null = ☭
 private val TABS = listOf(

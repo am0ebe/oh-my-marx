@@ -26,6 +26,8 @@ hand-written UI strings (a few new tr() ➡ no model run): data/i18n/hand_ui.jso
 import argparse, json, pathlib, re, sys, time, urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "bin"))
+from ktstr import unescape  # noqa: E402  (sibling module: th 1 Kotlin-string decoder)
 ASSETS = ROOT / "android" / "app" / "src" / "main" / "assets" / "content"
 SRC = ROOT / "android" / "app" / "src" / "main" / "java"
 CACHE = ROOT / "data" / "i18n"
@@ -103,7 +105,7 @@ def ui_strings():
     seen = set()
     for f in sorted(SRC.rglob("*.kt")):
         for m in PAIR.finditer(COMMENT.sub("", f.read_text(encoding="utf-8"))):
-            de, en = (bytes(s, "utf-8").decode("unicode_escape").encode("latin-1").decode("utf-8") for s in m.groups())
+            de, en = (unescape(s) for s in m.groups())
             if "$" in en:
                 print(f"⚠️  {f.name}: string template i T()/tr() can't be looked up ➡ use %d: {en[:60]}", file=sys.stderr)
                 continue

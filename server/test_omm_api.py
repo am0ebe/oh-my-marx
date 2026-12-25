@@ -96,6 +96,29 @@ class Api(unittest.TestCase):
                 return out + b"<still open>"
             return out
 
+    def test_own_errors_are_json_and_say_no_python_version(self):
+        r = self.raw(b"PUT /v1/read HTTP/1.1\r\nHost: x\r\nConnection: close\r\n\r\n")
+        top, _, body = r.partition(b"\r\n\r\n")
+        self.assertRegex(top, rb"^HTTP/1\.[01] 501 ")
+        self.assertEqual(json.loads(body), {"error": "not implemented"})
+        self.assertNotIn(b"Python", r)
+        # a bare word = an HTTP/0.9 request: no status line, body only · th word itself is not echoed back
+        r = self.raw(b"<script>NONSENSE\r\n\r\n")
+        self.assertEqual(json.loads(r), {"error": "bad request"})
+        with urllib.request.urlopen(self.base + "/v1/health") as ok:
+            self.assertEqual(ok.headers["Server"], "omm/1")
+
+    def test_stats_reads_are_rate_limited_health_is_not(self):
+        self.srv.RequestHandlerClass.reads.per_min = 2
+        self.get("/v1/stats"); self.get("/v1/stats")
+        with self.assertRaises(urllib.error.HTTPError) as e:
+            self.get("/v1/stats")
+        self.assertEqual((e.exception.code, json.loads(e.exception.read())), (429, {"error": "slow down"}))
+        e.exception.close()
+        for _ in range(5):
+            self.assertEqual(self.get("/v1/health"), {"ok": True})
+        self.assertEqual(self.post("/v1/amen", {"token": self.A})[0], 200, "reads + writes count apart")
+
     def test_bad_content_length_is_400_not_a_dead_thread(self):
         for cl in (b"abc", b"-5", b"1e3", b""):
             r = self.raw(b"POST /v1/amen HTTP/1.1\r\nHost: x\r\nConnection: close\r\nContent-Length: " + cl + b"\r\n\r\n")
@@ -175,6 +198,19 @@ class Limit(unittest.TestCase):
         self.now = 120.0
         lim.ok("late-comer")
         self.assertLessEqual(len(lim.hits), 1)
+
+    def test_table_is_capped_hard(self):
+        # 🦊: "forgets idle clients" alone = no cap while > MAX_IPS clients r live i th same minute
+        lim = omm_api.Limiter(120)
+        n = omm_api.Limiter.MAX_IPS
+        self.assertTrue(all(lim.ok(f"client-{i}") for i in range(n)))
+        self.now = 30.0
+        self.assertFalse(lim.ok("one-too-many"), "table full + all live ➡ a new client waits")
+        self.assertTrue(lim.ok("client-7"), "known clients go on")
+        self.assertEqual(len(lim.hits), n)
+        self.now = 61.0                                   # th 1st wave went idle (client-7 came back at 30 ➡ stays)
+        self.assertTrue(lim.ok("one-too-many"))
+        self.assertEqual(set(lim.hits), {"client-7", "one-too-many"})
 
     def test_still_limits_and_recovers(self):
         lim = omm_api.Limiter(3)

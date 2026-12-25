@@ -12,6 +12,9 @@ Unknown version ➡ prints nothing (exit 0).
 """
 import html, pathlib, re, sys
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from ktstr import unescape  # noqa: E402  (sibling module: th 1 Kotlin-string decoder)
+
 KT = pathlib.Path(__file__).resolve().parent.parent / "android/app/src/main/java/de/strix/marxversion/ui/Changelog.kt"
 PAIR = re.compile(r'T\(\s*"((?:[^"\\]|\\.)*)"\s*,\s*"((?:[^"\\]|\\.)*)"\s*\)')
 
@@ -26,7 +29,7 @@ def notes(version):
     for b in blocks:
         m = re.match(r'\s*"([^"]+)"', b)
         if m and m.group(1) == base:
-            return [en.encode().decode("unicode_escape").encode("latin-1").decode("utf-8") for _, en in PAIR.findall(b)]
+            return [unescape(en) for _, en in PAIR.findall(b)]
     return []
 
 if __name__ == "__main__":

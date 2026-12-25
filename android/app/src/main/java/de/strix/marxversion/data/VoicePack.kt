@@ -122,6 +122,9 @@ class VoicePacks(
 }
 
 private val CLIP_FILE = Regex("[0-9a-f]{8,40}\\.opus")
+/** 1 pack unpacks 2 at most this · biggest real one (live book manifests @1225): 55 MB, 321 clips ➡ ≥ 4× room */
+internal const val ZIP_MAX_BYTES = 256L * 1024 * 1024
+internal const val ZIP_MAX_FILES = 10_000
 
 /** 1 zip (quote pack · 🎧 book chapter) ➡ root/<name>/ · download ➡ sha256 ➡ unzip (only index.json + <hex>.opus, no paths)
  *  ➡ ok(dir) ➡ swap in under `swap` · any failure = old dir stays, nothing half-written */
@@ -129,6 +132,7 @@ internal fun installZip(root: File, name: String, url: String, sha256: String, f
                         progress: (Float) -> Unit, swap: Any, ok: (File) -> Boolean, swapped: () -> Unit): Boolean {
     root.mkdirs()
     val zip = File(root, "$name.dl"); val tmp = File(root, "$name.new")
+    var files = 0; var total = 0L
     try {
         tmp.deleteRecursively(); tmp.mkdirs()
         fetchTo(url, zip, progress)
@@ -137,7 +141,13 @@ internal fun installZip(root: File, name: String, url: String, sha256: String, f
             while (true) {
                 val e = z.nextEntry ?: break
                 if (e.isDirectory || !(e.name == "index.json" || CLIP_FILE.matches(e.name))) continue   // no "../", no subdirs
-                File(tmp, e.name).outputStream().use { z.copyTo(it) }
+                // caps (review_1225): th hash pins th zip, not wh it unpacks 2 ➡ a few MB cd fill th fon
+                //   · over a cap = th whole pack is refused, old one stays
+                if (++files > ZIP_MAX_FILES) return false
+                File(tmp, e.name).outputStream().use { o ->
+                    val b = ByteArray(1 shl 16)
+                    while (true) { val n = z.read(b); if (n < 0) break; total += n; if (total > ZIP_MAX_BYTES) return false; o.write(b, 0, n) }
+                }
             }
         }
         if (!ok(tmp)) return false

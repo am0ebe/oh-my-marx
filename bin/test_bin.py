@@ -737,6 +737,27 @@ class GpuNight(unittest.TestCase):
             self.assertNotIn("ran", p.stdout.replace("nothing ran", ""))
 
 
+class KotlinStrings(unittest.TestCase):
+    """bin/ktstr.py · review_1225: th old 1-liner (unicode_escape ➡ latin-1) died on any escape above U+00FF"""
+
+    def test_escapes(self):
+        u = load("ktstr").unescape
+        self.assertEqual(u(r'Seite %d \u2014 \"Kapital\"'), 'Seite %d — "Kapital"')
+        self.assertEqual(u(r"a\nb\tc \\ \$x"), "a\nb\tc \\ $x")
+        self.assertEqual(u(r"\uD83D\uDE00 ok"), "😀 ok", "emoji written as 2 halves")
+        self.assertEqual(u("ä ☭ plain"), "ä ☭ plain")
+        self.assertEqual(u(r"\q"), r"\q", "unknown escape stays as written")
+        with self.assertRaises(UnicodeEncodeError):       # th trap th old code sat in
+            bytes(r"\u2014", "utf-8").decode("unicode_escape").encode("latin-1")
+
+    def test_check_langs_survives_a_high_escape_in_a_ui_string(self):
+        d, root = fake_tree(["de", "en"], {})
+        self.addCleanup(d.cleanup)
+        kt = root / check_langs.SRC / "X.kt"; kt.parent.mkdir(parents=True, exist_ok=True)
+        kt.write_text('val a = tr("Seite \\u2014 %d", "Page \\u2014 %d")\n', encoding="utf-8")
+        self.assertIn("Page — %d", check_langs.ui_keys(root))
+
+
 class PublishHook(unittest.TestCase):
     """lib.sh publish_done w stub ssh / rsync / python3 (nothing leaves th box) · review_1225"""
 
