@@ -27,7 +27,7 @@ _@1225 · Rosa · scope = evy tracked file (app · `server/` · `bin/` · CI · 
 | 🦊 critic | th order's diff (th tool reads diffs, not a tree) | run 1 🔄 "fixes wo a tst" ➡ pt4 adds them · run 2 🔄 "backlog + phase log missing" ➡ phase log i `blast_1223.md` + todo 🔵 · run 3 🔄 "limiter 'held ≤ 10 000' only true 4 idle clients · docs out o sync" ➡ pt6 hard cap + tst, docs rewritten · run 4 🔄 "pt8's CI unread but ① says green · D-118 said 17 server tsts · this row stopped at run 2" ➡ fixed i pt9 |
 
 ## ✔️ fixed (ours · reversible · tst-proven)
-_th tst named i a row proves th rule, 2 rows say where it stops short (page-turn race · th Kreis notification post)_
+_40 rows · th tst named i a row proves th rule · 3 rows say where it stops short (page-turn race · th Kreis notification post · 🎧 player: rule only, threading + release = emulator walk owed) · 1 row hs no tst (dead code: removed aftr a grep, th suite still compiles + passes)_
 | wh | where | sev | fix + proof |
 |----|-------|-----|-------------|
 | rate limiter kept evy client 4ever (only empty queues were dropped) | `server/omm_api.py` Limiter | med | forgets idle clients + hard cap (pt6): table full o live clients ➡ a new one waits, known go on · `test_idle_ips_are_forgotten` · `test_table_is_capped_hard` |

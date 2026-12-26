@@ -38,7 +38,7 @@ KEY = re.compile(r"^p:[1-9][0-9]{0,3}$")   # p:247 = MEW page = th only key th a
 MAX_KEYS = 20
 MAX_BODY = 4096
 RATE = 120                               # writes per client per minute (client = IPv4 addr · IPv6 /64, rate_key)
-READ_RATE = 600                          # GET /v1/stats per client per minute (was unlimited · th app: 1 per page turn)
+READ_RATE = 600                          # GET /v1/stats per client per minute (was unlimited · th app: 1 per rest on a page o per 20 pages, adr D-119 · b4: 1 per page turn)
 # 🛡️ review_1225 (D-117): a fresh token costs nothing + leaves ≤ 21 `seen` rows til midnight ➡ RATE alone = 3.6 M rows / day / IP
 #   on th VPS disk ➡ a day holds this many readers, th nxt new one gets 429 (known tokens go on · totals untouched)
 MAX_TOKENS = 50_000
