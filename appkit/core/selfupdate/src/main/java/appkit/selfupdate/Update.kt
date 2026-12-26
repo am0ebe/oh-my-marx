@@ -331,7 +331,7 @@ object Update {
 
     private suspend fun get(dir: File, l: Latest, progress: (Dl) -> Unit): File {
         val name = l.apk ?: throw DownloadFailed(Why.NO_APK)
-        // full phone: Android empties th cache dir + a new folder can't be made ➡ th open below said ENOENT = "connection lost" (omm #732)
+        // full phone: Android empties th cache dir + a new folder can't be made ➡ th open below said ENOENT = "connection lost"
         if (!dir.mkdirs() && !dir.isDirectory) throw DownloadFailed(Why.SPACE)
         val out = File(dir, name); val part = File(dir, "$name.part")
         dir.listFiles()?.forEach { if (it != out && it != part) it.delete() }   // older builds out · this one's part stays = resume
