@@ -5,7 +5,6 @@ import de.strix.marxversion.logic.Cell
 import de.strix.marxversion.logic.STRIKES_FROM
 import de.strix.marxversion.logic.chain
 import de.strix.marxversion.logic.isMilestone
-import de.strix.marxversion.logic.milestoneHit
 import de.strix.marxversion.logic.nextMilestone
 import de.strix.marxversion.logic.streakGame
 import de.strix.marxversion.logic.tierOf
@@ -35,7 +34,7 @@ class StreakGameTest {
 
     @Test fun earnAt7And14_cap2() {
         val d = run(mon, 7)
-        assertEquals(7, milestoneHit(logs(*d.toTypedArray()), d.last()))
+        assertEquals(7, streakGame(logs(*d.toTypedArray()), d.last()).milestoneToday)
         assertEquals(1, streakGame(logs(*d.toTypedArray()), d.last()).strikes)
         val d14 = run(mon, 14)
         assertEquals(2, streakGame(logs(*d14.toTypedArray()), d14.last()).strikes)
@@ -43,7 +42,7 @@ class StreakGameTest {
         val g = streakGame(logs(*d30.toTypedArray()), d30.last())
         assertEquals("max 2 held", 2, g.strikes)
         assertEquals(30, g.milestoneToday)
-        assertNull("day 31 = no milestone", milestoneHit(logs(*run(mon, 31).toTypedArray()), mon.plusDays(30)))
+        assertNull("day 31 = no milestone", streakGame(logs(*run(mon, 31).toTypedArray()), mon.plusDays(30)).milestoneToday)
     }
 
     @Test fun strikeUsedOnlyAftrSabbat() {

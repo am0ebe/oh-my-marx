@@ -570,7 +570,7 @@ private fun Page(vm: AppVm, p: BookPage, i: Int, n: Int, modifier: Modifier, fla
                     // ♿ long title o big font: "…" (was a hard cut mid-letter) · th full title = chapter's 1st page + th list
                     style = OmmType.bookMeta, color = Ds.inkMuted, maxLines = 1, overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f))
-                // 👥 Mitlesen: how often this page was read (social proof, opt-in) · muted, red = act only
+                // 👥 Mitlesen: how often this page was read (social proof, alw on · D-020) · muted, red = act only
                 p.page?.let { pg -> reads[pg]?.let { Text("👥 %d×  ·  ".f(it), style = OmmType.bookMeta, color = Ds.inkMuted) } }
                 p.page?.let { Text(tr("MEW S. %d", "MEW p. %d").f(it), style = OmmType.bookMeta, color = Ds.inkMuted) }
             }

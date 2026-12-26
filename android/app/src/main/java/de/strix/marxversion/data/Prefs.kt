@@ -69,7 +69,6 @@ class Prefs(private val context: Context) {
         val bookSpeed = floatPreferencesKey("book_speed")
         val readScroll = booleanPreferencesKey("read_scroll")
         val readPos = stringPreferencesKey("read_pos")
-        val community = booleanPreferencesKey("community")
         val autoUpdate = booleanPreferencesKey("auto_update")
         val commDay = stringPreferencesKey("comm_day")      // th day th token belongs 2
         val commToken = stringPreferencesKey("comm_token")  // random, new evy day
@@ -84,7 +83,6 @@ class Prefs(private val context: Context) {
         }
         return t
     }
-    suspend fun setCommunity(on: Boolean) = context.store.edit { it[K.community] = on }
 
     // 💬 Matrix account (made on 1st comment, data/Matrix.kt) · on this fon + its Google bup (allowBackup, D-081 keep)
     private object M {

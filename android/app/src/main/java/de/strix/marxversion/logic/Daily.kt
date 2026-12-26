@@ -102,9 +102,6 @@ fun streakInfo(days: List<DayLog>, now: LocalDate = Now.date()): Pair<Int, Set<L
 
 fun streak(days: List<DayLog>, now: LocalDate = Now.date()) = streakInfo(days, now).first
 
-/** C1 API (design § 14.6): milestone hit by today's reading day, else null */
-fun milestoneHit(days: List<DayLog>, now: LocalDate = Now.date()): Int? = streakGame(days, now).milestoneToday
-fun strikes(days: List<DayLog>, now: LocalDate = Now.date()): Int = streakGame(days, now).strikes
 
 enum class Cell { DONE, REST, STRIKE, EMPTY }
 

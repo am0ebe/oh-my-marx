@@ -94,17 +94,13 @@ class AppVm(app: Application) : AndroidViewModel(app) {
     fun addCard(c: CardItem) { extraCards.value = (listOf(c) + extraCards.value).take(10) }
     /** ++ ➡ Home carousel jumps back 2 th 1st card (home btn, notif tap) */
     val homeJump = MutableStateFlow(0)
-    // ── 👥 Mitlesen (opt-in, data/Community.kt) ──
+    // ── 👥 Mitlesen (alw on since QA r5, D-020: no ⚙️ switch · data/Community.kt) ──
     /** today's crowd: readers + Amen · null = off / offline */
     val crowd = MutableStateFlow<Community.Stats?>(null)
     /** MEW page ➡ "N× gelesen" (filled as pages r shown) */
     val pageReads = MutableStateFlow<Map<Int, Int>>(emptyMap())
     private val on get() = settings.value.community
 
-    fun setCommunity(on: Boolean) = scope.launch {
-        marx.prefs.setCommunity(on)
-        if (on) refreshCrowd() else { crowd.value = null; pageReads.value = emptyMap() }
-    }
     fun refreshCrowd() = scope.launch { if (on) Community.stats()?.let { crowd.value = it } }
     /** book page shown ➡ count me (once/day, server-side) ➡ fetch its total · batched: 1 call pair per rest, not per turn (#727) */
     private val seenPages = Community.PageSeen(scope, token = { marx.prefs.commToken(today()) },

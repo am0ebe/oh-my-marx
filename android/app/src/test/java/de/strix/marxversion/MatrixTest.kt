@@ -146,7 +146,7 @@ class MatrixTest {
             msg("e1", "@a:scagent.de", "first", name = "Anna"),
             JSONObject().put("event_id", "e0").put("sender", "@a:scagent.de").put("type", "m.room.member").put("content", JSONObject().put("membership", "join")),
         )
-        val c = runBlocking { Matrix.comments(S, "!r:scagent.de") }
+        val c = runBlocking { Matrix.commentPage(S, "!r:scagent.de") }.list
         assertEquals(listOf("e1", "e3"), c.map { it.id })               // oldest 1st, redacted + non-message gone
         assertEquals("Anna", c[0].name)                                  // custom name
         assertEquals("c", c[1].name)                                     // fallback: localpart of sender
@@ -203,7 +203,7 @@ class MatrixTest {
 
     @Test fun serverErrorsGiveEmptyNotCrash() {
         routes["$P/rooms/"] = { 500 to JSONObject() }
-        assertTrue(runBlocking { Matrix.comments(S, "!r:scagent.de") }.isEmpty())
+        assertTrue(runBlocking { Matrix.commentPage(S, "!r:scagent.de") }.list.isEmpty())
         // timeline: failed = null, not empty (QA @1223) ➡ callers keep th list on screen (a blip aftr a send wiped th chat)
         assertNull(runBlocking { Matrix.timeline(S, "!r:scagent.de") })
         routes["$P/rooms/"] = { 200 to JSONObject() }  // 200 but no "chunk" ➡ parse error ➡ null
@@ -450,7 +450,7 @@ class MatrixTest {
             .put(ev("\$3", JSONObject().put("body", "newest").put("de.ohmymarx.name", "Eve\u202E")))
             .put(ev("\$2", JSONObject().put("body", "no sender"), sender = null))
             .put(ev("\$1", JSONObject().put("body", "oldest")))) }
-        val page = runBlocking { Matrix.comments(S, "!r:scagent.de") }
+        val page = runBlocking { Matrix.commentPage(S, "!r:scagent.de") }.list
         assertEquals(listOf("oldest", "newest"), page.map { it.text })
         assertEquals("Eve", page.last().name)
         assertEquals(listOf("oldest", "newest"), runBlocking { Matrix.timeline(S, "!r:scagent.de") }!!.map { it.text })

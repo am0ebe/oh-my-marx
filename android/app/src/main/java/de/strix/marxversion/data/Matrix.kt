@@ -143,9 +143,6 @@ object Matrix {
     /** 1 page o a chapter room: comments oldest 1st + `older` = token 4 th nxt page back (null = start o th room reached) */
     data class CommentPage(val list: List<Comment>, val older: String?)
 
-    /** latest ~300 msgs o a chapter room, oldest 1st · redacted ones (empty content) dropped */
-    suspend fun comments(s: Session, room: String): List<Comment> = commentPage(s, room).list
-
     /**
      * 📜 night F5: 1 page back fr `from` (null = newest) · a flooder can't hide older real comments 4ever: th sheet pages on
      * `older` = /messages `end` · absent o an empty chunk = no more (spec: `end` omitted at th start o th room)
