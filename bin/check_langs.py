@@ -92,6 +92,18 @@ def placeholders(s):
     return out
 
 
+# #761: "ك资本 الخاص بك" = th Arabic tab "My Capital" w Chinese i it · (language names i th picker r not tr() strings)
+FOREIGN = {"zh": "一-鿿぀-ヿ", "ru": "Ѐ-ӿ", "ar": "؀-ۿ", "ur": "؀-ۿ", "hi": "ऀ-ॣ०-ॿ", "bn": "ঀ-৿",
+           "ko": "가-힯", "el": "Ͱ-Ͽ", "he": "֐-׿", "th": "฀-๿"}      # no such app lang, th model still slips i2 them
+
+
+def foreign(lang, ui):
+    """UI strings w letters o a script that's neither this lang's nor i th English one = th model slipped"""
+    own = FOREIGN.get(lang, "")
+    rx = re.compile("[" + "".join(sorted({r for r in FOREIGN.values() if r != own})) + "]")
+    return sorted(en for en, t in ui.items() if set(rx.findall(t)) - set(en))
+
+
 def _json(f):
     try:
         return json.loads(f.read_text(encoding="utf-8"))
@@ -135,6 +147,10 @@ def problems(root):
             if bad:
                 out.append(f"{lang}: {len(bad)} UI strings w broken %s/%d (e.g. {', '.join(repr(m[:30]) for m in bad[:3])}) "
                            "➡ bin/translate.py --only ui (re-asks them)")
+            bad = foreign(lang, ui.get("ui", {}))
+            if bad:
+                out.append(f"{lang}: {len(bad)} UI strings w a foreign script i them (e.g. {', '.join(repr(m[:30]) for m in bad[:3])}) "
+                           "➡ data/i18n/hand_ui.json + translate.py --export-only")
             miss = sorted(secs - set(ui.get("sec", {})))   # section heads (qa_1120: EN i all 11 langs)
             if miss:
                 out.append(f"{lang}: {len(miss)} section headings untranslated (e.g. {', '.join(repr(m[:30]) for m in miss[:2])}) "

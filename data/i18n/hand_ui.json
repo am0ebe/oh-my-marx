@@ -54,6 +54,7 @@
  "ar": {
   "The new version is signed with another key, so Android won't put it over this one. Our mistake, not your internet. This app keeps working.": "النسخة الجديدة موقّعة بمفتاح مختلف، لذلك لا يثبّتها أندرويد فوق هذه النسخة. الخطأ منّا وليس من اتصالك بالإنترنت. هذا التطبيق يستمر في العمل.",
   "To switch anyway: save your notes first (uninstalling deletes them), then uninstall and install from the web page.": "للانتقال رغم ذلك: احفظ ملاحظاتك أولاً (إلغاء التثبيت يحذفها)، ثم ألغِ التثبيت وثبّت من صفحة الويب.",
+  "My Capital": "رأس مالي", "Start plan": "ابدأ الخطة", "Your Marx verse ☭ Capital %s": "آية ماركس الخاصة بك ☭ رأس المال %s",
   "Save my notes": "احفظ ملاحظاتي", "Copy details": "نسخ التفاصيل", "Install cancelled — Install asks again.": "أُلغي التثبيت — اضغط الزر للمحاولة مجدداً.",
   "Android refused the install — get it on the web page.": "رفض أندرويد التثبيت — نزّل التطبيق من صفحة الويب.",
   "Language": "اللغة", "The working day": "يوم العمل", "🖼️ Photo": "🖼️ صورة", "Pause": "إيقاف مؤقت", "Play": "تشغيل",
@@ -111,6 +112,7 @@
  "ur": {
   "The new version is signed with another key, so Android won't put it over this one. Our mistake, not your internet. This app keeps working.": "نیا ورژن کسی اور کلید سے دستخط شدہ ہے، اس لیے Android اسے اس کے اوپر انسٹال نہیں کرتا۔ غلطی ہماری ہے، آپ کے انٹرنیٹ کی نہیں۔ یہ ایپ چلتی رہے گی۔",
   "To switch anyway: save your notes first (uninstalling deletes them), then uninstall and install from the web page.": "پھر بھی بدلنا ہو تو: پہلے اپنے نوٹس محفوظ کریں (اَن انسٹال کرنے سے وہ مٹ جاتے ہیں)، پھر اَن انسٹال کر کے ویب صفحے سے انسٹال کریں۔",
+  "Shook the phone 15× — you caused a whole crisis.": "موبائل کو 15 بار ہلایا — تم نے پورا بحران پیدا کر دیا۔",
   "%d to go to %d": "%2$d تک ابھی %1$d باقی", "%d of %d chapters · %d MB": "%2$d میں سے %1$d فصول · %3$d MB",
   "Save my notes": "میرے نوٹس محفوظ کریں", "Copy details": "تفصیلات کاپی کریں", "Install cancelled — Install asks again.": "انسٹال منسوخ ہوا — دوبارہ کوشش کے لیے بٹن دبائیں۔",
   "Android refused the install — get it on the web page.": "Android نے انسٹال سے انکار کیا — ویب صفحے سے حاصل کریں۔",

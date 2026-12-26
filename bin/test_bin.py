@@ -171,6 +171,14 @@ class Placeholders(unittest.TestCase):
         self.assertIsNone(tr.fix_ph("Day %d", "Tag"))
         self.assertIsNone(tr.fix_ph("(full text only)", "Capítulo %d"))
 
+    def test_foreign_script_in_ui_is_flagged(self):
+        """#761: ar tab "My Capital" = "ك资本 الخاص بك" · emoji, Latin, own script = fine"""
+        ui = {"My Capital": "ك资本 الخاص بك", "Read": "اقرأ", "Amen ☭ 📖": "آمين ☭ 📖 Kapital", "Start": "Нاчать"}
+        self.assertEqual(["My Capital", "Start"], check_langs.foreign("ar", ui))
+        self.assertEqual([], check_langs.foreign("zh", {"My Capital": "我的资本 Marx"}))
+        self.assertEqual([], check_langs.foreign("ur", {"Read": "پڑھیں"}))
+        self.assertEqual(["Start plan"], check_langs.foreign("ar", {"Start plan": "시ء الخطة"}), "Korean")
+
     def test_swapped_order_is_numbered_not_a_crash(self):
         """#761: zh Plans screen crashed since 1.0.0: right placeholders, oth order"""
         tr = load("translate")
