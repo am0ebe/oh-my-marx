@@ -64,9 +64,10 @@ _✂️ rule (🦠 @1113): drop candidate ➡ flag `✂️` on its line, nvr rm 
   - [x] 🤖 local: full unit suite + lint rc 0 (`BookSearchTest` 10 · `BookSearchUiTest` 2 · `A11yAuditTest` baseline 6) · 93 py · check_langs ✔️
   - [ ] 🤖 CI ✅ (1713 @1225 · a11y audit walks th search too, 0 findings) · left: DEV deploy + deploylog ➡ sheet box 19
   - [ ] 🦠 search on 4 evybody at th nxt stable ⬄ DEV only (`SEARCH_ON`) ❓
-- 🛡️ **#717 + #727 whole-repo review** (@1225-26 · 001ba35 ➡ pt10 · [D-117](adr.md) · [D-118](adr.md) · [D-119](adr.md)) ➡ [review_1225.md](review_1225.md) = top 5 + 4 tables · 40 rows fixed, each w its tst · gitleaks 0 / 554 commits · trivy 0
+- 🛡️ **#717 + #727 whole-repo review** (@1225-26 · 001ba35 ➡ pt10 · [D-117](adr.md) · [D-118](adr.md) · [D-119](adr.md)) ➡ [review_1225.md](review_1225.md) = top 5 + 4 tables · 40 rows fixed: 39 w a tst 4 th fix · 1 (🎧 player: queue off main · release · stop while connecting) = only its rule is tsted, th rest needs 1 emulator walk (🔵) · gitleaks 0 / 554 commits · trivy 0
   - [x] 🤖 303 unit (0 red · 19 skipped = shots / live gates) + lint 0 · server 18 (ruff · bandit · cov 95 %) · test_bin 101 · check_langs ✔️ · CI 1717 ✅ (pt9)
-  - [ ] 🤖 🦊 ✔️ (runs 1-3 = 🔄, each fixed · run 4 owed) ➡ DEV deploy + deploylog (same deploy as #710's box)
+  - [ ] 🤖 🦊 ✔️ (runs 1-5 = 🔄, each fixed: 4 = pt8 CI unread + a wrong tst count · 5 = this box stale + th 🎧 claim + no box 4 D-119 · run 6 owed) ➡ DEV deploy + deploylog (same deploy as #710's box)
+  - [ ] 🦠 fon, 20 s ([D-119](adr.md)): 📚 Read ➡ any chapter ➡ turn 3 pages fast, rest on th 4th ➡ th small "👥 N×" i th page's head line (left o "MEW p. …") shows ~1.5 s aftr u rest (was right aftr each turn) ➡ fine o too late ❓
   - [ ] 🦠 3 min: top 5 + th 3 ❓ there (privacy txt ⬄ backup · counter cap 50 000 · leave-Kreis offline) · top 1 = release-key backup, hands-on ❓
   - [ ] 🦠 review file i th public repo ok ⬄ move 2 `priv/` ([D-118](adr.md)) ❓
 - ♿ **#693 a11y deep pass** (@1224) · audit tst walks th real app (20 screens · 1× + font 200 %): ~110 findings ➡ 6 left i `a11y_baseline.txt` (5 by design · 1 = th hero ❓ above) ➡ [blast_1223.md](blast_1223.md)
