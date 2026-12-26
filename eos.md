@@ -1,6 +1,11 @@
 # eos omm — resume log · newest on TOP
 _1 block per /eos · written by /eos § 3 · todo keeps 1 line: `▶ resume ➡ eos.md`_
 
+## 261226 ~15:55 · #747 (M8): DEV 1.2.1 live · kit v0.6.0 · 🦠's fon cause = open
+- **at** · fbfd203 · CI 1752 ✅ · update tst DEV 11 / 11 + stable 11 / 11 · probe results i [D-121](adr.md) · wrong-key 1224 apk moved 2 `vps:~/omm-wrong-key/`
+- **▶ NEXT** · wh 🦠 says his DEV app's version is ➡ recipe i todo ⏳ #747 · cali lifts kit v0.6.0 (M8) · then th #732 block's NEXT
+- **⚠️** · DEV names = 1.2.1, 1.2.2 … · changelog's unshipped top entry needs date `PENDING` · stable `ship` = th live DEV's number
+
 ## 261226 ~14:00 · ✔️ #732 (M8): update tst green · DEV 1.2.0-dev.1226.1347 live
 - **at** · 78301ab · CI 1749 ✅ · DEV 8 / 8 + stable 10 / 10 on th emulator · deploylog 13:53 · th 05:00 block below = done
 - **▶ NEXT** · 🦠 installs it on th fon (1212.1217 ➡ new) ➡ fon sheet · then #727 rest: 🎧 emulator walk · crash hunt redo · fon sheet box 19 (🔍 search) not written yet
