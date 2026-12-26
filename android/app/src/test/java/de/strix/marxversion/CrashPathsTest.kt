@@ -55,6 +55,17 @@ class CrashPathsTest {
         } finally { Thread.setDefaultUncaughtExceptionHandler(old) }
     }
 
+    /** #732 0 bytes free: WorkManager threw on its own thread at evy start (real proof = update_test "red space" on an emulator) ·
+     *  here: MarxApp hands it a handler + th library's own start is out o th manifest, else MarxApp's config is nvr used */
+    @Test fun workManagerFailureIsLoggedNotFatal() {
+        val h = MarxApp().workManagerConfiguration.initializationExceptionHandler
+        assertNotNull("handler set", h)
+        h!!.accept(android.database.sqlite.SQLiteFullException("database or disk is full"))
+        val p = ctx.packageManager.getProviderInfo(android.content.ComponentName(ctx, "androidx.startup.InitializationProvider"),
+            android.content.pm.PackageManager.GET_META_DATA)
+        assertNull("starts by itself again", p.metaData?.getString("androidx.work.WorkManagerInitializer"))
+    }
+
     /** KreisWorker treats "no seen mark" as "1st run, no backlog" ➡ a fresh Kreis needs its mark at founding / joining,
      *  else th 1st msg a friend writes is swallowed · re-adding (rename) keeps th old mark */
     @Test fun newKreisGetsASeenMarkOnce() = runBlocking {

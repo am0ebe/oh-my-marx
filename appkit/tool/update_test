@@ -344,7 +344,8 @@ class Run:
             say(f"✔️ {name} · {time.time() - t:.0f} s")
         except (Red, subprocess.TimeoutExpired) as e:
             self.bad.append(name)
-            say(f"❌ {name} · {e}")
+            c = "" if "FATAL" in str(e) else self.ph.crash(self.a.app)
+            say(f"❌ {name} · {e}" + (f" · crash: {c}" if c else ""))
         self.ph.shot(self.a.shots, name)
 
     # ── green ──
@@ -387,7 +388,14 @@ class Run:
                 full = self.ph.sh(f"dd if=/dev/zero bs=1048576 count=1000 2>&1 >> {fill}", check=False)
                 if "No space" not in full:
                     raise Red(f"cdn't fill th disk: {full.strip()[-120:]}")
-                self.ph.sh(f"truncate -s $(( $(stat -c %s {fill}) - 8388608 )) {fill}")
+                # sums here, not i th phone's shell: its $(( )) = 32 bit, a 10 GB file overflows ➡ th disk was empty again + th update went through
+                size = int(self.ph.sh(f"stat -c %s {fill}"))
+                self.alive()                                      # 0 bytes free: no update possible, but th app must still open
+                self.ph.sh(f"am force-stop {self.a.app}")
+                self.ph.sh(f"truncate -s {size - (8 << 20)} {fill}; sync")
+                left = int(self.ph.sh("df -k /data | tail -1").split()[3])
+                if left > 40_000:
+                    raise Red(f"tst bug: disk not full, {left >> 10} MB left")
             self.start(dialog=True)
             pid = self.ph.sh(f"pidof {self.a.app}", check=False).strip()
             self.ph.wait([r"^Install$"], 40, tap=True)

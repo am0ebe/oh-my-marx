@@ -14,7 +14,14 @@ val bgGuard = kotlinx.coroutines.CoroutineExceptionHandler { _, e -> android.uti
  * Application = lives as long as th process · holds th 3 singletons evy screen needs.
  * (= poor man's dependency injection — no Hilt/Koin needed at this size)
  */
-open class MarxApp : Application() {  // open: test/ShotsTest's ShotsApp inits WorkManager 1st (Robolectric skips th startup provider)
+open class MarxApp : Application(), androidx.work.Configuration.Provider {  // open: test/ShotsTest's ShotsApp inits WorkManager 1st
+    /** 💥 #732: 0 bytes free ➡ WorkManager can't open its own db + threw on its own thread = app dead at evy start (1.1.0 too) ➡ log + go on:
+     *  no reminders til there's space, th book opens · needs its startup provider out o th manifest (else this is nvr asked) */
+    override val workManagerConfiguration: androidx.work.Configuration
+        get() = androidx.work.Configuration.Builder()
+            .setInitializationExceptionHandler { android.util.Log.w("omm", "WorkManager not usable: $it") }
+            .build()
+
     val content by lazy { ContentRepo(this) }
     val db by lazy { MarxDb.create(this) }
     val prefs by lazy { Prefs(this) }

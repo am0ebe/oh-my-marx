@@ -90,6 +90,17 @@ class DownloadTest {
 
     private fun get(p: String, tries: Int = 5) = Update.fetch(url(p), part, tries = tries, readMs = 400, pause = { waits += it })
 
+    /** omm #732: full phone = "storage full", not "connection lost" · 1. th folder can't even be made · 2. a real ENOSPC on write (/dev/full) */
+    @Test fun fullDiskIsNamed() = runBlocking {
+        val blocked = File.createTempFile("nodir", null).apply { deleteOnExit() }   // a file where th folder shd be ➡ mkdirs fails
+        try { Update.fetchApk(File(blocked, "update"), Update.Latest("9.9.9", 9, apk = "a.apk")); fail("no folder, no error") }
+        catch (e: Update.DownloadFailed) { assertEquals(Update.Why.SPACE, e.why) }
+        route("ok")
+        try { Update.fetch(url("ok"), File("/dev/full"), tries = 3, readMs = 400, pause = { waits += it }); fail("wrote 2 a full disk") }
+        catch (e: Update.DownloadFailed) { assertEquals(Update.Why.SPACE, e.why) }
+        assertEquals("no retry", 1, hits.get())
+    }
+
     @Test fun plainDownloadIsExact() {
         route("ok")
         val seen = mutableListOf<Update.Dl>()
