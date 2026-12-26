@@ -11,7 +11,9 @@ AUTHOR=am0ebe                         # public name
 #   SIGN_CERT 2 "fix" a red gate: another key = evy phone must uninstall (notes + streak gone)
 SIGN_KEY=$HOME/.android/omm.keystore
 SIGN_CERT=20b07726a11b8939aec4c56f65e5e4b1fbfcca514b96abad601b235603e23d37
-UPDATE_TEST="appkit/tool/update_test --data bin/update_data.py --open pop=update"   # 📲 real update on th emulator b4 evy upload
+# 📲 real update on th emulator b4 evy upload: fr th live apk + these older ones (evy channel takes its own app id's)
+UPDATE_TEST="python3 appkit/tool/update_test --data bin/update_data.py --open pop=update"
+UPDATE_OLDER="OhMyMarx-1.0.0.apk"; UPDATE_OLDER_DEV="OhMyMarx-1.1.0-dev.1212.1217.apk"
 NOTES=bin/notes.py                    # release notes 4 a version ⬅ ui/Changelog.kt
 SHIP_GUARD=bin/check_langs.py         # 🌐 evy Lang.menu lang needs i18n_xx.json + full_xx.json (0.9.0 claimed ur/hi/bn b4 th book existed)
 GH_REPO=am0ebe/oh-my-marx
@@ -107,6 +109,9 @@ page() {
 next to the normal one, with its own data. Can break. Normal install: <a href="../">$WEB/</a></p>
 <a class="b" href="$apk">⬇️ Download DEV $ver · ${mb} MB</a>
 <p><small>The DEV app tells you about newer dev builds itself.</small></p>
+<p><small>⚠️ Only if you installed the DEV builds of <b>23 or 24 December 2026</b> (1.2.0-dev.1223.1800 · 1.2.0-dev.1224.0539) from
+this page: they were signed with a wrong key, so Android refuses the update ("App not installed"). Uninstall Oh My Marx DEV once and install
+it from here: notes in the DEV app are lost, the normal app is not touched. Every other build updates as usual.</small></p>
 <p><small>$(date '+%F %H:%M') · sha256 ${sha:0:16}… · bugs: <a href="$SRC/issues/new/choose">issues</a></small></p>
 EOF
         return

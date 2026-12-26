@@ -73,7 +73,10 @@ status() {
 #   runs b4 EVY upload, not only aftr updater changes: th @1219 key loss came wo 1 changed line
 update_test() {   # APK BASEURL APPID
     [ -n "${UPDATE_TEST:-}" ] || { if sign_on; then echo "⚠️ no UPDATE_TEST i bin/lib.sh ➡ th update itself is untested" >&2; fi; return 0; }
-    HEAL_CERT="${HEAL_CERT:-}" $UPDATE_TEST --apk "$1" --live "$2" --app "$3" || { echo "🛑 update tst red ➡ nothing uploaded" >&2; exit 1; }
+    local o a=()
+    case "$2" in */dev/) o=${UPDATE_OLDER_DEV:-} ;; *) o=${UPDATE_OLDER:-} ;; esac
+    for o in $o; do a+=(--older "$o"); done
+    HEAL_CERT="${HEAL_CERT:-}" $UPDATE_TEST --apk "$1" --live "$2" --app "$3" "${a[@]}" || { echo "🛑 update tst red ➡ nothing uploaded" >&2; exit 1; }
 }
 
 # 🌐 check: both live channels fr outside, like a phone · exit 1 = 1 is broken (nightly runs this)

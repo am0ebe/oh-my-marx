@@ -1,0 +1,528 @@
+#!/usr/bin/env python3
+"""update_test — a real update on an emulator: th apks ppl hv now ➡ th new one, data must survive · b4 EVY upload
+
+y:   a build th no phone cd install went out twice wo 1 changed line o updater code (signing key lost, adr D-010) ·
+     unit tsts can't see that: only Android's own installer says "no"
+wh:  1. gets th apk live on th channel + th older ones (--older) · boots an emulator · fakes th web site locally
+        (own CA + hosts entry on th emulator ➡ th old apks run unmodified + ask "th real" https address)
+     2. green paths, per old apk: install ➡ put data in ➡ update a) i th app itself, b) w th apk fr th page ➡ new version
+        runs, no crash, data still there · + 1 update w a link th breaks half way (resume)
+     3. red paths on th new apk: wrong key · link cut · damaged file · 404 · disk full ➡ th app names wh is wrong,
+        old version + data stay
+exit 0 = all green · anything else = don't upload · nothing leaves th box, no real server is asked while an app runs
+
+usage: update_test --apk NEW.apk --live https://host/app/ --app APPID [options]
+  -a, --apk FILE        th finished new apk
+  -l, --live URL        th channel (version.json + apk next 2 it) · ends w /
+  -p, --app APPID       application id
+  -o, --older NAME      more old apks on that channel (repeat · kept i ~/.cache/appkit once seen)
+  -d, --data CMD        app's own script: `CMD seed SERIAL APPID` puts data in, `CMD check SERIAL APPID` = still there (exit 0)
+  -i, --open KEY=VALUE  string extra th opens th app's update dialog (dflt pop=update)
+  -m, --main CLASS      activity (dflt: th launcher one)
+  -v, --avd NAME        dflt omm35
+  -s, --serial SERIAL   use this running emulator (no lock, no boot, no stop) · nvr a real phone
+  -k, --only WORD       only cases whose name contains WORD
+  -S, --shots DIR       a screenshot per case
+  -h, --help
+env: HEAL_CERT = cert o a live build w a known wrong key (apptool deploy --heal) ➡ th old apk can't update, skipped + said
+
+examples:
+  update_test --apk new.apk --live https://example.org/app/dev/ --app org.example.dev --data bin/update_data.py
+  update_test … --serial emulator-5554 --only red     # emulator alr runs: only th red paths
+"""
+import argparse
+import fcntl
+import html
+import http.server
+import json
+import os
+import pathlib
+import re
+import shutil
+import signal
+import ssl
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+import urllib.parse
+import urllib.request
+
+HOME = pathlib.Path.home()
+SDK = pathlib.Path(os.environ.get("APPKIT_ANDROID_HOME") or os.environ.get("ANDROID_HOME") or HOME / "Android/Sdk")
+JDK = pathlib.Path(os.environ.get("APPKIT_JAVA_HOME") or os.environ.get("JAVA_HOME") or HOME / ".local/opt/jdk21")
+LOCK = os.environ.get("HEAVY_LOCK", "/tmp/tow_heavy.lock")
+ADB = str(SDK / "platform-tools/adb")
+PORT = 8443
+# wh th app must say (th kit's English lines · an app w its own words keeps these key words)
+SAY = {"key": r"signing key|signed with", "cut": r"Connection lost", "sha": r"damaged", "gone": r"not on the server", "space": r"storage full"}
+T0 = time.time()
+
+
+def say(t):
+    print(f"[{time.time() - T0:4.0f}s] {t}", flush=True)
+
+
+class Red(Exception):
+    pass
+
+
+def out(cmd, check=True, timeout=120, **k):
+    r = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, **k)
+    if check and r.returncode:
+        raise Red(f"{' '.join(map(str, cmd))[:160]} ➡ rc {r.returncode}: {(r.stderr or r.stdout).strip()[-300:]}")
+    return r.stdout
+
+
+def tool(name):
+    c = sorted((SDK / "build-tools").glob(f"*/{name}"), key=lambda p: [int(x) for x in re.findall(r"\d+", p.parent.name)])
+    if not c:
+        raise Red(f"no {name} i {SDK}/build-tools")
+    return str(c[-1])
+
+
+ENV = {**os.environ, "JAVA_HOME": str(JDK), "PATH": f"{JDK}/bin:{os.environ['PATH']}"}
+
+
+def cert(apk):
+    s = set(re.findall(r"certificate SHA-256 digest: ([0-9a-f]{64})", out([tool("apksigner"), "verify", "--print-certs", apk], env=ENV)))
+    if len(s) != 1:
+        raise Red(f"{apk}: {len(s)} signers")
+    return s.pop()
+
+
+def ident(apk):
+    m = re.match(r"package: name='([^']+)' versionCode='(\d+)' versionName='([^']*)'", out([tool("aapt2"), "dump", "badging", apk]))
+    if not m:
+        raise Red(f"{apk}: no manifest")
+    return m[1], int(m[2]), m[3]
+
+
+def sha(p):
+    return out(["sha256sum", str(p)]).split()[0]
+
+
+# ── th fake web site ──
+class Site:
+    def __init__(self, work, live):
+        u = urllib.parse.urlparse(live)
+        self.host, self.base, self.work = u.hostname, u.path, work
+        self.apk, self.json, self.mode, self.cuts, self.seen = None, {}, "ok", 0, []
+        crt = work / "tls"
+        crt.mkdir()
+        o = ["openssl", "req", "-x509", "-newkey", "rsa:2048", "-nodes", "-days", "30"]
+        out([*o, "-keyout", crt / "ca.key", "-out", crt / "ca.pem", "-subj", "/CN=update_test CA"])
+        out([*o, "-CA", crt / "ca.pem", "-CAkey", crt / "ca.key", "-keyout", crt / "s.key", "-out", crt / "s.pem", "-subj", f"/CN={self.host}",
+             "-addext", f"subjectAltName=DNS:{self.host}", "-addext", "basicConstraints=critical,CA:FALSE"])
+        self.ca, site = crt / "ca.pem", self
+
+        class H(http.server.BaseHTTPRequestHandler):
+            protocol_version = "HTTP/1.1"
+
+            def log_message(self, *a):
+                pass
+
+            def reply(self, code, body=b"", kind="application/json"):
+                self.send_response(code)
+                self.send_header("Content-Type", kind)
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+
+            def do_POST(self):   # counters + chat o th app: nobody home
+                self.close_connection = True
+                self.reply(404)
+
+            def do_GET(self):
+                p = self.path.split("?")[0]
+                site.seen.append(f"{p} {self.headers.get('Range', '')}".strip())
+                if p == site.base + "version.json" and site.json:
+                    return self.reply(200, json.dumps(site.json).encode())
+                if not site.apk or p != site.base + site.json.get("apk", "-") or site.mode == "gone":
+                    return self.reply(404)
+                data = site.apk.read_bytes()
+                at = int((re.match(r"bytes=(\d+)-", self.headers.get("Range", "")) or [0, 0])[1])
+                if at >= len(data):
+                    return self.reply(416)
+                self.send_response(206 if at else 200)
+                self.send_header("Content-Type", "application/vnd.android.package-archive")
+                self.send_header("Content-Length", str(len(data) - at))
+                if at:
+                    self.send_header("Content-Range", f"bytes {at}-{len(data) - 1}/{len(data)}")
+                self.end_headers()
+                body = data[at:]
+                if site.mode == "cut" or (site.mode == "cut once" and not site.cuts):
+                    site.cuts += 1
+                    body = body[:len(data) // 2 if site.mode == "cut once" else 200_000]
+                    self.close_connection = True
+                try:
+                    self.wfile.write(body)
+                except OSError:
+                    pass
+
+        c = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+        c.load_cert_chain(crt / "s.pem", crt / "s.key")
+        self.srv = http.server.ThreadingHTTPServer(("127.0.0.1", PORT), H)
+        self.srv.daemon_threads = True
+        self.srv.handle_error = lambda *a: None
+        self.srv.socket = c.wrap_socket(self.srv.socket, server_side=True, do_handshake_on_connect=False)
+        threading.Thread(target=self.srv.serve_forever, daemon=True).start()
+
+    def offer(self, apk, version, code, digest=None, mode="ok"):
+        name = f"T-{version}.apk"
+        self.apk, self.mode, self.cuts, self.seen = pathlib.Path(apk), mode, 0, []
+        self.json = {"version": version, "code": code, "apk": name, "sha256": digest or sha(apk), "mb": self.apk.stat().st_size >> 20}
+
+
+# ── th emulator ──
+class Phone:
+    def __init__(self, serial):
+        self.s = serial
+        if not serial.startswith("emulator-"):
+            raise Red("only an emulator: this tst wipes th app")
+
+    def adb(self, *a, check=True, timeout=180):
+        return out([ADB, "-s", self.s, *map(str, a)], check=check, timeout=timeout)
+
+    def sh(self, c, check=True, timeout=120):
+        return self.adb("shell", c, check=check, timeout=timeout).replace("\r", "")
+
+    def root(self):
+        self.adb("root", check=False)
+        time.sleep(2)
+        self.adb("wait-for-device")
+        if self.sh("id -u").strip() != "0":
+            raise Red("no root on th emulator ➡ use a 'default' system image, not google_apis_playstore")
+
+    def fake_site(self, site):
+        """host name ➡ this box · our CA = trusted · apps start as children o zygote ➡ th mount goes i2 its namespace too"""
+        h = out(["openssl", "x509", "-subject_hash_old", "-noout", "-in", site.ca]).split()[0]
+        self.adb("push", site.ca, "/data/local/tmp/ut_ca.pem")
+        self.sh(f"""set -e
+D=/data/local/tmp/ut; mkdir -p $D
+printf '127.0.0.1 localhost\\n::1 ip6-localhost\\n10.0.2.2 {site.host}\\n' > $D/hosts; chmod 644 $D/hosts; chcon u:object_r:system_file:s0 $D/hosts
+C=/apex/com.android.conscrypt/cacerts; [ -d $C ] || C=/system/etc/security/cacerts
+if [ ! -d $D/ca ]; then mkdir $D/ca; cp $C/* $D/ca/; fi
+cp /data/local/tmp/ut_ca.pem $D/ca/{h}.0; chmod 755 $D $D/ca; chmod 644 $D/ca/*; chcon -R u:object_r:system_security_cacerts_file:s0 $D/ca
+chcon u:object_r:system_file:s0 $D
+for p in 1 $(pidof zygote64 zygote netd system_server 2>/dev/null); do
+  nsenter --mount=/proc/$p/ns/mnt -- mount --bind $D/ca $C
+  nsenter --mount=/proc/$p/ns/mnt -- mount --bind $D/hosts /system/etc/hosts
+done
+iptables -t nat -D OUTPUT -d 10.0.2.2 -p tcp --dport 443 -j DNAT --to-destination 10.0.2.2:{PORT} 2>/dev/null || true
+iptables -t nat -I OUTPUT -d 10.0.2.2 -p tcp --dport 443 -j DNAT --to-destination 10.0.2.2:{PORT}
+settings put global window_animation_scale 0; settings put global transition_animation_scale 0; settings put global animator_duration_scale 0
+settings put global package_verifier_enable 0; settings put global verifier_verify_adb_installs 0""")
+        if site.host not in self.sh("cat /system/etc/hosts"):
+            raise Red("hosts entry didn't stick")
+
+    def nodes(self):
+        for _ in range(3):
+            self.sh("rm -f /data/local/tmp/ut.xml; uiautomator dump /data/local/tmp/ut.xml", check=False)
+            x = self.sh("cat /data/local/tmp/ut.xml 2>/dev/null", check=False)
+            if "<node" in x:
+                break
+            time.sleep(1)
+        for n in re.findall(r"<node [^>]*>", x):
+            def g(k):
+                m = re.search(rf' {k}="([^"]*)"', n)
+                return html.unescape(m[1]) if m else ""
+            b = list(map(int, re.findall(r"-?\d+", g("bounds"))))
+            t = (g("text") or g("content-desc")).replace("\n", " ").strip()
+            if t and len(b) == 4:
+                yield t, (b[0] + b[2]) // 2, (b[1] + b[3]) // 2
+
+    def wait(self, want, secs=40, tap=False):
+        """til a line matches 1 o `want` (regex list) ➡ its index"""
+        end, seen = time.time() + secs, []
+        while time.time() < end:
+            seen = list(self.nodes())
+            for i, w in enumerate(want):
+                for t, x, y in seen:
+                    if re.search(w, t):
+                        if tap:
+                            self.sh(f"input tap {x} {y}")
+                        return i
+            time.sleep(1)
+        raise Red(f"{secs} s, not on screen: {want} · there is: {[t[:70] for t, _, _ in seen][:14]}")
+
+    def version(self, app):
+        m = re.search(r"versionCode=(\d+)", self.sh(f"dumpsys package {app}", check=False))
+        return int(m[1]) if m else None
+
+    def crash(self, app):
+        c = self.sh("logcat -d -b crash", check=False)
+        return c[c.index("FATAL"):][:600] if app in c and "FATAL" in c else ""
+
+    def shot(self, d, name):
+        if d:
+            with open(pathlib.Path(d) / (re.sub(r"\W+", "_", name) + ".png"), "wb") as f:
+                subprocess.run([ADB, "-s", self.s, "exec-out", "screencap", "-p"], stdout=f, timeout=60)
+
+
+class Run:
+    def __init__(self, a, ph, site, work):
+        self.a, self.ph, self.site, self.work = a, ph, site, work
+        self.bad, self.good, self.main = [], 0, a.main
+
+    def data(self, what):
+        if self.a.data:
+            py = [sys.executable] if self.a.data.split()[0].endswith(".py") else []   # works wo an exec bit
+            out([*py, *self.a.data.split(), what, self.ph.s, self.a.app], timeout=180)
+
+    def start(self, dialog=False):
+        k, v = self.a.open.split("=", 1)
+        self.ph.sh(f"am start -W -n {self.a.app}/{self.main}" + (f" --es {k} {v}" if dialog else ""))
+
+    def alive(self):
+        """th app starts, stays up, no crash"""
+        self.start()
+        time.sleep(4)
+        if not self.ph.sh(f"pidof {self.a.app}", check=False).strip():
+            raise Red("app is not running aftr start · " + self.ph.crash(self.a.app))
+        if c := self.ph.crash(self.a.app):
+            raise Red("crash: " + c)
+
+    def fresh(self, apk):
+        """old apk, 1st start (makes its files), data in, stopped"""
+        app, p = self.a.app, self.ph
+        p.sh(f"am force-stop {app}", check=False)
+        p.adb("uninstall", app, check=False)
+        p.sh("logcat -c; logcat -b crash -c", check=False)
+        p.adb("install", apk)
+        p.sh(f"pm grant {app} android.permission.POST_NOTIFICATIONS; appops set {app} REQUEST_INSTALL_PACKAGES allow", check=False)
+        if not self.main:
+            r = p.sh(f"cmd package resolve-activity --brief -c android.intent.category.LAUNCHER {app}").split()[-1]
+            self.main = r.split("/")[1]
+        self.site.json = {}
+        self.alive()
+        p.sh(f"am force-stop {app}")
+        self.data("seed")
+
+    def update_in_app(self, code, secs=150):
+        """dialog ➡ Install ➡ Android asks ➡ yes ➡ `code` is installed"""
+        self.ph.sh(f"am force-stop {self.a.app}")
+        before = self.stamp()
+        self.start(dialog=True)
+        self.ph.wait([r"^Install$"], 40, tap=True)
+        end = time.time() + secs
+        while time.time() < end:
+            if self.ph.version(self.a.app) == code and self.stamp() != before:
+                return
+            for t, x, y in self.ph.nodes():
+                if re.fullmatch(r"(?i)update|update anyway", t):
+                    self.ph.sh(f"input tap {x} {y}")
+                    break
+                if re.search("|".join(SAY.values()) + r"|INSTALL_FAILED|Didn.t work", t):
+                    raise Red(f"th app says: {t[:200]}")
+        raise Red(f"no update aftr {secs} s · screen: {[t[:60] for t, _, _ in self.ph.nodes()][:12]}")
+
+    def stamp(self):
+        m = re.search(r"lastUpdateTime=(.*)", self.ph.sh(f"dumpsys package {self.a.app}", check=False))
+        return m[1] if m else None
+
+    def case(self, name, f):
+        if self.a.only and self.a.only not in name:
+            return
+        t = time.time()
+        try:
+            f()
+            self.good += 1
+            say(f"✔️ {name} · {time.time() - t:.0f} s")
+        except (Red, subprocess.TimeoutExpired) as e:
+            self.bad.append(name)
+            say(f"❌ {name} · {e}")
+        self.ph.shot(self.a.shots, name)
+
+    # ── green ──
+    def in_app(self, old, new, code):
+        self.fresh(old)
+        self.site.offer(new, "9.0.0", code)
+        self.update_in_app(code)
+        self.site.json = {}
+        self.alive()
+        self.ph.sh(f"am force-stop {self.a.app}")
+        self.data("check")
+
+    def by_page(self, old, new, code):
+        self.fresh(old)
+        self.site.offer(new, "9.0.0", code)
+        got = self.work / "page.apk"   # th file th page serves, installed over th old app
+        out(["curl", "-sSf", "--cacert", self.site.ca, "--resolve", f"{self.site.host}:{PORT}:127.0.0.1", "-o", got,
+             f"https://{self.site.host}:{PORT}{self.site.base}{self.site.json['apk']}"])
+        self.ph.adb("install", "-r", got)
+        if self.ph.version(self.a.app) != code:
+            raise Red("installed, but not th new version")
+        self.site.json = {}
+        self.alive()
+        self.ph.sh(f"am force-stop {self.a.app}")
+        self.data("check")
+
+    # ── red ── (th new apk is installed · th site claims a still newer one)
+    def red(self, kind, new, code, evil):
+        self.ph.sh(f"am force-stop {self.a.app}")
+        self.ph.sh(f"rm -rf /data/data/{self.a.app}/cache/update", check=False)
+        fill = "/data/local/tmp/ut_fill"
+        self.site.offer(evil if kind == "key" else new, "9.9.9", code + 1000, digest="0" * 64 if kind == "sha" else None,
+                        mode={"cut": "cut", "gone": "gone"}.get(kind, "ok"))
+        before = self.stamp()
+        try:
+            if kind == "space":
+                free = int(self.ph.sh("df -k /data | tail -1").split()[3])
+                self.ph.sh(f"fallocate -l {(free - 12_000) * 1024} {fill}")
+            self.start(dialog=True)
+            self.ph.wait([r"^Install$"], 40, tap=True)
+            end, hit = time.time() + 100, False
+            while time.time() < end and not hit:
+                for t, x, y in self.ph.nodes():
+                    if re.search(SAY[kind], t):
+                        hit = True
+                        break
+                    if re.fullmatch(r"(?i)update|update anyway", t):   # Android asks b4 it compares keys
+                        self.ph.sh(f"input tap {x} {y}")
+                        break
+            if not hit:
+                raise Red(f"th app nvr said /{SAY[kind]}/ · screen: {[t[:90] for t, _, _ in self.ph.nodes()][:12]}")
+        finally:
+            self.ph.sh(f"rm -f {fill}", check=False)
+        if self.stamp() != before:
+            raise Red("sth got installed")
+        self.site.json = {}
+        self.alive()
+        self.ph.sh(f"am force-stop {self.a.app}")
+        self.data("check")
+
+
+def main():
+    ap = argparse.ArgumentParser(add_help=False)
+    for s, l, k in (("-a", "--apk", {"required": True}), ("-l", "--live", {"required": True}), ("-p", "--app", {"required": True}),
+                    ("-o", "--older", {"action": "append", "default": []}), ("-d", "--data", {}), ("-i", "--open", {"default": "pop=update"}),
+                    ("-m", "--main", {}), ("-v", "--avd", {"default": "omm35"}), ("-s", "--serial", {}), ("-k", "--only", {}), ("-S", "--shots", {})):
+        ap.add_argument(s, l, **k)
+    if len(sys.argv) == 1 or {"-h", "--help"} & set(sys.argv):
+        print(__doc__)
+        return 0
+    a = ap.parse_args()
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))
+    work = pathlib.Path(tempfile.mkdtemp(prefix="update_test_"))
+    emu = lock = None
+    try:
+        app, code, name = ident(a.apk)
+        if app != a.app:
+            raise Red(f"apk is {app}, not {a.app}")
+        new_cert, heal = cert(a.apk), os.environ.get("HEAL_CERT", "")
+        # ── old apks: live one + --older · cached (th server keeps only 3)
+        cache = HOME / ".cache/appkit/update_test" / a.app
+        cache.mkdir(parents=True, exist_ok=True)
+        live = json.load(urllib.request.urlopen(a.live + "version.json", timeout=20))
+        olds, wrong = [], 0
+        for n in dict.fromkeys([live["apk"], *a.older]):
+            if not re.fullmatch(r"[A-Za-z0-9._+-]+\.apk", n):
+                raise Red(f"odd apk name {n!r}")
+            f = cache / n
+            if not f.exists():
+                try:
+                    with urllib.request.urlopen(a.live + n, timeout=120) as r, open(f"{f}.part", "wb") as w:
+                        shutil.copyfileobj(r, w)
+                    os.replace(f"{f}.part", f)
+                except OSError as e:
+                    if n == live["apk"]:
+                        raise Red(f"can't get th live apk: {e}")
+                    raise Red(f"--older {n}: {e} ➡ not on th server any more? take it out o UPDATE_TEST")
+            if n == live["apk"] and sha(f) != live["sha256"]:
+                raise Red("live apk ≠ its sha256")
+            if ident(f)[0] != a.app:
+                continue                                     # th oth channel's apk
+            c = cert(f)
+            if c != new_cert and c == heal:
+                wrong += 1
+                say(f"⚠️ {n} hs th known wrong key (--heal) ➡ can't update, whoever hs it uninstalls once · skipped")
+                continue
+            olds.append(f)
+        if not olds:
+            raise Red("no old apk 2 update fr" + (" (only wrong-key ones)" if wrong else ""))
+        say(f"new: {name} ({code}) · fr: {', '.join(o.name for o in olds)}")
+        # ── th wrong-key twin o th new apk
+        evil = work / "evil.apk"
+        out([JDK / "bin/keytool", "-genkeypair", "-keystore", work / "evil.jks", "-storepass", "android", "-keypass", "android", "-alias", "a",
+             "-keyalg", "RSA", "-dname", "CN=evil", "-validity", "9999"])
+        out([tool("apksigner"), "sign", "--ks", work / "evil.jks", "--ks-pass", "pass:android", "--out", evil, a.apk], env=ENV)
+
+        site = Site(work, a.live)
+        if a.serial:
+            ph = Phone(a.serial)
+        else:
+            lock = open(LOCK, "a")
+            say(f"⏳ waiting 4 {LOCK} (1 heavy job at a ti)")
+            while True:
+                try:
+                    fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                    break
+                except BlockingIOError:
+                    time.sleep(5)
+                    if int(time.time() - T0) % 60 < 5:
+                        say("⏳ still waiting")
+            say("booting th emulator")
+            import resource
+            avd = {**os.environ, "ANDROID_AVD_HOME": os.environ.get("ANDROID_AVD_HOME", str(HOME / ".android/avd"))}
+            emu = subprocess.Popen([SDK / "emulator/emulator", "-avd", a.avd, "-port", "5580", "-no-window", "-no-audio", "-no-boot-anim",
+                                    "-no-snapshot", "-gpu", "swiftshader_indirect", "-memory", "3072", "-cores", "4"],
+                                   cwd=work, env=avd, stdout=open(work / "emu.log", "w"), stderr=subprocess.STDOUT,
+                                   preexec_fn=lambda: resource.setrlimit(resource.RLIMIT_CORE, (0, 0)))   # a segfault = an 8 GB core file
+            ph = Phone("emulator-5580")
+            end = time.time() + 180
+            while out([ADB, "-s", ph.s, "shell", "getprop sys.boot_completed"], check=False, timeout=20).strip() != "1":
+                if emu.poll() is not None or time.time() > end:
+                    raise Red(f"emulator didn't boot (AVD {a.avd}? README § update_test) · " + (work / "emu.log").read_text()[-300:])
+                time.sleep(2)
+        if a.shots:
+            pathlib.Path(a.shots).mkdir(parents=True, exist_ok=True)
+        ph.root()
+        ph.fake_site(site)
+        r = Run(a, ph, site, work)
+        for o in olds:
+            v = ident(o)[2]
+            r.case(f"green in-app {v} ➡ {name}", lambda: r.in_app(o, a.apk, code))
+            r.case(f"green page-apk {v} ➡ {name}", lambda: r.by_page(o, a.apk, code))
+        if r.bad and not a.only:
+            say("green paths r red ➡ red paths skipped")
+        else:
+            def resume():
+                r.fresh(a.apk)
+                site.offer(a.apk, "9.0.0", code + 1000, mode="cut once")
+                r.update_in_app(code)
+                if not any("bytes=" in s for s in site.seen):
+                    raise Red("download started over instead o resuming")
+                site.json = {}
+                r.alive()
+                ph.sh(f"am force-stop {a.app}")
+                r.data("check")
+            r.case("green link breaks half way ➡ resumes", resume)
+            if a.only:
+                r.fresh(a.apk)
+            for kind in ("key", "sha", "gone", "space", "cut"):
+                r.case(f"red {kind}", lambda: r.red(kind, a.apk, code, evil))
+        ph.adb("uninstall", a.app, check=False)
+        if r.bad or not r.good:
+            say(f"❌ update tst: {len(r.bad)} red · {r.good} green ➡ " + " · ".join(r.bad))
+            return 1
+        say(f"✔️ update tst: {r.good} green")
+        return 0
+    except (Red, OSError, subprocess.TimeoutExpired, ValueError) as e:
+        say(f"❌ update tst cd not run: {e}")
+        return 2
+    finally:
+        if emu and emu.poll() is None:
+            emu.terminate()
+            try:
+                emu.wait(30)
+            except subprocess.TimeoutExpired:
+                emu.kill()
+        if lock:
+            lock.close()
+        shutil.rmtree(work, ignore_errors=True)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

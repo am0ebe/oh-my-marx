@@ -1,0 +1,10 @@
+# 🌐 can a phone still update? (omm D-120) · red ➡ ntfy alerts · by hand: bin/live_check.sh -q
+[Unit]
+Description=omm: live update channels check
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/env bash %h/gopro/go/pr/omm/bin/live_check.sh
+Nice=10
+TimeoutStartSec=20min

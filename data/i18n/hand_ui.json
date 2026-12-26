@@ -7,6 +7,10 @@
   "Start a circle": "Found a circle"
  },
  "it": {
+  "The new version is signed with another key, so Android won't put it over this one. Our mistake, not your internet. This app keeps working.": "La nuova versione è firmata con un'altra chiave, perciò Android non la installa sopra questa. È un nostro errore, non la tua connessione. Questa app continua a funzionare.",
+  "To switch anyway: save your notes first (uninstalling deletes them), then uninstall and install from the web page.": "Per passare comunque: salva prima le tue note (la disinstallazione le cancella), poi disinstalla e installa dalla pagina web.",
+  "Save my notes": "Salva le mie note", "Install cancelled — Install asks again.": "Installazione annullata — premi di nuovo il pulsante per riprovare.",
+  "Android refused the install — get it on the web page.": "Android ha rifiutato l'installazione — scaricala dalla pagina web.",
   "Language": "Lingua", "The working day": "La giornata lavorativa", "🖼️ Photo": "🖼️ Foto", "Pause": "Pausa", "Play": "Riproduci",
   "Next paragraph": "Paragrafo successivo", "✍ Write a comment …": "✍ Scrivi un commento …", "Edit note": "Modifica nota", "Start": "Crea",
   "not read": "non letto", "rest day": "giorno di riposo", "strike day": "giorno di sciopero", "today, still open": "oggi, non ancora letto",
@@ -14,6 +18,10 @@
   "Passages found: %d · shown: %d": "Passi trovati: %d · mostrati: %d", "Passages found: %d": "Passi trovati: %d", "Showing results for “%s”": "Risultati per «%s»"
  },
  "es": {
+  "The new version is signed with another key, so Android won't put it over this one. Our mistake, not your internet. This app keeps working.": "La nueva versión está firmada con otra clave, por eso Android no la instala sobre esta. Es un error nuestro, no de tu conexión. Esta app sigue funcionando.",
+  "To switch anyway: save your notes first (uninstalling deletes them), then uninstall and install from the web page.": "Para cambiar de todos modos: guarda primero tus notas (al desinstalar se borran), luego desinstala e instala desde la página web.",
+  "Save my notes": "Guardar mis notas", "Install cancelled — Install asks again.": "Instalación cancelada — pulsa el botón para intentarlo de nuevo.",
+  "Android refused the install — get it on the web page.": "Android rechazó la instalación — descárgala en la página web.",
   "Language": "Idioma", "The working day": "La jornada laboral", "🖼️ Photo": "🖼️ Foto", "Pause": "Pausa", "Play": "Reproducir",
   "Next paragraph": "Párrafo siguiente", "✍ Write a comment …": "✍ Escribe un comentario …", "Edit note": "Editar nota", "Start": "Crear",
   "not read": "no leído", "rest day": "día de descanso", "strike day": "día de huelga", "today, still open": "hoy, aún pendiente",
@@ -21,6 +29,10 @@
   "Passages found: %d · shown: %d": "Pasajes encontrados: %d · mostrados: %d", "Passages found: %d": "Pasajes encontrados: %d", "Showing results for “%s”": "Resultados para «%s»"
  },
  "pt": {
+  "The new version is signed with another key, so Android won't put it over this one. Our mistake, not your internet. This app keeps working.": "A nova versão está assinada com outra chave, por isso o Android não a instala por cima desta. O erro é nosso, não da sua internet. Este app continua funcionando.",
+  "To switch anyway: save your notes first (uninstalling deletes them), then uninstall and install from the web page.": "Para trocar mesmo assim: salve primeiro suas notas (desinstalar as apaga), depois desinstale e instale pela página web.",
+  "Save my notes": "Salvar minhas notas", "Install cancelled — Install asks again.": "Instalação cancelada — toque no botão para tentar de novo.",
+  "Android refused the install — get it on the web page.": "O Android recusou a instalação — baixe na página web.",
   "Language": "Idioma", "The working day": "A jornada de trabalho", "🖼️ Photo": "🖼️ Foto", "Pause": "Pausar", "Play": "Reproduzir",
   "Next paragraph": "Próximo parágrafo", "✍ Write a comment …": "✍ Escreva um comentário …", "Edit note": "Editar nota", "Start": "Criar",
   "not read": "não lido", "rest day": "dia de descanso", "strike day": "dia de greve", "today, still open": "hoje, ainda pendente",
@@ -28,6 +40,10 @@
   "Passages found: %d · shown: %d": "Passagens encontradas: %d · exibidas: %d", "Passages found: %d": "Passagens encontradas: %d", "Showing results for “%s”": "Resultados para “%s”"
  },
  "zh": {
+  "The new version is signed with another key, so Android won't put it over this one. Our mistake, not your internet. This app keeps working.": "新版本使用了不同的签名密钥，因此安卓无法将它覆盖安装到当前版本上。这是我们的失误，与你的网络无关。当前应用可以继续使用。",
+  "To switch anyway: save your notes first (uninstalling deletes them), then uninstall and install from the web page.": "如果仍想更换：请先保存笔记（卸载会删除笔记），然后卸载，再从网页安装。",
+  "Save my notes": "保存我的笔记", "Install cancelled — Install asks again.": "安装已取消——再次点击按钮即可重试。",
+  "Android refused the install — get it on the web page.": "安卓拒绝了安装——请从网页下载。",
   "Language": "语言", "The working day": "工作日", "🖼️ Photo": "🖼️ 照片", "Pause": "暂停", "Play": "播放",
   "Next paragraph": "下一段", "✍ Write a comment …": "✍ 写评论 …", "Edit note": "编辑笔记", "Start": "创建",
   "not read": "未读", "rest day": "休息日", "strike day": "罢工日", "today, still open": "今天，尚未阅读",
@@ -35,6 +51,10 @@
   "Passages found: %d · shown: %d": "找到的段落：%d · 已显示：%d", "Passages found: %d": "找到的段落：%d", "Showing results for “%s”": "显示“%s”的结果"
  },
  "ar": {
+  "The new version is signed with another key, so Android won't put it over this one. Our mistake, not your internet. This app keeps working.": "النسخة الجديدة موقّعة بمفتاح مختلف، لذلك لا يثبّتها أندرويد فوق هذه النسخة. الخطأ منّا وليس من اتصالك بالإنترنت. هذا التطبيق يستمر في العمل.",
+  "To switch anyway: save your notes first (uninstalling deletes them), then uninstall and install from the web page.": "للانتقال رغم ذلك: احفظ ملاحظاتك أولاً (إلغاء التثبيت يحذفها)، ثم ألغِ التثبيت وثبّت من صفحة الويب.",
+  "Save my notes": "احفظ ملاحظاتي", "Install cancelled — Install asks again.": "أُلغي التثبيت — اضغط الزر للمحاولة مجدداً.",
+  "Android refused the install — get it on the web page.": "رفض أندرويد التثبيت — نزّل التطبيق من صفحة الويب.",
   "Language": "اللغة", "The working day": "يوم العمل", "🖼️ Photo": "🖼️ صورة", "Pause": "إيقاف مؤقت", "Play": "تشغيل",
   "Next paragraph": "الفقرة التالية", "✍ Write a comment …": "✍ اكتب تعليقًا …", "Edit note": "تعديل الملاحظة", "Start": "إنشاء",
   "not read": "غير مقروء", "rest day": "يوم راحة", "strike day": "يوم إضراب", "today, still open": "اليوم، لم يُقرأ بعد",
@@ -42,6 +62,10 @@
   "Passages found: %d · shown: %d": "المقاطع الموجودة: %d · المعروضة: %d", "Passages found: %d": "المقاطع الموجودة: %d", "Showing results for “%s”": "عرض نتائج «%s»"
  },
  "fr": {
+  "The new version is signed with another key, so Android won't put it over this one. Our mistake, not your internet. This app keeps working.": "La nouvelle version est signée avec une autre clé, Android ne l'installe donc pas par-dessus celle-ci. C'est notre erreur, pas ta connexion. Cette appli continue de fonctionner.",
+  "To switch anyway: save your notes first (uninstalling deletes them), then uninstall and install from the web page.": "Pour changer quand même : sauvegarde d'abord tes notes (la désinstallation les efface), puis désinstalle et installe depuis la page web.",
+  "Save my notes": "Sauvegarder mes notes", "Install cancelled — Install asks again.": "Installation annulée — touche le bouton pour réessayer.",
+  "Android refused the install — get it on the web page.": "Android a refusé l'installation — télécharge-la sur la page web.",
   "Language": "Langue", "The working day": "La journée de travail", "🖼️ Photo": "🖼️ Photo", "Pause": "Pause", "Play": "Lire",
   "Next paragraph": "Paragraphe suivant", "✍ Write a comment …": "✍ Écris un commentaire …", "Edit note": "Modifier la note", "Start": "Créer",
   "not read": "non lu", "rest day": "jour de repos", "strike day": "jour de grève", "today, still open": "aujourd'hui, pas encore lu",
@@ -49,6 +73,10 @@
   "Passages found: %d · shown: %d": "Passages trouvés : %d · affichés : %d", "Passages found: %d": "Passages trouvés : %d", "Showing results for “%s”": "Résultats pour « %s »"
  },
  "ru": {
+  "The new version is signed with another key, so Android won't put it over this one. Our mistake, not your internet. This app keeps working.": "Новая версия подписана другим ключом, поэтому Android не установит её поверх этой. Это наша ошибка, а не твой интернет. Это приложение продолжает работать.",
+  "To switch anyway: save your notes first (uninstalling deletes them), then uninstall and install from the web page.": "Чтобы всё же перейти: сначала сохрани заметки (удаление приложения их сотрёт), затем удали приложение и установи с веб-страницы.",
+  "Save my notes": "Сохранить мои заметки", "Install cancelled — Install asks again.": "Установка отменена — нажми кнопку, чтобы попробовать снова.",
+  "Android refused the install — get it on the web page.": "Android отклонил установку — скачай с веб-страницы.",
   "Language": "Язык", "The working day": "Рабочий день", "🖼️ Photo": "🖼️ Фото", "Pause": "Пауза", "Play": "Воспроизвести",
   "Next paragraph": "Следующий абзац", "✍ Write a comment …": "✍ Напиши комментарий …", "Edit note": "Изменить заметку", "Start": "Создать",
   "not read": "не прочитано", "rest day": "день отдыха", "strike day": "день забастовки", "today, still open": "сегодня, ещё не прочитано",
@@ -56,6 +84,10 @@
   "Passages found: %d · shown: %d": "Найдено отрывков: %d · показано: %d", "Passages found: %d": "Найдено отрывков: %d", "Showing results for “%s”": "Результаты по запросу «%s»"
  },
  "hi": {
+  "The new version is signed with another key, so Android won't put it over this one. Our mistake, not your internet. This app keeps working.": "नया संस्करण किसी दूसरी कुंजी से हस्ताक्षरित है, इसलिए Android उसे इसके ऊपर इंस्टॉल नहीं करता। ग़लती हमारी है, आपके इंटरनेट की नहीं। यह ऐप चलता रहेगा।",
+  "To switch anyway: save your notes first (uninstalling deletes them), then uninstall and install from the web page.": "फिर भी बदलना हो तो: पहले अपने नोट सहेजें (अनइंस्टॉल करने पर वे मिट जाते हैं), फिर अनइंस्टॉल करके वेब पेज से इंस्टॉल करें।",
+  "Save my notes": "मेरे नोट सहेजें", "Install cancelled — Install asks again.": "इंस्टॉल रद्द हुआ — फिर कोशिश के लिए बटन दबाएँ।",
+  "Android refused the install — get it on the web page.": "Android ने इंस्टॉल करने से मना किया — वेब पेज से लें।",
   "Language": "भाषा", "The working day": "कार्य दिवस", "🖼️ Photo": "🖼️ फ़ोटो", "Pause": "रोकें", "Play": "चलाएँ",
   "Next paragraph": "अगला अनुच्छेद", "✍ Write a comment …": "✍ टिप्पणी लिखें …", "Edit note": "नोट संपादित करें", "Start": "बनाएँ",
   "not read": "नहीं पढ़ा", "rest day": "विश्राम दिवस", "strike day": "हड़ताल का दिन", "today, still open": "आज, अभी बाकी",
@@ -63,6 +95,10 @@
   "Passages found: %d · shown: %d": "मिले अंश: %d · दिखाए गए: %d", "Passages found: %d": "मिले अंश: %d", "Showing results for “%s”": "“%s” के नतीजे दिखा रहे हैं"
  },
  "bn": {
+  "The new version is signed with another key, so Android won't put it over this one. Our mistake, not your internet. This app keeps working.": "নতুন সংস্করণটি অন্য একটি কী দিয়ে স্বাক্ষরিত, তাই Android এটিকে এর ওপর ইনস্টল করে না। ভুলটা আমাদের, আপনার ইন্টারনেটের নয়। এই অ্যাপ চলতে থাকবে।",
+  "To switch anyway: save your notes first (uninstalling deletes them), then uninstall and install from the web page.": "তবু বদলাতে চাইলে: আগে আপনার নোট সংরক্ষণ করুন (আনইনস্টল করলে সেগুলো মুছে যায়), তারপর আনইনস্টল করে ওয়েব পেজ থেকে ইনস্টল করুন।",
+  "Save my notes": "আমার নোট সংরক্ষণ করুন", "Install cancelled — Install asks again.": "ইনস্টল বাতিল হয়েছে — আবার চেষ্টা করতে বোতামটি চাপুন।",
+  "Android refused the install — get it on the web page.": "Android ইনস্টল করতে দেয়নি — ওয়েব পেজ থেকে নিন।",
   "Language": "ভাষা", "The working day": "কর্মদিবস", "🖼️ Photo": "🖼️ ছবি", "Pause": "বিরতি", "Play": "চালান",
   "Next paragraph": "পরের অনুচ্ছেদ", "✍ Write a comment …": "✍ মন্তব্য লিখুন …", "Edit note": "নোট সম্পাদনা", "Start": "তৈরি করুন",
   "not read": "পড়া হয়নি", "rest day": "বিশ্রামের দিন", "strike day": "ধর্মঘটের দিন", "today, still open": "আজ, এখনও বাকি",
@@ -70,6 +106,10 @@
   "Passages found: %d · shown: %d": "পাওয়া অংশ: %d · দেখানো হয়েছে: %d", "Passages found: %d": "পাওয়া অংশ: %d", "Showing results for “%s”": "“%s”-এর ফলাফল দেখানো হচ্ছে"
  },
  "ur": {
+  "The new version is signed with another key, so Android won't put it over this one. Our mistake, not your internet. This app keeps working.": "نیا ورژن کسی اور کلید سے دستخط شدہ ہے، اس لیے Android اسے اس کے اوپر انسٹال نہیں کرتا۔ غلطی ہماری ہے، آپ کے انٹرنیٹ کی نہیں۔ یہ ایپ چلتی رہے گی۔",
+  "To switch anyway: save your notes first (uninstalling deletes them), then uninstall and install from the web page.": "پھر بھی بدلنا ہو تو: پہلے اپنے نوٹس محفوظ کریں (اَن انسٹال کرنے سے وہ مٹ جاتے ہیں)، پھر اَن انسٹال کر کے ویب صفحے سے انسٹال کریں۔",
+  "Save my notes": "میرے نوٹس محفوظ کریں", "Install cancelled — Install asks again.": "انسٹال منسوخ ہوا — دوبارہ کوشش کے لیے بٹن دبائیں۔",
+  "Android refused the install — get it on the web page.": "Android نے انسٹال سے انکار کیا — ویب صفحے سے حاصل کریں۔",
   "Language": "زبان", "The working day": "یومِ کار", "🖼️ Photo": "🖼️ تصویر", "Pause": "وقفہ", "Play": "چلائیں",
   "Next paragraph": "اگلا پیراگراف", "✍ Write a comment …": "✍ تبصرہ لکھیں …", "Edit note": "نوٹ میں ترمیم", "Start": "بنائیں",
   "not read": "نہیں پڑھا", "rest day": "آرام کا دن", "strike day": "ہڑتال کا دن", "today, still open": "آج، ابھی باقی",
@@ -77,6 +117,10 @@
   "Passages found: %d · shown: %d": "ملے اقتباسات: %d · دکھائے گئے: %d", "Passages found: %d": "ملے اقتباسات: %d", "Showing results for “%s”": "“%s” کے نتائج دکھائے جا رہے ہیں"
  },
  "id": {
+  "The new version is signed with another key, so Android won't put it over this one. Our mistake, not your internet. This app keeps working.": "Versi baru ditandatangani dengan kunci lain, jadi Android tidak memasangnya di atas versi ini. Ini kesalahan kami, bukan internetmu. Aplikasi ini tetap berfungsi.",
+  "To switch anyway: save your notes first (uninstalling deletes them), then uninstall and install from the web page.": "Kalau tetap ingin pindah: simpan dulu catatanmu (mencopot aplikasi menghapusnya), lalu copot dan pasang dari halaman web.",
+  "Save my notes": "Simpan catatanku", "Install cancelled — Install asks again.": "Pemasangan dibatalkan — ketuk tombol untuk mencoba lagi.",
+  "Android refused the install — get it on the web page.": "Android menolak pemasangan — ambil di halaman web.",
   "Language": "Bahasa", "The working day": "Hari kerja", "🖼️ Photo": "🖼️ Foto", "Pause": "Jeda", "Play": "Putar",
   "Next paragraph": "Paragraf berikutnya", "✍ Write a comment …": "✍ Tulis komentar …", "Edit note": "Edit catatan", "Start": "Buat",
   "not read": "belum dibaca", "rest day": "hari istirahat", "strike day": "hari mogok", "today, still open": "hari ini, belum dibaca",

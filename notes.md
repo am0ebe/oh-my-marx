@@ -239,7 +239,7 @@ _per concept 2-3 lines_
 - tst: `--stats` (coverage + warns) · `--show 5 --langs it` (random DE | EN | IT) · severe list = `--bad --langs zh` (✔️ built, `bin/translate_full.py -h`)
 
 ## 🔑 keystore = th app's identity (@1105)
-- Android installs an update only if signed w th SAME key · ours = debug key, symlinked `~/.android/debug.keystore` ➡ `~/dotfiles/secrets/android/omm.keystore` (ST ➡ p15 + lap, git-ignored) · lose it = friends can't update (uninstall = data gone)
+- Android installs an update only if signed w th SAME key · ours was born as a debug key · since @1226 (D-120) builds sign fr `~/.android/omm.keystore`, cert pinned i `bin/lib.sh`, wrong key = no upload · was symlinked `~/.android/debug.keystore` ➡ `~/dotfiles/secrets/android/omm.keystore` (ST ➡ p15 + lap, git-ignored) · lose it = friends can't update (uninstall = data gone)
 - verify: `~/Android/Sdk/build-tools/*/apksigner verify --print-certs <apk> | grep SHA-256` = same as th shipped APK
 - password manager = txt: `base64 -w0 <keystore>` ➡ paste as note (~3 KB) · restore `base64 -d > omm.keystore` · debug key pw `android`, alias `androiddebugkey` · or attach th file (KeePassXC does attachments)
 - ⚠️ ST deletes propagate ➡ also 1 offline/restic copy · later: real release key + `apksigner rotate` (v3 lineage, Android 9+) · "CN=Android Debug" looks unfinished 2 secu ppl

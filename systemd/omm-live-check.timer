@@ -1,0 +1,8 @@
+[Unit]
+Description=omm: live update channels check, nightly
+[Timer]
+OnCalendar=*-*-* 04:40
+Persistent=true
+RandomizedDelaySec=10min
+[Install]
+WantedBy=timers.target

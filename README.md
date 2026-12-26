@@ -140,7 +140,8 @@ once you use them, comments and reading circles (a [Matrix](https://matrix.org) 
 - The comment server (continuwuity) keeps one IP address per device of a comment account: the last one it saw,
   overwritten on each use, no history. It has no time limit: the IP goes only when that device is removed on the server.
   The web server in front logs an IP only when a comment account is registered, for at most 48 hours.
-- Releases are signed with a debug key so far.
+- Releases are signed with one fixed key; `bin/lib.sh` pins its certificate, and nothing is uploaded with another one.
+  Your own build uses your own key (it can't update the official app, Android would refuse it).
 - *Read along* cannot be switched off (anonymous daily token, no IPs).
 
 ## Layout

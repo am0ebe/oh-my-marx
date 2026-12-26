@@ -49,7 +49,7 @@ _entry page = click-thru start · details live i th linked files · design + dec
 ## ⭐ most important parts
 | part | Y it matters | doc |
 |---|---|---|
-| signing key (`~/.android/debug.keystore`) | lose it ➡ friends can't update (uninstall = data gone) | [🔗 notes.md § 🔑 keystore](notes.md) |
+| signing key (`~/.android/omm.keystore`, cert pinned i `bin/lib.sh`, [D-120](adr.md)) | lose it ➡ friends can't update (uninstall = data gone) | [🔗 notes.md § 🔑 keystore](notes.md) |
 | `appVersion` + Changelog.kt | th banner only sees a NEW version | ⬆ § 🔢 |
 | content pipeline `bin/` | th book itself · re-run order matters | [🔗 notes.md § 🔄 pipeline](notes.md) |
 | `ship.sh` guards | tag = exactly th shipped code | `bin/ship.sh -h` |

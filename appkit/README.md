@@ -28,6 +28,11 @@ Reference app: omm (`bin/lib.sh` · `android/…/notify/UpdateWorker.kt` = its w
 - **app's `bin/lib.sh`** (sourced): must `APP FILE PKG WEB DIRS SRC` · optional `AUTHOR` · `NOTES` (cmd: notes 4 a version, dflt `bin/notes.py`) · `SHIP_GUARD` (cmd run b4 a bump) · `GH_REPO` (dflt fr SRC) · `GH_REMOTE` (gh) · `MAIN_ACTIVITY` · `ANDROID_DIR` (android) · `MODULE` (app) · `FAVICON` · `TAGLINE FGJ MAIL` (tpl page)
 - **optional, dflt = off** (apptool 0.2.0, fr cali #328): `RELEASE_KEY` (.properties outside th repo ➡ `ship -k` makes key + file · ship refuses a debug-signed apk · th app's gradle `signingConfig` reads th same file) · `PUBLIC_GATE=1` (a web dir th is not there yet needs `-y`, ckd b4 th build) · `LOCAL_DIR` + `LOCAL_WEB` (`deploy -p` = a page on this box, tailnet only) · `PUBLISH_HOST` (dflt `vps` · empty = `DIRS` r local folders, 4 tsts) · no git remote `$GH_REMOTE` ➡ ship ends aftr page + tag (no GitHub release)
 - **flags** (both cmds): `-n, --dry-run` build + render + list, nothing leaves th box · `-y, --yes-public` · deploy: `-p, --publish` · `-w, --web` · `-s, --status` (= `apptool status`) · `-r -p` = QR o th local page · ship: `-k, --key`
+- **🛡️ gate** (0.5.0, [adr D-010](adr.md)) · y: a new signing key nobody noticed = evy phone must uninstall · set i `bin/lib.sh`: `SIGN_KEY` = keystore path · `SIGN_CERT` = its cert's sha256 (`apksigner verify --print-certs <an apk ppl hv>`) · `UPDATE_TEST` = `"python3 appkit/tool/update_test --data <ur script>"` · `UPDATE_OLDER` / `UPDATE_OLDER_DEV` = old apks still online
+  - gradle: `val asked = project.findProperty("signKey")?.let { File(it.toString()) }` ➡ missing file = `GradleException`, else `signingConfigs` w it (copy omm's `android/app/build.gradle.kts`)
+  - flow: key file there? ➡ build ➡ cert = pinned = live · versionCode > live · app id ➡ `update_test` ➡ upload ➡ look fr outside, red = old page back
+  - live DEV hs a wrong key: `deploy --heal <its cert>` (th gate prints it) · nightly: `apptool check`
+- **📲 `tool/update_test`**: emulator (AVD `omm35` o `--avd`, a `default` system image = root) · th app's site is faked locally (own CA + hosts entry), old apks run unmodified · `--data CMD` = th app's script `seed|check SERIAL APPID` · th app opens its update dialog on `--open pop=update` · its red-path texts keep th kit's key words
 - **page hook gets** `$PAGE_URL` = where th page being rendered will live (`$WEB/` · `$WEB/dev/` · `$LOCAL_WEB/`) ➡ links
 - **hooks** (optional fns): `page OUT VER APK [dev]` (must call `version_json`, apptool checks) · `publish_dir OUT SUB DIR` · `publish_done OUT SUB` · `tools` (help footer) · a hook must end 0 on evy path (`set -e`) ➡ a cmd th fails prints `🐛 apptool died i <fn>() line N` (0.2.1, D-003)
 - **tst:** `tool/test_apptool.sh` (`-v` · `-o WORD` · `-k`) = th real apptool against a throw-away app (fake gradlew · local folders · no network, ~8 s): deploy · ship · page · gate · guards · clean + dirty tree · no tmp leak ➡ run b4 evy commit th touches `tool/`
@@ -38,7 +43,9 @@ _1 row per script: y · wh · `<script> -h` = examples · scripts live i `tool/`
 | script | y · wh |
 |--------|--------|
 | `tool/apptool` | 1 ship + deploy 4 all apps · `deploy` DEV build ➡ `<web>/dev/` · `ship` bump ➡ tag ➡ APK + page + version.json · `page` · `version` · bare run = usage |
-| `tool/test_apptool.sh` | tst apptool itself, no build / server / fon (~8 s) · `-v, --verbose` · `-o, --only WORD` · `-k, --keep` · run b4 evy commit th touches `tool/` |
+| `tool/update_test` | a real update on an emulator, old apks ➡ new one, data must survive + red paths · b4 evy upload |
+| `tool/apkcert.py` | signing cert's sha256 wo th Android SDK · 4 a CI box |
+| `tool/test_apptool.sh` | tst apptool itself, no build / server / fon (~30 s, 2 halves side by side) · `-v, --verbose` · `-o, --only WORD` · `-k, --keep` · run b4 evy commit th touches `tool/` |
 
 ## 📄 templates
 - [page.sh](templates/page.sh) = dflt download page (`page()`): APK + in-app update · build it yourself · what's new · DEV page

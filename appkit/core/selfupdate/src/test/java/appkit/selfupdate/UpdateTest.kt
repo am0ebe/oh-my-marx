@@ -95,6 +95,19 @@ class UpdateTest {
         assertFalse(Update.silentOk("org.example.installer", me, 35))
     }
 
+    /** adr D-010: Android's own words ➡ y · texts = real ones (Android 15 emulator + fon @1226) */
+    @Test fun refusedNamesTheReason() {
+        assertEquals(Update.Refused.KEY, Update.refused("INSTALL_FAILED_UPDATE_INCOMPATIBLE: Existing package org.example.app signatures do not match newer version; ignoring! (5)"))
+        assertEquals("status 5 alone hs oth causes ➡ no 'uninstall' advice", Update.Refused.OTHER, Update.refused("INSTALL_FAILED_CONFLICTING_PROVIDER (5)"))
+        assertEquals(Update.Refused.SPACE, Update.refused("INSTALL_FAILED_INSUFFICIENT_STORAGE (6)"))
+        assertEquals(Update.Refused.ABORTED, Update.refused("INSTALL_FAILED_ABORTED: User rejected permissions (3)"))
+        assertEquals(Update.Refused.BLOCKED, Update.refused(" (2)"))
+        assertEquals(Update.Refused.BROKEN, Update.refused("INSTALL_PARSE_FAILED_NOT_APK (4)"))
+        assertEquals(Update.Refused.OTHER, Update.refused(""))
+        for (r in Update.Refused.entries) for (de in listOf(true, false)) assertTrue(r.name, Update.refusedText(r, de).length > 20)
+        for (de in listOf(true, false)) assertFalse("a refusal is nvr blamed on th net", Regex("Internet\\?|internet\\?|online").containsMatchIn(Update.refusedText(Update.Refused.KEY, de)))
+    }
+
     @Test fun nagRule() {
         assertTrue(Update.shouldNotify(9, 0, Long.MIN_VALUE / 2, 100))   // nvr notified
         assertTrue(Update.shouldNotify(9, 8, 100, 100))                  // newer version, same day
