@@ -204,10 +204,11 @@ class A11yAuditTest {
                 val shown = n.boundsInRoot
                 if (!big && label(n).isBlank()) found += F("name", "(no name) at ${dp(shown.left)},${dp(shown.top)} · ${dp(shown.width)} × ${dp(shown.height)} dp", "tappable, says nothing", screen)
                 // partly scrolled under a bar = clipped bounds, not a small target ➡ only judge wh is fully there
-                val whole = shown.width >= n.size.width - 2 && shown.height >= n.size.height - 2
-                if (big || !whole || (shown.width >= min48 && shown.height >= min48)) return@forEach
+                //   same 4 th neighbour (#761 flake: a DEV line fr th live server shifts ⚙️ ➡ a row half under th head "ran into" Back)
+                fun whole(x: SemanticsNode) = x.boundsInRoot.let { it.width >= x.size.width - 2 && it.height >= x.size.height - 2 }
+                if (big || !whole(n) || (shown.width >= min48 && shown.height >= min48)) return@forEach
                 val mine = room(n)
-                val hit = taps.firstOrNull { o -> o !== n && !inside(shown, o.boundsInRoot) && !inside(o.boundsInRoot, shown) &&
+                val hit = taps.firstOrNull { o -> o !== n && whole(o) && !inside(shown, o.boundsInRoot) && !inside(o.boundsInRoot, shown) &&
                     room(o).let { r -> min(mine.right, r.right) - max(mine.left, r.left) > 2f && min(mine.bottom, r.bottom) - max(mine.top, r.top) > 2f } }
                 if (hit != null) add("target", n, "${dp(shown.width)} × ${dp(shown.height)} dp · its 48 dp box runs into “${label(hit)}”")
             }
