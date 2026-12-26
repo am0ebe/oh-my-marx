@@ -239,6 +239,20 @@ class Hunt:
         self.step("🎧 screen off keeps playing", lambda: (ph.sh("input keyevent SLEEP"), time.sleep(8), until(playing, 5, "playing w th screen off"),
                                                          ph.sh("input keyevent WAKEUP; wm dismiss-keyguard")))
 
+        def swiped_away():
+            """out o recents while it reads ➡ keeps reading (BookService.onTaskRemoved) ➡ app opened again finds its player"""
+            task = re.search(rf"taskId=(\d+): {re.escape(self.app)}/", ph.sh("am stack list"))
+            if not task:
+                raise self.ut.Red("no task 2 swipe away")
+            ph.sh(f"am stack remove {task[1]}", check=False)
+            time.sleep(4)
+            if f"taskId={task[1]}:" in ph.sh("am stack list"):
+                raise self.ut.Red("task is still there ➡ this step proves nothing")
+            until(playing, 5, "still reading aftr th swipe")
+            self.open("-a android.intent.action.VIEW -d ohmymarx://b/V4,2")
+            ph.wait([r"^🎧 ¶"], 20)
+        self.step("🎧 app swiped away ➡ keeps reading, bar is back", swiped_away)
+
         def lang_flip():
             self.open()
             self.tab("Today")
