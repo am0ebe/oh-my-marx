@@ -297,6 +297,28 @@ class ShowSamples(unittest.TestCase):
 align, build = load("align"), load("build")
 
 
+class FullExport(unittest.TestCase):
+    """#727: full_<lang>.json held 81 rows th app nvr shows (headings, tables) + a bare "[161]" ¶ counted as untranslated"""
+
+    def test_only_shown_rows_and_bare_marks_filled(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = pathlib.Path(d); data, out = root / "data", root / "data/i18n_full"
+            out.mkdir(parents=True); a = root / "android/app/src/main/assets/content"; a.mkdir(parents=True)
+            rows = [("1,1", "text", "Die Ware."), ("1,2", "table", "20 Ellen"), ("1,3", "meta", "Karl Marx"),
+                    ("1,4", "text", "[161]"), ("1,5", "text", "Neu gesetzt.")]
+            (data / "verses.jsonl").write_text("".join(json.dumps({"id": i, "kind": k, "de": t, "en": ""}) + "\n" for i, k, t in rows))
+            (data / "notes.jsonl").write_text(json.dumps({"kap": "1", "n": "7", "de": "Note.", "en": ""}) + "\n")
+            tr = [("v", "1,1", "Die Ware.", "La merce."), ("v", "1,2", "20 Ellen", "20 braccia"), ("v", "1,3", "Karl Marx", "Karl Marx"),
+                  ("v", "1,5", "Alt.", "Vecchio."), ("fn", "1:7", "Note.", "Nota.")]
+            (out / "it.jsonl").write_text("".join(json.dumps({"kind": k, "k": i, "src": tf.sha(de), "t": t}) + "\n" for k, i, de, t in tr))
+            with mock.patch.multiple(tf, ROOT=root, DATA=data, OUT=out), contextlib.redirect_stdout(io.StringIO()) as o:
+                tf.export(["it"])
+            j = json.loads((a / "full_it.json").read_text())
+        self.assertEqual(j["v"], {"1,1": "La merce.", "1,4": "[161]"})   # table + heading out · stale 1,5 out · bare mark in
+        self.assertEqual(j["fn"], {"1:7": "Nota."})
+        self.assertIn("stale 1 · not shown 2", o.getvalue())
+
+
 class PlanVersions(unittest.TestCase):
     """🔢 D-042: build.py versions() ➡ any cut change = new ver · old cuts ride along frozen · same cut = no bump"""
     def setUp(self):

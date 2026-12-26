@@ -329,6 +329,11 @@ def source():
         s[(kind, k)] = (de, en)
     return s
 
+def not_shown():
+    """book ids th app doesn't ship (build.py keeps kind = "text"): headings / signatures + tables = 81 @1226 (#727)"""
+    with open(DATA / "verses.jsonl", encoding="utf-8") as f:
+        return {v["id"] for v in map(json.loads, f) if v.get("kind", "text") != "text"}
+
 MARK = re.compile(r"\[\d+[a-z]?\]")   # same as th app's footnote-ref regex (VerseView)
 
 def fix_marks(de, t):
@@ -350,17 +355,24 @@ def export(langs):
     stale (German source changed since translation) ➡ left out ➡ app falls back 2 EN"""
     assets = ROOT / "android/app/src/main/assets/content"
     src = source()
+    hidden = not_shown()
     for lang in langs:
-        out, stale, fixed = {"v": {}, "fn": {}}, 0, 0
+        out, stale, fixed, skip = {"v": {}, "fn": {}}, 0, 0, 0
         for (kind, k), x in load(lang).items():
             de = src.get((kind, k), ("", ""))[0]
+            if kind == "v" and k in hidden:
+                skip += 1; continue
             if not de or x.get("src") != sha(de):
                 stale += 1; continue
             t = fix_marks(de, x["t"]); fixed += t != x["t"]
             out[kind][k] = t
+        # a ¶ th is only a footnote mark ("[161]") = th same i evy lang ➡ nothing 2 translate (UR hd a gap there)
+        for (kind, k), (de, _) in src.items():
+            if k not in hidden and MARK.fullmatch(de.strip()):
+                out[kind].setdefault(k, de.strip())
         f = assets / f"full_{lang}.json"
         f.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-        print(f"{lang}: book {len(out['v'])} · footnotes {len(out['fn'])} · 🩹 refs fixed {fixed} · stale {stale}"
+        print(f"{lang}: book {len(out['v'])} · footnotes {len(out['fn'])} · 🩹 refs fixed {fixed} · stale {stale} · not shown {skip}"
               f" ➡ {f.name} {f.stat().st_size // 1024}k")
 
 FLAG = {"it": "🇮🇹", "es": "🇪🇸", "pt": "🇧🇷", "zh": "🇨🇳", "ar": "🇸🇦", "fr": "🇫🇷", "ru": "🇷🇺",

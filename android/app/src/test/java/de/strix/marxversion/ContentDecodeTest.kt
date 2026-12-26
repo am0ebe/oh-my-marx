@@ -59,11 +59,11 @@ class ContentDecodeTest {
             assertTrue("${l.name}: quote ids th book doesn't hv: ${(tr.q.keys - book).take(3)}", book.containsAll(tr.q.keys))
             val (full, full2) = both<de.strix.marxversion.data.Full>("full_${l.name.lowercase()}.json")
             assertEquals("${l.name} full text: stream ≠ string", full, full2)
-            // found by this tst @1225: 2 ¶ wo a translation (th reader shows EN there) · 81 ids per lang th book no longer hs
-            //   (¶ moved / merged since th translation = dead weight i th APK, nvr looked up) ➡ both = ratchets, todo 🔵
-            val gaps = mapOf("HI" to setOf("13,17"), "UR" to setOf("23,182"))
-            assertEquals("${l.name}: ¶ wo a translation", gaps[l.name] ?: emptySet<String>(), book - full.v.keys)
-            assertTrue("${l.name}: ${(full.v.keys - book).size} full-text ids th book doesn't hv (ratchet 81)", (full.v.keys - book).size <= 81)
+            // found by this tst @1225, fixed @1226 (pt11): UR 23,182 (a bare "[161]") · 81 rows th app nvr ships (headings,
+            //   tables) ➡ `bin/translate_full.py --export` · still open: HI 13,17 (local M loops on it 2/2 ➡ reader shows EN)
+            val gap = if (l.name == "HI") setOf("13,17") else emptySet()
+            assertEquals("${l.name}: ¶ wo a translation", gap, book - full.v.keys)
+            assertEquals("${l.name}: full-text ids th book doesn't hv", emptySet<String>(), full.v.keys - book)
             assertTrue("${l.name}: footnotes", full.fn.isNotEmpty())
         }
     }

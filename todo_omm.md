@@ -66,7 +66,7 @@ _✂️ rule (🦠 @1113): drop candidate ➡ flag `✂️` on its line, nvr rm 
   - [ ] 🦠 search on 4 evybody at th nxt stable ⬄ DEV only (`SEARCH_ON`) ❓
 - 🛡️ **#717 + #727 whole-repo review** (@1225-26 · 001ba35 ➡ pt10 · [D-117](adr.md) · [D-118](adr.md) · [D-119](adr.md)) ➡ [review_1225.md](review_1225.md) = top 5 + 4 tables · 40 rows fixed: 36 w a tst 4 th fix · 3 w a tst th stops short (page-turn race: th clamp only · Kreis notification post: fon only · 🎧 player: only its rule, th rest needs 1 emulator walk ➡ 🔵) · 1 wo a tst (dead code, grep only) · gitleaks 0 / 554 commits · trivy 0
   - [x] 🤖 303 unit (0 red · 19 skipped = shots / live gates) + lint 0 · server 18 (ruff · bandit · cov 95 %) · test_bin 101 · check_langs ✔️ · CI 1717 ✅ (pt9)
-  - [ ] 🤖 🦊 ✔️ (runs 1-5 = 🔄, each fixed: 4 = pt8 CI unread + a wrong tst count · 5 = this box stale + th 🎧 claim + no box 4 D-119 · run 6 owed) ➡ DEV deploy + deploylog (same deploy as #710's box)
+  - [ ] 🤖 🦊 ✔️ (run log = 1 place: [review_1225.md](review_1225.md) § tools, 🦊 row · code + tsts match th order since run 6, th 🔄s since = doc sync) ➡ DEV deploy + deploylog (same deploy as #710's box)
   - [ ] 🦠 fon, 20 s ([D-119](adr.md)): 📚 Read ➡ any chapter ➡ turn 3 pages fast, rest on th 4th ➡ th small "👥 N×" i th page's head line (left o "MEW p. …") shows ~1.5 s aftr u rest (was right aftr each turn) ➡ fine o too late ❓
   - [ ] 🦠 3 min: top 5 + th 3 ❓ there (privacy txt ⬄ backup · counter cap 50 000 · leave-Kreis offline) · top 1 = release-key backup, hands-on ❓
   - [ ] 🦠 review file i th public repo ok ⬄ move 2 `priv/` ([D-118](adr.md)) ❓
