@@ -70,4 +70,7 @@ fun Tr?.t(lang: Lang, de: String, en: String): String = when (lang) {
 }
 
 /** String.format w/o locale digits (Arabic phones would otherwise print ٣ instead of 3 — breaks "8,12" refs) */
-fun String.f(vararg args: Any?): String = String.format(Locale.ROOT, this, *args)
+fun String.f(vararg args: Any?): String = try { String.format(Locale.ROOT, this, *args) }
+    // 💥 #761: zh "%s … %d" 4 en "%d … %s" = th whole 🗓️ Plans screen crashed ➡ a wrong translation may read odd, nvr crash
+    catch (_: java.util.IllegalFormatException) {
+        runCatching { String.format(Locale.ROOT, replace(Regex("%(\\d+\\$)?[-0]?\\d*[df]"), "%$1s"), *args) }.getOrDefault(this) }

@@ -171,6 +171,19 @@ class Placeholders(unittest.TestCase):
         self.assertIsNone(tr.fix_ph("Day %d", "Tag"))
         self.assertIsNone(tr.fix_ph("(full text only)", "Capítulo %d"))
 
+    def test_swapped_order_is_numbered_not_a_crash(self):
+        """#761: zh Plans screen crashed since 1.0.0: right placeholders, oth order"""
+        tr = load("translate")
+        self.assertEqual("到%2$s还有%1$d天", tr.fix_ph("%d days to %s", "到%s还有%d天"))
+        self.assertEqual("到%2$s还有%1$d天", tr.fix_ph("%d days to %s", "到%2$s还有%1$d天"))
+        self.assertIsNone(tr.fix_ph("%d of %d in %s", "%s: %d/%d"), "which %d is which? ➡ ask again")
+        self.assertEqual(check_langs.placeholders("%d days to %s"), check_langs.placeholders("%2$s %1$d"))
+        self.assertNotEqual(check_langs.placeholders("%d days to %s"), check_langs.placeholders("%s %d"))
+        d, root = fake_tree(["en", "zh"], {"i18n_zh.json": {"ui": {"Day %d": "%d", "Hi": "x", "%d days to %s": "到%s还有%d天"}},
+                                           "full_zh.json": {"v": {"1,1": "x"}}})
+        with d:
+            self.assertTrue(any("broken %s/%d" in b for b in check_langs.problems(root)))
+
 
 class TranslateDevice(unittest.TestCase):
     """#444: 2 new UI strings waited 1 h on th GPU line ➡ ≤ SMALL/lang = CPU, more = GPU (2m q)"""

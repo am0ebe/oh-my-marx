@@ -4,6 +4,7 @@ import de.strix.marxversion.data.Chapter
 import de.strix.marxversion.data.Note
 import de.strix.marxversion.data.Plan
 import de.strix.marxversion.data.Verse
+import de.strix.marxversion.data.f
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.decodeFromStream
@@ -19,6 +20,30 @@ import java.io.File
  */
 @OptIn(ExperimentalSerializationApi::class)
 class ContentDecodeTest {
+    /** 💥 #761: zh Plans screen crashed since 1.0.0 ("%s … %d" 4 "%d … %s") ➡ evy shipped UI string is formatted here w args o th EN types,
+     *  strictly (String.format, not .f, which swallows it) */
+    @Test fun everyUiStringFormatsInEveryLang() {
+        val ph = Regex("%(?:(\\d+)\\$)?[-0]?\\d*([sdf])"); val bad = mutableListOf<String>(); var n = 0
+        java.io.File("src/main/assets/content").listFiles { f -> f.name.startsWith("i18n_") }!!.forEach { f ->
+            val ui = kotlinx.serialization.json.Json.parseToJsonElement(f.readText()).let { it as kotlinx.serialization.json.JsonObject }.getValue("ui") as kotlinx.serialization.json.JsonObject
+            ui.forEach { (en, t) ->
+                val args = ph.findAll(en).map { when (it.groupValues[2]) { "d" -> 7; "f" -> 1.5; else -> "x" } }.toList().toTypedArray<Any>()
+                if (args.isNotEmpty()) { n++; runCatching { String.format(java.util.Locale.ROOT, (t as kotlinx.serialization.json.JsonPrimitive).content, *args) }
+                    .onFailure { bad += "${f.name}: $en" } }
+            }
+        }
+        org.junit.Assert.assertTrue("looked at $n", n > 500)
+        org.junit.Assert.assertEquals(emptyList<String>(), bad)
+    }
+
+    /** a wrong translation reads odd, nvr crashes */
+    @Test fun aSwappedPlaceholderDoesNotCrash() {
+        org.junit.Assert.assertEquals("距离“8”还剩 Ware 天", "距离“%s”还剩 %d 天".f(8, "Ware"))
+        org.junit.Assert.assertEquals("距离“Ware”还剩 8 天", "距离“%2\$s”还剩 %1\$d 天".f(8, "Ware"))
+        org.junit.Assert.assertEquals("more slots than args = as is", "%d %d", "%d %d".f(1))
+        org.junit.Assert.assertEquals("p. 07", "p. %02d".f(7))
+    }
+
     private val json = Json { ignoreUnknownKeys = true }
     private val dir = File("src/main/assets/content")
 

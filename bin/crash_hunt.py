@@ -6,6 +6,7 @@ wh:  parts (all by dflt, o name some):
        monkey   random taps + swipes, --events per --seed · same seed = same taps ➡ a crash can be replayed
        death    evy tab + th reader: Home ➡ Android kills th process ➡ back · + "don't keep activities" · + rotation
        links    junk + odd ohmymarx:// links and intent extras, cold + into th open app
+       langs    all 13 languages × evy tab + th reader
        files    settings / db / 🎧 manifest / unpacked chapter broken ➡ app must still start
        audio    🎧 load a chapter ➡ plays ➡ chapter end = nxt chapter ➡ pause / play ➡ app killed fr recents ➡ lang flip stops it
      red = a crash o an "app isn't responding" i Android's own log, o th app is gone · exit 1 + th crash text
@@ -41,6 +42,7 @@ LIVE = "https://scagent.de/oh-my-marx/"
 BOOK = "/oh-my-marx/voice/book/en/"
 CACHE = pathlib.Path.home() / ".cache/omm/crash_hunt"
 CHAPTERS = ("V3", "V4")          # 2 short neighbours (1.6 MB): chapter end ➡ nxt chapter wo waiting 40 min
+LANGS = ("ZH", "HI", "BN", "UR", "AR", "RU", "FR", "IT", "ES", "PT", "ID", "DE", "EN")   # = data/I18n.kt Lang
 TABS = ("Today", "Plans", "Read", "Circle", "My Capital")
 LINKS = ["ohmymarx://b/1,1", "ohmymarx://b/", "ohmymarx://b/99999,1", "ohmymarx://b/1", "ohmymarx://b/%00%ff", "ohmymarx://b/../../x", "ohmymarx://b/1,1/2/3?x=y#z",
          "ohmymarx://kreis/", "ohmymarx://kreis/K7M2Q9", "ohmymarx://kreis/%F0%9F%92%A5", "ohmymarx://kreis/" + "A" * 3000, "ohmymarx://nope/1", "ohmymarx:", "ohmymarx://b/V3,1", "ohmymarx://b/V3,4"]
@@ -178,6 +180,36 @@ class Hunt:
             self.step(f"cold link {u[:40]}", lambda u=u: cold(u))
         self.step("odd extras", lambda: [(self.open(x), time.sleep(1)) for x in EXTRAS])
 
+    def langs(self):
+        """evy lang × evy tab + settings + reader, scrolled · found by luck once: zh Plans crashed since 1.0.0 (#761)"""
+        spec = importlib.util.spec_from_file_location("update_data", ROOT / "bin/update_data.py")
+        ud = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(ud)
+        pb = f"/data/data/{self.app}/files/datastore/settings.preferences_pb"
+        w, h = map(int, re.search(r"(\d+)x(\d+)", self.ph.sh("wm size"))[0].split("x"))
+        for lang in LANGS:
+            def go(lang=lang):
+                self.ph.sh(f"am force-stop {self.app}")
+                with tempfile.TemporaryDirectory() as d:
+                    f = pathlib.Path(d) / "s.pb"
+                    self.ph.adb("pull", pb, f)
+                    f.write_bytes(f.read_bytes() + ud.pb_write({"lang": b"\x2a" + bytes([len(lang)]) + lang.encode()}))
+                    self.ph.adb("push", f, pb)
+                self.ph.sh(f"O=$(stat -c %u:%g /data/data/{self.app}); chown $O {pb}; chmod 600 {pb}; restorecon {pb}")
+                self.open()
+                time.sleep(4)
+                shown = " ".join(t for t, _, _ in self.ph.nodes())
+                if lang not in ("EN",) and "My Capital" in shown:
+                    raise self.ut.Red("still English ➡ this step proves nothing")
+                for i in range(5):                                       # bar by place: its words differ per lang
+                    self.ph.sh(f"input tap {w * (2 * i + 1) // 10} {h * 91 // 100}; sleep 1; input swipe {w // 2} {h * 3 // 4} {w // 2} {h // 4} 200; sleep 0.5")
+                    self.ph.shot(self.a.shots, f"lang {lang} tab {i}")
+                    if why := self.crashed():
+                        raise self.ut.Red(f"tab {i + 1}: {why[:900]}")
+                self.open("-a android.intent.action.VIEW -d ohmymarx://b/1,3")
+                time.sleep(2)
+            self.step(f"language {lang}", go)
+
     def files(self):
         home = f"/data/data/{self.app}"
 
@@ -281,7 +313,7 @@ def main():
         print(__doc__)
         return 0
     a = ap.parse_args()
-    all_parts = ("links", "death", "files", "audio", "monkey")
+    all_parts = ("links", "langs", "death", "files", "audio", "monkey")
     if bad := set(a.parts) - set(all_parts):
         sys.exit(f"❌ no part {sorted(bad)} · there is: {' '.join(all_parts)}")
     ut = load_tool()

@@ -42,6 +42,7 @@
  "zh": {
   "The new version is signed with another key, so Android won't put it over this one. Our mistake, not your internet. This app keeps working.": "新版本使用了不同的签名密钥，因此安卓无法将它覆盖安装到当前版本上。这是我们的失误，与你的网络无关。当前应用可以继续使用。",
   "To switch anyway: save your notes first (uninstalling deletes them), then uninstall and install from the web page.": "如果仍想更换：请先保存笔记（卸载会删除笔记），然后卸载，再从网页安装。",
+  "%d more reading days to level %d · %s": "距等级 %2$d 还差 %1$d 天 · %3$s", "%d of %d chapters done": "共 %2$d 章，已完成 %1$d 章",
   "Save my notes": "保存我的笔记", "Copy details": "复制详细信息", "Install cancelled — Install asks again.": "安装已取消——再次点击按钮即可重试。",
   "Android refused the install — get it on the web page.": "安卓拒绝了安装——请从网页下载。",
   "Language": "语言", "The working day": "工作日", "🖼️ Photo": "🖼️ 照片", "Pause": "暂停", "Play": "播放",
@@ -86,6 +87,7 @@
  "hi": {
   "The new version is signed with another key, so Android won't put it over this one. Our mistake, not your internet. This app keeps working.": "नया संस्करण किसी दूसरी कुंजी से हस्ताक्षरित है, इसलिए Android उसे इसके ऊपर इंस्टॉल नहीं करता। ग़लती हमारी है, आपके इंटरनेट की नहीं। यह ऐप चलता रहेगा।",
   "To switch anyway: save your notes first (uninstalling deletes them), then uninstall and install from the web page.": "फिर भी बदलना हो तो: पहले अपने नोट सहेजें (अनइंस्टॉल करने पर वे मिट जाते हैं), फिर अनइंस्टॉल करके वेब पेज से इंस्टॉल करें।",
+  "%d more reading days to level %d · %s": "लेवल %2$d तक %1$d और पढ़ने के दिन · %3$s", "%d of %d chapters · %d MB": "%2$d अध्यायों में से %1$d · %3$d मेगाबाइट",
   "Save my notes": "मेरे नोट सहेजें", "Copy details": "विवरण कॉपी करें", "Install cancelled — Install asks again.": "इंस्टॉल रद्द हुआ — फिर कोशिश के लिए बटन दबाएँ।",
   "Android refused the install — get it on the web page.": "Android ने इंस्टॉल करने से मना किया — वेब पेज से लें।",
   "Language": "भाषा", "The working day": "कार्य दिवस", "🖼️ Photo": "🖼️ फ़ोटो", "Pause": "रोकें", "Play": "चलाएँ",
@@ -97,6 +99,7 @@
  "bn": {
   "The new version is signed with another key, so Android won't put it over this one. Our mistake, not your internet. This app keeps working.": "নতুন সংস্করণটি অন্য একটি কী দিয়ে স্বাক্ষরিত, তাই Android এটিকে এর ওপর ইনস্টল করে না। ভুলটা আমাদের, আপনার ইন্টারনেটের নয়। এই অ্যাপ চলতে থাকবে।",
   "To switch anyway: save your notes first (uninstalling deletes them), then uninstall and install from the web page.": "তবু বদলাতে চাইলে: আগে আপনার নোট সংরক্ষণ করুন (আনইনস্টল করলে সেগুলো মুছে যায়), তারপর আনইনস্টল করে ওয়েব পেজ থেকে ইনস্টল করুন।",
+  "%d of %d chapters done": "%2$d টি অধ্যায়ের মধ্যে %1$d টি সম্পন্ন", "%d to go to %d": "%2$d পর্যন্ত %1$d বাকি", "%d of %d chapters · %d MB": "%2$d টি অধ্যায়ের মধ্যে %1$d টি · %3$d এমবি",
   "Save my notes": "আমার নোট সংরক্ষণ করুন", "Copy details": "বিস্তারিত কপি করুন", "Install cancelled — Install asks again.": "ইনস্টল বাতিল হয়েছে — আবার চেষ্টা করতে বোতামটি চাপুন।",
   "Android refused the install — get it on the web page.": "Android ইনস্টল করতে দেয়নি — ওয়েব পেজ থেকে নিন।",
   "Language": "ভাষা", "The working day": "কর্মদিবস", "🖼️ Photo": "🖼️ ছবি", "Pause": "বিরতি", "Play": "চালান",
@@ -108,6 +111,7 @@
  "ur": {
   "The new version is signed with another key, so Android won't put it over this one. Our mistake, not your internet. This app keeps working.": "نیا ورژن کسی اور کلید سے دستخط شدہ ہے، اس لیے Android اسے اس کے اوپر انسٹال نہیں کرتا۔ غلطی ہماری ہے، آپ کے انٹرنیٹ کی نہیں۔ یہ ایپ چلتی رہے گی۔",
   "To switch anyway: save your notes first (uninstalling deletes them), then uninstall and install from the web page.": "پھر بھی بدلنا ہو تو: پہلے اپنے نوٹس محفوظ کریں (اَن انسٹال کرنے سے وہ مٹ جاتے ہیں)، پھر اَن انسٹال کر کے ویب صفحے سے انسٹال کریں۔",
+  "%d to go to %d": "%2$d تک ابھی %1$d باقی", "%d of %d chapters · %d MB": "%2$d میں سے %1$d فصول · %3$d MB",
   "Save my notes": "میرے نوٹس محفوظ کریں", "Copy details": "تفصیلات کاپی کریں", "Install cancelled — Install asks again.": "انسٹال منسوخ ہوا — دوبارہ کوشش کے لیے بٹن دبائیں۔",
   "Android refused the install — get it on the web page.": "Android نے انسٹال سے انکار کیا — ویب صفحے سے حاصل کریں۔",
   "Language": "زبان", "The working day": "یومِ کار", "🖼️ Photo": "🖼️ تصویر", "Pause": "وقفہ", "Play": "چلائیں",

@@ -82,8 +82,14 @@ def fused(lang, ui):
 
 
 def placeholders(s):
-    """format args i a string, sorted (order may change i translation, th set may not)"""
-    return sorted(PH.findall(s))
+    """{which arg: how it's printed} · "%d … %s" = {1: d, 2: s} = "%2$s … %1$d" · but "%s … %d" = {1: s, 2: d} = a crash (#761 zh)"""
+    out, n = {}, 0
+    for p in PH.findall(s):
+        num = re.match(r"%(\d+)\$", p)
+        if not num:
+            n += 1
+        out[int(num[1]) if num else n] = re.sub(r"^%(\d+\$)?", "", p)
+    return out
 
 
 def _json(f):

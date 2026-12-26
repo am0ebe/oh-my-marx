@@ -27,6 +27,7 @@ import argparse, json, pathlib, re, sys, time, urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "bin"))
+from check_langs import placeholders  # noqa: E402  (which arg goes where: 1 rule 4 th check + th repair)
 from ktstr import unescape  # noqa: E402  (sibling module: th 1 Kotlin-string decoder)
 ASSETS = ROOT / "android" / "app" / "src" / "main" / "assets" / "content"
 SRC = ROOT / "android" / "app" / "src" / "main" / "java"
@@ -161,9 +162,15 @@ ARABIC_PCT = re.compile(r"٪(?=(?:\d+\$)?[-0]?\d*[sdf])")
 
 
 def fix_ph(en, t):
-    """%s/%d kept exactly? ar/ur models write th Arabic percent sign (٪s) ➡ normalized · still off = None (re-ask)"""
+    """%s/%d kept exactly? ar/ur models write th Arabic percent sign (٪s) ➡ normalized · still off = None (re-ask)
+    oth word order ("%d days to %s" ➡ zh "%s … %d") = crash on th fon (#761) ➡ numbered: "%2$s … %1$d" """
     t = ARABIC_PCT.sub("%", t)
-    return t if sorted(PH.findall(en)) == sorted(PH.findall(t)) else None
+    if placeholders(en) == placeholders(t):      # (2 × %d swapped can't be seen fr here ➡ hand_ui.json, numbered)
+        return t
+    a, b = PH.findall(en), PH.findall(t)
+    if sorted(a) != sorted(b) or len(set(a)) < len(a):
+        return None
+    return PH.sub(lambda m: f"%{a.index(m[0]) + 1}${m[0][1:]}", t)
 
 
 def load_cache(lang):

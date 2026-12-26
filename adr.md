@@ -25,8 +25,10 @@ _Template v2.1 since 20 Nov (converted via `pr/vibe++/adr_convert.md`). Field na
 - **dc**: (1) app back on screen (≥ 30 s apart) o dialog opened ➡ asks th server, its answer replaces th offer, also "taken back" (kit `Update.refresh`) · DEV page asks `version.json` past th cache + reloads itself once when it's old · (2) `bin/crash_hunt.py`: links · process death · rotation · broken files · 🎧 walk · monkey, against a local copy o th site · (3) `android/gradle.properties`: 10 min idle, 3 G + 2 G caps
 - **where an old build can still show** (not ours 2 fix): an app older than 1.2.2 left open ➡ close it fully · an apk alr i Downloads · a page copy fr b4 1.2.2 i a browser cache (server sends no `Cache-Control` ➡ 📮 ops) · ruled out: th app's own apk cache (name + sha256), notifications (Android drops them on update)
 - **found by th walk**: suggested reader name was anoth one aftr evy start ➡ 1 per install · 🎧 marker covered th ¶'s 1st line ➡ i th gap above
+- 💥 **found by random taps** (seed 12): i 中文 th whole Plans screen crashed, **stable too since 1.0.0** · y: translation says "%s … %d" 4 "%d … %s", th check compared only which slots, not their order ➡ slots numbered (`%2$s … %1$d`), check + repair compare arg by arg, `.f()` nvr throws · + 9 strings w 2 numbers th wrong way round (zh · hi · bn · ur) ➡ by hand · `crash_hunt.py langs` = evy tab i 13 langs
+- **also**: 1st look at th book offline hid 🎧 til tomorrow (no net was stamped like "server hs none") ➡ only an answer is stamped
 - **open**: a broken `marx.db` is replaced by an empty one wo a word (Android's dflt) ➡ todo 🔵
-- **ck**: kit `refreshReplacesAnOldOffer` · `update_test` "left open" (banner + dialog) · `test_apptool.sh` "old copy reloads once" · `SuggestedNameTest` · `bin/crash_hunt.py -h`
+- **ck**: kit `refreshReplacesAnOldOffer` · `update_test` "left open" (banner + dialog) · `test_apptool.sh` "old copy reloads once" · `SuggestedNameTest` · `ContentDecodeTest.everyUiStringFormatsInEveryLang` · `VoicePackTest.offlineIsNotAnAnswer` · `bin/crash_hunt.py -h`
 
 ### D-121 @1226 · 🔎 A refused install = 1 screenshot tells why · DEV + stable share 1 plain number line · Accepted (🦠 via M8 #747)
 - **ctx**: 🦠's fon refused DEV 1226.1347 · nobody cd say fr afar which build + key he hd · "no need 4 th date string"
