@@ -39,6 +39,9 @@ _✂️ rule (🦠 @1113): drop candidate ➡ flag `✂️` on its line, nvr rm 
 - 🛠️ **maintenance mode** (🦠 @1206 · #544 "only change once i a while on feedback") ➡ [maintenance.md](maintenance.md) · 🐛 ➡ 🔵 · 💡 ➡ 💭 · old 0.9.x QA rule ✔️ (v1 shipped)
 
 ## ⏳
+- 🔥 🤖 **#730 signing key** ([D-120](adr.md)) · DEV 1223 / 1224 = wrong key, no fon cd update · ✔️ key pinned · gate + rollback · app says why · nightly ck
+  - ▶ `appkit/tool/update_test` = nvr run ➡ get it green on th emulator (`flock /tmp/tow_heavy.lock`) ➡ DEV deploy `--heal` + deploylog ➡ kit part 2 `pr/appkit` (cali lifts it) ➡ 🦊
+  - ⚠️ no deploy / ship b4 th update tst is green · 🦠 / M8 confirm "key is there"
 - 🔁 maintenance: feedback in ➡ 1 line here (🐛 🔵 top · 💡 💭) ➡ patch path [maintenance.md](maintenance.md) § 🩹
 - 🦠📱 **fon tst: updater** (D-038 · steps 1-4 ✔️ @1122) · step 5 silent ❌ GrapheneOS @1123 (🦠) ➡ **D-083: dflt OFF, banner ➡ Install = main** (#345) · silent stays opt-in, a refused silent try now asks (notif "Tap = install")
   6. ✔️ 🤖 #352 ③ `PinchScaleTest` (real app, Robolectric): 📜 Scroll ➡ pinch = txt grows + saved ➡ 📖 Pages = same size ➡ 📜 again = same · mutation (no pinch i 📜) = red · 🦠 fon step dropped

@@ -1,10 +1,16 @@
-① new (#717 + #727 @1225, ended by /eos): 🛡️ whole-repo review ➡ [review_1225.md](review_1225.md) · 30 fixes, each w its tst (counter API: 6 holes + hard cap + `/stats` limit · dead token = N accounts · tsts hit th LIVE counter · `andacht --redo` data loss · ⚡ page turn woke evy screen · zip bomb caps · exact link ids) · gitleaks 0 / 554 commits · trivy 0 · all pushed, CI 1713 ✅ · **🦊 not ✔️ (3× 🔄, each fixed, run 4 owed) · no DEV deploy yet**
-② look: [review_1225.md](review_1225.md) [🌲](http://tow:8020/pr/omm/review_1225.html) = top 5 + 4 tables
-③ ⏱ 🦠: 3 min (top 5 + 3 ❓) · + th release-key backup (hands-on, top 1 there)
+① new (@1226, **half done**): 🔴 #730 wrong signing key can't go out again (pinned · ckd b4 + aftr evy upload · th app says why an install was refused + saves notes) · 🛡️ #727 review: 41 rows fixed (36 w a full tst) · CI 1734 ✅ · **no DEV deploy: DEV 1223 / 1224 still can't be installed over an older one · th update tst on th emulator is written but nvr ran · 🦊 not ✔️ (7× 🔄, last ones docs only)**
+② look: [adr D-120](adr.md) = 5-line post-mortem · [review_1225.md](review_1225.md) [🌲](http://tow:8020/pr/omm/review_1225.html) = top 5 + 4 tables
+③ ⏱ 🦠: 1 word ("key is there", `~/.android/omm.keystore` landed 04:39) · + 3 min review ❓ · fon sheet = wait 4 th nxt DEV build
 ④ privacy txt says "only on ur fon", th account also sits i ur Google backup ➡ fix th txt (rec) ⬄ drop it fr th backup ❓
 ④ counter cap 50 000 readers / day ([D-117](adr.md)) keep · lower · none ❓
 ④ review file i th public repo ok ⬄ move 2 `priv/` ([D-118](adr.md)) ❓ (+ leave-Kreis offline ❓ = i th review file)
-⑤ nxt 🤖: resume ➡ [eos.md](eos.md) top block (🦊 run 4 ➡ DEV deploy + deploylog ➡ sheet box 19) ➡ then weak tsts ×2 · tst gaps ×3 · audiobook rows · crash hunt redo
+⑤ nxt 🤖: [eos.md](eos.md) top block: update tst green on th emulator ➡ DEV deploy w th right key ➡ kit part 2 cali ➡ 🦊 ➡ then 🎧 emulator walk · crash hunt redo
+
+## #727 pt9-11 + #730 @1226 — phase log (cut 2× by th usage limit)
+- 9 weak tst + tst gaps + leftovers (delete-account order · v1 db file opens · download cap · page reads batched · 🎧 queue off main) · 9979594 · 303 tsts · CI 1717 ✅ · 🦊 4-7 🔄 (docs / claims) ➡ fixed
+- 10 dead code ×5 + docs · 50a2154 · 11 translated book: 81 nvr-shown rows per lang out · 8331649 · HI `13,17` still EN
+- #730 pt1 key pin + gate + rollback · f2701b8 · kit tsts 179 ✔️ · pt2 dialog + nightly + docs · 9f43a55 · CI 1734 ✅
+- gaps: update tst 0 runs · no deploy · dialog nvr seen on a screen · ntfy push o th nightly untested · 🦊 not run on #730
 
 ## #717 blast 6 @1225 — phase log (cut by th usage limit)
 - 1 counter API · 001ba35 · 6 ➡ 15 tsts, ruff + bandit, cov 95 % · live aftr ops rebuilds `omm-api`

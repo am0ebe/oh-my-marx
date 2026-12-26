@@ -2,7 +2,7 @@
 _1 block per /eos · written by /eos § 3 · todo keeps 1 line: `▶ resume ➡ eos.md`_
 
 ## 261226 ~05:00 · 🔴 #730 signing key (M8, b4 all else) cut by th usage limit: gate built + tsted · update tst written, NVR RUN · no deploy
-- **at** · pushed f2701b8 (pt1) + 9f43a55 (pt2) · CI o both unread · local: full suite + lint rc 0 · kit tsts 179 ✔️ (gate half = real signed apks)
+- **at** · pushed f2701b8 (pt1) + 9f43a55 (pt2) · CI 1734 ✅ = pt2 (covers pt1) · blast top 5 rewritten · fon sheet hs a 🛑 (names th wrong-key build) · local: full suite + lint rc 0 · kit tsts 179 ✔️ (gate half = real signed apks)
   - ① ✔️ gradle signs fr `~/.android/omm.keystore` · deploy + ship stop wo it (both proven by dry run) · 🔑 th file is there since 04:39: my builds signed w it = `20b07726…` = th pin
   - ② ✔️ `appkit/tool/gate.sh` i deploy + ship · on th real live channels: stable = pass · DEV = refused (live = `bf4f7628…`), passes only w `--heal bf4f76289db85ac21740760cbb0783b383ed7a9ee8fe22ef80a7f4ca0d69fd98`
   - ③ ⏳ `appkit/tool/update_test` + `bin/update_data.py` = written, **0 runs** (heavy lock hd 6+ crews i line, I left th line at th cut) ➡ expect bugs: hosts / CA mounts · dialog taps · disk-full case
@@ -10,7 +10,7 @@ _1 block per /eos · written by /eos § 3 · todo keeps 1 line: `▶ resume ➡ 
   - ⑤ ✔️ dialog names th reason + Save my notes · 13 langs · not seen on a screen yet
   - ⑥ kit part sits i omm's vendored `appkit/` ➡ still 2 push 2 th kit repo (`git subtree push`, README § 🔄) so cali can lift it · adr D-120 + appkit D-010 ✔️
 - **▶ NEXT** · `flock` line ➡ emulator ➡ run it w `--serial emulator-5554` til green: red proof 1st (local apk signed w tow's debug key vs live stable = must fail), then stable + DEV candidates (rebuild: `./gradlew :app:assembleDebug :app:assembleRelease -Pdev -PdevBase=1.2.0 -PsignKey=…`) ➡ M8 / 🦠 confirm "key is there" ➡ `cilog` ✅ ➡ `bin/deploy.sh --heal bf4f…fd98` + `deploylog` ➡ 🦠's DEV 1212.1217 (old key) updates i th app ➡ kit subtree push ➡ 🦊 ➡ report 2 M8 · ship = 🦠's word
-  - then back 2 #727: 🦊 run 8 · blast top 5 (NOT rewritten yet) · 🎧 emulator walk · crash hunt
+  - then back 2 #727: 🦊 run 8 · 🎧 emulator walk · crash hunt
 - **⚠️** · nvr deploy w `UPDATE_TEST` taken out o `bin/lib.sh` 2 "get it out" · `deploy -n` runs th update tst too (takes th heavy lock)
 
 ## 261225 late · #727 r7 (M8 "full steam") cut by th usage limit aftr pt9 · docs + 🦊 + DEV deploy owed

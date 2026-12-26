@@ -1,4 +1,6 @@
 # 📱 fon sesh @1223 — 1 sheet · ≤ 19 min · 1 DEV build (#679 + #693)
+> 🛑 **@1226: don't start yet** · th build named below (1224.0539) hs a wrong signing key = Android refuses th update (#730, [D-120](adr.md)) · a new DEV build w th right key comes 1st, no uninstall needed on 1212.1217 ➡ 🤖 then writes its number here
+
 _wh: evy open 🦠🧪 box fr [v1_checks.md](v1_checks.md) ⓪ + [todo_omm.md](todo_omm.md) 👀 + 🏔️ chat card, i walking order · + th 4 things this run changed_
 _y: 17 boxes i 3 files = nvr done · 1 pass here = v1 off th plate_
 _DEV build: **1.2.0-dev.1224.0539** (live · CI 1685 ✅ · deploylog 261224 05:39 · replaces 1223.1800: + #693 a11y pass + code health, boxes 1-15 unchanged) · fon lang = Deutsch · th bot = side 2 o th chat (tow)_
