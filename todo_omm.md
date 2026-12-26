@@ -40,8 +40,9 @@ _✂️ rule (🦠 @1113): drop candidate ➡ flag `✂️` on its line, nvr rm 
 
 ## ⏳
 - 🔥 🤖 **#730 signing key** ([D-120](adr.md)) · DEV 1223 / 1224 = wrong key, no fon cd update · ✔️ key pinned · gate + rollback · app says why · nightly ck
-  - ▶ `appkit/tool/update_test` = nvr run ➡ get it green on th emulator (`flock /tmp/tow_heavy.lock`) ➡ DEV deploy `--heal` + deploylog ➡ kit part 2 `pr/appkit` (cali lifts it) ➡ 🦊
-  - ⚠️ no deploy / ship b4 th update tst is green · 🦠 / M8 confirm "key is there"
+  - ✔️ #732 @1226: update tst green (DEV 8 / 8 · stable 10 / 10) ➡ DEV **1.2.0-dev.1226.1347** live w th right key · 💥 full phone = app died at start (1.1.0 too) ➡ fixed
+  - 🦠🧪 DEV app ➡ Install (1212.1217 ➡ 1226.1347), notes still there? ➡ then [fon_sesh_1223.md](fon_sesh_1223.md)
+  - 🦠 stable ship = his word only · 1.1.0 readers still hv th full-phone crash til then
 - 🔁 maintenance: feedback in ➡ 1 line here (🐛 🔵 top · 💡 💭) ➡ patch path [maintenance.md](maintenance.md) § 🩹
 - 🦠📱 **fon tst: updater** (D-038 · steps 1-4 ✔️ @1122) · step 5 silent ❌ GrapheneOS @1123 (🦠) ➡ **D-083: dflt OFF, banner ➡ Install = main** (#345) · silent stays opt-in, a refused silent try now asks (notif "Tap = install")
   6. ✔️ 🤖 #352 ③ `PinchScaleTest` (real app, Robolectric): 📜 Scroll ➡ pinch = txt grows + saved ➡ 📖 Pages = same size ➡ 📜 again = same · mutation (no pinch i 📜) = red · 🦠 fon step dropped

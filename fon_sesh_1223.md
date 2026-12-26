@@ -1,9 +1,9 @@
 # 📱 fon sesh @1223 — 1 sheet · ≤ 19 min · 1 DEV build (#679 + #693)
-> 🛑 **@1226: don't start yet** · th build named below (1224.0539) hs a wrong signing key = Android refuses th update (#730, [D-120](adr.md)) · a new DEV build w th right key comes 1st, no uninstall needed on 1212.1217 ➡ 🤖 then writes its number here
+> 🟢 **@1226: go** · DEV build **1.2.0-dev.1226.1347** is live w th right key ➡ DEV app (1212.1217) ➡ Install, no uninstall, data stays (tsted 1212.1217 ➡ new on an emulator, #732 [D-120](adr.md)) · only if 1223 / 1224 is on th fon: uninstall DEV once
 
 _wh: evy open 🦠🧪 box fr [v1_checks.md](v1_checks.md) ⓪ + [todo_omm.md](todo_omm.md) 👀 + 🏔️ chat card, i walking order · + th 4 things this run changed_
 _y: 17 boxes i 3 files = nvr done · 1 pass here = v1 off th plate_
-_DEV build: **1.2.0-dev.1224.0539** (live · CI 1685 ✅ · deploylog 261224 05:39 · replaces 1223.1800: + #693 a11y pass + code health, boxes 1-15 unchanged) · fon lang = Deutsch · th bot = side 2 o th chat (tow)_
+_DEV build: **1.2.0-dev.1226.1347** (live · CI 1749 ✅ · deploylog 261226 · replaces 1224.0539: + 🔍 book search + #727 fixes + #730 key, boxes unchanged) · fon lang = Deutsch · th bot = side 2 o th chat (tow)_
 
 - 🔑 tick wh works · sth off ➡ 2 words behind th box, go on · no need 2 finish i 1 go
 - 🤖 at box 10: send th Kreis code 2 M8 ("omm buddy K7XQ2M") ➡ omm starts th bot (`bin/matrix_e2e.py --buddy K7XQ2M --time 20`) · done ➡ 🤖 `bin/matrix_e2e.py --cleanup buddy`

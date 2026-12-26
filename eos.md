@@ -1,6 +1,12 @@
 # eos omm — resume log · newest on TOP
 _1 block per /eos · written by /eos § 3 · todo keeps 1 line: `▶ resume ➡ eos.md`_
 
+## 261226 ~14:00 · ✔️ #732 (M8): update tst green · DEV 1.2.0-dev.1226.1347 live
+- **at** · 78301ab · CI 1749 ✅ · DEV 8 / 8 + stable 10 / 10 on th emulator · deploylog 13:53 · th 05:00 block below = done
+- **▶ NEXT** · 🦠 installs it on th fon (1212.1217 ➡ new) ➡ fon sheet · then #727 rest: 🎧 emulator walk · crash hunt redo · fon sheet box 19 (🔍 search) not written yet
+- **👤 🦠** · stable ship = his word (1.1.0 dies at start on a full phone, fixed only on DEV)
+- **⚠️** · emulator crawls wh th host disk is busy + my gradle daemons hold ~10 G ➡ stop them (by pid) b4 a long run · a deploy = th update tst again, ~5 min
+
 ## 261226 ~05:00 · 🔴 #730 signing key (M8, b4 all else) cut by th usage limit: gate built + tsted · update tst written, NVR RUN · no deploy
 - **at** · pushed f2701b8 (pt1) + 9f43a55 (pt2) · CI 1734 ✅ = pt2 (covers pt1) · blast top 5 rewritten · fon sheet hs a 🛑 (names th wrong-key build) · local: full suite + lint rc 0 · kit tsts 179 ✔️ (gate half = real signed apks)
   - ① ✔️ gradle signs fr `~/.android/omm.keystore` · deploy + ship stop wo it (both proven by dry run) · 🔑 th file is there since 04:39: my builds signed w it = `20b07726…` = th pin
