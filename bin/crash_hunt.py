@@ -117,6 +117,13 @@ class Hunt:
 
     # ── parts ──
     def monkey(self):
+        self.ph.sh("cmd statusbar send-disable-flag statusbar-expansion")   # it pulled down quick settings + switched on plane mode
+        try:
+            self.seeds()
+        finally:
+            self.ph.sh("cmd statusbar send-disable-flag none; cmd connectivity airplane-mode disable; cmd notification set_dnd off", check=False)
+
+    def seeds(self):
         for seed in self.a.seeds:
             def go(seed=seed):
                 self.open()

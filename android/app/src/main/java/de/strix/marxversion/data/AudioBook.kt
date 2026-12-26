@@ -53,6 +53,7 @@ class AudioBook(
         if (force || !tried.exists() || now - tried.lastModified() > every) {
             runCatching { root.mkdirs(); tried.writeText(""); tried.setLastModified(now) }   // disk full ➡ no stamp, no crash
             runCatching { val t = fetchText(base + "manifest.json"); json.decodeFromString<BookManifest>(t); manifestFile.writeText(t) }
+                .onFailure { if (VoicePacks.noNet(it)) tried.delete() }
         }
         return runCatching { json.decodeFromString<BookManifest>(manifestFile.readText()) }.getOrNull()
             ?.takeIf { it.v == FORMAT && it.lang == lang }

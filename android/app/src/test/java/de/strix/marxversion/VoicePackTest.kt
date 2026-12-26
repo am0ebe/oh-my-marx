@@ -81,6 +81,22 @@ class VoicePackTest {
         assertEquals("nxt day", 2, s.gets)
     }
 
+    /** #761: 1st look offline ≠ "there is none" ➡ asked again on th nxt open, not tomorrow · voice packs + 🎧 book */
+    @Test fun offlineIsNotAnAnswer() {
+        val t0 = 1_800_000_000_000L; var gets = 0; var fail: IOException = java.net.UnknownHostException("scagent.de")
+        val get = { u: String -> gets++; throw fail; @Suppress("UNREACHABLE_CODE") u }
+        val p = VoicePacks(tmp.root.resolve("v"), fetchText = get)
+        val b = de.strix.marxversion.data.AudioBook(tmp.root.resolve("b"), fetchText = get)
+        for (e in listOf(fail, java.net.ConnectException("x"), java.net.SocketTimeoutException("x"))) {
+            fail = e; gets = 0
+            p.manifest(t0); p.manifest(t0 + 1000); b.manifest(t0); b.manifest(t0 + 1000)
+            assertEquals(e.javaClass.simpleName, 4, gets)
+        }
+        fail = IOException("404 x"); gets = 0
+        p.manifest(t0); p.manifest(t0 + 1000); b.manifest(t0); b.manifest(t0 + 1000)
+        assertEquals("a 404 is an answer", 2, gets)
+    }
+
     /** D-090: DEV app = 🦠's fon i a pack sesh ➡ 404 today, upload, reopen ➡ pack offered wi 10 min (not tomorrow) · same aftr a manifest exists */
     @Test fun devBuildRechecksEvery10Min() {
         val s = Server(); val t0 = 1_800_000_000_000L

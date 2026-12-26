@@ -51,6 +51,8 @@ class VoicePacks(
             md.digest().joinToString("") { "%02x".format(it) }
         }
         private fun open(url: String) = (URL(url).openConnection() as HttpURLConnection).apply { connectTimeout = 8000; readTimeout = 20000 }
+        /** th server was nvr reached (offline · plane mode · dead wifi) ≠ it said no (404) */
+        fun noNet(e: Throwable) = e is java.net.UnknownHostException || e is java.net.SocketException || e is java.net.SocketTimeoutException
         fun httpText(url: String): String = open(url).run {
             if (responseCode != 200) throw IOException("$responseCode $url"); inputStream.bufferedReader().use { it.readText() } }
         fun httpTo(url: String, out: File, progress: (Float) -> Unit) = httpTo(url, out, ZIP_MAX_BYTES, progress)
@@ -95,7 +97,8 @@ class VoicePacks(
     }
 
     /** manifest: cached copy, refetched aftr a week (o force) · offline / 404 ➡ th cached one (o null)
-     *  evy TRY is stamped (404 · offline too) ➡ at most 1 GET per day while there's no manifest, 1 per week aftr */
+     *  evy ANSWER is stamped (404 too) ➡ at most 1 GET per day while there's no manifest, 1 per week aftr
+     *  🐛 #761: no net was stamped too ➡ 1st look at th book offline = no 🎧 / AI voice til tomorrow ➡ [noNet] = no stamp, nxt open asks */
     fun manifest(now: Long, force: Boolean = false): VoiceManifest? {
         val f = manifestFile; val tried = File(root, "manifest.tried")
         val every = if (dev) DEV_MS else if (f.exists()) RECHECK_MS else RETRY_MS
@@ -105,7 +108,7 @@ class VoicePacks(
                 val t = fetchText(BASE + "manifest.json")
                 json.decodeFromString<VoiceManifest>(t)   // garbage ➡ throws ➡ keep th old copy
                 f.writeText(t)
-            }
+            }.onFailure { if (noNet(it)) tried.delete() }
         }
         return runCatching { json.decodeFromString<VoiceManifest>(f.readText()) }.getOrNull()?.takeIf { it.v == FORMAT }
     }
