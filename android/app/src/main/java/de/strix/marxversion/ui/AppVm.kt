@@ -208,8 +208,10 @@ class AppVm(app: Application) : AndroidViewModel(app) {
         done(s != null && r != null && Matrix.report(s, r, id, "omm app: comment reported by a reader (chapter $kap)"))
     }
 
-    /** 1 random comrade name per app run = th prefill evywhere a name is asked (⚙️ · comments · Kreise) */
-    val suggestedName = comradeName()
+    /** 1 random comrade name per install = th prefill evywhere a name is asked (⚙️ · comments · Kreise)
+     *  🐛 #761 emulator walk: was 1 per app RUN ➡ "you write as Paul 1968" was Walter 1848 aftr a restart */
+    val suggestedName = getApplication<Application>().getSharedPreferences("name", android.content.Context.MODE_PRIVATE).let { sp ->
+        sp.getString("suggested", null) ?: comradeName().also { sp.edit().putString("suggested", it).apply() } }
 
     fun rename(name: String) = scope.launch {
         val n = name.trim().takeIf { it.isNotEmpty() } ?: return@launch

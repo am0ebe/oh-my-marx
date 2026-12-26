@@ -20,6 +20,14 @@ _SDD: code says **wh** · th file says **y** · drift = a bug · fmt ➡ `pr/vib
 ## 🧾 decisions (newest on top)
 _Template v2.1 since 20 Nov (converted via `pr/vibe++/adr_convert.md`). Field names: Y = why · Ctx = what forced it · Scope = what it covers · Ck = how to check._
 
+### D-122 @1226 · 🔄 An old build can't linger on screen · crash hunt = a script · gradle daemons go home aftr 10 min · Accepted (M8 #761)
+- **ctx**: 🦠's fon may hv been offered an old build · idle daemons held ~7 G on tow · th crash hunt's runner was lost twice
+- **dc**: (1) app back on screen (≥ 30 s apart) o dialog opened ➡ asks th server, its answer replaces th offer, also "taken back" (kit `Update.refresh`) · DEV page asks `version.json` past th cache + reloads itself once when it's old · (2) `bin/crash_hunt.py`: links · process death · rotation · broken files · 🎧 walk · monkey, against a local copy o th site · (3) `android/gradle.properties`: 10 min idle, 3 G + 2 G caps
+- **where an old build can still show** (not ours 2 fix): an app older than 1.2.2 left open ➡ close it fully · an apk alr i Downloads · a page copy fr b4 1.2.2 i a browser cache (server sends no `Cache-Control` ➡ 📮 ops) · ruled out: th app's own apk cache (name + sha256), notifications (Android drops them on update)
+- **found by th walk**: suggested reader name was anoth one aftr evy start ➡ 1 per install · 🎧 marker covered th ¶'s 1st line ➡ i th gap above
+- **open**: a broken `marx.db` is replaced by an empty one wo a word (Android's dflt) ➡ todo 🔵
+- **ck**: kit `refreshReplacesAnOldOffer` · `update_test` "left open" (banner + dialog) · `test_apptool.sh` "old copy reloads once" · `SuggestedNameTest` · `bin/crash_hunt.py -h`
+
 ### D-121 @1226 · 🔎 A refused install = 1 screenshot tells why · DEV + stable share 1 plain number line · Accepted (🦠 via M8 #747)
 - **ctx**: 🦠's fon refused DEV 1226.1347 · nobody cd say fr afar which build + key he hd · "no need 4 th date string"
 - **dc**: (1) refusal shows installed ⬄ new version + key (8 chars) + Android's words + Android version, w "Copy details" · DEV ⚙️ shows th key · "web page" opens th own channel's page (was: stable's, also fr DEV) w version + key behind `#` (nvr sent) ➡ th page compares · (2) opening th update dialog alw asks th server (was: only while nothing was known ➡ an app left open offered an old build) · (3) DEV = last number + 1, stable = th live DEV's number (kit adr D-011) · changelog: th unshipped top entry is marked `PENDING`, not found by its number any more

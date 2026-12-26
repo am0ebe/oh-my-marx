@@ -43,7 +43,7 @@ CACHE = pathlib.Path.home() / ".cache/omm/crash_hunt"
 CHAPTERS = ("V3", "V4")          # 2 short neighbours (1.6 MB): chapter end ➡ nxt chapter wo waiting 40 min
 TABS = ("Today", "Plans", "Read", "Circle", "My Capital")
 LINKS = ["ohmymarx://b/1,1", "ohmymarx://b/", "ohmymarx://b/99999,1", "ohmymarx://b/1", "ohmymarx://b/%00%ff", "ohmymarx://b/../../x", "ohmymarx://b/1,1/2/3?x=y#z",
-         "ohmymarx://kreis/", "ohmymarx://kreis/K7M2Q9", "ohmymarx://kreis/%F0%9F%92%A5", "ohmymarx://kreis/" + "A" * 3000, "ohmymarx://nope/1", "ohmymarx:", "ohmymarx://b/V3,1"]
+         "ohmymarx://kreis/", "ohmymarx://kreis/K7M2Q9", "ohmymarx://kreis/%F0%9F%92%A5", "ohmymarx://kreis/" + "A" * 3000, "ohmymarx://nope/1", "ohmymarx:", "ohmymarx://b/V3,1", "ohmymarx://b/V3,4"]
 EXTRAS = ["--es pop losung", "--es pop oracle", "--es pop krise", "--es pop kreis", "--es pop update", "--es pop '???'", "--ei pop 7", "--ez losung true", "--es losung x"]
 
 
@@ -105,6 +105,13 @@ class Hunt:
         self.ph.wait(list(want), secs, tap=True)
 
     def tab(self, name):
+        """th bar is hidden i th reader / a sub-screen ➡ back til it's there"""
+        for _ in range(4):
+            if any(t == "My Capital" for t, _, _ in self.ph.nodes()):
+                break
+            self.ph.sh("input keyevent BACK")
+            time.sleep(1)
+            self.open()                   # 1 back too many = home screen ➡ in again
         self.tap(rf"^{name}$")
         time.sleep(1)
 
@@ -203,7 +210,8 @@ class Hunt:
             return "PLAYING" in s[0] or s[0] == "3"
 
         def start():
-            self.open("-a android.intent.action.VIEW -d ohmymarx://b/V3,1")
+            self.open("-a android.intent.action.VIEW -d ohmymarx://b/V3,4")      # th chapter's 1st ¶
+            ph.wait([r"^3\. |Preface|French"], 20)                              # popups o th day closed, reader is up
             self.tap(r"^Audiobook: read this page aloud$|^🎧$")
             if ph.wait([r"^Load · ", r"^Yes, load", r"^Pause$"], 20) < 2:
                 self.tap(r"^Load · |^Yes, load")
@@ -233,7 +241,7 @@ class Hunt:
 
         def lang_flip():
             self.open()
-            ph.sh("input keyevent BACK")
+            self.tab("Today")
             self.tap(r"^EN$|^Language")
             self.tap(r"^Deutsch")
             until(lambda s: not playing(s), 15, "stopped aftr th lang flip")
