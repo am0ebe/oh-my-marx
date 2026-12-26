@@ -1,6 +1,18 @@
 # eos omm — resume log · newest on TOP
 _1 block per /eos · written by /eos § 3 · todo keeps 1 line: `▶ resume ➡ eos.md`_
 
+## 261226 ~05:00 · 🔴 #730 signing key (M8, b4 all else) cut by th usage limit: gate built + tsted · update tst written, NVR RUN · no deploy
+- **at** · pushed f2701b8 (pt1) + 9f43a55 (pt2) · CI o both unread · local: full suite + lint rc 0 · kit tsts 179 ✔️ (gate half = real signed apks)
+  - ① ✔️ gradle signs fr `~/.android/omm.keystore` · deploy + ship stop wo it (both proven by dry run) · 🔑 th file is there since 04:39: my builds signed w it = `20b07726…` = th pin
+  - ② ✔️ `appkit/tool/gate.sh` i deploy + ship · on th real live channels: stable = pass · DEV = refused (live = `bf4f7628…`), passes only w `--heal bf4f76289db85ac21740760cbb0783b383ed7a9ee8fe22ef80a7f4ca0d69fd98`
+  - ③ ⏳ `appkit/tool/update_test` + `bin/update_data.py` = written, **0 runs** (heavy lock hd 6+ crews i line, I left th line at th cut) ➡ expect bugs: hosts / CA mounts · dialog taps · disk-full case
+  - ④ ✔️ post-ck + rollback (tsted w local folders) · `bin/live_check.sh` + `omm-live-check.timer` enabled on tow, daily ~04:40 ➡ ntfy (th push itself not tsted) · will be red til th DEV heal deploy
+  - ⑤ ✔️ dialog names th reason + Save my notes · 13 langs · not seen on a screen yet
+  - ⑥ kit part sits i omm's vendored `appkit/` ➡ still 2 push 2 th kit repo (`git subtree push`, README § 🔄) so cali can lift it · adr D-120 + appkit D-010 ✔️
+- **▶ NEXT** · `flock` line ➡ emulator ➡ run it w `--serial emulator-5554` til green: red proof 1st (local apk signed w tow's debug key vs live stable = must fail), then stable + DEV candidates (rebuild: `./gradlew :app:assembleDebug :app:assembleRelease -Pdev -PdevBase=1.2.0 -PsignKey=…`) ➡ M8 / 🦠 confirm "key is there" ➡ `cilog` ✅ ➡ `bin/deploy.sh --heal bf4f…fd98` + `deploylog` ➡ 🦠's DEV 1212.1217 (old key) updates i th app ➡ kit subtree push ➡ 🦊 ➡ report 2 M8 · ship = 🦠's word
+  - then back 2 #727: 🦊 run 8 · blast top 5 (NOT rewritten yet) · 🎧 emulator walk · crash hunt
+- **⚠️** · nvr deploy w `UPDATE_TEST` taken out o `bin/lib.sh` 2 "get it out" · `deploy -n` runs th update tst too (takes th heavy lock)
+
 ## 261225 late · #727 r7 (M8 "full steam") cut by th usage limit aftr pt9 · docs + 🦊 + DEV deploy owed
 - **at** · pt9 committed + pushed · local: full suite 303 tsts, 0 failed (19 skipped = `-Pshots` / `-Plive` gates) + lint rc 0 · **its CI run unread** · CI 1715 (pt8) was still running at th cut ➡ read both 1st (`cilog`)
   - pt9 = 🦊 run 4 🔄 points (D-118 said 17 server tsts ➡ 18 · review tools row runs 2-4) · `modeFlipsBeforeStored`: skip ➡ hard assert (5 / 5 CI runs staged it) + `SkipGuardTest` (only shots / live gates may skip) · tst gaps: `Matrix.deleteAccount` (order out o AppVm, 5 tsts) · `DbShippedSchemaTest` 3 (a v1 fon's file opens, rows kept) · i18n + full files decode (found: HI 13,17 + UR 23,182 untranslated · 81 orphan ids / lang) · pack download cap (`PackDownloadCapTest` 6) · 🎧 nxt-chapter queue off Main + handle alw released + old-lang book stops · page-read counter batched (`Community.PageSeen`, 5 tsts) · search snippet ASCII fast path + whole-book tst
