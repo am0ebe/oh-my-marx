@@ -121,6 +121,9 @@ class MainActivity : ComponentActivity() {
         if (savedInstanceState == null) openLosung(intent)  // not again on rotate (same intent comes back)
     }
 
+    /** back on screen aftr hours i recents ➡ is there a newer build? (#761, ≥ 30 s apart) */
+    override fun onResume() { super.onResume(); vm.refreshUpdate() }
+
     /** app alr running (SINGLE_TOP) ➡ notif / widget tap lands here */
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)

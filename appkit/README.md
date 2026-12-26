@@ -9,6 +9,7 @@
 1. vendor th kit at `<app>/appkit/`: `git subtree add --prefix appkit ssh://git@git.scagent.de:2222/am0/appkit.git main --squash` (= plain files ➡ public clone + CI build wo extra steps · § 🔄)
 2. `android/settings.gradle.kts`: `include(":selfupdate")` + `project(":selfupdate").projectDir = file("../appkit/core/selfupdate")` · catalog: `android-library` plugin (same AGP) · app: `implementation(project(":selfupdate"))`
 3. `android/app/build.gradle.kts`: `val appVersion = "0.1.0"` + `extra["appVersion"] = appVersion` + `apply(from = rootProject.file("../appkit/tool/app-version.gradle.kts"))` ➡ `versionCode/versionName = project.extra["appVersionCode"/"appVersionName"]` · `debug { applicationIdSuffix = ".dev" }`
+   - `android/gradle.properties`: `org.gradle.daemon.idletimeout=600000` · `org.gradle.jvmargs=-Xmx3g …` · `kotlin.daemon.jvmargs=-Xmx2g -Dkotlin.daemon.options=autoshutdownIdleSeconds=600` ➡ y: idle daemons kept ~8 G 4 hours (dflt 3 h)
 4. Kotlin: `class UpdateWorker(c, p) : SelfUpdateWorker(c, p)` · `Update.init(UpdateConfig(web, versionCode, …))` + `scheduleUpdate(this)` i `Application.onCreate` · show `Update.check()` as a banner ➡ ur own dialog (download ➡ `installSession`) · FileProvider `${applicationId}.files` w `<cache-path name="update" path="update/"/>`
 5. `bin/lib.sh` = config (`APP FILE PKG WEB DIRS SRC` + optional, § tool) · `bin/deploy.sh` / `bin/ship.sh` = `exec appkit/tool/apptool deploy|ship "$@"` · page + README fr [templates/](templates/) (o ur own `page()`)
 

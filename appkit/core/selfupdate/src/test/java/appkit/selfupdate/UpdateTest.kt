@@ -129,6 +129,17 @@ class UpdateTest {
         assertEquals("stable 1.2.1 aftr DEV 1.2.9: th code decides", "1.2.1", Update.newer(517899) { json }?.version)
     }
 
+    /** an app left open ➡ th server's answer replaces th old offer · taken back ➡ gone · offline ➡ kept */
+    @Test fun refreshReplacesAnOldOffer() {
+        fun j(v: String, code: Int) = """{"version":"$v","code":$code,"apk":"App-$v.apk"}"""
+        val old = Update.Latest("1.2.1", 200, apk = "App-1.2.1.apk")
+        assertEquals("1.2.2", Update.refreshed(100, old) { j("1.2.2", 300) }?.version)
+        assertEquals("1.2.2", Update.refreshed(100, null) { j("1.2.2", 300) }?.version)
+        assertEquals("taken back: th installed one is th newest again", null, Update.refreshed(100, old) { j("1.2.0", 100) })
+        assertEquals("offline", old, Update.refreshed(100, old) { throw java.io.IOException("offline") })
+        assertEquals("garbage", old, Update.refreshed(100, old) { "<html>login</html>" })
+    }
+
     @Test fun nagRule() {
         assertTrue(Update.shouldNotify(9, 0, Long.MIN_VALUE / 2, 100))   // nvr notified
         assertTrue(Update.shouldNotify(9, 8, 100, 100))                  // newer version, same day

@@ -38,6 +38,11 @@ key_note() {
 <p id="ky"><small>🔑 This build: $1 · signing key <code>${SIGN_CERT:0:8}</code>. Installed DEV app: ⚙️ ➡ About shows its version and key. Another key there = Android refuses the update: uninstall that app once. Still refused after uninstalling? A copy in another user profile or Private Space counts too, and so does "keep app data".</small></p>
 <script>
 (function () {
+  // an old copy o this page (browser cache, a tab left open) points at an old build ➡ ask th server, reload once per new version
+  fetch('version.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
+    if (j.version === '$1' || sessionStorage.getItem('seen') === j.version) return;
+    sessionStorage.setItem('seen', j.version); location.reload();
+  }).catch(function () {});
   var h = location.hash, v = (/[#&]v=([\w.+-]{1,40})/.exec(h) || [])[1], k = (/[#&]k=([0-9a-f]{8})(?:&|\$)/.exec(h) || [])[1], mine = '${SIGN_CERT:0:8}';
   if (!v) return;
   document.getElementById('ky').textContent = '🔑 Installed: ' + v + ' · key ' + (k || '?') + ' — this build: $1 · key ' + mine + '. ' +

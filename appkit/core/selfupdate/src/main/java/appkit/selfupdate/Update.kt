@@ -225,6 +225,15 @@ object Update {
         newer(cfg.versionCode) { get(base() + "version.json") }
     }
 
+    /** 🔄 app back on screen / update dialog opened ➡ ask again: `known` = th offer shown so far · server answered ➡ its word counts
+     *  (a newer build · nothing newer = th offer was taken back) · no answer (offline, garbage) ➡ keep `known` */
+    suspend fun refresh(ctx: Context, known: Latest?, get: (String) -> String = ::fetchText): Latest? = withContext(Dispatchers.IO) {
+        if (!wanted(ctx)) null else refreshed(cfg.versionCode, known) { get(base() + "version.json") }
+    }
+    /** 🧪 seam */
+    fun refreshed(installed: Int, known: Latest?, get: () -> String): Latest? =
+        runCatching { parse(get()) }.fold({ l -> l.takeIf { it.code > installed } }, { known })
+
     /** 🔔 bg nag rule: a NEW version ➡ notify now · same version still not installed ➡ again evy RENAG days (not daily spam) */
     const val RENAG = 2
     fun shouldNotify(code: Int, lastCode: Int, lastDay: Long, today: Long) = code != lastCode || today - lastDay >= RENAG

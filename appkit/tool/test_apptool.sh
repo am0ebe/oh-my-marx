@@ -303,6 +303,10 @@ EOF
         run "page: same key" 0 pagejs "#v=1.2.0&k=${GOOD:0:8}"; has "Installed: 1.2.0"; has "Same key"; hasnt "refuses"
         run "page: anoth key" 0 pagejs "#v=1.2.0-dev.1224.0539&k=${EVIL:0:8}"; has "Android refuses"; has "${EVIL:0:8}"; hasnt "Same key"
         run "page: key unknown ➡ no verdict" 0 pagejs "#v=1.2.0"; has "key ?"; hasnt "Same key"; hasnt "refuses"
+        # old copy o th page i a browser cache: server says anoth version ➡ 1 reload, not a loop · same version ➡ none
+        stale() { node -e 'const s=/<script>([\s\S]*?)<\/script>/.exec(require("fs").readFileSync(process.argv[1],"utf8"))[1]; let n=0; const m={}; const st={getItem:k=>m[k]??null,setItem:(k,v)=>{m[k]=v}}; const go=()=>new Function("location","document","fetch","sessionStorage",s)({hash:"",reload(){n++}},{getElementById:()=>({})},async()=>({json:async()=>({version:process.argv[2]})}),st); go(); setTimeout(()=>{go(); setTimeout(()=>console.log("reloads "+n),20)},20)' "$T/www/dev/index.html" "$1"; }
+        run "page: old copy reloads once" 0 stale 9.9.9; has "reloads 1"
+        run "page: current copy stays" 0 stale "$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["version"])' "$T/www/dev/version.json")"; has "reloads 0"
         run "page: junk ➡ as is" 0 pagejs "#v=<img src=x>&k=zz"; has "(as is)"
     fi
 

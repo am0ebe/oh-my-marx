@@ -111,6 +111,7 @@ class Site:
         u = urllib.parse.urlparse(live)
         self.host, self.base, self.work = u.hostname, u.path, work
         self.apk, self.json, self.mode, self.cuts, self.seen = None, {}, "ok", 0, []
+        self.more = lambda path: None    # an app's own walk may serve extra files: path ➡ bytes o None (= 404)
         crt = work / "tls"
         crt.mkdir()
         o = ["openssl", "req", "-x509", "-newkey", "rsa:2048", "-nodes", "-days", "30"]
@@ -141,6 +142,8 @@ class Site:
                 site.seen.append(f"{p} {self.headers.get('Range', '')}".strip())
                 if p == site.base + "version.json" and site.json:
                     return self.reply(200, json.dumps(site.json).encode())
+                if (extra := site.more(p)) is not None:
+                    return self.reply(200, extra, "application/octet-stream")
                 if not site.apk or p != site.base + site.json.get("apk", "-") or site.mode == "gone":
                     return self.reply(404)
                 data = site.apk.read_bytes()
@@ -388,6 +391,11 @@ class Run:
         self.site.offer(new, "9.1.0", code + 500)
         self.start()
         self.ph.wait([r"9\.1\.0"], 30)
+        self.ph.sh("input keyevent HOME")
+        self.site.offer(new, "9.1.5", code + 550)
+        time.sleep(31)                                   # apps may ask less often than evy 30 s
+        self.start()                                     # just back on screen, no dialog ➡ th banner is new too
+        self.ph.wait([r"9\.1\.5"], 30)
         self.ph.sh("input keyevent HOME")
         self.site.offer(new, "9.2.0", code + 600)
         k, v = self.a.open.split("=", 1)

@@ -365,8 +365,16 @@ class AppVm(app: Application) : AndroidViewModel(app) {
     val showUpdate = MutableStateFlow(false)
     fun openUpdate() {
         showUpdate.value = true
-        // 🐛 #747: asked only while nothing was known ➡ an app left open offered a build th was replaced hours ago ➡ alw ask · offline = keep wh we K
-        scope.launch { Update.check(getApplication())?.let { update.value = it } }
+        refreshUpdate(force = true)
+    }
+    private var updateAsked = android.os.SystemClock.elapsedRealtime()   // app start asks by itself (init)
+    /** 🐛 #747 / #761: asked only at app start ➡ an app left open (days i recents) showed + offered a build th was replaced since ➡ ask
+     *  whenever it comes back on screen (≥ 30 s apart) + when th dialog opens · offline = keep wh we K */
+    fun refreshUpdate(force: Boolean = false) {
+        val now = android.os.SystemClock.elapsedRealtime()
+        if (!force && now - updateAsked < 30_000) return
+        updateAsked = now
+        scope.launch { update.value = Update.refresh(getApplication(), update.value) }
     }
 
     /** 📜 #616 "What's new" aftr an update (DEV ➡ DEV too): th notes this build carries, once per new set o lines · MainActivity queues th popup */
