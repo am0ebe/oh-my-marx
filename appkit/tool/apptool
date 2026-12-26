@@ -5,7 +5,7 @@ set -Eeuo pipefail
 # 🐛 a cmd th fails under set -e (a page hook · a guard · a missing tool) says where, nvr a silent exit 1 (lessons § 📥)
 trap 'echo "🐛 apptool died i ${FUNCNAME[0]:-main}() line $LINENO: $BASH_COMMAND (exit $?) ➡ a hook must end 0 on evy path" >&2' ERR
 . "$(cd "$(dirname "$0")" && pwd)/apptool.sh"
-VERSION=0.4.1
+VERSION=0.5.0
 
 usage() {
     cat <<EOF
@@ -17,6 +17,7 @@ usage: apptool <cmd> [args]   (run fr th app's repo root · reads bin/lib.sh = c
   ship [patch|minor|major|X.Y.Z] [-p]   📦 release ➡ <web>/ + git tag + GitHub release
   page                        re-render + upload th stable page only (= ship -p)
   status                      read-only: wh is live (local · web dev · web release) · last tag · fon on adb
+  check                       read-only: both live channels like a phone sees them (json · apk · sha · key · mime) · exit 1 = broken
   version                     print appVersion (last shipped)
   -h, --help                  this · <cmd> -h = that cmd's help
   -V, --version               apptool version
@@ -68,6 +69,24 @@ status() {
     else echo "📱 no fon on adb (only needed 4 deploy -a · lessons/fon_debug.md)"; fi
 }
 
+# 📲 UPDATE_TEST (cmd): a real install + update on an emulator (tool/update_test) · red = nothing uploaded
+#   runs b4 EVY upload, not only aftr updater changes: th @1219 key loss came wo 1 changed line
+update_test() {   # APK BASEURL APPID
+    [ -n "${UPDATE_TEST:-}" ] || { if sign_on; then echo "⚠️ no UPDATE_TEST i bin/lib.sh ➡ th update itself is untested" >&2; fi; return 0; }
+    HEAL_CERT="${HEAL_CERT:-}" $UPDATE_TEST --apk "$1" --live "$2" --app "$3" || { echo "🛑 update tst red ➡ nothing uploaded" >&2; exit 1; }
+}
+
+# 🌐 check: both live channels fr outside, like a phone · exit 1 = 1 is broken (nightly runs this)
+check() {
+    local bad=0 u rc
+    for u in "$WEB/" "$WEB/dev/"; do
+        rc=0; get "${u}version.json" /dev/null || rc=$?
+        if [ "$u" = "$WEB/dev/" ] && [ "$rc" = 3 ]; then echo "ℹ️ no DEV channel at $u"; continue; fi   # only a clean 404
+        live_check "$u" || bad=1
+    done
+    return $bad
+}
+
 # ── 🧪 deploy ────────────────────────────────────────────────────────────────────────────────────────
 deploy_usage() {
     cat <<EOF
@@ -87,6 +106,8 @@ usage: apptool deploy [-a|--adb] [-q|--quiet] [-r|--qr] [-p|--publish] [-w|--web
   -n --dry-run     build + render, list wh wd b uploaded · nothing leaves th box
   -y --yes-public  apps w PUBLIC_GATE=1: th owner said ok ➡ create th web dir (1st upload = public)
   -s --status      no build: wh is live (local · web dev · web release) · fon on adb (= apptool status)
+  -H --heal CERT   th LIVE dev build hs a wrong signing key (CERT = its sha256, th gate prints it) + this one th right one ➡
+                   replace it · whoever installed th wrong build must uninstall once · nvr 4 a release
 
   wireless adb once: fon ➡ Developer options ➡ Wireless debugging ➡ "Pair w code"
                      ➡ adb pair IP:PORT  (then it reconnects by itself via mDNS) · lessons/fon_debug.md
@@ -97,7 +118,7 @@ EOF
 }
 
 deploy() {
-    local adb=0 launch=1 a web=0 loc=0 dry=0 qr=0
+    local adb=0 launch=1 a web=0 loc=0 dry=0 qr=0 heal=""
     for a in "$@"; do
         case "$a" in
             -h|--help|-\?) deploy_usage; exit 0 ;;
@@ -109,9 +130,12 @@ deploy() {
             -n|--dry-run) dry=1 ;;
             -y|--yes-public) YES_PUBLIC=1 ;;
             -s|--status) status; exit 0 ;;
-            *) deploy_usage; exit 1 ;;
+            -H|--heal) heal=1 ;;
+            *) if [ "${heal:-}" = 1 ] && [[ $a =~ ^[0-9a-f]{64}$ ]]; then HEAL_CERT=$a; heal=2; else deploy_usage; exit 1; fi ;;
         esac
     done
+    [ "${heal:-}" != 1 ] || { echo "❌ --heal needs th live apk's cert (64 hex, th gate prints it)"; exit 1; }
+    [ "$qr" = 1 ] || sign_ready || exit 1  # 🔑 key file missing ➡ stop b4 th build, nvr sign w a fresh one
     # targets: no -p = th web page (as alw) · -p = th local page only · -p -w = both
     if [ "$loc" = 1 ]; then
         [ -n "${LOCAL_DIR:-}" ] && [ -n "${LOCAL_WEB:-}" ] || { echo "❌ -p needs LOCAL_DIR + LOCAL_WEB i bin/lib.sh (README.md § tool)"; exit 1; }
@@ -140,12 +164,17 @@ deploy() {
     if git rev-parse -q --verify "refs/tags/v$base" >/dev/null; then
         IFS=. read -r ma mi _ <<<"$base"; base="$ma.$((mi + 1)).0"
     fi
-    (cd "$ANDROID_DIR" && ./gradlew --offline -q ":$MODULE:assembleDebug" -Pdev -PdevBase="$base")
+    (cd "$ANDROID_DIR" && ./gradlew --offline -q ":$MODULE:assembleDebug" -Pdev -PdevBase="$base" ${SIGN_CERT:+-PsignKey="$SIGN_KEY"})
     local built=$ANDROID_DIR/$MODULE/build/outputs/apk/debug
     ver=$(sed -nE 's/.*"versionName": "([^"]+)".*/\1/p' "$built/output-metadata.json" | head -1)
     out=$(mktemp -d); trap 'rm -rf "$out"' EXIT
     apk="$FILE-$ver.apk"
     cp "$built/$MODULE-debug.apk" "$out/$apk"
+    pin_check "$out/$apk" || exit 1
+    if [ "$web" = 1 ]; then
+        live_gate "$out/$apk" "$WEB/dev/" "$PKG.dev" || exit 1
+        update_test "$out/$apk" "$WEB/dev/" "$PKG.dev"
+    fi
     if [ "$loc" = 1 ]; then
         # 🏠 local page (tailnet / home wifi, nothing public): apk 1st, page 2nd · tmp + mv = no half-written file is served
         local l; l=$(mktemp -d)
@@ -165,7 +194,7 @@ deploy() {
         PAGE_URL="$WEB/dev/" render "$out" "$ver" "$apk" dev
         if [ "$dry" = 1 ]; then dry_list "$out" "$WEB/dev/"
         else
-            publish "$out" dev
+            publish_checked "$out" dev "$ver" || exit 1
             echo "✔️ $ver ➡ $WEB/dev/ · fon: DEV app ➡ Install"
         fi
     fi
@@ -225,14 +254,16 @@ ship() {
         apk="$FILE-$ver.apk"
         curl -fsSo "$out/$apk" "$WEB/$apk" || { echo "❌ $WEB/$apk not on th server"; exit 1; }
         render "$out" "$ver" "$apk"
+        pin_check "$out/$apk" || exit 1    # th page wd point ppl at this apk
         rm "$out/$apk"                     # page only ➡ publish skips th apk upload
-        publish "$out"
+        publish_checked "$out" "" "$ver" || exit 1
         echo "✔️ page re-rendered 4 v$ver ➡ $WEB/"
         exit 0
     fi
 
     ver=$(app_version)
     [ -n "$ver" ] || { echo "❌ no appVersion i $GRADLE_APP"; exit 1; }
+    sign_ready || exit 1                   # 🔑 b4 th bump
     if [ -n "${RELEASE_KEY:-}" ] && [ ! -f "$RELEASE_KEY" ]; then echo "❌ no release key at $RELEASE_KEY ➡ apptool ship -k"; exit 1; fi
     if [ "$dry" = 0 ]; then
         [ -z "$(git status --porcelain)" ] || { echo "❌ uncommitted changes ➡ commit 1st"; exit 1; }
@@ -264,14 +295,17 @@ ship() {
         [ -n "$($NOTES "$ver")" ] || { echo "❌ no release notes 4 $ver ($NOTES $ver prints nothing) ➡ write th notes 1st"; exit 1; }
     fi
 
-    (cd "$ANDROID_DIR" && ./gradlew --offline -q ":$MODULE:assembleRelease")
+    (cd "$ANDROID_DIR" && ./gradlew --offline -q ":$MODULE:assembleRelease" ${SIGN_CERT:+-PsignKey="$SIGN_KEY"})
     out=$(mktemp -d); trap 'rm -rf "$out"' EXIT
     apk="$FILE-$ver.apk"
     cp "$ANDROID_DIR/$MODULE/build/outputs/apk/release/$MODULE-release.apk" "$out/$apk"
     key_check "$out/$apk" || exit 1        # 🔑 RELEASE_KEY set ➡ nvr ship a debug-signed o unsigned apk
+    # stable = real users: no --heal here (a wrong key live on stable = a human decision, not a flag)
+    pin_check "$out/$apk" && HEAL_CERT="" live_gate "$out/$apk" "$WEB/" "$PKG" || exit 1
+    update_test "$out/$apk" "$WEB/" "$PKG"
     PAGE_URL="$WEB/" render "$out" "$ver" "$apk"
     if [ "$dry" = 1 ]; then dry_list "$out" "$WEB/"; echo "   no bump · no tag"; exit 0; fi
-    publish "$out"
+    publish_checked "$out" "" "$ver" || { echo "🛑 v$ver not tagged, no GitHub release ➡ fix, then: apptool ship"; exit 1; }
 
     # 🏷️ annotated tag on th shipped commit (notes inside ➡ `git show vX.Y.Z`) · local + pushed
     # remotes: origin = Forgejo (only push target) · $GH_REMOTE = GitHub, fetch-only
@@ -299,6 +333,7 @@ case "$cmd" in
     ship) ship "$@" ;;
     page) ship -p ;;
     status) status ;;
+    check) check || exit 1 ;;
     version) app_version ;;
     -V|--version) echo "apptool $VERSION" ;;
     -h|--help|-\?|"") usage; footer ;;

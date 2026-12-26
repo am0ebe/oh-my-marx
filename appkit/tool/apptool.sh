@@ -18,7 +18,7 @@ enc() { python3 -c 'import sys, urllib.parse; print(urllib.parse.quote(sys.argv[
 version_json() {
     local out=$1 ver=$2 apk=$3 mb sha code
     mb=$(command du -m "$out/$apk" | cut -f1); sha=$(sha256sum "$out/$apk" | cut -d' ' -f1)
-    code=$("$ANDROID_HOME"/build-tools/*/aapt2 dump badging "$out/$apk" 2>/dev/null | sed -nE "1s/.*versionCode='([0-9]+)'.*/\1/p") || true
+    code=$(apk_id "$out/$apk") || true; code=${code#* }
     printf '{"version":"%s","code":%s,"apk":"%s","sha256":"%s","mb":%s}\n' "$ver" "${code:-0}" "$apk" "$sha" "$mb" > "$out/version.json"
 }
 
@@ -34,7 +34,8 @@ publish() {
         gate_check "$sub"
         far "mkdir -p $d" || { echo "🚧 can't create $d on ${PUBLISH_HOST-vps} (parent owned by root? once: sudo install -d -o \$USER $d)" >&2; exit 1; }
         ls "$out"/*.apk >/dev/null 2>&1 && rsync -t --chmod=F644 "$out"/*.apk "$(far_path "$d")/"
-        rsync -t --chmod=F644 "$out/index.html" "$out/version.json" "$(far_path "$d")/"
+        # -c: compare content · by size + second a new version.json (alw th same length) can look unchanged ➡ skipped
+        rsync -tc --chmod=F644 "$out/index.html" "$out/version.json" "$(far_path "$d")/"
         [ -f "$fav" ] && rsync -t --chmod=F644 "$fav" "$(far_path "$d")/"   # an app w an inline favicon hs no file
         declare -F publish_dir >/dev/null && publish_dir "$out" "$sub" "$d"
         far "cd $d && ls -t *.apk | tail -n +4 | xargs -r rm --"
@@ -53,6 +54,9 @@ gate_check() {
 # where th pages live: PUBLISH_HOST unset = vps (as alw) · set empty = this box (tsts, dry setups)
 far() { if [ -n "${PUBLISH_HOST-vps}" ]; then ssh -o BatchMode=yes -o ConnectTimeout=10 "${PUBLISH_HOST-vps}" "$1"; else sh -c "$1"; fi; }
 far_path() { if [ -n "${PUBLISH_HOST-vps}" ]; then echo "${PUBLISH_HOST-vps}:$1"; else echo "$1"; fi; }
+
+# 🛡️ signing key + live gate (SIGN_KEY · SIGN_CERT): pin_check · live_gate · live_check · publish_checked
+. "$APPKIT_TOOL/gate.sh"
 
 # 🔑 release key (optional): RELEASE_KEY = a .properties file outside th repo (storeFile · storePassword · keyAlias ·
 #   keyPassword) th th app's gradle signingConfig reads · unset = th app signs releases its own way (debug key)

@@ -33,11 +33,25 @@ android {
         versionName = project.extra["appVersionName"] as String     // appkit: appVersion · -Pdev ➡ <devBase>-dev.MMDD.HHMM
     }
 
+    // 🔑 D-120: sign fr a named file, nvr fr wh gradle finds: a missing ~/.android/debug.keystore = gradle makes a NEW key
+    //   wo a word ➡ no phone cd install 2 DEV builds (@1223 · @1224)
+    //   -PsignKey=<file> (apptool deploy + ship pass it) ➡ that file o stop · wo it (tsts · CI · a clone) ➡ omm.keystore if it's
+    //   there, else th box's debug key: such a build can't get out, th gate reads th finished apk's cert (appkit/tool/gate.sh)
+    val asked = project.findProperty("signKey")?.let { File(it.toString()) }
+    if (asked != null && !asked.isFile) throw GradleException("🛑 signing key missing: $asked ➡ put th old key back · a new key = evy phone must uninstall")
+    val key = asked ?: File(System.getProperty("user.home"), ".android/omm.keystore").takeIf { it.isFile }
+    signingConfigs {
+        // it was born as an android debug key ➡ th standard alias + password (not a secret, th file is)
+        if (key != null) create("omm") { storeFile = key; storePassword = "android"; keyAlias = "androiddebugkey"; keyPassword = "android" }
+    }
+    val signer = signingConfigs.findByName("omm") ?: signingConfigs.getByName("debug")
+
     buildTypes {
         // 🧪 dev builds (bin/deploy.sh) = a 2nd app "Oh My Marx DEV" next 2 th stable one:
         // own package ➡ own data · label/shortcuts overridden i src/debug/res
         debug {
             applicationIdSuffix = ".dev"
+            signingConfig = signer
         }
         release {
             // ⚡ #693 R8: shrink + optimize (dead code o th libs out · inlining) · names stay (proguard-rules.pro: public
@@ -48,8 +62,7 @@ android {
             isMinifyEnabled = shrink
             isShrinkResources = shrink
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            // sideload 2 friends: debug-signed is fine 4 now (no Play Store)
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signer
         }
     }
     compileOptions {

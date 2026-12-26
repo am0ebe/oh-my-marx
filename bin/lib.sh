@@ -7,6 +7,11 @@ APP="Oh My Marx"
 FILE="OhMyMarx"                       # apk name: OhMyMarx-<version>.apk ➡ th in-app updater + page read th version fr it
 PKG=de.strix.marxversion              # DEV app = $PKG.dev
 AUTHOR=am0ebe                         # public name
+# 🔑 signing (D-120): th file evy installed app was signed w + its cert's sha256 · public info (it sits i evy apk) · nvr change
+#   SIGN_CERT 2 "fix" a red gate: another key = evy phone must uninstall (notes + streak gone)
+SIGN_KEY=$HOME/.android/omm.keystore
+SIGN_CERT=20b07726a11b8939aec4c56f65e5e4b1fbfcca514b96abad601b235603e23d37
+UPDATE_TEST="appkit/tool/update_test --data bin/update_data.py --open pop=update"   # 📲 real update on th emulator b4 evy upload
 NOTES=bin/notes.py                    # release notes 4 a version ⬅ ui/Changelog.kt
 SHIP_GUARD=bin/check_langs.py         # 🌐 evy Lang.menu lang needs i18n_xx.json + full_xx.json (0.9.0 claimed ur/hi/bn b4 th book existed)
 GH_REPO=am0ebe/oh-my-marx
