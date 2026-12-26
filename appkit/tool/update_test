@@ -57,7 +57,8 @@ ADB = str(SDK / "platform-tools/adb")
 PORT = 8443
 # wh th app must say (th kit's English lines · an app w its own words keeps these key words)
 SAY = {"key": r"signing key|signed with", "cut": r"Connection lost", "sha": r"damaged", "gone": r"not on the server", "space": r"storage full"}
-CLOSE = r"(?i)close|ok|got it"      # closes an app popup th covers th update dialog · nvr "later": th update dialog's own no
+ASK = r"(?i)update|update anyway"   # Android's own question
+CLOSE = r"(?i)close|ok|got it"     # closes an app popup th covers th update dialog · nvr "later": th update dialog's own no
 T0 = time.time()
 
 
@@ -322,13 +323,20 @@ class Run:
         while time.time() < end:
             if self.ph.version(self.a.app) == code and self.stamp() != before:
                 return
-            for t, x, y in self.ph.nodes():
-                if re.fullmatch(r"(?i)update|update anyway", t):
+            ns = list(self.ph.nodes())
+            ask = self.asks(ns)
+            for t, x, y in ns:
+                if re.fullmatch(ask, t):
                     self.ph.sh(f"input tap {x} {y}")
                     break
                 if re.search("|".join(SAY.values()) + r"|INSTALL_FAILED|Didn.t work", t):
                     raise Red(f"th app says: {t[:200]}")
         raise Red(f"no update aftr {secs} s · screen: {[t[:60] for t, _, _ in self.ph.nodes()][:12]}")
+
+    @staticmethod
+    def asks(ns):
+        """wh 2 tap nxt · slow emulator: a tap can land next 2 Android's question = "Install cancelled" ➡ Install again, like a reader"""
+        return "Install" if any(re.search(r"(?i)install cancelled", t) for t, _, _ in ns) else ASK
 
     def stamp(self):
         m = re.search(r"lastUpdateTime=(.*)", self.ph.sh(f"dumpsys package {self.a.app}", check=False))
@@ -406,12 +414,14 @@ class Run:
                         pathlib.Path(self.a.shots, f"red_{kind}_logcat.txt").write_text(self.ph.sh("logcat -d -b all -t 6000", check=False))
                     why = self.ph.sh(f"dumpsys activity exit-info {self.a.app} | grep -m1 -A3 reason=", check=False)
                     raise Red("th app died · " + (self.ph.crash(self.a.app) or "no crash text") + " · " + " ".join(why.split())[:300])
-                for t, x, y in self.ph.nodes():
+                ns = list(self.ph.nodes())
+                ask = self.asks(ns)
+                for t, x, y in ns:
                     if re.search(SAY[kind], t):
                         hit = True
                         self.ph.shot(self.a.shots, f"red {kind} says")   # th dialog itself: th case's end shot = app alr stopped
                         break
-                    if re.fullmatch(r"(?i)update|update anyway", t):   # Android asks b4 it compares keys
+                    if re.fullmatch(ask, t):         # Android asks b4 it compares keys
                         self.ph.sh(f"input tap {x} {y}")
                         break
             if not hit:
