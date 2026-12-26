@@ -2,7 +2,7 @@
 """update_data — a reader's stuff 4 th update tst: puts it i2 th app, looks aftr th update if it's all still there
 
 y:   an update th installs but loses th notes = th worst kind o "works" (appkit/tool/update_test calls this)
-wh:  marks (colour · bookmark · note) + read log + streak i marx.db · + evy settings key th app hd alr stored
+wh:  marks (colour · bookmark · note) + read log + streak i marx.db · 3 settings by value + evy oth key th app hd alr stored
      app must be stopped · emulator w root only
 
 usage: update_data.py seed|check SERIAL APPID
@@ -13,8 +13,8 @@ examples:
 """
 import os
 import pathlib
-import re
 import sqlite3
+import struct
 import subprocess
 import sys
 import tempfile
@@ -24,6 +24,40 @@ MARKS = [("1,1", 2, 1, "Ware = Gebrauchswert + Wert ☭ „ä“", 1700000000000
 READ = [("1,1", 1700000000002), ("1,2", 1700000000003)]
 DAYS = [("2026-12-01", "kapital", 1), ("2026-12-02", "kapital", 2), ("2026-12-03", "kapital", 3)]
 ROWS = {"Mark": ("verseId, highlight, bookmark, note, updatedAt", MARKS), "ReadLog": ("verseId, at", READ), "DayLog": ("date, planId, planDay", DAYS)}
+
+
+# known settings, put i as real values (🦊 #732: names alone = a reset value wd pass) · none th app changes by itself
+SETTINGS = {"read_scale": struct.pack("<Bf", 0x15, 1.25), "book_speed": struct.pack("<Bf", 0x15, 1.5), "notif_hour": b"\x18\x07"}
+
+
+def varint(b, i):
+    n = s = 0
+    while True:
+        n |= (b[i] & 127) << s
+        s, i = s + 7, i + 1
+        if b[i - 1] < 128:
+            return n, i
+
+
+def pb_read(b):
+    """DataStore preferences_pb ➡ {key: raw value bytes} · map<string, Value>: a key twice = th last one counts"""
+    got, i = {}, 0
+    while i < len(b):
+        if b[i] != 0x0A:
+            raise ValueError(f"no preferences file (byte {i})")
+        n, i = varint(b, i + 1)
+        e, i = b[i:i + n], i + n
+        k, j = varint(e, 1)
+        key, j = e[j:j + k].decode(), j + k
+        v, j = varint(e, j + 1)
+        got[key] = e[j:j + v]
+    return got
+
+
+def pb_write(d):
+    """all parts here r < 128 bytes ➡ 1-byte lengths"""
+    e = [bytes([0x0A, len(k)]) + k.encode() + bytes([0x12, len(v)]) + v for k, v in d.items()]
+    return b"".join(bytes([0x0A, len(x)]) + x for x in e)
 
 
 def main():
@@ -42,12 +76,15 @@ def main():
 
     home = f"/data/data/{app}"
     db, keep = f"{home}/databases/marx.db", f"/data/local/tmp/ut_{app}_keys"
-
-    def keys():
-        """names o th stored settings (protobuf map ➡ plain ASCII i th file)"""
-        return set(re.findall(r"[a-z][a-z_]{3,}", adb("shell", f"cat {home}/files/datastore/*.preferences_pb | strings")))
+    prefs = f"{home}/files/datastore/settings.preferences_pb"
 
     with tempfile.TemporaryDirectory() as d:
+        pb = pathlib.Path(d) / "settings.pb"
+
+        def settings():
+            adb("pull", prefs, str(pb))
+            return pb.read_bytes()
+
         f = pathlib.Path(d) / "marx.db"
         for ext in ("", "-wal", "-shm"):
             if ext == "" or adb("shell", f"ls {db}{ext} 2>/dev/null || true").strip():
@@ -61,13 +98,18 @@ def main():
             c.close()
             adb("push", str(f), db)
             adb("shell", f"rm -f {db}-wal {db}-shm; O=$(stat -c %u:%g {home}); chown $O {db}; chmod 660 {db}; restorecon {db}")
-            adb("shell", f"cat {home}/files/datastore/*.preferences_pb | strings > {keep}")
+            pb.write_bytes(settings() + pb_write(SETTINGS))      # appended = wins over th app's own value
+            adb("push", str(pb), prefs)
+            adb("push", str(pb), keep)
+            adb("shell", f"O=$(stat -c %u:%g {home}); chown $O {prefs}; chmod 600 {prefs}; restorecon {prefs}")
             return 0
         gone = []
         for t, (cols, rows) in ROWS.items():
             have = set(c.execute(f"SELECT {cols} FROM {t}").fetchall())  # nosec B608 — names fr ROWS above
             gone += [f"{t} {r}" for r in rows if r not in have]
-        lost = set(re.findall(r"[a-z][a-z_]{3,}", adb("shell", f"cat {keep}"))) - keys()
+        now = pb_read(settings())
+        adb("pull", keep, str(pb))
+        lost = set(pb_read(pb.read_bytes())) - set(now) | {k for k, v in SETTINGS.items() if now.get(k) != v}
         if gone or lost:
             sys.exit(f"❌ lost aftr th update: {gone} · settings {sorted(lost)}")
         print("✔️ marks · notes · read log · streak · settings still there")

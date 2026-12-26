@@ -1192,5 +1192,27 @@ class Sbom(unittest.TestCase):
         self.assertFalse(any("robolectric" in c["purl"] or "junit" in c["purl"] for c in bom["components"]), "tst deps don't ship")
 
 
+class UpdateData(unittest.TestCase):
+    """📲 #732: th update tst compares setting VALUES, not only names (🦊: a reset value passed)"""
+    def setUp(self):
+        self.m = load("update_data")
+
+    def test_settings_file_round_trip(self):
+        self.assertEqual(self.m.pb_read(self.m.pb_write(self.m.SETTINGS)), self.m.SETTINGS)
+        self.assertEqual(self.m.pb_read(b""), {})
+
+    def test_appended_value_wins(self):
+        old = self.m.pb_write({"read_scale": b"\x15\x00\x00\x80\x3f", "lang": b"\x2a\x02DE"})
+        got = self.m.pb_read(old + self.m.pb_write(self.m.SETTINGS))
+        self.assertEqual(got["read_scale"], self.m.SETTINGS["read_scale"])
+        self.assertEqual(got["lang"], b"\x2a\x02DE")
+
+    def test_long_value_and_garbage(self):
+        v = b"\x2a\xc8\x01" + b"x" * 200                                 # a 200 char string ➡ 2-byte lengths
+        entry = b"\x0a\x04lang\x12\xcb\x01" + v
+        self.assertEqual(self.m.pb_read(b"\x0a\xd4\x01" + entry), {"lang": v})
+        self.assertRaises(ValueError, self.m.pb_read, b"cat: no such file")
+
+
 if __name__ == "__main__":
     unittest.main()

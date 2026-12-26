@@ -234,9 +234,9 @@ settings put global package_verifier_enable 0; settings put global verifier_veri
             if t and len(b) == 4:
                 yield t, (b[0] + b[2]) // 2, (b[1] + b[3]) // 2
 
-    def wait(self, want, secs=40, tap=False):
+    def wait(self, want, secs=40, tap=False, close=True):
         """til a line matches 1 o `want` (regex list) ➡ its index"""
-        end, seen = time.time() + secs, []
+        end, seen, last, same = time.time() + secs, [], None, 0
         while time.time() < end:
             seen = list(self.nodes())
             for i, w in enumerate(want):
@@ -245,10 +245,17 @@ settings put global package_verifier_enable 0; settings put global verifier_veri
                         if tap:
                             self.sh(f"input tap {x} {y}")
                         return i
-            for t, x, y in seen:                 # a popup o th day lies on top (gift · badge · what's new) ➡ a reader closes it
-                if re.fullmatch(CLOSE, t):
-                    self.sh(f"input tap {x} {y}")
-                    break
+            # a popup o th day lies on top (gift · badge · what's new) ➡ a reader closes it · only if th same screen stays 3 looks:
+            #   th update dialog hs a Close too + needs a moment til its Install btn is there
+            texts = [t for t, _, _ in seen]
+            same = same + 1 if texts == last else 1
+            last = texts
+            if close and same >= 3:
+                for t, x, y in seen:
+                    if re.fullmatch(CLOSE, t):
+                        self.sh(f"input tap {x} {y}")
+                        same = 0
+                        break
             time.sleep(1)
         raise Red(f"{secs} s, not on screen: {want} · there is: {[t[:70] for t, _, _ in seen][:14]}")
 
@@ -382,9 +389,15 @@ class Run:
                     raise Red(f"cdn't fill th disk: {full.strip()[-120:]}")
                 self.ph.sh(f"truncate -s $(( $(stat -c %s {fill}) - 8388608 )) {fill}")
             self.start(dialog=True)
+            pid = self.ph.sh(f"pidof {self.a.app}", check=False).strip()
             self.ph.wait([r"^Install$"], 40, tap=True)
             end, hit = time.time() + 100, False
             while time.time() < end and not hit:
+                if self.ph.sh(f"pidof {self.a.app}", check=False).strip() != pid:   # gone, o died + Android started it again i th bg
+                    if self.a.shots:
+                        pathlib.Path(self.a.shots, f"red_{kind}_logcat.txt").write_text(self.ph.sh("logcat -d -b all -t 6000", check=False))
+                    why = self.ph.sh(f"dumpsys activity exit-info {self.a.app} | grep -m1 -A3 reason=", check=False)
+                    raise Red("th app died · " + (self.ph.crash(self.a.app) or "no crash text") + " · " + " ".join(why.split())[:300])
                 for t, x, y in self.ph.nodes():
                     if re.search(SAY[kind], t):
                         hit = True
