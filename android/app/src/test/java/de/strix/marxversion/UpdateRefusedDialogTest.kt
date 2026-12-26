@@ -1,0 +1,62 @@
+package de.strix.marxversion
+
+import android.content.Intent
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.performClick
+import appkit.selfupdate.Update
+import de.strix.marxversion.ui.AppVm
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+/** 🔴 #732: anoth signing key ➡ Save my notes 1st · back out o th share sheet = nothing saved ➡ th Save btn must still be there
+ *  (it was gone: only "Open web page" left, nxt step = uninstall = notes lost) */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [35], qualifiers = "w411dp-h891dp-xxhdpi", application = ShotsApp::class)
+class UpdateRefusedDialogTest {
+    @get:Rule val rule = createAndroidComposeRule<MainActivity>(effectRule)
+    private val vm get() = androidx.lifecycle.ViewModelProvider(rule.activity)[AppVm::class.java]
+
+    private fun has(t: String) = rule.onAllNodesWithText(t).fetchSemanticsNodes().isNotEmpty()
+    private fun await(t: String) = rule.waitUntil(30_000) { has(t) }
+
+    @After fun reset() {
+        rule.runOnUiThread { vm.showUpdate.value = false; vm.update.value = null; vm.note("1,1", "") }
+        Update.installError.value = null
+        rule.waitUntil(10_000) { vm.marks.value.none { it.note != null } }
+    }
+
+    @Test fun saveNotesStaysAfterTheShareSheetWasOpened() {
+        rule.waitUntil(30_000) { vm.loaded.value }
+        rule.runOnUiThread { vm.note("1,1", "Ware = Zelle") }
+        rule.waitUntil(10_000) { vm.marks.value.any { it.note == "Ware = Zelle" } }
+        rule.runOnUiThread { vm.update.value = Update.Latest("9.9.9", 999_999, apk = "omm.apk"); vm.showUpdate.value = true }
+        await("Install")
+        rule.runOnUiThread { Update.installError.value =
+            "INSTALL_FAILED_UPDATE_INCOMPATIBLE: Existing package signatures do not match newer version; ignoring! (5)" }
+        await("Save my notes")
+        assertTrue(has("Later")); assertFalse("notes 1st, th page aftr", has("Open web page"))
+
+        repeat(2) { n ->   // 2nd round = usr backed out o th sheet + taps Save again
+            while (shadowOf(rule.activity).nextStartedActivity != null) Unit
+            rule.onAllNodesWithText("Save my notes").onFirst().performClick()
+            await("Open web page")
+            assertTrue("Save is gone aftr tap ${n + 1}", has("Save my notes"))
+            val chooser = shadowOf(rule.activity).nextStartedActivity
+            assertEquals(Intent.ACTION_CHOOSER, chooser.action)
+            @Suppress("DEPRECATION") val send = chooser.getParcelableExtra<Intent>(Intent.EXTRA_INTENT)!!
+            assertTrue("✍️ Ware = Zelle" in send.getStringExtra(Intent.EXTRA_TEXT)!!)
+        }
+    }
+}

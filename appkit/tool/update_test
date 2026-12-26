@@ -57,6 +57,7 @@ ADB = str(SDK / "platform-tools/adb")
 PORT = 8443
 # wh th app must say (th kit's English lines · an app w its own words keeps these key words)
 SAY = {"key": r"signing key|signed with", "cut": r"Connection lost", "sha": r"damaged", "gone": r"not on the server", "space": r"storage full"}
+CLOSE = r"(?i)close|ok|got it"      # closes an app popup th covers th update dialog · nvr "later": th update dialog's own no
 T0 = time.time()
 
 
@@ -244,6 +245,10 @@ settings put global package_verifier_enable 0; settings put global verifier_veri
                         if tap:
                             self.sh(f"input tap {x} {y}")
                         return i
+            for t, x, y in seen:                 # a popup o th day lies on top (gift · badge · what's new) ➡ a reader closes it
+                if re.fullmatch(CLOSE, t):
+                    self.sh(f"input tap {x} {y}")
+                    break
             time.sleep(1)
         raise Red(f"{secs} s, not on screen: {want} · there is: {[t[:70] for t, _, _ in seen][:14]}")
 
@@ -370,7 +375,12 @@ class Run:
         try:
             if kind == "space":
                 free = int(self.ph.sh("df -k /data | tail -1").split()[3])
-                self.ph.sh(f"fallocate -l {(free - 12_000) * 1024} {fill}")
+                # th fs keeps a reserve df still counts as free ➡ big part by fallocate, then write til "No space left", then gv 8 MB back
+                self.ph.sh(f"fallocate -l {(free - 400_000) * 1024} {fill}")
+                full = self.ph.sh(f"dd if=/dev/zero bs=1048576 count=1000 2>&1 >> {fill}", check=False)
+                if "No space" not in full:
+                    raise Red(f"cdn't fill th disk: {full.strip()[-120:]}")
+                self.ph.sh(f"truncate -s $(( $(stat -c %s {fill}) - 8388608 )) {fill}")
             self.start(dialog=True)
             self.ph.wait([r"^Install$"], 40, tap=True)
             end, hit = time.time() + 100, False
@@ -378,6 +388,7 @@ class Run:
                 for t, x, y in self.ph.nodes():
                     if re.search(SAY[kind], t):
                         hit = True
+                        self.ph.shot(self.a.shots, f"red {kind} says")   # th dialog itself: th case's end shot = app alr stopped
                         break
                     if re.fullmatch(r"(?i)update|update anyway", t):   # Android asks b4 it compares keys
                         self.ph.sh(f"input tap {x} {y}")

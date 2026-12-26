@@ -78,21 +78,24 @@ fun UpdateDialog(vm: AppVm, onDismiss: () -> Unit) {
     // 🔑 anoth signing key = th only way is uninstall ➡ notes out 1st, then th page
     val marks by vm.marks.collectAsStateWithLifecycle()
     var saved by remember { mutableStateOf(false) }
-    val notes = if (no == Refused.KEY && !saved) notesText(marks) { vm.content.verse(it)?.let { v -> if (vm.settings.value.lang == Lang.DE) v.de else v.en.ifBlank { v.de } } } else ""
+    val notes = if (no == Refused.KEY) notesText(marks) { vm.content.verse(it)?.let { v -> if (vm.settings.value.lang == Lang.DE) v.de else v.en.ifBlank { v.de } } } else ""
     val step = updateStep(hasUpdate = u != null, hasApk = u?.apk != null, load = load, broken = broken, waitAllow = waitAllow)
     /** Primary = 📳 Confirm (§ 8) */
     fun act(label: String, run: () -> Unit) = DialogAction(label) { haptics.confirm(); run() }
+    val save = act(tr("Meine Notizen sichern", "Save my notes")) {
+        saved = runCatching { ctx.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, notes), null)) }.isSuccess
+    }
     val primary: DialogAction? = when (step) {
         UpStep.NONE, UpStep.LOADING -> null                                   // newest / downloading: th bar is th feedback
-        UpStep.WEB -> if (notes.isNotEmpty()) act(tr("Meine Notizen sichern", "Save my notes")) {
-            saved = runCatching { ctx.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, notes), null)) }.isSuccess
-        } else act(tr("Webseite öffnen", "Open web page"), openPage)
+        UpStep.WEB -> if (notes.isNotEmpty() && !saved) save else act(tr("Webseite öffnen", "Open web page"), openPage)
         UpStep.ALLOW -> act(tr("Erlauben", "Allow")) { runCatching { ctx.startActivity(Update.allowIntent(ctx)) } }
         UpStep.INSTALL -> act(tr("Installieren", "Install")) { started = true; ready?.let { install(it) } ?: u?.let { Update.start(ctx, it) } }
         UpStep.RETRY -> act(tr("Nochmal", "Retry")) { started = true; u?.let { Update.start(ctx, it) } }
     }
     // "Later" mid-download = stop (th part stays, nxt Install resumes · kit README § selfupdate)
-    val defer = if (u != null && (step != UpStep.WEB || no == Refused.KEY)) DialogAction(tr("Später", "Later")) { if (load is Load.Running) Update.stop(); onDismiss() } else null
+    // #732: "saved" = th share sheet opened, not "sth was saved" (back out o it = nothing) ➡ Save stays as th 2nd btn, th star closes
+    val defer = if (saved && step == UpStep.WEB && notes.isNotEmpty()) save
+        else if (u != null && (step != UpStep.WEB || no == Refused.KEY)) DialogAction(tr("Später", "Later")) { if (load is Load.Running) Update.stop(); onDismiss() } else null
     val body = MaterialTheme.typography.bodyMedium
 
     MarxDialog(onDismiss, title = tr("Neue Version", "New version"), primary = primary, defer = defer) {
