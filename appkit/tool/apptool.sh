@@ -35,14 +35,14 @@ top_number() {
 key_note() {
     sign_on || return 0
     cat <<EOF
-<p id="ky"><small>🔑 This build: $1 · signing key <code>${SIGN_CERT:0:8}</code>. Installed DEV app: ⚙️ ➡ About shows its version and key. Another key there = Android refuses the update.</small></p>
+<p id="ky"><small>🔑 This build: $1 · signing key <code>${SIGN_CERT:0:8}</code>. Installed DEV app: ⚙️ ➡ About shows its version and key. Another key there = Android refuses the update: uninstall that app once. Still refused after uninstalling? A copy in another user profile or Private Space counts too, and so does "keep app data".</small></p>
 <script>
 (function () {
   var h = location.hash, v = (/[#&]v=([\w.+-]{1,40})/.exec(h) || [])[1], k = (/[#&]k=([0-9a-f]{8})(?:&|\$)/.exec(h) || [])[1], mine = '${SIGN_CERT:0:8}';
   if (!v) return;
   document.getElementById('ky').textContent = '🔑 Installed: ' + v + ' · key ' + (k || '?') + ' — this build: $1 · key ' + mine + '. ' +
     (!k ? '' : k === mine ? '✔️ Same key: installs over it, your data stays.'
-      : '🛑 Another key: Android refuses it. Save your notes, uninstall the installed app once, then install this one.');
+      : '🛑 Another key: Android refuses it. Save your notes, uninstall the installed app once (in every user profile, without keeping its data), then install this one.');
 })();
 </script>
 EOF
