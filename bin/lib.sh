@@ -109,9 +109,10 @@ page() {
 next to the normal one, with its own data. Can break. Normal install: <a href="../">$WEB/</a></p>
 <a class="b" href="$apk">⬇️ Download DEV $ver · ${mb} MB</a>
 <p><small>The DEV app tells you about newer dev builds itself.</small></p>
-<p><small>⚠️ Only if you installed the DEV builds of <b>23 or 24 December 2026</b> (1.2.0-dev.1223.1800 · 1.2.0-dev.1224.0539) from
-this page: they were signed with a wrong key, so Android refuses the update ("App not installed"). Uninstall Oh My Marx DEV once and install
-it from here: notes in the DEV app are lost, the normal app is not touched. Every other build updates as usual.</small></p>
+$(key_note "$ver")
+<p><small>⚠️ "App not installed"? The DEV builds of <b>23 and 24 December 2026</b> (1.2.0-dev.1223.1800 · 1.2.0-dev.1224.0539) had a wrong
+key (<code>bf4f7628</code>). If one of them is on your phone: uninstall Oh My Marx DEV once and install it from here. Notes in the DEV app
+are lost, the normal app is not touched. Every other build updates as usual.</small></p>
 <p><small>$(date '+%F %H:%M') · sha256 ${sha:0:16}… · bugs: <a href="$SRC/issues/new/choose">issues</a></small></p>
 EOF
         return

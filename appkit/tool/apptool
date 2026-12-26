@@ -5,7 +5,7 @@ set -Eeuo pipefail
 # 🐛 a cmd th fails under set -e (a page hook · a guard · a missing tool) says where, nvr a silent exit 1 (lessons § 📥)
 trap 'echo "🐛 apptool died i ${FUNCNAME[0]:-main}() line $LINENO: $BASH_COMMAND (exit $?) ➡ a hook must end 0 on evy path" >&2' ERR
 . "$(cd "$(dirname "$0")" && pwd)/apptool.sh"
-VERSION=0.5.0
+VERSION=0.6.0
 
 usage() {
     cat <<EOF
@@ -97,8 +97,8 @@ usage: apptool deploy [-a|--adb] [-q|--quiet] [-r|--qr] [-p|--publish] [-w|--web
 
   y: tst a change on ur own fon i ~1 min, wo a release, a tag o touching th friends' stable app
 
-  🧪 dev build "$APP DEV" ($PKG.dev), version <next release>-dev.MMDD.HHMM (newer evy minute), no commit needed
-     next release = appVersion if not shipped yet, else th next minor (0.8.0 shipped ➡ 0.9.0-dev…) · nvr bump by hand
+  🧪 dev build "$APP DEV" ($PKG.dev), no commit needed · version = last number out + 1 (1.2.0 ➡ 1.2.1 ➡ 1.2.2), counted by itself:
+     highest o live stable · live DEV · tags · appVersion · nvr bump by hand · no date, no "-dev": th app's name says DEV
 
   (default)   ➡ $WEB/dev/  ➡ th DEV app: notification / banner ➡ Install
   -a --adb    + install th same apk over wireless adb right now (home wifi, opens th app)
@@ -160,13 +160,13 @@ deploy() {
         have_fon || { echo "📱 no fon: Wireless debugging ON + same wifi? · 1st time: adb pair IP:PORT"; exit 1; }
     fi
 
-    # -Pdev ➡ versionName gets -dev.MMDD.HHMM (tool/app-version.gradle.kts) ➡ th in-app updater sees a new version
-    # dev = test build o th NEXT release: appVersion alr shipped (tag exists) ➡ label as next minor (0.8.0 ➡ 0.9.0-dev…)
+    # 🔢 th name = highest number out + 1 (top_number, adr D-011) ➡ gradle gets it as -PdevBase · phones compare versionCode, not th name
     local base ver apk live   # out = global: th EXIT trap runs aftr this fn's locals r gone (set -u)
-    base=$(app_version)
-    if git rev-parse -q --verify "refs/tags/v$base" >/dev/null; then
-        IFS=. read -r ma mi _ <<<"$base"; base="$ma.$((mi + 1)).0"
+    if ! base=$(top_number); then
+        [ "$web" = 1 ] && [ "$dry" = 0 ] && { echo "🛑 can't read a live version.json ($WEB/ o $WEB/dev/) ➡ don't know th last number, nothing built"; exit 1; }
+        echo "⚠️ can't read a live version.json ➡ number counted fr here only" >&2
     fi
+    base=$(bump patch "$base")
     (cd "$ANDROID_DIR" && ./gradlew --offline -q ":$MODULE:assembleDebug" -Pdev -PdevBase="$base" ${SIGN_CERT:+-PsignKey="$SIGN_KEY"})
     local built=$ANDROID_DIR/$MODULE/build/outputs/apk/debug
     ver=$(sed -nE 's/.*"versionName": "([^"]+)".*/\1/p' "$built/output-metadata.json" | head -1)
@@ -217,12 +217,12 @@ usage: apptool ship [patch|minor|major|X.Y.Z] [-p|--page] [-n|--dry-run] [-k|--k
   y: 1 cmd = version bump + tag + APK + page + GitHub release ➡ evy install sees it, nothing half-shipped
 
   📦 release: build release APK ➡ $WEB/ (page + version.json = th in-app updater's source) + GitHub release v<version>
-  minor       0.7.0 ➡ 0.8.0 = new features  ┐ bumps fr th last shipped tag ➡ writes appVersion ➡
-  patch       0.8.0 ➡ 0.8.1 = only fixes    ├ commits "vX.Y.Z" + pushes ➡ ships
+  (none)      th number o th live DEV build (= th one th owner ok-ed) · appVersion bumped but not shipped yet ➡ that one (retry)
+  X.Y.Z       exactly this version (DEV is alr further than th ok-ed build) · must be > th last shipped tag
+  minor       0.7.4 ➡ 0.8.0 = a bigger step ┐ bumps fr th highest number out, stable o DEV ➡ writes appVersion ➡
+  patch       0.8.0 ➡ 0.8.1                 ├ commits "vX.Y.Z" + pushes ➡ ships
   major       0.8.0 ➡ 1.0.0                 ┘
-  X.Y.Z       exactly this version (= wh th DEV app shows, e.g. 0.10.0) · must be > th last shipped tag
-  (none)      ship appVersion as it is (must not be shipped yet)
-  ⚠️ appVersion = th LAST SHIPPED version · DEV builds show th NEXT one (0.10.0-dev…) ➡ that gap is normal
+  ⚠️ 1 number line 4 DEV + stable ➡ stable numbers hv gaps (1.1.0 ➡ 1.2.4), that's normal · appVersion = th LAST SHIPPED one
   -p --page   only re-render + upload th page (page tpl changed) 4 th last shipped version · no build, no tag
   -n --dry-run     guard + build + sign ck + render, list wh wd ship · no bump, no upload, no tag
   -k --key         RELEASE_KEY set i bin/lib.sh: make th release key if missing · say where it lives (bup it)
@@ -232,7 +232,7 @@ usage: apptool ship [patch|minor|major|X.Y.Z] [-p|--page] [-n|--dry-run] [-k|--k
     1. release notes 4 th NEW version ($NOTES X.Y.Z must print them = in-app + GitHub notes)
     2. commit + push evythg else (th tag = exactly th shipped code; script refuses otherwise)
   signed w ${RELEASE_KEY:-~/.android/debug.keystore} ➡ ⚠️ lose it = evy install must uninstall
-  dev builds (no commit needed, version = last ship + "-dev.MMDD.HHMM"): apptool deploy
+  dev builds (no commit needed, version = last number out + 1): apptool deploy
 
 EOF
     footer
@@ -275,12 +275,18 @@ ship() {
     # 🛡️ app's own ship guard (eg langs claimed wo files) ➡ b4 bump/commit/tag
     if [ -n "${SHIP_GUARD:-}" ]; then $SHIP_GUARD || exit 1; fi
 
-    # 🔢 bump: fr th last shipped tag (not fr appVersion ➡ "minor" twice = still 1 step)
+    # 🔢 (none) + appVersion alr shipped ➡ th number o th live DEV build = th one th owner ok-ed (adr D-011)
+    if [ -z "$level" ] && git rev-parse -q --verify "refs/tags/v$ver" >/dev/null; then level=dev; fi
+    # bump: fr th highest number out, stable + DEV (not fr appVersion ➡ "minor" twice = still 1 step)
     if [ -n "$level" ]; then
-        local last next newest ma mi pa
+        local last next newest top
         last=$(git tag -l 'v*' --sort=-v:refname | head -1); last=${last#v}
-        IFS=. read -r ma mi pa <<<"${last:-0.0.0}"
-        case "$level" in major) next="$((ma + 1)).0.0" ;; minor) next="$ma.$((mi + 1)).0" ;; patch) next="$ma.$mi.$((pa + 1))" ;; exact) next=$want ;; esac
+        case "$level" in
+            exact) next=$want ;;
+            dev) next=$(live_number "$WEB/dev/") || { echo "❌ v$ver alr shipped + no live DEV number 2 take ($WEB/dev/version.json) ➡ say it: apptool ship X.Y.Z"; exit 1; } ;;
+            *) top=$(top_number out) || { echo "❌ can't read a live version.json ➡ say th number: apptool ship X.Y.Z"; exit 1; }
+               next=$(bump "$level" "$top") ;;
+        esac
         # X.Y.Z must be newer than th last tag (sort -V: 0.10.0 > 0.9.0, not string order)
         newest=$(printf '%s\n%s\n' "${last:-0.0.0}" "$next" | sort -V | tail -1)
         if [ "$next" = "${last:-}" ] || [ "$newest" != "$next" ]; then echo "❌ $next ≤ last shipped v${last:-–} ➡ pick a newer version"; exit 1; fi

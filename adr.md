@@ -20,6 +20,13 @@ _SDD: code says **wh** · th file says **y** · drift = a bug · fmt ➡ `pr/vib
 ## 🧾 decisions (newest on top)
 _Template v2.1 since 20 Nov (converted via `pr/vibe++/adr_convert.md`). Field names: Y = why · Ctx = what forced it · Scope = what it covers · Ck = how to check._
 
+### D-121 @1226 · 🔎 A refused install = 1 screenshot tells why · DEV + stable share 1 plain number line · Accepted (🦠 via M8 #747)
+- **ctx**: 🦠's fon refused DEV 1226.1347 · nobody cd say fr afar which build + key he hd · "no need 4 th date string"
+- **dc**: (1) refusal shows installed ⬄ new version + key (8 chars) + Android's words + Android version, w "Copy details" · DEV ⚙️ shows th key · "web page" opens th own channel's page (was: stable's, also fr DEV) w version + key behind `#` (nvr sent) ➡ th page compares · (2) opening th update dialog alw asks th server (was: only while nothing was known ➡ an app left open offered an old build) · (3) DEV = last number + 1, stable = th live DEV's number (kit adr D-011) · changelog: th unshipped top entry is marked `PENDING`, not found by its number any more
+- **y**: a key mismatch can't be seen on a fon wo tools · names wo dates can be read out + remembered
+- **alt**: check th keys b4 asking Android (our guess instead o its answer) · version + key i th page's address (lands i server logs)
+- **ck**: `UpdateRefusedDialogTest` · `UpdateStepTest.whatsNewNotesAndWhenToShow` · kit `UpdateTest.detailsNameBothKeys` / `plainNumbersReachOldBuilds` · `update_test` "left open" · `test_apptool.sh` (page script + numbers)
+
 ### D-120 @1226 · 🔴 Signing key is pinned · no upload wo cert gate + a real update on th emulator · a refusal says why · Accepted (🦠 #730 "we need 2 test this wh changing anything i updater, o whatever causes it")
 - **post-mortem**:
   1. @1219 tow was rebuilt (dr_tow), `~/.android` was not i th restore ➡ th key evy install is signed w was gone fr th box

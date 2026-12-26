@@ -11,6 +11,55 @@ ADB=$ANDROID_HOME/platform-tools/adb
 # th 1 version number: `val appVersion = "x.y.z"` i th app module's build.gradle.kts (tool/app-version.gradle.kts reads it)
 app_version() { sed -nE 's/^val appVersion = "([^"]+)".*/\1/p' "${GRADLE_APP:-android/app/build.gradle.kts}"; }
 
+# 🔢 1 number line 4 DEV + stable (adr D-011): evy DEV build = th highest number out + 1 (1.2.0 ➡ 1.2.1 ➡ 1.2.2) · no date, no suffix
+#   "out" = appVersion · tags v* + dev-v* · version.json o both live channels (+ th local page) · old names count by their x.y.z
+#   top_number [out] ➡ X.Y.Z · "out" = wo appVersion (ship: a bump th failed half way doesn't count twice)
+#   rc 1 = a channel can't be read ("can't tell" ≠ "nothing there") ➡ caller stops o warns
+top_number() {
+    local t rc=0 u r v all; t=$(mktemp)
+    all=$([ "${1:-}" = out ] || app_version; echo 0.0.0; git tag -l 'v*' 'dev-v*' | sed -E 's/^(dev-)?v//')
+    for u in "$WEB/" "$WEB/dev/"; do
+        r=0; get "${u}version.json" "$t" || r=$?
+        if [ "$r" = 0 ]; then
+            v=$(json_get "$t" version)
+            if [[ $v =~ ^[0-9]+\.[0-9]+\.[0-9]+ ]]; then all+=$'\n'$v; else rc=1; fi
+        elif [ "$r" != 3 ]; then rc=1; fi
+    done
+    [ -f "${LOCAL_DIR:-/nonexistent}/version.json" ] && all+=$'\n'$(json_get "$LOCAL_DIR/version.json" version)
+    rm -f "$t"
+    sed -nE 's/^([0-9]+\.[0-9]+\.[0-9]+).*/\1/p' <<<"$all" | sort -V | tail -1
+    return $rc
+}
+# 🔑 key_note VERSION ➡ html 4 a download page: this build's key (8 chars) · opened fr th app (Update.pageWithInstalled ➡ `#v=…&k=…`,
+#   stays i th browser) ➡ installed ⬄ new side by side + wh Android will do · no SIGN_CERT ➡ nothing
+key_note() {
+    sign_on || return 0
+    cat <<EOF
+<p id="ky"><small>🔑 This build: $1 · signing key <code>${SIGN_CERT:0:8}</code>. Installed DEV app: ⚙️ ➡ About shows its version and key. Another key there = Android refuses the update.</small></p>
+<script>
+(function () {
+  var h = location.hash, v = (/[#&]v=([\w.+-]{1,40})/.exec(h) || [])[1], k = (/[#&]k=([0-9a-f]{8})(?:&|\$)/.exec(h) || [])[1], mine = '${SIGN_CERT:0:8}';
+  if (!v) return;
+  document.getElementById('ky').textContent = '🔑 Installed: ' + v + ' · key ' + (k || '?') + ' — this build: $1 · key ' + mine + '. ' +
+    (!k ? '' : k === mine ? '✔️ Same key: installs over it, your data stays.'
+      : '🛑 Another key: Android refuses it. Save your notes, uninstall the installed app once, then install this one.');
+})();
+</script>
+EOF
+}
+# live_number BASEURL ➡ X.Y.Z o wh is live there · rc 1 = nothing / can't tell
+live_number() {
+    local t v; t=$(mktemp)
+    get "${1}version.json" "$t" || { rm -f "$t"; return 1; }
+    v=$(json_get "$t" version); rm -f "$t"
+    [[ $v =~ ^[0-9]+\.[0-9]+\.[0-9]+ ]] && echo "${BASH_REMATCH[0]}"
+}
+# bump patch|minor|major X.Y.Z
+bump() {
+    local ma mi pa; IFS=. read -r ma mi pa <<<"$2"
+    case "$1" in major) echo "$((ma + 1)).0.0" ;; minor) echo "$ma.$((mi + 1)).0" ;; *) echo "$ma.$mi.$((pa + 1))" ;; esac
+}
+
 enc() { python3 -c 'import sys, urllib.parse; print(urllib.parse.quote(sys.argv[1], safe=""))' "$1"; }
 
 # 🆕 version.json = th updater's contract (core/selfupdate Update.parse): version · code · apk · sha256 · mb

@@ -29,6 +29,8 @@ def notes(version):
     for b in blocks:
         m = re.match(r'\s*"([^"]+)"', b)
         if m and m.group(1) == base:
+            if re.match(r'\s*"[^"]+",\s*"⏳"', b):   # still marked "not shipped" ➡ no notes ➡ ship stops: put th real number + date 1st
+                return []
             return [unescape(en) for _, en in PAIR.findall(b)]
     return []
 

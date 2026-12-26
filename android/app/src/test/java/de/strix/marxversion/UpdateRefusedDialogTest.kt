@@ -48,6 +48,14 @@ class UpdateRefusedDialogTest {
         await("Save my notes")
         assertTrue(has("Later")); assertFalse("notes 1st, th page aftr", has("Open web page"))
 
+        // 🔎 #747: installed ⬄ new + Android's words, on screen + i th clipboard
+        val info = rule.onAllNodesWithText("installed ${BuildConfig.VERSION_NAME} (", substring = true).fetchSemanticsNodes()
+        assertTrue("versions + keys on screen", info.isNotEmpty())
+        rule.onAllNodesWithText("Copy details").onFirst().performClick()
+        await("Copied ✓")
+        val clip = rule.activity.getSystemService(android.content.ClipboardManager::class.java).primaryClip!!.getItemAt(0).text.lines()
+        assertTrue(clip.toString(), clip[1].startsWith("new 9.9.9 (999999) · key ") && "UPDATE_INCOMPATIBLE" in clip[2] && clip[3].startsWith("Android "))
+
         repeat(2) { n ->   // 2nd round = usr backed out o th sheet + taps Save again
             while (shadowOf(rule.activity).nextStartedActivity != null) Unit
             rule.onAllNodesWithText("Save my notes").onFirst().performClick()

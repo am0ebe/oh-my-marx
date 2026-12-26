@@ -54,7 +54,7 @@ SDK = pathlib.Path(os.environ.get("APPKIT_ANDROID_HOME") or os.environ.get("ANDR
 JDK = pathlib.Path(os.environ.get("APPKIT_JAVA_HOME") or os.environ.get("JAVA_HOME") or HOME / ".local/opt/jdk21")
 LOCK = os.environ.get("HEAVY_LOCK", "/tmp/tow_heavy.lock")
 ADB = str(SDK / "platform-tools/adb")
-PORT = 8443
+PORT = 0   # set by Site
 # wh th app must say (th kit's English lines · an app w its own words keeps these key words)
 SAY = {"key": r"signing key|signed with", "cut": r"Connection lost", "sha": r"damaged", "gone": r"not on the server", "space": r"storage full"}
 ASK = r"(?i)update|update anyway"   # Android's own question
@@ -165,7 +165,9 @@ class Site:
 
         c = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
         c.load_cert_chain(crt / "s.pem", crt / "s.key")
-        self.srv = http.server.ThreadingHTTPServer(("127.0.0.1", PORT), H)
+        global PORT                                     # a free one: 2 runs on 1 box (1 waits 4 th lock) collided on a fixed port
+        self.srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), H)
+        PORT = self.srv.server_address[1]
         self.srv.daemon_threads = True
         self.srv.handle_error = lambda *a: None
         self.srv.socket = c.wrap_socket(self.srv.socket, server_side=True, do_handshake_on_connect=False)
@@ -359,7 +361,7 @@ class Run:
     # ── green ──
     def in_app(self, old, new, code):
         self.fresh(old)
-        self.site.offer(new, "9.0.0", code)
+        self.site.offer(new, ident(new)[2], code)       # its real name: old apps must see "1.2.1" as newer than "1.2.0-dev.…"
         self.update_in_app(code)
         self.site.json = {}
         self.alive()
@@ -379,6 +381,19 @@ class Run:
         self.alive()
         self.ph.sh(f"am force-stop {self.a.app}")
         self.data("check")
+
+    def left_open(self, new, code):
+        """app stays open, meanwhile a newer build goes out ➡ th dialog must offer that one, not wh it saw at start"""
+        self.fresh(new)
+        self.site.offer(new, "9.1.0", code + 500)
+        self.start()
+        self.ph.wait([r"9\.1\.0"], 30)
+        self.ph.sh("input keyevent HOME")
+        self.site.offer(new, "9.2.0", code + 600)
+        k, v = self.a.open.split("=", 1)
+        self.ph.sh(f"am start -W -f 0x20000000 -n {self.a.app}/{self.main} --es {k} {v}")   # th open window (like a notification tap)
+        self.ph.wait([r"9\.2\.0"], 30, close=False)
+        self.site.json = {}
 
     # ── red ── (th new apk is installed · th site claims a still newer one)
     def red(self, kind, new, code, evil):
@@ -497,14 +512,14 @@ def main():
         else:
             lock = open(LOCK, "a")
             say(f"⏳ waiting 4 {LOCK} (1 heavy job at a ti)")
-            while True:
-                try:
-                    fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-                    break
-                except BlockingIOError:
-                    time.sleep(5)
-                    if int(time.time() - T0) % 60 < 5:
-                        say("⏳ still waiting")
+            got = threading.Event()
+
+            def beat():
+                while not got.wait(60):
+                    say("⏳ still waiting")
+            threading.Thread(target=beat, daemon=True).start()
+            fcntl.flock(lock, fcntl.LOCK_EX)     # a real place i th line (asking evy 5 s = evybody who waits properly goes 1st)
+            got.set()
             say("booting th emulator")
             import resource
             avd = {**os.environ, "ANDROID_AVD_HOME": os.environ.get("ANDROID_AVD_HOME", str(HOME / ".android/avd"))}
@@ -540,6 +555,7 @@ def main():
                 r.alive()
                 ph.sh(f"am force-stop {a.app}")
                 r.data("check")
+            r.case("green left open ➡ offers th newest", lambda: r.left_open(a.apk, code))
             r.case("green link breaks half way ➡ resumes", resume)
             if a.only:
                 r.fresh(a.apk)

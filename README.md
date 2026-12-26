@@ -169,15 +169,16 @@ Pipeline: `fetch.py` ➡ `split.py` ➡ `align.py` (DE⬄EN) ➡ `score.py` + `r
 ### Versions and releases
 
 There is one version number: `val appVersion = "x.y.z"` in `android/app/build.gradle.kts`, the last shipped release.
-Nobody edits it by hand: `bin/ship.sh minor|patch|major` bumps it. Two channels, two apps on the phone:
+Nobody edits it by hand: `bin/ship.sh` bumps it. Two channels, two apps on the phone:
 
 | | script | version | goes to | phone |
 |---|---|---|---|---|
-| 🧪 dev | `bin/deploy.sh` (`-a` = also install over wireless adb) | next release + `-dev.MMDD.HHMM`, e.g. `0.9.0-dev.1107.1430` | `scagent.de/oh-my-marx/dev/` (also the 🧪 Dev tab on the page) | "Oh My Marx DEV" (`….dev`), updates itself |
-| 📦 stable | `bin/ship.sh minor` | `0.9.0` | `scagent.de/oh-my-marx/` + git tag + GitHub release | "Oh My Marx" |
+| 🧪 dev | `bin/deploy.sh` (`-a` = also install over wireless adb) | last number out + 1, counted by itself, e.g. `1.2.1`, then `1.2.2` | `scagent.de/oh-my-marx/dev/` (also the 🧪 Dev tab on the page) | "Oh My Marx DEV" (`….dev`), updates itself |
+| 📦 stable | `bin/ship.sh` | the live dev build's number, e.g. `1.2.4` | `scagent.de/oh-my-marx/` + git tag + GitHub release | "Oh My Marx" |
 
-Dev builds are labelled with the coming version automatically (shipped `0.9.0` ➡ dev shows `0.10.0-dev…`), so
-`appVersion` lagging one step behind the DEV app is normal: it only moves when you ship.
+Both channels share one number line: every dev build is the last number + 1, and a release takes the number of the dev
+build that was approved. So stable numbers have gaps (1.1.0 ➡ 1.2.4), and `appVersion` lagging behind the DEV app is
+normal: it only moves when you ship. Phones compare the version code (minutes since 2026-01-01), never the name.
 `versionCode` = minutes since 2026-01-01, so every build counts as newer and switching channels never needs a
 downgrade. The only update path is the app's own updater: hand-installed APKs get a check on app start +
 daily, a notification and a one-tap install. After that first install, ⚙️ "Update automatically" lets the app

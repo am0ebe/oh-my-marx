@@ -7,19 +7,15 @@
 //       (project.extra: inside defaultConfig {} a bare `extra` = th config's own, not th project's)
 //   in  : extra appVersion · optional extra appStampKey (dflt "appBuild") · -Pdev -PdevBase=X.Y.Z (apptool deploy)
 //   out : extra appVersionCode · appVersionName
-import java.time.LocalDateTime
-import java.time.format.DateTimeFormatter
-
 val kitExtra = extensions.extraProperties
 val kitBase = kitExtra["appVersion"] as String
 
 // versionCode = minutes since 2026-01-01 ➡ evy build is "newer" than th last (dev + ship share 1 counter:
 //   no downgrade error when a fon jumps between th dev channel and a release)
 val kitCode = (System.currentTimeMillis() / 60_000L - 29_453_760L).toInt()
-// -Pdev (apptool deploy) ➡ 0.5.1-dev.1103.0215 = a new version evy minute · devBase = th NEXT release (apptool picks it)
-val kitName = if (project.hasProperty("dev"))
-    (project.findProperty("devBase") as String? ?: kitBase) + "-dev." + LocalDateTime.now().format(DateTimeFormatter.ofPattern("MMdd.HHmm"))
-else kitBase
+// -Pdev -PdevBase=1.2.1 (apptool deploy counts it: last number out + 1) ➡ exactly that name, no date · th app's name + id say DEV
+//   th name is 4 ppl · phones compare versionCode only (Update.newer), adr D-011
+val kitName = if (project.hasProperty("dev")) project.findProperty("devBase") as String? ?: kitBase else kitBase
 kitExtra["appVersionCode"] = kitCode
 kitExtra["appVersionName"] = kitName
 

@@ -48,7 +48,7 @@ Nobody edits it by hand: `apptool ship minor|patch|major` bumps it. Two channels
 
 | | command | version | goes to | phone |
 |---|---|---|---|---|
-| 🧪 dev | `bin/deploy.sh` (`-a` = also install over wireless adb) | next release + `-dev.MMDD.HHMM` | `{{WEB}}/dev/` | "{{APP}} DEV" (`….dev`), updates itself |
+| 🧪 dev | `bin/deploy.sh` (`-a` = also install over wireless adb) | last number out + 1 (`1.2.1`, `1.2.2`) | `{{WEB}}/dev/` | "{{APP}} DEV" (`….dev`), updates itself |
 | 📦 stable | `bin/ship.sh minor` | `x.y.z` | `{{WEB}}/` + git tag + GitHub release | "{{APP}}" |
 
 `versionCode` = minutes since 2026-01-01, so every build counts as newer and switching channels never needs a

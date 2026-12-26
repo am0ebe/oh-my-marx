@@ -341,7 +341,10 @@ fun SettingsScreen(vm: AppVm, askNotifPermission: () -> Unit) {
         Gap()
         Text(tr("Über", "About"), fontWeight = FontWeight.Bold, modifier = Modifier.asHeading())
         // QA r5: GPL sat alone under th btns ➡ now part o th identity line (wh it is · which version · which licence)
-        Text("$APP_NAME · " + tr("Version %s", "Version %s").f(BuildConfig.VERSION_NAME) + " · " + tr("freie Software (GPL-3.0)", "free software (GPL-3.0)"),
+        // 🔑 #747 DEV: + th signing key's 1st 8 chars, same as on th /dev/ page ➡ "will Android take th update?" = 1 look
+        val aboutCtx = androidx.compose.ui.platform.LocalContext.current
+        val key = remember { if (IS_DEV) appkit.selfupdate.Update.key8(aboutCtx)?.let { " · 🔑 $it" }.orEmpty() else "" }
+        Text("$APP_NAME · " + tr("Version %s", "Version %s").f(BuildConfig.VERSION_NAME) + key + " · " + tr("freie Software (GPL-3.0)", "free software (GPL-3.0)"),
             fontSize = 13.sp, color = MaterialTheme.colorScheme.secondary)
         Gap(6)
         Text(tr("🤖 Stolz vibe-gecodet mit Claude Opus + Sonnet. Entfremdete Arbeit, vollautomatisiert. Die Produktionsmittel gehören trotzdem uns.",

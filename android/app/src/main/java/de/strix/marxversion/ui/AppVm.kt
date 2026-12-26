@@ -365,7 +365,8 @@ class AppVm(app: Application) : AndroidViewModel(app) {
     val showUpdate = MutableStateFlow(false)
     fun openUpdate() {
         showUpdate.value = true
-        if (update.value == null) scope.launch { update.value = Update.check(getApplication()) }
+        // 🐛 #747: asked only while nothing was known ➡ an app left open offered a build th was replaced hours ago ➡ alw ask · offline = keep wh we K
+        scope.launch { Update.check(getApplication())?.let { update.value = it } }
     }
 
     /** 📜 #616 "What's new" aftr an update (DEV ➡ DEV too): th notes this build carries, once per new set o lines · MainActivity queues th popup */
@@ -381,7 +382,7 @@ class AppVm(app: Application) : AndroidViewModel(app) {
         a.packageManager.getPackageInfo(a.packageName, 0).let { it.lastUpdateTime > it.firstInstallTime }
     }.getOrDefault(false)
     private suspend fun checkWhatsNew() {
-        val r = notesFor(de.strix.marxversion.BuildConfig.VERSION_NAME) ?: return
+        val r = notesFor(de.strix.marxversion.BuildConfig.VERSION_NAME, IS_DEV) ?: return
         val stamp = notesStamp(r); val seen = marx.prefs.notesSeen()
         if (whatsNewShow(stamp, seen, updatedInstall())) whatsNew.value = r
         else if (seen != stamp) marx.prefs.setNotesSeen(stamp)   // fresh install: these lines r not "new" 2 u

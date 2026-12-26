@@ -4,6 +4,7 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageInstaller
+import android.content.pm.PackageManager
 import android.os.Build
 import android.provider.Settings
 import androidx.core.content.FileProvider
@@ -175,6 +176,33 @@ object Update {
         Refused.BROKEN -> if (de) "Android nimmt die Datei nicht an — hol sie auf der Webseite." else "Android doesn't accept the file — get it on the web page."
         Refused.OTHER -> if (de) "Android hat die Installation abgelehnt — hol sie auf der Webseite." else "Android refused the install — get it on the web page."
     }
+
+    /** 🔑 1st 8 chars o th signing cert's sha256 · no apk = th installed app · null = can't tell (not signed / broken file)
+     *  same 8 chars on th download page ➡ 2 numbers side by side say if Android will take th update */
+    fun key8(ctx: Context, apk: File? = null): String? = runCatching {
+        val pm = ctx.packageManager
+        fun info(flag: Int) = if (apk == null) pm.getPackageInfo(ctx.packageName, flag) else pm.getPackageArchiveInfo(apk.path, flag)
+        val sig = (if (Build.VERSION.SDK_INT >= 28) info(PackageManager.GET_SIGNING_CERTIFICATES)?.signingInfo?.apkContentsSigners?.firstOrNull() else null)
+            ?: @Suppress("DEPRECATION") info(PackageManager.GET_SIGNATURES)?.signatures?.firstOrNull()
+        sig?.let { hex(MessageDigest.getInstance("SHA-256").digest(it.toByteArray())).take(8) }
+    }.getOrNull()
+
+    /** 🔎 1 screenshot = diagnosis: both versions + keys · Android's own words + code · phone's Android + who installed us
+     *  plain technical lines, not translated (4 a bug report) · no names, no ids */
+    fun details(ctx: Context, l: Latest?, apk: File?, err: String?): String =
+        details(cfg.versionName, cfg.versionCode, key8(ctx), l, apk?.let { key8(ctx, it) }, err, "${Build.VERSION.RELEASE} (${Build.VERSION.SDK_INT})", installer(ctx))
+
+    /** 🧪 seam */
+    fun details(version: String, code: Int, key: String?, l: Latest?, newKey: String?, err: String?, android: String, installer: String?): String = listOfNotNull(
+        "installed $version ($code) · key ${key ?: "?"}",
+        l?.let { "new ${it.version} (${it.code}) · key ${newKey ?: "?"}" + if (key != null && newKey != null) (if (key == newKey) " = same" else " ≠ other key") else "" },
+        err?.trim()?.ifBlank { null },
+        "Android $android · installer ${installer ?: "-"}",
+    ).joinToString("\n")
+
+    /** 🌐 th channel's page + wh is installed, behind `#` (a browser nvr sends th part 2 th server) ➡ th page compares th keys */
+    fun pageWithInstalled(ctx: Context): String = pageWithInstalled(base(), cfg.versionName, key8(ctx))
+    fun pageWithInstalled(page: String, version: String, key: String?): String = page + "#v=" + version + (key?.let { "&k=$it" } ?: "")
 
     /** 🧪 seam (JVM-testable, kotlinx json: org.json is stubbed in unit tests) · throws on garbage / missing version */
     fun parse(text: String): Latest {

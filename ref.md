@@ -17,9 +17,9 @@ _entry page = click-thru start · details live i th linked files · design + dec
 
 ## 🔢 versions — how th number works
 - **1 number**: `val appVersion = "x.y.z"` i `android/app/build.gradle.kts` = th **last shipped** release
-- 🚫 nvr bump by hand: `bin/ship.sh minor` (feats) · `patch` (fixes) · `major` ➡ bumps fr th last tag + commits + pushes + ships
-- dev build = **next** release + `-dev.MMDD.HHMM`, automatic (`deploy.sh` ➡ `-PdevBase`)
-  - 0.8.0 shipped ➡ dev = `0.9.0-dev.1107.1430` = "test build o th coming 0.9.0"
+- 🚫 nvr bump by hand: `bin/ship.sh` = th number o th live DEV build (th one 🦠 ok-ed) · `X.Y.Z` = exactly that one · `minor` / `major` = a bigger step, fr th highest number out ➡ commits + pushes + ships
+- dev build = last number out + 1, automatic (#747, kit D-011): 1.2.0 ➡ 1.2.1 ➡ 1.2.2 · no date, no `-dev`
+  - 1 number line 4 both ➡ stable hs gaps (1.1.0 ➡ 1.2.4) = normal
 - `versionCode` = minutes since 2026-01-01 ➡ evy build counts as newer · dev ⬄ stable nvr a downgrade err
 - 🆕 updater (`data/Update.kt` + `notify/UpdateWorker.kt`, D-021/023) Obtainium dropped @1205 (D-102), only th in-app updater: browser/adb/any non-store installer ➡ notif ➡ DL + 1 confirm, then WE r installer ➡ Android 12+ silent · stores ➡ nothing · DEV app reads `dev/version.json` · DEV ⚙️ "🧪 bg update check now · installer: X" = tst hook
 

@@ -28,6 +28,7 @@ import de.strix.marxversion.data.Mark
 import de.strix.marxversion.data.f
 import de.strix.marxversion.ui.ds.Ds
 import de.strix.marxversion.ui.ds.Space
+import de.strix.marxversion.ui.ds.TextBtn
 import java.io.File
 
 /**
@@ -49,7 +50,8 @@ fun UpdateDialog(vm: AppVm, onDismiss: () -> Unit) {
     val haptics = rememberHaptics()
     var waitAllow by remember { mutableStateOf(false) }
     var sessionFailed by remember { mutableStateOf(false) }
-    val openPage = { runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, Update.page.toUri())) }; onDismiss() }
+    // own channel's page (was: alw stable's) + installed version + key behind `#` ➡ th page says if Android will take it
+    val openPage = { runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, Update.pageWithInstalled(ctx).toUri())) }; onDismiss() }
 
     // ❌ session failed (notify/InstallReceiver) ➡ web fallback
     val err by Update.installError.collectAsStateWithLifecycle()
@@ -108,8 +110,15 @@ fun UpdateDialog(vm: AppVm, onDismiss: () -> Unit) {
                     if (no == Refused.KEY) Text(tr("Trotzdem wechseln: erst deine Notizen sichern (Deinstallieren löscht sie), dann deinstallieren und von der Webseite installieren.",
                         "To switch anyway: save your notes first (uninstalling deletes them), then uninstall and install from the web page."),
                         style = body, modifier = Modifier.padding(top = Space.s))
-                    // Android's own words, small: wh a bug report needs
-                    err?.takeIf { it.isNotBlank() }?.let { Text(it, style = MaterialTheme.typography.labelMedium, color = Ds.inkMuted, modifier = Modifier.padding(top = Space.s)) }
+                    // 🔎 #747 small: both versions + keys + Android's own words ➡ 1 screenshot (o Copy) = diagnosis
+                    if (no != Refused.ABORTED) {
+                        val info = remember(err, u, ready) { Update.details(ctx, u, ready, err) }
+                        var copied by remember(info) { mutableStateOf(false) }
+                        Text(info, style = MaterialTheme.typography.labelMedium, color = Ds.inkMuted, modifier = Modifier.padding(top = Space.s))
+                        TextBtn(if (copied) tr("Kopiert ✓", "Copied ✓") else tr("Details kopieren", "Copy details"), {
+                            ctx.getSystemService(android.content.ClipboardManager::class.java)
+                                ?.setPrimaryClip(android.content.ClipData.newPlainText("update", info)); copied = true })
+                    }
                 }
                 else -> {
                     Text(tr("Oh My Marx %s ist da · du hast %s", "Oh My Marx %s is out · you have %s").f(u.version, BuildConfig.VERSION_NAME),

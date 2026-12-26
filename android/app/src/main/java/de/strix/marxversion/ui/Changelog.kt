@@ -192,14 +192,15 @@ fun versionNewer(a: String, b: String): Boolean {
     for (i in 0 until maxOf(x.size, y.size)) { val d = x.getOrElse(i) { 0 } - y.getOrElse(i) { 0 }; if (d != 0) return d > 0 }
     return false
 }
-/** ⏳ next, unshipped release = top entry not older than th DEV base · DEV builds only (stable ➡ null)
- *  🐛 #616: DEV = `<nxt>-dev.MMDD.HHMM` (1.1.0-dev.*) ➡ was "strictly newer" ➡ 1.1.0 nvr counted as pending o 1.1.0-dev */
-fun pendingRelease(mine: String, dev: Boolean, rel: List<Release> = RELEASES): Release? =
-    rel.firstOrNull()?.takeIf { dev && !versionNewer(mine, it.version) }
+/** date o th top entry while it's not shipped · bin/ship.sh: version = th shipped number + real date */
+const val PENDING = "⏳"
+/** ⏳ next, unshipped release = top entry marked [PENDING] · DEV builds only (stable ➡ null)
+ *  #747 (kit D-011): DEV = 1.2.1, 1.2.2 … = runs past th entry's number ➡ th mark decides, not th number */
+fun pendingRelease(dev: Boolean, rel: List<Release> = RELEASES): Release? = rel.firstOrNull()?.takeIf { dev && it.date == PENDING }
 
 /** 📜 #616 notes this build shows once aftr an update: DEV ➡ th ⏳ pending release · stable ➡ its own version's entry · none = null */
-fun notesFor(mine: String, rel: List<Release> = RELEASES): Release? =
-    if ("-dev." in mine) pendingRelease(mine, true, rel) else rel.firstOrNull { it.version == mine.substringBefore("-") }
+fun notesFor(mine: String, dev: Boolean, rel: List<Release> = RELEASES): Release? =
+    if (dev) pendingRelease(true, rel) else rel.firstOrNull { it.version == mine.substringBefore("-") }
 /** wh a reader saw: version + th lines ➡ a DEV build w new lines = new stamp = shows again · same lines = quiet */
 fun notesStamp(r: Release): String = r.version + ":" + r.items.joinToString("\n") { it.first }.hashCode().toUInt().toString(16)
 /** show? only aftr an update (fresh install = nothing "new" 2 u, stamp saved silently) + not seen yet */
@@ -221,8 +222,8 @@ private fun plain(s: String) = s.replaceFirst(LEAD, "")
 @Composable
 fun ReleaseNotes() {
     val mine = BuildConfig.VERSION_NAME
-    val dev = "-dev." in mine
-    val pending = pendingRelease(mine, dev)
+    val dev = IS_DEV
+    val pending = pendingRelease(dev)
     // last SHIPPED one ≤ this build (a stable patch built w th ⏳ nxt entry on top must not show it as released)
     val shown = RELEASES.firstOrNull { it !== pending && !versionNewer(it.version, mine) } ?: RELEASES.last()
     Text(tr("Was ist neu", "What's new"), fontWeight = FontWeight.Bold, modifier = Modifier.asHeading())

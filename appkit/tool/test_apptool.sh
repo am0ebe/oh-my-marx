@@ -75,7 +75,7 @@ for a in "$@"; do
     case "$a" in -PdevBase=*) base=${a#-PdevBase=} ;; *assembleDebug) kind=debug ;; *assembleRelease) kind=release ;; esac
 done
 d=app/build/outputs/apk/$kind; mkdir -p "$d"
-ver="$base-dev.${STUB_STAMP:-0101.0000}"
+ver="$base"
 [ "$kind" = debug ] && printf '{"elements":[{"versionName": "%s"}]}\n' "$ver" > "$d/output-metadata.json"
 { [ -n "${STUB_SAME:-}" ] || echo "$ver $kind"; head -c 2048 /dev/zero; } > "$d/app-$kind.apk"
 EOF
@@ -122,32 +122,43 @@ run "missing config" 1 env -u X bash -c 'sed -i "s/^SRC=.*//" bin/lib.sh; exec "
 # ── deploy ──
 new_app
 run "deploy dry, clean tree, kit page" 0 "$TOOL" deploy -n
-has "dry run"; has "demo-0.1.0-dev.0101.0000.apk"; has '"version":"0.1.0-dev.0101.0000"'
+has "dry run"; has "demo-0.1.1.apk"; has '"version":"0.1.1"'
 is "nothing uploaded" '[ -z "$(ls "$T/www")" ]'
 is "tmp build dir gone" '[ -z "$(ls "$TMPDIR")" ]'
 
 run "deploy 2 a folder" 0 "$TOOL" deploy
-is "apk there" '[ -f "$T/www/dev/demo-0.1.0-dev.0101.0000.apk" ]'
-is "page there" 'grep -q "Download DEV 0.1.0-dev.0101.0000" "$T/www/dev/index.html"'
-is "version.json = th updater contract" 'grep -qE "^\{\"version\":\"0.1.0-dev.0101.0000\",\"code\":[0-9]+,\"apk\":\"demo-0.1.0-dev.0101.0000.apk\",\"sha256\":\"[0-9a-f]{64}\",\"mb\":[0-9]+\}$" "$T/www/dev/version.json"'
-is "sha256 = th apk's" '[ "$(sha256sum "$T/www/dev/demo-0.1.0-dev.0101.0000.apk" | cut -d" " -f1)" = "$(sed -E "s/.*\"sha256\":\"([0-9a-f]+)\".*/\1/" "$T/www/dev/version.json")" ]'
+is "apk there" '[ -f "$T/www/dev/demo-0.1.1.apk" ]'
+is "page there" 'grep -q "Download DEV 0.1.1" "$T/www/dev/index.html"'
+is "version.json = th updater contract" 'grep -qE "^\{\"version\":\"0.1.1\",\"code\":[0-9]+,\"apk\":\"demo-0.1.1.apk\",\"sha256\":\"[0-9a-f]{64}\",\"mb\":[0-9]+\}$" "$T/www/dev/version.json"'
+is "sha256 = th apk's" '[ "$(sha256sum "$T/www/dev/demo-0.1.1.apk" | cut -d" " -f1)" = "$(sed -E "s/.*\"sha256\":\"([0-9a-f]+)\".*/\1/" "$T/www/dev/version.json")" ]'
 is "stable folder untouched" '[ ! -f "$T/www/index.html" ]'
 
-run "status reads th live page" 0 "$TOOL" status; has "web dev: {"; has "0.1.0-dev.0101.0000"
+run "status reads th live page" 0 "$TOOL" status; has "web dev: {"; has "0.1.1"
 
-for s in 0102.0000 0103.0000 0104.0000 0105.0000; do STUB_STAMP=$s "$TOOL" deploy >/dev/null 2>&1; sleep 0.05; done
-run "keeps th newest 3 apks" 0 env STUB_STAMP=0106.0000 "$TOOL" deploy
+for _ in 2 3 4 5; do "$TOOL" deploy >/dev/null 2>&1; sleep 0.05; done
+run "keeps th newest 3 apks" 0 "$TOOL" deploy
 is "3 apks left" '[ "$(ls "$T/www/dev"/*.apk | wc -l)" = 3 ]'
-is "newest kept" '[ -f "$T/www/dev/demo-0.1.0-dev.0106.0000.apk" ]'
+is "newest kept" '[ -f "$T/www/dev/demo-0.1.6.apk" ]'
 
-git -c tag.gpgSign=false tag v0.1.0
-run "dev base = nxt minor once shipped" 0 env STUB_STAMP=0109.0000 "$TOOL" deploy -n
-has "demo-0.2.0-dev.0109.0000.apk"; is "gradle got -PdevBase=0.2.0" 'tail -1 "$STUB_LOG" | grep -q -- "-Pdev -PdevBase=0.2.0"'
+# ── 🔢 1 number line, DEV + stable (adr D-011) ──
+run "nxt DEV = last number + 1" 0 "$TOOL" deploy -n
+has "demo-0.1.7.apk"; hasnt "-dev"; is "gradle got -PdevBase=0.1.7" 'tail -1 "$STUB_LOG" | grep -q -- "-Pdev -PdevBase=0.1.7"'
+vj() { mkdir -p "$T/www/$2"; printf '{"version":"%s","code":1,"apk":"x.apk"}\n' "$1" > "$T/www/$2/version.json"; }
+vj 1.2.0-dev.1226.1347 dev
+run "old date name live ➡ counts as 1.2.0" 0 "$TOOL" deploy -n; has "demo-1.2.1.apk"
+vj 1.2.9 dev
+run "1.2.9 ➡ 1.2.10 (numbers, not letters)" 0 "$TOOL" deploy -n; has "demo-1.2.10.apk"
+vj 1.3.0 .
+run "stable is ahead o DEV" 0 "$TOOL" deploy -n; has "demo-1.3.1.apk"
+git -c tag.gpgSign=false tag dev-v1.4.0-b2
+run "a DEV tag counts too" 0 "$TOOL" deploy -n; has "demo-1.4.1.apk"
+echo '{broken' > "$T/www/dev/version.json"; : > "$STUB_LOG"
+run "live number unreadable ➡ no deploy" 1 "$TOOL" deploy; has "can't read a live version.json"; is "nothing built" '[ ! -s "$STUB_LOG" ]'
 
 run "local page needs config" 1 "$TOOL" deploy -p; has "LOCAL_DIR"
 new_app; printf 'LOCAL_DIR="%s"; LOCAL_WEB="http://box:1/demo"\n' "$T/local" >> bin/lib.sh; git commit -qam local
 run "local page only" 0 "$TOOL" deploy -p
-is "local apk + page" '[ -f "$T/local/demo-0.1.0-dev.0101.0000.apk" ] && [ -f "$T/local/index.html" ] && [ -f "$T/local/version.json" ]'
+is "local apk + page" '[ -f "$T/local/demo-0.1.1.apk" ] && [ -f "$T/local/index.html" ] && [ -f "$T/local/version.json" ]'
 is "web untouched" '[ -z "$(ls "$T/www")" ]'
 run "qr link o a http page" 0 bash -c 'qrencode() { :; }; export -f qrencode; exec "$0" deploy -r -p' "$TOOL"; has "http://box:1/demo/"; hasnt "obtainium"
 
@@ -156,8 +167,8 @@ new_app; echo 'PUBLIC_GATE=1' >> bin/lib.sh; git commit -qam gate; rmdir "$T/www
 run "gate: new web dir refused" 2 "$TOOL" deploy
 has "does not exist yet"; is "nothing created" '[ ! -e "$T/www" ]'; is "refused b4 th build" '[ ! -s "$STUB_LOG" ]'
 run "gate: dry run still allowed" 0 "$TOOL" deploy -n; is "nothing created" '[ ! -e "$T/www" ]'
-run "gate: -y creates it" 0 "$TOOL" deploy -y; is "apk there" '[ -f "$T/www/dev/demo-0.1.0-dev.0101.0000.apk" ]'
-run "gate: 2nd upload needs no -y" 0 env STUB_STAMP=0102.0000 "$TOOL" deploy
+run "gate: -y creates it" 0 "$TOOL" deploy -y; is "apk there" '[ -f "$T/www/dev/demo-0.1.1.apk" ]'
+run "gate: 2nd upload needs no -y" 0 "$TOOL" deploy
 
 # ── page hooks ──
 cat > "$T/hook_ok" <<'EOF'
@@ -169,10 +180,10 @@ page() {   # app's own page · th stamp line is th one th killed a clean-tree de
 EOF
 new_app "$T/hook_ok"
 run "own page hook, clean tree" 0 "$TOOL" deploy
-is "hook's page, w PAGE_URL" 'grep -q "demo 0.1.0-dev.0101.0000 · file://.*/www/dev/ · commit" "$T/www/dev/index.html"'
+is "hook's page, w PAGE_URL" 'grep -q "demo 0.1.1 · file://.*/www/dev/ · commit" "$T/www/dev/index.html"'
 is "no dirty mark" '! grep -q uncommitted "$T/www/dev/index.html"'
 echo x > dirty.txt
-run "own page hook, dirty tree" 0 env STUB_STAMP=0102.0000 "$TOOL" deploy; is "dirty mark" 'grep -q uncommitted "$T/www/dev/index.html"'
+run "own page hook, dirty tree" 0 "$TOOL" deploy; is "dirty mark" 'grep -q uncommitted "$T/www/dev/index.html"'
 
 cat > "$T/hook_dies" <<'EOF'
 page() { local stamp; version_json "$1" "$2" "$3"; stamp="x$([ -n "$(git status --porcelain)" ] && echo ' + uncommitted')"; echo "$stamp" > "$1/index.html"; }
@@ -213,6 +224,12 @@ run "ship patch" 0 "$TOOL" ship patch
 has "0.1.0 ➡ 0.1.1"; has "shipped v0.1.1"
 is "bump committed + pushed" 'grep -q "\"0.1.1\"" android/app/build.gradle.kts && [ "$(git log -1 --format=%s)" = v0.1.1 ] && [ "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)" ]'
 is "tree clean aftr ship" '[ -z "$(git status --porcelain)" ]'
+"$TOOL" deploy >/dev/null 2>&1; "$TOOL" deploy >/dev/null 2>&1; sleep 0.05
+is "2 DEV builds aftr v0.1.1 = 0.1.3" 'grep -q "\"version\":\"0.1.3\"" "$T/www/dev/version.json"'
+run "bare ship = th live DEV's number" 0 "$TOOL" ship; has "0.1.1 ➡ 0.1.3"; has "shipped v0.1.3"
+"$TOOL" deploy >/dev/null 2>&1
+run "ship minor counts fr th highest out (DEV 0.1.4)" 0 "$TOOL" ship minor -n; has "➡ 0.2.0"
+run "ship patch is nvr lower than a DEV build out" 0 "$TOOL" ship patch -n; has "➡ 0.1.5"
 run "0.10.0 > 0.9.0 (not string order)" 0 bash -c '"$0" ship 0.9.0 >/dev/null 2>&1 && exec "$0" ship 0.10.0' "$TOOL"; has "shipped v0.10.0"
 
 rm -f "$T/www/index.html"
@@ -279,6 +296,16 @@ EOF
     run "gate: right key updates" 0 env STUB_APK="$K/g6.apk" "$TOOL" deploy
     has "gate ✔️"; has "versionCode 5 ➡ 6"; has "live ✔️"; is "gradle got th key file" 'grep -q -- "-PsignKey=$K/app.keystore" "$STUB_LOG"'
 
+    is "page names its key" 'grep -q "signing key <code>${GOOD:0:8}</code>" "$T/www/dev/index.html"'
+    # th page's script, run w an address like th app opens: same key · anoth key · junk
+    pagejs() { node -e 'const s=/<script>([\s\S]*?)<\/script>/.exec(require("fs").readFileSync(process.argv[1],"utf8"))[1]; const e={textContent:"(as is)"}; new Function("location","document",s)({hash:process.argv[2]},{getElementById:()=>e}); console.log(e.textContent)' "$T/www/dev/index.html" "$1"; }
+    if command -v node >/dev/null; then
+        run "page: same key" 0 pagejs "#v=1.2.0&k=${GOOD:0:8}"; has "Installed: 1.2.0"; has "Same key"; hasnt "refuses"
+        run "page: anoth key" 0 pagejs "#v=1.2.0-dev.1224.0539&k=${EVIL:0:8}"; has "Android refuses"; has "${EVIL:0:8}"; hasnt "Same key"
+        run "page: key unknown ➡ no verdict" 0 pagejs "#v=1.2.0"; has "key ?"; hasnt "Same key"; hasnt "refuses"
+        run "page: junk ➡ as is" 0 pagejs "#v=<img src=x>&k=zz"; has "(as is)"
+    fi
+
     new_gated; live "$K/g5.apk" dev; rm "$K/app.keystore"
     run "gate: key file gone ➡ no build" 1 env STUB_APK="$K/g6.apk" "$TOOL" deploy
     has "signing key missing"; is "nothing built, nothing uploaded" '[ ! -s "$STUB_LOG" ] && old_live dev'
@@ -300,7 +327,7 @@ EOF
     run "gate: --heal w th live cert" 0 env STUB_APK="$K/g6.apk" "$TOOL" deploy --heal "$EVIL"; has "must uninstall once"
 
     new_gated; live "$K/g5.apk" dev; echo '{broken' > "$T/www/dev/version.json"
-    run "gate: live json unreadable = no" 1 env STUB_APK="$K/g6.apk" "$TOOL" deploy; has "can't read wh is live"
+    run "gate: live json unreadable = no" 1 env STUB_APK="$K/g6.apk" "$TOOL" deploy; has "can't read a live version.json"
     new_gated; live "$K/g5.apk" dev; echo x >> "$T/www/dev/demo-0.0.1.apk"
     run "gate: live apk ≠ its sha = no" 1 env STUB_APK="$K/g6.apk" "$TOOL" deploy; has "can't read wh is live"
     run "check sees it too" 1 "$TOOL" check; has "don't fit together"
