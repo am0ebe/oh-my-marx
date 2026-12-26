@@ -41,6 +41,7 @@ _✂️ rule (🦠 @1113): drop candidate ➡ flag `✂️` on its line, nvr rm 
 ## ⏳
 - 🔥 🤖 **#730 signing key** ([D-120](adr.md)) · DEV 1223 / 1224 = wrong key, no fon cd update · ✔️ key pinned · gate + rollback · app says why · nightly ck
   - ✔️ #732 @1226: update tst green (DEV 8 / 8 · stable 10 / 10) ➡ DEV **1.2.0-dev.1226.1347** live w th right key · 💥 full phone = app died at start (1.1.0 too) ➡ fixed
+  - ✔️ kit part ➡ `pr/appkit` v0.5.0 (same files as `appkit/` here) ➡ cali can `subtree pull`
   - 🦠🧪 DEV app ➡ Install (1212.1217 ➡ 1226.1347), notes still there? ➡ then [fon_sesh_1223.md](fon_sesh_1223.md)
   - 🦠 stable ship = his word only · 1.1.0 readers still hv th full-phone crash til then
 - 🔁 maintenance: feedback in ➡ 1 line here (🐛 🔵 top · 💡 💭) ➡ patch path [maintenance.md](maintenance.md) § 🩹
