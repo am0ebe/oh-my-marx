@@ -42,7 +42,7 @@ _✂️ rule (🦠 @1113): drop candidate ➡ flag `✂️` on its line, nvr rm 
 - 🔥 🤖 **#730 signing key** ([D-120](adr.md)) · DEV 1223 / 1224 = wrong key, no fon cd update · ✔️ key pinned · gate + rollback · app says why · nightly ck
   - ✔️ #732 @1226: update tst green (DEV 8 / 8 · stable 10 / 10) ➡ DEV **1.2.0-dev.1226.1347** live w th right key · 💥 full phone = app died at start (1.1.0 too) ➡ fixed
   - ✔️ kit part ➡ `pr/appkit` v0.5.0 (same files as `appkit/` here) ➡ cali can `subtree pull`
-  - ⏳ #747 ([D-121](adr.md)) 1226.1347 refused on 🦠's fon · y = open, best guess: 1224 (key `bf4f7628`) is on it · DEV **1.2.1** live (readable refusal + plain numbers) · kit v0.6.0
+  - ⏳ #747 ([D-121](adr.md)) 1226.1347 refused on 🦠's fon · y = open, best guess: 1224 (key `bf4f7628`) is on it · DEV **1.2.2** live (#761 [D-122](adr.md) fixes + readable refusal + plain numbers) · kit v0.6.0
   - 🦠🧪 DEV app ⚙️ ➡ Über: which version? ➡ `1.2.0-dev.1223…` / `1224…` = uninstall DEV once (wo "keep data", i evy user profile + Private Space), install fr `…/oh-my-marx/dev/` · `1.1.0-dev.1212…` = close th app fully, open, Install · still refused ➡ screenshot + Android version
   - then notes still there? ➡ [fon_sesh_1223.md](fon_sesh_1223.md)
   - 🦠 stable ship = his word only · 1.1.0 readers still hv th full-phone crash til then

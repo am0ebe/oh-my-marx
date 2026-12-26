@@ -1,6 +1,12 @@
 # eos omm — resume log · newest on TOP
 _1 block per /eos · written by /eos § 3 · todo keeps 1 line: `▶ resume ➡ eos.md`_
 
+## 261226 ~18:35 · ✔️ #761 (M8): DEV 1.2.2 live · crash hunt done · kit v0.6.1
+- **at** · 1a88940 · CI 1761 ✅ · deploylog 18:27 · DEV update tst 11 / 11 · hunt: links · death · rotation · files · 🎧 6 / 6 · 13 langs × 5 tabs · monkey = green · why + list o stale paths ➡ [D-122](adr.md)
+- **▶ NEXT** · 🦠: DEV on th fon? (recipe ➡ todo ⏳ #747) · then 🔵: 73 foreign-script spots (re-ask via `2m q`) · broken `marx.db` kept aside · fon sheet box 19 (🔍 search)
+- **👤 🦠** · stable ship = his word: 1.1.0 crashes i 中文 on Plans + on a full phone
+- **⚠️** · emulator: monkey can leave plane mode on (scripts reset it now) · gradle daemons stop aftr 10 min by themselves · 📮 ops: `Cache-Control: no-cache` 4 `/oh-my-marx/` pages + `version.json`
+
 ## 261226 ~15:55 · #747 (M8): DEV 1.2.1 live · kit v0.6.0 · 🦠's fon cause = open
 - **at** · fbfd203 · CI 1752 ✅ · update tst DEV 11 / 11 + stable 11 / 11 · probe results i [D-121](adr.md) · wrong-key 1224 apk moved 2 `vps:~/omm-wrong-key/`
 - **▶ NEXT** · wh 🦠 says his DEV app's version is ➡ recipe i todo ⏳ #747 · cali lifts kit v0.6.0 (M8) · then th #732 block's NEXT

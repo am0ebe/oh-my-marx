@@ -1,10 +1,10 @@
-① new (@1226): 🔴 #730 / #732 **DEV 1.2.0-dev.1226.1347 live w th right key**, installs over 1212.1217 · wrong key can't go out again (pinned · ckd b4 + aftr evy upload · real update tst on an emulator) · th app says why an install was refused + saves notes · 💥 full phone no longer kills th app (stable 1.1.0 still does) · 🛡️ #727 review: 41 rows fixed (36 w a full tst) · CI 1749 ✅
+① new (@1226 18:27): **DEV 1.2.2 live** · 💥 #761 crash hunt: i 中文 th Plans screen crashed (stable too) ➡ fixed · 🎧 btn no longer gone aftr an offline 1st look · 1 reader name per install · no old build on offer aftr hours open · plain numbers (1.2.1, 1.2.2) ([D-122](adr.md)) · earlier: 🔴 #730 / #732 right key, installs over 1212.1217 · wrong key can't go out again (pinned · ckd b4 + aftr evy upload · real update tst on an emulator) · th app says why an install was refused + saves notes · 💥 full phone no longer kills th app (stable 1.1.0 still does) · 🛡️ #727 review: 41 rows fixed (36 w a full tst) · CI 1749 ✅
 ② look: [adr D-120](adr.md) = 5-line post-mortem · [review_1225.md](review_1225.md) [🌲](http://tow:8020/pr/omm/review_1225.html) = top 5 + 4 tables
-③ ⏱ 🦠: DEV app ➡ Install, notes still there? ➡ then [fon sheet](fon_sesh_1223.md) · stable ship (= th full-phone fix 4 all) = ur word ❓ · + 3 min review ❓
+③ ⏱ 🦠: DEV app ➡ Install, notes still there? ➡ then [fon sheet](fon_sesh_1223.md) · stable ship (1.1.0 crashes i 中文 on Plans + on a full phone) = ur word ❓ · + 3 min review ❓
 ④ privacy txt says "only on ur fon", th account also sits i ur Google backup ➡ fix th txt (rec) ⬄ drop it fr th backup ❓
 ④ counter cap 50 000 readers / day ([D-117](adr.md)) keep · lower · none ❓
 ④ review file i th public repo ok ⬄ move 2 `priv/` ([D-118](adr.md)) ❓ (+ leave-Kreis offline ❓ = i th review file)
-⑤ nxt 🤖: [eos.md](eos.md) top block: 🎧 emulator walk · crash hunt redo
+⑤ nxt 🤖: [eos.md](eos.md) top block: 73 foreign-script spots i translations · broken `marx.db` kept aside · fon sheet box 19
 
 ## #727 pt9-11 + #730 @1226 — phase log (cut 2× by th usage limit)
 - 9 weak tst + tst gaps + leftovers (delete-account order · v1 db file opens · download cap · page reads batched · 🎧 queue off main) · 9979594 · 303 tsts · CI 1717 ✅ · 🦊 4-7 🔄 (docs / claims) ➡ fixed
