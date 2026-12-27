@@ -95,6 +95,51 @@ class UpdateTest {
         assertFalse(Update.silentOk("org.example.installer", me, 35))
     }
 
+    /** adr D-010: Android's own words ➡ y · texts = real ones (Android 15 emulator + fon @1226) */
+    @Test fun refusedNamesTheReason() {
+        assertEquals(Update.Refused.KEY, Update.refused("INSTALL_FAILED_UPDATE_INCOMPATIBLE: Existing package org.example.app signatures do not match newer version; ignoring! (5)"))
+        assertEquals("status 5 alone hs oth causes ➡ no 'uninstall' advice", Update.Refused.OTHER, Update.refused("INSTALL_FAILED_CONFLICTING_PROVIDER (5)"))
+        assertEquals(Update.Refused.SPACE, Update.refused("INSTALL_FAILED_INSUFFICIENT_STORAGE (6)"))
+        assertEquals(Update.Refused.ABORTED, Update.refused("INSTALL_FAILED_ABORTED: User rejected permissions (3)"))
+        assertEquals(Update.Refused.BLOCKED, Update.refused(" (2)"))
+        assertEquals(Update.Refused.BROKEN, Update.refused("INSTALL_PARSE_FAILED_NOT_APK (4)"))
+        assertEquals(Update.Refused.OTHER, Update.refused(""))
+        for (r in Update.Refused.entries) for (de in listOf(true, false)) assertTrue(r.name, Update.refusedText(r, de).length > 20)
+        for (de in listOf(true, false)) assertFalse("a refusal is nvr blamed on th net", Regex("Internet\\?|internet\\?|online").containsMatchIn(Update.refusedText(Update.Refused.KEY, de)))
+    }
+
+    /** 1 screenshot = diagnosis: both versions + keys + Android's words · unknown key = "?", nvr a wrong "same" */
+    @Test fun detailsNameBothKeys() {
+        val l = Update.Latest("1.2.1", 517900, apk = "a.apk")
+        val e = "INSTALL_FAILED_UPDATE_INCOMPATIBLE: x (5)"
+        assertEquals(listOf("installed 1.2.0-dev.1224.0539 (514359) · key bf4f7628", "new 1.2.1 (517900) · key 20b07726 ≠ other key", e, "Android 15 (35) · installer -"),
+            Update.details("1.2.0-dev.1224.0539", 514359, "bf4f7628", l, "20b07726", e, "15 (35)", null).lines())
+        assertTrue(Update.details("1", 1, "20b07726", l, "20b07726", e, "15", "x").contains("key 20b07726 = same"))
+        val unknown = Update.details("1", 1, null, l, "20b07726", null, "15", "x")
+        assertTrue(unknown.contains("key ?")); assertFalse(unknown.contains("same") || unknown.contains("other key"))
+        assertEquals("https://example.org/app/dev/#v=1.2.0&k=bf4f7628", Update.pageWithInstalled("https://example.org/app/dev/", "1.2.0", "bf4f7628"))
+        assertEquals("https://example.org/app/#v=1.2.0", Update.pageWithInstalled("https://example.org/app/", "1.2.0", null))
+    }
+
+    /** 🔢 adr D-011: names went fr 1.2.0-dev.1226.1347 2 1.2.1 · only versionCode counts ➡ evy old fon sees it · a lower / odd name changes nothing */
+    @Test fun plainNumbersReachOldBuilds() {
+        val json = """{"version":"1.2.1","code":517900,"apk":"App-1.2.1.apk","sha256":"${"0".repeat(64)}","mb":33}"""
+        for (installed in listOf(497477, 514359, 517727)) assertEquals("1.2.1", Update.newer(installed) { json }?.version)
+        assertEquals("same build", null, Update.newer(517900) { json })
+        assertEquals("stable 1.2.1 aftr DEV 1.2.9: th code decides", "1.2.1", Update.newer(517899) { json }?.version)
+    }
+
+    /** an app left open ➡ th server's answer replaces th old offer · taken back ➡ gone · offline ➡ kept */
+    @Test fun refreshReplacesAnOldOffer() {
+        fun j(v: String, code: Int) = """{"version":"$v","code":$code,"apk":"App-$v.apk"}"""
+        val old = Update.Latest("1.2.1", 200, apk = "App-1.2.1.apk")
+        assertEquals("1.2.2", Update.refreshed(100, old) { j("1.2.2", 300) }?.version)
+        assertEquals("1.2.2", Update.refreshed(100, null) { j("1.2.2", 300) }?.version)
+        assertEquals("taken back: th installed one is th newest again", null, Update.refreshed(100, old) { j("1.2.0", 100) })
+        assertEquals("offline", old, Update.refreshed(100, old) { throw java.io.IOException("offline") })
+        assertEquals("garbage", old, Update.refreshed(100, old) { "<html>login</html>" })
+    }
+
     @Test fun nagRule() {
         assertTrue(Update.shouldNotify(9, 0, Long.MIN_VALUE / 2, 100))   // nvr notified
         assertTrue(Update.shouldNotify(9, 8, 100, 100))                  // newer version, same day

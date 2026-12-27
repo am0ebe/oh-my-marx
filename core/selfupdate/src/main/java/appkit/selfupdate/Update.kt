@@ -4,6 +4,7 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageInstaller
+import android.content.pm.PackageManager
 import android.os.Build
 import android.provider.Settings
 import androidx.core.content.FileProvider
@@ -144,6 +145,65 @@ object Update {
     /** ❌ last install failure (InstallReceiver) ➡ th app's update dialog shows it + th web fallback */
     val installError = kotlinx.coroutines.flow.MutableStateFlow<String?>(null)
 
+    /**
+     * y Android refused th install (adr D-010: "internet?" on a wrong signing key sent ppl i2 a loop th can't end)
+     *  KEY = th new file is signed w anoth key than th installed app ➡ no retry, no web page helps · SPACE · ABORTED = usr said no ·
+     *  BLOCKED = th phone / its policy · BROKEN = not a valid apk · OTHER
+     */
+    enum class Refused { KEY, SPACE, ABORTED, BLOCKED, BROKEN, OTHER }
+
+    /** 🧪 seam: [installError] ("<Android's text> (<status>)") ➡ y · KEY by Android's text only: status 5 (conflict) hs oth causes
+     *  too, + th KEY advice is a big one */
+    fun refused(err: String): Refused {
+        val st = Regex("""\((-?\d+)\)\s*$""").find(err)?.groupValues?.get(1)?.toIntOrNull()
+        return when {
+            "UPDATE_INCOMPATIBLE" in err || err.contains("signatures do not match", true) || err.contains("inconsistent certificates", true) -> Refused.KEY
+            st == PackageInstaller.STATUS_FAILURE_STORAGE || "INSUFFICIENT_STORAGE" in err -> Refused.SPACE
+            st == PackageInstaller.STATUS_FAILURE_ABORTED -> Refused.ABORTED
+            st == PackageInstaller.STATUS_FAILURE_BLOCKED -> Refused.BLOCKED
+            st == PackageInstaller.STATUS_FAILURE_INVALID -> Refused.BROKEN
+            else -> Refused.OTHER
+        }
+    }
+
+    /** wh happened + wh 2 do · KEY: th old app goes on working w its data ➡ no hurry · an app w sth 2 save puts a save button next 2 it */
+    fun refusedText(r: Refused, de: Boolean): String = when (r) {
+        Refused.KEY -> if (de) "Die neue Version ist mit einem anderen Schlüssel signiert, deshalb installiert Android sie nicht über diese. Unser Fehler, nicht dein Internet. Diese App läuft weiter. Trotzdem wechseln: erst deine Daten sichern (Deinstallieren löscht sie), dann deinstallieren und von der Webseite installieren."
+            else "The new version is signed with another key, so Android won't put it over this one. Our mistake, not your internet. This app keeps working. To switch anyway: save your data first (uninstalling deletes it), then uninstall and install from the web page."
+        Refused.SPACE -> failText(Why.SPACE, de)
+        Refused.ABORTED -> if (de) "Installation abgebrochen — „Installieren“ fragt nochmal." else "Install cancelled — Install asks again."
+        Refused.BLOCKED -> if (de) "Dein Handy hat die Installation blockiert — hol sie auf der Webseite." else "Your phone blocked the install — get it on the web page."
+        Refused.BROKEN -> if (de) "Android nimmt die Datei nicht an — hol sie auf der Webseite." else "Android doesn't accept the file — get it on the web page."
+        Refused.OTHER -> if (de) "Android hat die Installation abgelehnt — hol sie auf der Webseite." else "Android refused the install — get it on the web page."
+    }
+
+    /** 🔑 1st 8 chars o th signing cert's sha256 · no apk = th installed app · null = can't tell (not signed / broken file)
+     *  same 8 chars on th download page ➡ 2 numbers side by side say if Android will take th update */
+    fun key8(ctx: Context, apk: File? = null): String? = runCatching {
+        val pm = ctx.packageManager
+        fun info(flag: Int) = if (apk == null) pm.getPackageInfo(ctx.packageName, flag) else pm.getPackageArchiveInfo(apk.path, flag)
+        val sig = (if (Build.VERSION.SDK_INT >= 28) info(PackageManager.GET_SIGNING_CERTIFICATES)?.signingInfo?.apkContentsSigners?.firstOrNull() else null)
+            ?: @Suppress("DEPRECATION") info(PackageManager.GET_SIGNATURES)?.signatures?.firstOrNull()
+        sig?.let { hex(MessageDigest.getInstance("SHA-256").digest(it.toByteArray())).take(8) }
+    }.getOrNull()
+
+    /** 🔎 1 screenshot = diagnosis: both versions + keys · Android's own words + code · phone's Android + who installed us
+     *  plain technical lines, not translated (4 a bug report) · no names, no ids */
+    fun details(ctx: Context, l: Latest?, apk: File?, err: String?): String =
+        details(cfg.versionName, cfg.versionCode, key8(ctx), l, apk?.let { key8(ctx, it) }, err, "${Build.VERSION.RELEASE} (${Build.VERSION.SDK_INT})", installer(ctx))
+
+    /** 🧪 seam */
+    fun details(version: String, code: Int, key: String?, l: Latest?, newKey: String?, err: String?, android: String, installer: String?): String = listOfNotNull(
+        "installed $version ($code) · key ${key ?: "?"}",
+        l?.let { "new ${it.version} (${it.code}) · key ${newKey ?: "?"}" + if (key != null && newKey != null) (if (key == newKey) " = same" else " ≠ other key") else "" },
+        err?.trim()?.ifBlank { null },
+        "Android $android · installer ${installer ?: "-"}",
+    ).joinToString("\n")
+
+    /** 🌐 th channel's page + wh is installed, behind `#` (a browser nvr sends th part 2 th server) ➡ th page compares th keys */
+    fun pageWithInstalled(ctx: Context): String = pageWithInstalled(base(), cfg.versionName, key8(ctx))
+    fun pageWithInstalled(page: String, version: String, key: String?): String = page + "#v=" + version + (key?.let { "&k=$it" } ?: "")
+
     /** 🧪 seam (JVM-testable, kotlinx json: org.json is stubbed in unit tests) · throws on garbage / missing version */
     fun parse(text: String): Latest {
         val o = Json.parseToJsonElement(text).jsonObject
@@ -164,6 +224,15 @@ object Update {
         if (!wanted(ctx)) return@withContext null
         newer(cfg.versionCode) { get(base() + "version.json") }
     }
+
+    /** 🔄 app back on screen / update dialog opened ➡ ask again: `known` = th offer shown so far · server answered ➡ its word counts
+     *  (a newer build · nothing newer = th offer was taken back) · no answer (offline, garbage) ➡ keep `known` */
+    suspend fun refresh(ctx: Context, known: Latest?, get: (String) -> String = ::fetchText): Latest? = withContext(Dispatchers.IO) {
+        if (!wanted(ctx)) null else refreshed(cfg.versionCode, known) { get(base() + "version.json") }
+    }
+    /** 🧪 seam */
+    fun refreshed(installed: Int, known: Latest?, get: () -> String): Latest? =
+        runCatching { parse(get()) }.fold({ l -> l.takeIf { it.code > installed } }, { known })
 
     /** 🔔 bg nag rule: a NEW version ➡ notify now · same version still not installed ➡ again evy RENAG days (not daily spam) */
     const val RENAG = 2
@@ -299,7 +368,8 @@ object Update {
 
     private suspend fun get(dir: File, l: Latest, progress: (Dl) -> Unit): File {
         val name = l.apk ?: throw DownloadFailed(Why.NO_APK)
-        dir.mkdirs()
+        // full phone: Android empties th cache dir + a new folder can't be made ➡ th open below said ENOENT = "connection lost"
+        if (!dir.mkdirs() && !dir.isDirectory) throw DownloadFailed(Why.SPACE)
         val out = File(dir, name); val part = File(dir, "$name.part")
         dir.listFiles()?.forEach { if (it != out && it != part) it.delete() }   // older builds out · this one's part stays = resume
         if (out.exists()) { if (l.sha256 == null || sha256(out) == l.sha256) return out; out.delete() }

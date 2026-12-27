@@ -23,6 +23,7 @@ code{background:#0004;padding:.1em .3em;border-radius:4px;word-break:break-all}s
 <p>Test build of what's coming next. It installs as a <b>separate app</b> ("$APP DEV") next to the normal one, with its own data. Can break. Normal install: <a href="../">$WEB/</a></p>
 <a class="b" href="$apk">⬇️ Download DEV $ver · ${mb} MB</a>
 <p><small>The DEV app tells you about newer dev builds itself.</small></p>
+$(key_note "$ver")
 <p><small>$(date '+%F %H:%M') · sha256 ${sha:0:16}…</small></p>
 EOF
         return
