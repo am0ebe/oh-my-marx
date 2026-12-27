@@ -59,6 +59,9 @@ _✂️ rule (🦠 @1113): drop candidate ➡ flag `✂️` on its line, nvr rm 
 
 ## 👀
 - _🦠 boxes below + [v1_checks](v1_checks.md) = optional, not a gate (maintenance @1206 · #544)_
+- 🌐 **#769 13 langs** (@1227 · [D-123](adr.md)) · ~900 spots i th wrong language fixed · DEV 1.2.3
+  - [x] 🤖 `bin/slips.py` = 0 · `LangWalkTest` 0 findings · 324 unit + lint · CI 1771 ✅
+  - [ ] 🦠 know sb who reads ar · hi · bn · ur? ➡ send them that lang's rows (~40 short lines, recipe i D-123) · nobody = leave it, labels i these langs stay "as good as th model + me" ❓
 - 📱 **all fon boxes = 1 sheet** (#679 @1223) ➡ [fon_sesh_1223.md](fon_sesh_1223.md) · 18 boxes · ≤ 19 min · 1 DEV build (**1.2.0-dev.1224.0539** @1224, + #693) · folds evy 🦠🧪 box below + v1_checks ⓪ + th 🏔️ chat card ➡ tick there, 🤖 syncs th old boxes
   - [x] 🤖 #679 QA pass: 266 unit + 84 py + lint green · CI ✅ · Matrix e2e vs live 22/22 (API, incl. 🖼️ photo) + 13/13 (real app UI) · a11y · crash paths · perf · txt · hero contrast ➡ [blast_1223.md](blast_1223.md)
   - [ ] 🦠🧪 th sheet (≤ 19 min, boxes 16-18 = #693 a11y) ➡ then "ship" = stable 1.1.1 (`bin/ship.sh patch`, outward)
@@ -176,7 +179,8 @@ _maintenance @1206 (#544): 🔵 = bugs + infra only · rest moved ➡ `## 💭` 
 - 📜 🤖 `te/ref/cmds_*.sh` rows 4 th 3 scripts o #693 (`sbom.py` · `perf_bench.sh` · `baseline_profile.sh`) · skipped i th blast (te = oth crew's file) ➡ add outside a blast
 - 💥 🤖 crash hunt (#710) ✔️ @1226 #761: `bin/crash_hunt.py` = nothing broke (links · process death · rotation · broken files · 🎧 · monkey) · left: API 26-28 image 4 minSdk
 - 🌐 🤖 ✔️ @1227 #769 73 foreign-script spots ➡ were ~900 spots i 11 langs ([D-123](adr.md)): re-asked + by hand, `bin/slips.py` = 0, `check_langs` red on a new one · evy screen walked i 13 langs (`LangWalkTest`)
-  - 💭 meaning not ckd by a native reader (ar · ur · hi · bn): 1 friend per lang, recipe ➡ [D-123](adr.md) limits (~10 min) · UI jokes i those langs r often word-by-word
+- 🐛 🤖 translated book: ~170 ¶ (of ~20 500, 4-23 per lang) carry th nxt ¶'s txt 2 ➡ reader sees it twice (🦊 @1227 #769 · e.g. `V1,9` + `V6,10` i 9 langs, `1,139` i 6) · + ur 17 ¶ far too short (`V2,29` `5,47` …) · measured: 12-letter pieces shared w th nxt ¶ > 35 % + > 25 points more than i German = some false alarms ➡ rule i2 `bin/slips.py` 1st, then `bin/reslip.py` (asks wo th English = th cause) + GPU ~15 min
+- 🌐 👤 native ck: meaning not ckd by a native reader (ar · ur · hi · bn): 1 friend per lang, recipe ➡ [D-123](adr.md) limits (~10 min) · UI jokes i those langs r often word-by-word
 - 💾 🤖 a broken `marx.db` = Android puts an empty one i its place, wo a word (notes gone) ➡ keep th broken file aside + say so once ([D-122](adr.md))
 - ♿ 🤖 a11y rest aftr #710 (🎧 bar · Kreis chat · Stammtisch · comments · Hooked · dialogs · moments = walked + fixed @1225): left = 🔍 search hits list not i th walk · ⚙️ "Settings" stands twice (bar + page title) ➡ 🦠 pick: drop th page title ❓
 - 🐛 🤖 EN book gaps: 110 ➡ **15** aftr audio's re-roll (#591, live 261211 06:05) · left = 8 headings + 7 ¶ (13,17 · 13,185 · 13,305 · 23,197 · 23,207 · 23,210 · 23,231 = tables / long ¶) ➡ stay gaps (D-101: no system TTS) · optional: respell tables as prose 4 th voice ([audiobook_en.md](audiobook_en.md))

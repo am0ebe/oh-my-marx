@@ -1,6 +1,12 @@
 # eos omm — resume log · newest on TOP
 _1 block per /eos · written by /eos § 3 · todo keeps 1 line: `▶ resume ➡ eos.md`_
 
+## 261227 ~14:10 · ✔️ #769 (M8): 13 langs cleaned · DEV 1.2.3 live
+- **at** · f4693f5 · CI 1771 ✅ · update tst 11 / 11 · deploylog 14:10 · `bin/slips.py` = 0 (was ~900 spots) · `LangWalkTest` 13 langs = 0 findings · 324 unit · why ➡ [D-123](adr.md)
+- **▶ NEXT** · todo 🔵: ~170 ¶ th tell th nxt ¶ twice (rule 1st, then `reslip.py`) · broken `marx.db` kept aside · fon sheet box 19 (🔍 search)
+- **👤 🦠** · 1.2.2 / 1.2.3 on his fon ➡ stable = his word · native readers 4 ar · hi · bn · ur ❓ (todo 👀)
+- **⚠️** · new UI string ➡ row i `data/i18n/hand_ui.json`, else `check_langs` red · `LangWalkTest` red = label torn / English / wrong script, screen + lang i th message · `translate_full.py` keeps its M 30 min i th GPU ➡ `ollama stop <M>` aftr · 1 suite order differs on CI: notes leak betw tsts
+
 ## 261226 ~18:35 · ✔️ #761 (M8): DEV 1.2.2 live · crash hunt done · kit v0.6.1
 - **at** · 1a88940 · CI 1761 ✅ · deploylog 18:27 · DEV update tst 11 / 11 · hunt: links · death · rotation · files · 🎧 6 / 6 · 13 langs × 5 tabs · monkey = green · why + list o stale paths ➡ [D-122](adr.md)
 - **▶ NEXT** · 🦠: DEV on th fon? (recipe ➡ todo ⏳ #747) · then 🔵: 73 foreign-script spots (re-ask via `2m q`) · broken `marx.db` kept aside · fon sheet box 19 (🔍 search)
