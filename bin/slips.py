@@ -11,6 +11,9 @@ wh counts as a slip (th German + English source nxt 2 it decides, so Marx's own 
   label     a short word o th German editors ("4. Auflage" · Siehe · Pfd.) ➡ translate_full.editor_words()
   json      th model's wrapper i th txt
   long      a short source line w a whole ¶ behind it (= th nxt ¶ told twice)
+  twice     th txt o a ¶ nxt 2 it stands i this 1 2 (o instead) · whole book + footnotes (#775)
+  bloated   far longer / short = far shorter than this lang usually needs 4 that much German (= more told / a part missing)
+             · a ¶ th tells only its neighbour, whose own txt is shifted 2 = same letters nowhere ➡ reslip.py --meaning (local model)
 used by: check_langs.py (ship + CI refuse on 1) · reslip.py (asks th model again)
 
 usage: slips.py [LANG…]
@@ -19,6 +22,7 @@ examples:
   bin/slips.py ar ur       # 2 langs only
 """
 import json
+import multiprocessing
 import pathlib
 import re
 import sys
@@ -115,6 +119,58 @@ def slips(lang, t, de="", en=""):
     return out
 
 
+# ── ¶ against its neighbours (#775) ──
+NOLETTER = re.compile(r"[\W\d_]+")
+LATIN = re.compile(r"[a-zß-ɏ]")
+NEAR = (-3, -2, -1, 1, 2, 3)
+
+
+def letters(t):
+    return NOLETTER.sub("", t.lower())
+
+
+def usual(rows):
+    """how many letters this lang needs per German letter (median) · rows = [(de, t)] as letters · None = too few 2 know"""
+    r = sorted(len(t) / len(de) for de, t in rows if len(de) > 200 and t)
+    return r[len(r) // 2] if len(r) >= 20 else None
+
+
+def neighbours(lang, rows):
+    """rows = [(key, de, t)] i book order, 1 kind ➡ {key: ["twice: …" | "bloated: …" | "short: …"]}
+    twice = letters o a near ¶ (cut i2 pieces) stand i this 1 2, + they don't i th German · both o a pair get th mark:
+    th letters alone can't say which 1 is wrong (reslip.py asks th local model 4 th meaning)"""
+    n = 5 if lang == "zh" else 12
+    de, t = [letters(r[1]) for r in rows], [letters(r[2]) for r in rows]
+    cut = lambda s, k: [s[i:i + k] for i in range(0, len(s) - k + 1, k)]
+    pieces, usually, out = [cut(x, n) for x in t], usual(zip(de, t)), {}
+    for i, (key, _, _) in enumerate(rows):
+        if not de[i] or not t[i]:
+            continue
+        r = len(t[i]) / len(de[i]) / usually if usually and len(de[i]) > 120 else 1
+        # Latin originals Marx gives i (…) stay ➡ i a dense script (zh) they look like a 2nd ¶ ➡ don't count
+        extra = r * len(LATIN.sub("", t[i])) / len(t[i]) if lang in OWN else r
+        bad = [f"bloated: {r:.1f} × th usual length"] if extra > 1.75 else [f"short: {r:.2f} × th usual length"] if r < .55 else []
+        for o in NEAR:
+            j = i + o
+            if not 0 <= j < len(rows) or len(pieces[j]) < 3:
+                continue
+            if abs(o) == 1 and rows[max(i, j)][1].lstrip().startswith("⟨"):
+                continue                       # a quote, then th editors' ⟨translation⟩ o it = th same twice, on purpose (Dante, Gladstone)
+            hits = [p for p in pieces[j] if p in t[i]]
+            part = len(hits) / len(pieces[j])
+            # < 5 different pieces = "Reports of Insp. of Fact." twice, a set phrase · unless it's ~all o a short ¶
+            if part < .1 or len(set(hits)) < (3 if part > .9 else 5):
+                continue
+            own = cut(de[j], 12)
+            same = sum(p in de[i] for p in own) / len(own) if own else 0
+            part -= same
+            if same < .4 and (part > .3 or (part > .08 and r > 1.3)):      # same ≥ .4 = Marx quotes himself
+                bad.append(f"twice: {part:.0%} o {rows[j][0]}")
+        if bad:
+            out[key] = bad
+    return out
+
+
 def _json(f):
     try:
         return json.loads(f.read_text(encoding="utf-8"))
@@ -150,11 +206,16 @@ def scan(root, src=None, langs=LANGS):
     for lang in langs:
         for name in ("i18n", "full"):
             for kind, d in (_json(root / CONTENT / f"{name}_{lang}.json") or {}).items():
+                near = neighbours(lang, [(k, de, d[k]) for (kd, k), (de, _) in src.items() if kd == kind and k in d]) if name == "full" else {}
                 for k, t in d.items():
                     t = "\n".join(t) if isinstance(t, list) else t
                     de, en = src.get((kind, k), ("", k if kind == "ui" else ""))
-                    if (bad := slips(lang, t, de, en)):
+                    if (bad := slips(lang, t, de, en) + near.get(k, [])):
                         yield lang, kind, k, t, bad
+
+
+def _lang(job):
+    return list(scan(job[0], langs=[job[1]]))
 
 
 def main(argv):
@@ -162,9 +223,11 @@ def main(argv):
         print(__doc__)
         return 0
     root, n = pathlib.Path(__file__).resolve().parent.parent, 0
-    for lang, kind, k, _, bad in scan(root, langs=argv or LANGS):
-        n += 1
-        print(f"{lang} {kind} {k[:40]} · " + " · ".join(b[:120] for b in bad[:6]))
+    with multiprocessing.Pool(min(6, len(argv or LANGS))) as pool:                    # 14 s ➡ 4 s
+        for rows in pool.imap(_lang, [(root, x) for x in argv or LANGS]):
+            for lang, kind, k, _, bad in rows:
+                n += 1
+                print(f"{lang} {kind} {k[:40]} · " + " · ".join(b[:120] for b in bad[:6]))
     print(f"{'❌' if n else '✔️'} {n} txts w a slip")
     return 1 if n else 0
 

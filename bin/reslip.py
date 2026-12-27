@@ -7,11 +7,15 @@ how, cheapest 1st:
   2 th model again, 1 txt at a ti, warmer each try · th English is left out wh it tells more than th German (= source o th "long" slips)
   3 th 2nd model (--second), same rules
   an answer counts only wh slips.py finds nothing, length + footnote marks fit · else th old txt stays + is listed ➡ hand
+a ¶ th tells its neighbour (#775, "twice" · "bloated" · "short"): cause = th English ¶ holds anoth stretch o th book than th German one
+  ➡ asked wo th English · an answer must mean its own German more than any near ¶'s ([Meaning], bge-m3 on this box) + hv th usual length
+  --meaning = th whole book ckd that way (~6 min GPU) ➡ also finds chains (¶ 1 tells 2, 2 tells 3), which share no letters
 hand-written book txts: data/i18n_full/hand.json {lang: {"v 1,2": [[old, new], …]}} = replacements i th cached txt (--hand)
 
-usage: reslip.py [LANG…] [-n | --dry] [--hand] [--tries N]
+usage: reslip.py [LANG…] [-n | --dry] [--hand] [--meaning] [--tries N]
 examples:
   bin/reslip.py -n                                    # wh wd be asked, no model
+  mtool q run --need 21 --ollama -- python3 bin/reslip.py --meaning -n        # only list ¶ th mean anoth ¶, ask nothing
   mtool q add --need 20 --tool omm-reslip --ollama -- python3 bin/reslip.py     # i th GPU line, all langs, ~1 h
   bin/reslip.py --hand                                # only hand.json ➡ caches ➡ assets
 """
@@ -72,7 +76,68 @@ def fits(lang, kind, t, de, en):
     return None
 
 
+NEIGHBOUR = ("twice", "bloated", "short")      # kinds slips.neighbours() gives
+
+
+class Meaning:
+    """does a translation mean its own German ¶, o one nxt 2 it? · vectors fr bge-m3 (reads all our langs), local"""
+    URL, MODEL, CLOSER = "http://localhost:11434/api/embed", "bge-m3", .03
+
+    def __init__(self, src, vec=None):
+        self.src, self.vec, self.known = src, vec or self.embed, {}
+        self.order = [k for k in src if k[0] in ("v", "fn") and src[k][0]]
+        self.at = {k: i for i, k in enumerate(self.order)}
+
+    def embed(self, txts):
+        out = []
+        for i in range(0, len(txts), 64):
+            body = {"model": self.MODEL, "input": [t[:6000] for t in txts[i:i + 64]], "truncate": True, "keep_alive": "5m"}
+            req = urllib.request.Request(self.URL, data=json.dumps(body).encode(), headers={"Content-Type": "application/json"})
+            out += json.load(urllib.request.urlopen(req, timeout=300))["embeddings"]      # unit length ➡ product = likeness
+        return out
+
+    def vectors(self, txts):
+        if new := [t for t in dict.fromkeys(txts) if t not in self.known]:
+            self.known.update(zip(new, self.vec(new)))
+        return [self.known[t] for t in txts]
+
+    def near(self, key):
+        i = self.at[key]
+        return [self.order[j] for j in range(max(0, i - 3), i + 4) if j != i and j < len(self.order)
+                and self.order[j][0] == key[0] and len(self.src[self.order[j]][0]) >= 20]
+
+    def like(self, key, txt):
+        """(own likeness, th closest near ¶, its likeness)"""
+        near = self.near(key)
+        t, own, *rest = self.vectors([txt, self.src[key][0]] + [self.src[k][0] for k in near])
+        dot = lambda a, b: sum(x * y for x, y in zip(a, b))
+        best = max(((dot(t, v), k) for v, k in zip(rest, near)), default=(0, key), key=lambda x: x[0])
+        return dot(t, own), best[1], best[0]
+
+    def wrong(self, key, txt):
+        if key not in self.at or len(self.src[key][0]) < 40:         # "l.c.p. 17." means nothing
+            return None
+        own, k, other = self.like(key, txt)
+        return f"means {k[1]} ({other:.2f}), not itself ({own:.2f})" if other - own > self.CLOSER else None
+
+
+LONG = 2500      # German letters: above ~3000 th model tends 2 stop early (5 500 ➡ 900 letters, ur + id + pt)
+
+
+def pieces(de, size=LONG // 2):
+    """a long ¶ ➡ parts o whole sentences, joined = th ¶ again"""
+    out = [""]
+    for s in re.split(r"(?<=[.?!\"“\]])\s+(?=[A-ZÄÖÜ\"„(⟨])", de):
+        if out[-1] and len(out[-1]) + len(s) > size:
+            out.append("")
+        out[-1] += (" " if out[-1] else "") + s
+    return out
+
+
 def ask(model, lang, kind, de, en, temp):
+    if len(de) > LONG and not en and len(parts := pieces(de)) > 1:
+        got = [ask(model, lang, kind, p, "", temp) for p in parts]
+        return ("" if lang == "zh" else " ").join(got) if all(got) else ""
     full = kind in ("v", "fn")
     langs = F.LANGS if full else T.LANGS
     style = F.STYLE.format(lang=langs[lang], glossary="\n".join(f"  {d} = {t}" for d, t in zip(F.TERMS_DE, F.TERMS[lang]))) \
@@ -171,12 +236,50 @@ def gloss(langs, model):
         f.write_text(json.dumps(table, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 
 
+def usual_length(lang, src):
+    """None = fits · th same bounds slips.py uses, a bit tighter, so an accepted answer is nvr flagged nxt ti"""
+    full = slips._json(ROOT / slips.CONTENT / f"full_{lang}.json") or {}
+    usual = {kd: slips.usual([(slips.letters(src[kd, k][0]), slips.letters(t)) for k, t in d.items() if (kd, k) in src]) for kd, d in full.items()}
+
+    def ck(kind, de, t):
+        d = len(slips.letters(de))
+        if d <= 120 or not usual.get(kind):
+            return None
+        r = len(slips.letters(t)) / d / usual[kind]
+        return None if .62 <= r <= 1.5 else f"{r:.2f} × th usual length"
+    return ck
+
+
+def suspects(langs, src, mean, whole):
+    """[(lang, kind, key, [why, …])] = slips.py's hits, minus th innocent half o a "twice" pair · whole: + evy ¶ th means anoth 1"""
+    out = []
+    for lang in langs:
+        full = slips._json(ROOT / slips.CONTENT / f"full_{lang}.json") or {}
+        rows = {(kind, k): bad for _, kind, k, _, bad in slips.scan(ROOT, src, [lang])}
+        for key, bad in list(rows.items()):
+            if all(b.startswith("twice") and (key[0], b.rsplit(" o ", 1)[1]) in rows for b in bad):     # th oth half is marked 2, else this 1 is it
+                own, *_ = mean.like(key, full[key[0]][key[1]])
+                other = [(key[0], b.rsplit(" o ", 1)[1]) for b in bad]
+                if all(own > mean.like(o, full[o[0]][o[1]])[0] + .05 for o in other) and not mean.wrong(key, full[key[0]][key[1]]):
+                    del rows[key]
+        if whole:
+            todo = [(kd, k, t) for kd, d in full.items() for k, t in d.items() if (kd, k) in mean.at and t]
+            mean.vectors([src[kd, k][0] for kd, k, _ in todo] + [t for *_, t in todo])
+            for kd, k, t in todo:
+                if (why := mean.wrong((kd, k), t)):
+                    rows.setdefault((kd, k), []).append("meaning: " + why)
+        out += [(lang, kd, k, bad) for (kd, k), bad in rows.items()]
+        print(f"{lang}: {sum(x[0] == lang for x in out)} 2 ask", flush=True)
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("langs", nargs="*", help="dflt: all 11")
     ap.add_argument("-n", "--dry", action="store_true", help="list, ask + write nothing")
     ap.add_argument("-H", "--hand", action="store_true", help="only data/i18n_full/hand.json")
     ap.add_argument("-g", "--gloss", action="store_true", help="only th ⟨German⟩ glosses ➡ data/i18n_full/gloss.json (GPU line)")
+    ap.add_argument("-M", "--meaning", action="store_true", help="also ck evy ¶'s meaning against its neighbours (GPU line, ~6 min)")
     ap.add_argument("-t", "--tries", type=int, default=3, help="asks per model")
     ap.add_argument("-m", "--model", default="qwen3:30b-a3b-instruct-2507-q4_K_M")
     ap.add_argument("-s", "--second", default="gemma3:27b", help="asked wh th 1st model can't")
@@ -191,8 +294,22 @@ def main():
         src = {(kd, k): (de, en) for kd, k, de, en in T.src_items({"q", "a", "x", "chap", "sec", "ui"})}
         book = F.source()
         caches = {x: (T.load_cache(x), F.load(x)) for x in langs}
+        shipped = slips.sources(ROOT)
+        mean, length = Meaning(shipped), {x: usual_length(x, shipped) for x in langs}
+        near = lambda bad: any(b.startswith(NEIGHBOUR + ("meaning",)) for b in bad)
+
+        def twice(lang, kind, k, t):
+            """still shares letters w a ¶ nxt 2 it, as that 1 stands now"""
+            now = lambda o: (caches[lang][True].get(o) or {}).get("t", "")
+            rows = [(o[1], shipped[o][0], t if o == (kind, k) else now(o)) for o in sorted([*mean.near((kind, k)), (kind, k)], key=mean.at.get)]
+            return next(iter(slips.neighbours(lang, rows).get(k, [])), None)
+
+        def judge(lang, kind, k, t, de, en, bad):
+            if why := fits(lang, kind, t, de, en):
+                return why
+            return (length[lang](kind, de, t) or mean.wrong((kind, k), t) or twice(lang, kind, k, t)) if near(bad) else None
         rows = []
-        for lang, kind, k, _, bad in slips.scan(ROOT, langs=langs):
+        for lang, kind, k, bad in suspects(langs, shipped, mean, a.meaning):
             de, en = book.get((kind, k)) or src.get((kind, k)) or ("", "")
             if de and not F.MARK.fullmatch(de.strip()) and kind != "plan":       # "[161]" ➡ export does it
                 rows.append((lang, kind, k, de, en, bad))
@@ -204,11 +321,11 @@ def main():
                 got = why = None
                 if model == a.model and (old := raw(lang, kind, k, caches)):
                     t = cheap(lang, old)
-                    why = fits(lang, kind, t, de, en)
+                    why = judge(lang, kind, k, t, de, en, bad)
                     got = t if t != old and why is None else None
                 for i in range(0 if got or a.dry else a.tries):
-                    t = cheap(lang, ask(model, lang, kind, de, en, .2 + .3 * i))
-                    why = fits(lang, kind, t, de, en) if t else "no answer"
+                    t = cheap(lang, ask(model, lang, kind, de, "" if near(bad) else en, .2 + .3 * i))
+                    why = judge(lang, kind, k, t, de, en, bad) if t else "no answer"
                     if t and why is None and (kind != "ui" or T.fix_ph(en, t)):
                         got = t
                         break

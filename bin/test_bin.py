@@ -99,6 +99,61 @@ class ShipGuard(unittest.TestCase):
         self.assertEqual([], kinds("ar", "س وW وfabricant", "W fabricant", "W fabricant"))
         self.assertEqual([], kinds("fr", "Plusieurs des dévideuses, des filatrices, des teinturiers, des ouvriers et des femmes des usines"))
 
+    # 3 ¶ th share nothing · it = a clean translation o each
+    DE3 = ["Der Kapitalist kauft die Arbeitskraft zu ihrem Wert und verbraucht sie im Produktionsprozess Tag für Tag.",
+           "Die Maschine wird nicht müde, sie frisst Kohle und verlangt nach Händen, die sie ohne Pause bedienen.",
+           "Im Dorf standen Webstühle in jeder Hütte, bis die Fabrik kam und die Weber auf die Straße setzte."]
+    IT3 = ["Il capitalista compra la forza-lavoro al suo valore e la consuma nel processo di produzione giorno dopo giorno.",
+           "La macchina non si stanca, divora carbone e chiede mani che la servano senza alcuna pausa.",
+           "Nel villaggio c'erano telai in ogni capanna, finché arrivò la fabbrica e mise i tessitori sulla strada."]
+
+    def test_a_paragraph_that_tells_its_neighbour(self):
+        """#775: ~200 ¶ told th nxt ¶ 2 (o only that 1), 32 were cut 2 a stump ➡ readers saw a ¶ twice / nvr"""
+        near = load("slips").neighbours
+        rows = lambda t: list(zip(("1,1", "1,2", "1,3"), self.DE3, t))
+        kinds = lambda r: {k: [x.split(":")[0] for x in v] for k, v in near("it", r).items()}
+        a, b, c = self.IT3
+        self.assertEqual({}, kinds(rows([a, b, c])))
+        self.assertEqual("twice", kinds(rows([a + " " + b, b, c]))["1,1"][0], "own txt + th nxt ¶")
+        self.assertEqual({"1,1", "1,2"}, set(kinds(rows([b, b, c]))), "th nxt ¶ instead o its own")
+        self.assertIn("1,3", kinds(rows([a, b, a + " " + c])), "2 ¶ further on")
+        # Marx says it twice himself · a quote + th editors' translation o it ➡ fine
+        d = self.DE3
+        self.assertEqual({}, near("it", [("1", d[0], a), ("2", d[0], a)]))
+        self.assertEqual({}, near("it", [("1", "It buys labour-power at its value every single day", a), ("2", "⟨" + d[0] + "⟩", a)]))
+        # length: th usual 1 = this lang's own, fr th book itself
+        many = [(str(i), chr(97 + i % 26) * 300, chr(97 + (i * 7) % 26) * 300) for i in range(25)]
+        self.assertEqual({}, near("it", many))
+        self.assertEqual(["short"], kinds(many[:-1] + [("x", "q" * 300, "w" * 90)])["x"])
+        self.assertEqual(["bloated"], kinds(many[:-1] + [("x", "q" * 300, "w" * 600)])["x"])
+
+    def test_a_shifted_paragraph_is_red_i_ci(self):
+        verses = [{"id": f"1,{i + 1}", "de": d} for i, d in enumerate(self.DE3)]
+        for t, want in ((self.IT3, 0), ([self.IT3[1], *self.IT3[1:]], 1)):
+            d, root = fake_tree(["en", "it"], {"verses.json": verses, "i18n_it.json": {"ui": {"a": "b"}},
+                                               "full_it.json": {"v": {f"1,{i + 1}": x for i, x in enumerate(t)}, "fn": {}}})
+            with d:
+                p = check_langs.problems(root)
+                self.assertEqual(want, len(p), p)
+                self.assertTrue(not want or "twice" in p[0], p)
+
+    def test_reslip_takes_only_an_answer_that_means_its_own_paragraph(self):
+        r = load("reslip")
+        words = ("capit", "mac", "fabri")                       # a toy "meaning": which word stands i it
+        vec = lambda ts: [[float(w in t.lower()) for w in words] for t in ts]
+        src = {("v", f"1,{i + 1}"): (d, "") for i, d in enumerate(self.DE3)} | {("fn", "1:1"): ("l.c.p. 17.", "")}
+        src["v", "1,1"] = (src["v", "1,1"][0].replace("Kapit", "Capit"), ""); src["v", "1,2"] = ("Mac " + src["v", "1,2"][0], "")
+        m = r.Meaning(src, vec)
+        self.assertIsNone(m.wrong(("v", "1,1"), self.IT3[0]))
+        self.assertIn("means 1,2", m.wrong(("v", "1,1"), "La macchina non si stanca"))
+        self.assertIsNone(m.wrong(("fn", "1:1"), "qualcosa"), "too short 2 mean sth")
+
+    def test_no_script_uses_restorecon(self):
+        """🗣️ cali #775: aftr a re-install it gives a pushed file th 1st install's label ➡ "Cannot open database" """
+        for f in ("update_data.py", "crash_hunt.py"):
+            code = "\n".join(x for x in (ROOT / "bin" / f).read_text().splitlines() if "🚫 restorecon" not in x)
+            self.assertNotIn("restorecon", code, f); self.assertIn("chcon", code, f)
+
     def test_editors_german_labels_get_the_langs_own_word(self):
         """#769: "⟨4. Auflage: …⟩", "14 Pfd.", "Siehe" stood i 11 langs"""
         de = "⟨3. und 4. Auflage: x⟩ ⟨1.-4. Auflage: z⟩ 14 Pfd. = 3 Pfd.St., ⟨Griechisch: a⟩ <Siehe Band 13>"
