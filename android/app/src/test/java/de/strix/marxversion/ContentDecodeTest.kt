@@ -85,9 +85,8 @@ class ContentDecodeTest {
             val (full, full2) = both<de.strix.marxversion.data.Full>("full_${l.name.lowercase()}.json")
             assertEquals("${l.name} full text: stream ≠ string", full, full2)
             // found by this tst @1225, fixed @1226 (pt11): UR 23,182 (a bare "[161]") · 81 rows th app nvr ships (headings,
-            //   tables) ➡ `bin/translate_full.py --export` · still open: HI 13,17 (local M loops on it 2/2 ➡ reader shows EN)
-            val gap = if (l.name == "HI") setOf("13,17") else emptySet()
-            assertEquals("${l.name}: ¶ wo a translation", gap, book - full.v.keys)
+            //   tables) ➡ `bin/translate_full.py --export` · HI 13,17 filled @1227 (#769, asked i pieces)
+            assertEquals("${l.name}: ¶ wo a translation", emptySet<String>(), book - full.v.keys)
             assertEquals("${l.name}: full-text ids th book doesn't hv", emptySet<String>(), full.v.keys - book)
             assertTrue("${l.name}: footnotes", full.fn.isNotEmpty())
         }

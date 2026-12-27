@@ -107,6 +107,10 @@ class LangWalkTest(private val param: Lang) {
         Regex(en.split(Regex("%(?:\\d+\\$)?[-0]?\\d*[sdf]")).joinToString(".+") { Regex.escape(it) }) }.filter { it.pattern != ".+" } }
     private fun same(x: String) = if (lang == Lang.DE) SAME_DE.containsMatchIn(x) else x.replace(Regex("^\\P{L}+"), "").let { bare -> sameHere.any { it.matches(x) || it.matches(bare) } }
 
+    /** wh th reader wrote is no translation · a note anoth tst saved is still there i th nxt one (CI 1770: "Mehrwert, merken" on My Capital) */
+    private var appVm: AppVm? = null
+    private fun myNotes() = appVm?.marks?.value.orEmpty().mapNotNull { it.note?.trim() }
+
     private fun look(screen: String) {
         pump()
         rule.onAllNodes(isRoot(), useUnmergedTree = true).fetchSemanticsNodes().forEachIndexed { i, root ->
@@ -135,7 +139,7 @@ class LangWalkTest(private val param: Lang) {
                     else {
                         if (NATIVE.none { it in x }) alien(x)?.let { add("script $it", screen, x) }
                         if (lang in scripts && x.length == 1 && x[0] in 'A'..'Z') add("script LATIN", screen, x)      // Urdu week row: S S F T W T M
-                        if (x in english[screen].orEmpty() && Regex("\\p{L}{3,}").containsMatchIn(x) && !SAME.containsMatchIn(x) && !same(x)) add("english", screen, x)
+                        if (x in english[screen].orEmpty() && Regex("\\p{L}{3,}").containsMatchIn(x) && !SAME.containsMatchIn(x) && !same(x) && x !in myNotes()) add("english", screen, x)
                     }
                 }
                 n.children.forEach(::walk)
@@ -156,6 +160,7 @@ class LangWalkTest(private val param: Lang) {
         fun back() { sc.onActivity { it.onBackPressedDispatcher.onBackPressed() }; pump() }
         lateinit var vm: AppVm
         sc.onActivity { vm = ViewModelProvider(it)[AppVm::class.java] }
+        appVm = vm
         repeat(10) { shadowOf(Looper.getMainLooper()).idle(); Thread.sleep(50) }
         vm.setLang(lang)
         val today = t("Heute", "Today")
@@ -209,8 +214,6 @@ class LangWalkTest(private val param: Lang) {
 
     @Test fun everyScreen() {
         val app = ApplicationProvider.getApplicationContext<MarxApp>()
-        // marx.db outlives a tst class ➡ a note anoth tst saved stood on My Capital = "still English" (CI 1770, oth order than here)
-        Thread { app.db.clearAllTables() }.apply { start(); join() }
         try {
             for (l in setOf(Lang.EN, param).filter { it != Lang.EN || english.isEmpty() }) {
                 lang = l; table = app.content.tr(l)
