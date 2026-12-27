@@ -97,11 +97,14 @@ def main():
             c.commit()
             c.close()
             adb("push", str(f), db)
-            adb("shell", f"rm -f {db}-wal {db}-shm; O=$(stat -c %u:%g {home}); chown $O {db}; chmod 660 {db}; restorecon {db}")
+            # owner + label = th app folder's own · 🚫 restorecon (🗣️ cali, #775): aftr a re-install (new uid) it gives th file th
+            #   FIRST install's category (c148 on a c149 app) ➡ "Cannot open database" at th nxt start
+            own = f"O=$(stat -c %u:%g {home}); L=$(stat -c %C {home}); chown $O"
+            adb("shell", f"rm -f {db}-wal {db}-shm; {own} {db}; chmod 660 {db}; chcon $L {db}")
             pb.write_bytes(settings() + pb_write(SETTINGS))      # appended = wins over th app's own value
             adb("push", str(pb), prefs)
             adb("push", str(pb), keep)
-            adb("shell", f"O=$(stat -c %u:%g {home}); chown $O {prefs}; chmod 600 {prefs}; restorecon {prefs}")
+            adb("shell", f"{own} {prefs}; chmod 600 {prefs}; chcon $L {prefs}")
             return 0
         gone = []
         for t, (cols, rows) in ROWS.items():

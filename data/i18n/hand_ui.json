@@ -18,7 +18,11 @@
   "Next paragraph": "Paragrafo successivo", "✍ Write a comment …": "✍ Scrivi un commento …", "Edit note": "Modifica nota", "Start": "Crea",
   "not read": "non letto", "rest day": "giorno di riposo", "strike day": "giorno di sciopero", "today, still open": "oggi, non ancora letto",
   "Search the book": "Cerca nel libro", "Clear search": "Cancella la ricerca", "Nothing found — try another word?": "Nessun risultato — prova un'altra parola?",
-  "Passages found: %d · shown: %d": "Passi trovati: %d · mostrati: %d", "Passages found: %d": "Passi trovati: %d", "Showing results for “%s”": "Risultati per «%s»"
+  "Passages found: %d · shown: %d": "Passi trovati: %d · mostrati: %d", "Passages found: %d": "Passi trovati: %d", "Showing results for “%s”": "Risultati per «%s»",
+  "Your notes file was damaged": "Il file delle tue note era danneggiato",
+  "This can happen when the phone switches off in the middle of saving. Back again: notes and marks: %d · reading days: %d. Check that the last thing you wrote is there.": "Può succedere se il telefono si spegne durante il salvataggio. Recuperati: note e segni: %d · giorni di lettura: %d. Controlla che ci sia l'ultima cosa che hai scritto.",
+  "Share damaged file": "Condividi il file danneggiato", "Your notes file is damaged": "Il file delle tue note è danneggiato", "Restart app": "Riavvia l'app",
+  "Until a restart the app can't save anything. After it, the app brings back everything still readable.": "Fino al riavvio l'app non può salvare nulla. Poi recupera tutto ciò che è ancora leggibile."
  },
  "es": {
   "Feedback": "Opinión",
@@ -31,7 +35,11 @@
   "Next paragraph": "Párrafo siguiente", "✍ Write a comment …": "✍ Escribe un comentario …", "Edit note": "Editar nota", "Start": "Crear",
   "not read": "no leído", "rest day": "día de descanso", "strike day": "día de huelga", "today, still open": "hoy, aún pendiente",
   "Search the book": "Buscar en el libro", "Clear search": "Borrar la búsqueda", "Nothing found — try another word?": "Nada encontrado — ¿pruebas otra palabra?",
-  "Passages found: %d · shown: %d": "Pasajes encontrados: %d · mostrados: %d", "Passages found: %d": "Pasajes encontrados: %d", "Showing results for “%s”": "Resultados para «%s»"
+  "Passages found: %d · shown: %d": "Pasajes encontrados: %d · mostrados: %d", "Passages found: %d": "Pasajes encontrados: %d", "Showing results for “%s”": "Resultados para «%s»",
+  "Your notes file was damaged": "El archivo de tus notas estaba dañado",
+  "This can happen when the phone switches off in the middle of saving. Back again: notes and marks: %d · reading days: %d. Check that the last thing you wrote is there.": "Puede pasar si el teléfono se apaga mientras guarda. Recuperado: notas y marcas: %d · días de lectura: %d. Comprueba que esté lo último que escribiste.",
+  "Share damaged file": "Compartir el archivo dañado", "Your notes file is damaged": "El archivo de tus notas está dañado", "Restart app": "Reiniciar la app",
+  "Until a restart the app can't save anything. After it, the app brings back everything still readable.": "Hasta que la reinicies, la app no puede guardar nada. Después recupera todo lo que aún se pueda leer."
  },
  "pt": {
   "Share app": "Enviar app", "Share card": "Enviar cartão", "Source": "Código",
@@ -44,7 +52,11 @@
   "Next paragraph": "Próximo parágrafo", "✍ Write a comment …": "✍ Escreva um comentário …", "Edit note": "Editar nota", "Start": "Criar",
   "not read": "não lido", "rest day": "dia de descanso", "strike day": "dia de greve", "today, still open": "hoje, ainda pendente",
   "Search the book": "Buscar no livro", "Clear search": "Limpar a busca", "Nothing found — try another word?": "Nada encontrado — tenta outra palavra?",
-  "Passages found: %d · shown: %d": "Passagens encontradas: %d · exibidas: %d", "Passages found: %d": "Passagens encontradas: %d", "Showing results for “%s”": "Resultados para “%s”"
+  "Passages found: %d · shown: %d": "Passagens encontradas: %d · exibidas: %d", "Passages found: %d": "Passagens encontradas: %d", "Showing results for “%s”": "Resultados para “%s”",
+  "Your notes file was damaged": "O arquivo das suas notas estava danificado",
+  "This can happen when the phone switches off in the middle of saving. Back again: notes and marks: %d · reading days: %d. Check that the last thing you wrote is there.": "Isso pode acontecer quando o celular desliga enquanto salva. Recuperado: notas e marcações: %d · dias de leitura: %d. Confira se a última coisa que você escreveu está lá.",
+  "Share damaged file": "Compartilhar o arquivo danificado", "Your notes file is damaged": "O arquivo das suas notas está danificado", "Restart app": "Reiniciar o app",
+  "Until a restart the app can't save anything. After it, the app brings back everything still readable.": "Até reiniciar, o app não consegue salvar nada. Depois, ele recupera tudo o que ainda der para ler."
  },
  "zh": {
   "streak %d · tier %d": "连续 %d 天 · 第 %d 阶", "streak %d · ♀": "连续 %d 天 · ♀", "Strike days: %d of %d": "罢工日：%d / %d",
@@ -57,7 +69,11 @@
   "Next paragraph": "下一段", "✍ Write a comment …": "✍ 写评论 …", "Edit note": "编辑笔记", "Start": "创建",
   "not read": "未读", "rest day": "休息日", "strike day": "罢工日", "today, still open": "今天，尚未阅读",
   "Search the book": "在书中搜索", "Clear search": "清除搜索", "Nothing found — try another word?": "没有找到——换个词试试？",
-  "Passages found: %d · shown: %d": "找到的段落：%d · 已显示：%d", "Passages found: %d": "找到的段落：%d", "Showing results for “%s”": "显示“%s”的结果"
+  "Passages found: %d · shown: %d": "找到的段落：%d · 已显示：%d", "Passages found: %d": "找到的段落：%d", "Showing results for “%s”": "显示“%s”的结果",
+  "Your notes file was damaged": "你的笔记文件曾损坏",
+  "This can happen when the phone switches off in the middle of saving. Back again: notes and marks: %d · reading days: %d. Check that the last thing you wrote is there.": "手机在保存过程中关机时可能会这样。已恢复：笔记和标记：%d · 阅读天数：%d。请看看你最后写的内容还在不在。",
+  "Share damaged file": "分享损坏的文件", "Your notes file is damaged": "你的笔记文件已损坏", "Restart app": "重启应用",
+  "Until a restart the app can't save anything. After it, the app brings back everything still readable.": "重启之前，应用无法保存任何内容。重启后，应用会恢复所有还能读取的内容。"
  },
  "ar": {
   "streak %d · tier %d": "السلسلة %d · الدرجة %d", "streak %d · ♀": "السلسلة %d · ♀", "Strike days: %d of %d": "أيام الإضراب: %d من %d",
@@ -70,7 +86,11 @@
   "Next paragraph": "الفقرة التالية", "✍ Write a comment …": "✍ اكتب تعليقًا …", "Edit note": "تعديل الملاحظة", "Start": "إنشاء",
   "not read": "غير مقروء", "rest day": "يوم راحة", "strike day": "يوم إضراب", "today, still open": "اليوم، لم يُقرأ بعد",
   "Search the book": "ابحث في الكتاب", "Clear search": "مسح البحث", "Nothing found — try another word?": "لا توجد نتائج — جرّب كلمة أخرى؟",
-  "Passages found: %d · shown: %d": "المقاطع الموجودة: %d · المعروضة: %d", "Passages found: %d": "المقاطع الموجودة: %d", "Showing results for “%s”": "عرض نتائج «%s»"
+  "Passages found: %d · shown: %d": "المقاطع الموجودة: %d · المعروضة: %d", "Passages found: %d": "المقاطع الموجودة: %d", "Showing results for “%s”": "عرض نتائج «%s»",
+  "Your notes file was damaged": "كان ملف ملاحظاتك تالفًا",
+  "This can happen when the phone switches off in the middle of saving. Back again: notes and marks: %d · reading days: %d. Check that the last thing you wrote is there.": "قد يحدث هذا عندما ينطفئ الهاتف أثناء الحفظ. تمت استعادة: الملاحظات والعلامات: %d · أيام القراءة: %d. تأكد من وجود آخر ما كتبته.",
+  "Share damaged file": "مشاركة الملف التالف", "Your notes file is damaged": "ملف ملاحظاتك تالف", "Restart app": "إعادة تشغيل التطبيق",
+  "Until a restart the app can't save anything. After it, the app brings back everything still readable.": "لا يستطيع التطبيق حفظ أي شيء حتى إعادة التشغيل. بعدها يستعيد كل ما يزال قابلًا للقراءة."
  },
  "fr": {
   "Ask for it in %s": "Je le veux aussi : %s",
@@ -84,7 +104,11 @@
   "Next paragraph": "Paragraphe suivant", "✍ Write a comment …": "✍ Écris un commentaire …", "Edit note": "Modifier la note", "Start": "Créer",
   "not read": "non lu", "rest day": "jour de repos", "strike day": "jour de grève", "today, still open": "aujourd'hui, pas encore lu",
   "Search the book": "Chercher dans le livre", "Clear search": "Effacer la recherche", "Nothing found — try another word?": "Rien trouvé — essaie un autre mot ?",
-  "Passages found: %d · shown: %d": "Passages trouvés : %d · affichés : %d", "Passages found: %d": "Passages trouvés : %d", "Showing results for “%s”": "Résultats pour « %s »"
+  "Passages found: %d · shown: %d": "Passages trouvés : %d · affichés : %d", "Passages found: %d": "Passages trouvés : %d", "Showing results for “%s”": "Résultats pour « %s »",
+  "Your notes file was damaged": "Le fichier de tes notes était endommagé",
+  "This can happen when the phone switches off in the middle of saving. Back again: notes and marks: %d · reading days: %d. Check that the last thing you wrote is there.": "Cela peut arriver quand le téléphone s'éteint pendant l'enregistrement. Récupérés : notes et repères : %d · jours de lecture : %d. Vérifie que la dernière chose que tu as écrite est bien là.",
+  "Share damaged file": "Partager le fichier endommagé", "Your notes file is damaged": "Le fichier de tes notes est endommagé", "Restart app": "Redémarrer l'appli",
+  "Until a restart the app can't save anything. After it, the app brings back everything still readable.": "Jusqu'au redémarrage, l'appli ne peut rien enregistrer. Ensuite, elle récupère tout ce qui est encore lisible."
  },
  "ru": {
   "streak %d · tier %d": "серия %d · ступень %d", "streak %d · ♀": "серия %d · ♀", "Strike days: %d of %d": "Дни забастовки: %d из %d",
@@ -98,7 +122,11 @@
   "Next paragraph": "Следующий абзац", "✍ Write a comment …": "✍ Напиши комментарий …", "Edit note": "Изменить заметку", "Start": "Создать",
   "not read": "не прочитано", "rest day": "день отдыха", "strike day": "день забастовки", "today, still open": "сегодня, ещё не прочитано",
   "Search the book": "Поиск по книге", "Clear search": "Очистить поиск", "Nothing found — try another word?": "Ничего не найдено — попробуй другое слово?",
-  "Passages found: %d · shown: %d": "Найдено отрывков: %d · показано: %d", "Passages found: %d": "Найдено отрывков: %d", "Showing results for “%s”": "Результаты по запросу «%s»"
+  "Passages found: %d · shown: %d": "Найдено отрывков: %d · показано: %d", "Passages found: %d": "Найдено отрывков: %d", "Showing results for “%s”": "Результаты по запросу «%s»",
+  "Your notes file was damaged": "Файл с твоими заметками был повреждён",
+  "This can happen when the phone switches off in the middle of saving. Back again: notes and marks: %d · reading days: %d. Check that the last thing you wrote is there.": "Так бывает, если телефон выключается во время сохранения. Восстановлено: заметки и пометки: %d · дни чтения: %d. Проверь, на месте ли твоя последняя запись.",
+  "Share damaged file": "Отправить повреждённый файл", "Your notes file is damaged": "Файл с твоими заметками повреждён", "Restart app": "Перезапустить",
+  "Until a restart the app can't save anything. After it, the app brings back everything still readable.": "До перезапуска приложение ничего не может сохранить. После него оно вернёт всё, что ещё можно прочитать."
  },
  "hi": {
   "🔊 Load the AI voice?": "🔊 एआई आवाज़ लोड करें?",
@@ -113,7 +141,11 @@
   "Next paragraph": "अगला अनुच्छेद", "✍ Write a comment …": "✍ टिप्पणी लिखें …", "Edit note": "नोट संपादित करें", "Start": "बनाएँ",
   "not read": "नहीं पढ़ा", "rest day": "विश्राम दिवस", "strike day": "हड़ताल का दिन", "today, still open": "आज, अभी बाकी",
   "Search the book": "किताब में खोजें", "Clear search": "खोज मिटाएँ", "Nothing found — try another word?": "कुछ नहीं मिला — कोई और शब्द आज़माएँ?",
-  "Passages found: %d · shown: %d": "मिले अंश: %d · दिखाए गए: %d", "Passages found: %d": "मिले अंश: %d", "Showing results for “%s”": "“%s” के नतीजे दिखा रहे हैं"
+  "Passages found: %d · shown: %d": "मिले अंश: %d · दिखाए गए: %d", "Passages found: %d": "मिले अंश: %d", "Showing results for “%s”": "“%s” के नतीजे दिखा रहे हैं",
+  "Your notes file was damaged": "आपके नोट्स की फ़ाइल ख़राब हो गई थी",
+  "This can happen when the phone switches off in the middle of saving. Back again: notes and marks: %d · reading days: %d. Check that the last thing you wrote is there.": "सेव करते समय फ़ोन बंद हो जाए तो ऐसा हो सकता है। वापस मिले: नोट्स और निशान: %d · पढ़ने के दिन: %d। देख लें कि आपका आख़िरी लिखा हुआ मौजूद है या नहीं।",
+  "Share damaged file": "ख़राब फ़ाइल शेयर करें", "Your notes file is damaged": "आपके नोट्स की फ़ाइल ख़राब है", "Restart app": "ऐप फिर शुरू करें",
+  "Until a restart the app can't save anything. After it, the app brings back everything still readable.": "फिर से शुरू करने तक ऐप कुछ भी सेव नहीं कर सकता। उसके बाद ऐप वह सब वापस लाता है जो अब भी पढ़ा जा सकता है।"
  },
  "bn": {
   "streak %d · tier %d": "ধারা %d · স্তর %d", "streak %d · ♀": "ধারা %d · ♀", "Strike days: %d of %d": "ধর্মঘটের দিন: %d / %d",
@@ -127,7 +159,11 @@
   "Next paragraph": "পরের অনুচ্ছেদ", "✍ Write a comment …": "✍ মন্তব্য লিখুন …", "Edit note": "নোট সম্পাদনা", "Start": "তৈরি করুন",
   "not read": "পড়া হয়নি", "rest day": "বিশ্রামের দিন", "strike day": "ধর্মঘটের দিন", "today, still open": "আজ, এখনও বাকি",
   "Search the book": "বইয়ে খুঁজুন", "Clear search": "খোঁজ মুছুন", "Nothing found — try another word?": "কিছু পাওয়া যায়নি — অন্য শব্দ চেষ্টা করবেন?",
-  "Passages found: %d · shown: %d": "পাওয়া অংশ: %d · দেখানো হয়েছে: %d", "Passages found: %d": "পাওয়া অংশ: %d", "Showing results for “%s”": "“%s”-এর ফলাফল দেখানো হচ্ছে"
+  "Passages found: %d · shown: %d": "পাওয়া অংশ: %d · দেখানো হয়েছে: %d", "Passages found: %d": "পাওয়া অংশ: %d", "Showing results for “%s”": "“%s”-এর ফলাফল দেখানো হচ্ছে",
+  "Your notes file was damaged": "আপনার নোটের ফাইলটি নষ্ট হয়ে গিয়েছিল",
+  "This can happen when the phone switches off in the middle of saving. Back again: notes and marks: %d · reading days: %d. Check that the last thing you wrote is there.": "সেভ করার সময় ফোন বন্ধ হয়ে গেলে এমন হতে পারে। ফিরে এসেছে: নোট ও চিহ্ন: %d · পড়ার দিন: %d। আপনার শেষ লেখাটি আছে কি না দেখে নিন।",
+  "Share damaged file": "নষ্ট ফাইলটি শেয়ার করুন", "Your notes file is damaged": "আপনার নোটের ফাইলটি নষ্ট হয়ে গেছে", "Restart app": "অ্যাপ আবার চালু করুন",
+  "Until a restart the app can't save anything. After it, the app brings back everything still readable.": "আবার চালু না করা পর্যন্ত অ্যাপ কিছুই সেভ করতে পারবে না। এরপর যা এখনও পড়া যায়, অ্যাপ তার সবই ফিরিয়ে আনবে।"
  },
  "ur": {
   "streak %d · tier %d": "سلسلہ %d · درجہ %d", "streak %d · ♀": "سلسلہ %d · ♀", "Strike days: %d of %d": "ہڑتال کے دن: %d / %d",
@@ -141,7 +177,11 @@
   "Next paragraph": "اگلا پیراگراف", "✍ Write a comment …": "✍ تبصرہ لکھیں …", "Edit note": "نوٹ میں ترمیم", "Start": "بنائیں",
   "not read": "نہیں پڑھا", "rest day": "آرام کا دن", "strike day": "ہڑتال کا دن", "today, still open": "آج، ابھی باقی",
   "Search the book": "کتاب میں تلاش کریں", "Clear search": "تلاش صاف کریں", "Nothing found — try another word?": "کچھ نہیں ملا — کوئی اور لفظ آزمائیں؟",
-  "Passages found: %d · shown: %d": "ملے اقتباسات: %d · دکھائے گئے: %d", "Passages found: %d": "ملے اقتباسات: %d", "Showing results for “%s”": "“%s” کے نتائج دکھائے جا رہے ہیں"
+  "Passages found: %d · shown: %d": "ملے اقتباسات: %d · دکھائے گئے: %d", "Passages found: %d": "ملے اقتباسات: %d", "Showing results for “%s”": "“%s” کے نتائج دکھائے جا رہے ہیں",
+  "Your notes file was damaged": "آپ کے نوٹس کی فائل خراب ہو گئی تھی",
+  "This can happen when the phone switches off in the middle of saving. Back again: notes and marks: %d · reading days: %d. Check that the last thing you wrote is there.": "محفوظ کرتے وقت فون بند ہو جائے تو ایسا ہو سکتا ہے۔ واپس آ گئے: نوٹس اور نشان: %d · پڑھنے کے دن: %d۔ دیکھ لیں کہ آپ کی آخری تحریر موجود ہے یا نہیں۔",
+  "Share damaged file": "خراب فائل شیئر کریں", "Your notes file is damaged": "آپ کے نوٹس کی فائل خراب ہے", "Restart app": "ایپ دوبارہ چلائیں",
+  "Until a restart the app can't save anything. After it, the app brings back everything still readable.": "دوبارہ چلانے تک ایپ کچھ محفوظ نہیں کر سکتی۔ اس کے بعد ایپ وہ سب واپس لاتی ہے جو اب بھی پڑھا جا سکتا ہے۔"
  },
  "id": {
   "streak %d · tier %d": "rangkaian %d · tingkat %d", "streak %d · ♀": "rangkaian %d · ♀", "Strike days: %d of %d": "Hari mogok: %d dari %d",
@@ -154,6 +194,10 @@
   "Next paragraph": "Paragraf berikutnya", "✍ Write a comment …": "✍ Tulis komentar …", "Edit note": "Edit catatan", "Start": "Buat",
   "not read": "belum dibaca", "rest day": "hari istirahat", "strike day": "hari mogok", "today, still open": "hari ini, belum dibaca",
   "Search the book": "Cari di buku", "Clear search": "Hapus pencarian", "Nothing found — try another word?": "Tidak ditemukan — coba kata lain?",
-  "Passages found: %d · shown: %d": "Bagian ditemukan: %d · ditampilkan: %d", "Passages found: %d": "Bagian ditemukan: %d", "Showing results for “%s”": "Menampilkan hasil untuk “%s”"
+  "Passages found: %d · shown: %d": "Bagian ditemukan: %d · ditampilkan: %d", "Passages found: %d": "Bagian ditemukan: %d", "Showing results for “%s”": "Menampilkan hasil untuk “%s”",
+  "Your notes file was damaged": "File catatanmu sempat rusak",
+  "This can happen when the phone switches off in the middle of saving. Back again: notes and marks: %d · reading days: %d. Check that the last thing you wrote is there.": "Ini bisa terjadi kalau ponsel mati saat sedang menyimpan. Sudah kembali: catatan dan tanda: %d · hari membaca: %d. Periksa apakah tulisan terakhirmu masih ada.",
+  "Share damaged file": "Bagikan file yang rusak", "Your notes file is damaged": "File catatanmu rusak", "Restart app": "Mulai ulang aplikasi",
+  "Until a restart the app can't save anything. After it, the app brings back everything still readable.": "Sebelum dimulai ulang, aplikasi tidak bisa menyimpan apa pun. Setelah itu, aplikasi mengembalikan semua yang masih bisa dibaca."
  }
 }

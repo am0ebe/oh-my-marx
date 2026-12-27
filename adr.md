@@ -20,6 +20,25 @@ _SDD: code says **wh** · th file says **y** · drift = a bug · fmt ➡ `pr/vib
 ## 🧾 decisions (newest on top)
 _Template v2.1 since 20 Nov (converted via `pr/vibe++/adr_convert.md`). Field names: Y = why · Ctx = what forced it · Scope = what it covers · Ck = how to check._
 
+### D-125 @1227 · 📖 A ¶ th tells its neighbour is found by letters (CI) + by meaning (local model) · Accepted (M8 #775)
+- **ctx**: 🦊 #769 saw ~170 ¶ w th nxt ¶'s txt i them · a closer look: 3 kinds: own + nxt ¶ · **only** th nxt ¶ (own txt gone) · cut 2 a stump (ur `17,8`: 3000 letters ➡ 60) · footnotes 2 · cause: th English ¶ handed over as a help holds anoth stretch o th book than th German 1
+- **dc**: (1) `slips.neighbours`: ¶ cut i2 12-letter pieces (zh 5), how many stand i a ¶ ≤ 3 away, minus th German's own share ➡ `twice` · length vs wh this lang usually needs ➡ `bloated` / `short` · `check_langs` uses it ➡ CI + ship red (2) `reslip.py` asks those wo th English, takes an answer only wh bge-m3 (on tow) finds its own German closest + length .62-1.5 (3) `reslip.py --meaning` = th whole book ckd by meaning ➡ also finds chains (¶ 1 tells 2, 2 tells 3: no shared letters)
+- **y**: letters r free + run i CI · meaning needs a GPU ➡ a hand-started ck aftr a big translation run
+- **alt**: length only (a swapped ¶ hs a normal length) · meaning only (CI hs no GPU) · re-translate evything (~9 h, new slips)
+- **numbers**: old txt: 424 marked by letters (innocent half o a pair incl.) · ~455 asked (letters + meaning, innocent half out) · ¶ > 2500 letters r asked i parts (th model stops early else: 5500 ➡ 900 letters)
+- **limits**: a new chain = not seen by CI, only by `--meaning` · a quote + th editors' ⟨translation⟩ o it = same twice on purpose, skipped
+- **ck**: `bin/slips.py` = 0 · `mtool q run --need 21 --ollama -- python3 bin/reslip.py --meaning -n` · `test_bin` `test_a_paragraph_that_tells_its_neighbour` + `test_a_shifted_paragraph_is_red_i_ci`
+
+### D-124 @1227 · 💾 A broken notes file is kept, read out + topped up fr a copy · Accepted (M8 #775 "user must nvr lose notes")
+- **ctx**: `marx.db` = notes · marks · read ¶ · streak · file damaged (power cut mid-write, bad storage) ➡ Android's dflt deletes it + starts empty, wo a word
+- **dc** (`data/DbRescue.kt`, around Room's opener, not on th main thread): evy start, b4 th 1st query, SQLite's `quick_check` ➡ ok = 1 copy `marx_good.db` · broken / empty / gone ➡ file set aside (renamed, nvr deleted) ➡ fresh file ➡ evy row still readable (row by row, so 1 bad page costs only its rows) + th copy, newer row wins ➡ 1 popup: wh happened · how many notes + days r back · "Share damaged file" (zip)
+- **breaks while th app runs**: file set aside, popup "Restart app" ➡ th nxt start brings th rows back · til then nothing can be saved (Room keeps th dead connection)
+- **can he get them back?** yes: evything up 2 th last app start (copy) + wh is still readable o th rest · lost only: rows written since th last start **and** on th damaged page
+- **y**: a damaged file is mostly readable · th copy covers "all noise" · rename needs no free space
+- **alt**: only keep it aside + say so (then th reader has a file he can't open) · Google backup (≥ 1 day old, off on many fons) · ask him 2 export (nobody does)
+- **limits**: a mark removed since th last start can come back · kept files r nvr cleaned up (small)
+- **ck**: `DbRescueTest` (9) · `RescueDialogTest` (3) · `bin/crash_hunt.py … files` ("db = junk" steps)
+
 ### D-123 @1227 · 🌐 1 rule finds a txt th fell out o its language, 4 UI + quotes + whole book · evy screen walked i 13 langs · Accepted (M8 #769)
 - **ctx**: 73 spots w a foreign script were known (#761) · a wider look found ~460 i ~430 txts: JSON wrappers on screen (96) · whole ¶ left i German · 7 zh quotes i English · "[161]" w th nxt ¶'s 10 000 letters behind it, i all 11 langs · words half Latin · only UI strings were ckd · 🦊 then found 2 kinds th 1st rule missed: + ~500 hits (German ⟨glosses⟩ copied, lone Latin words)
 - **dc**: (1) `bin/slips.py` = th 1 rule (script · fused · stray · gloss · german / english · label · json · long), reads th German + English source nxt 2 th txt, so Marx's own Greek / French / English quotes pass · `check_langs.py` uses it ➡ CI + ship red on 1 new slip (2) `bin/reslip.py` re-asks only those, 1 at a ti, takes an answer only wh th rule finds nothing + length + footnotes fit · th rest by hand: `data/i18n_full/hand.json` · glosses = 1 table per lang (`gloss.json`, model, `--gloss`), 60 phrases corrected i `gloss_hand.json` (wins) (3) editors' German words ("4. Auflage" · Pfd. · Siehe · „ “) get th lang's own at export (`editor_words`) (4) `LangWalkTest` walks th real app i 13 langs: cut · torn mid-word · wrong script · still English, spoken labels 2
@@ -36,7 +55,7 @@ _Template v2.1 since 20 Nov (converted via `pr/vibe++/adr_convert.md`). Field na
 - **found by th walk**: suggested reader name was anoth one aftr evy start ➡ 1 per install · 🎧 marker covered th ¶'s 1st line ➡ i th gap above
 - 💥 **found by random taps** (seed 12): i 中文 th whole Plans screen crashed, **stable too since 1.0.0** · y: translation says "%s … %d" 4 "%d … %s", th check compared only which slots, not their order ➡ slots numbered (`%2$s … %1$d`), check + repair compare arg by arg, `.f()` nvr throws · + 9 strings w 2 numbers th wrong way round (zh · hi · bn · ur) ➡ by hand · `crash_hunt.py langs` = evy tab i 13 langs
 - **also**: 1st look at th book offline hid 🎧 til tomorrow (no net was stamped like "server hs none") ➡ only an answer is stamped
-- **open**: a broken `marx.db` is replaced by an empty one wo a word (Android's dflt) ➡ todo 🔵
+- ~~**open**: a broken `marx.db` is replaced by an empty one wo a word (Android's dflt)~~ ➡ fixed, D-124
 - **ck**: kit `refreshReplacesAnOldOffer` · `update_test` "left open" (banner + dialog) · `test_apptool.sh` "old copy reloads once" · `SuggestedNameTest` · `ContentDecodeTest.everyUiStringFormatsInEveryLang` · `VoicePackTest.offlineIsNotAnAnswer` · `bin/crash_hunt.py -h`
 
 ### D-121 @1226 · 🔎 A refused install = 1 screenshot tells why · DEV + stable share 1 plain number line · Accepted (🦠 via M8 #747)

@@ -31,6 +31,7 @@ import json
 import pathlib
 import re
 import shutil
+import subprocess
 import sys
 import tempfile
 import time
@@ -195,7 +196,8 @@ class Hunt:
                     self.ph.adb("pull", pb, f)
                     f.write_bytes(f.read_bytes() + ud.pb_write({"lang": b"\x2a" + bytes([len(lang)]) + lang.encode()}))
                     self.ph.adb("push", f, pb)
-                self.ph.sh(f"O=$(stat -c %u:%g /data/data/{self.app}); chown $O {pb}; chmod 600 {pb}; restorecon {pb}")
+                home = f"/data/data/{self.app}"      # label = th app folder's own, 🚫 restorecon (y ➡ update_data.py)
+                self.ph.sh(f"O=$(stat -c %u:%g {home}); L=$(stat -c %C {home}); chown $O {pb}; chmod 600 {pb}; chcon $L {pb}")
                 self.open()
                 time.sleep(4)
                 shown = " ".join(t for t, _, _ in self.ph.nodes())
@@ -215,7 +217,8 @@ class Hunt:
 
         def broken(cmd):
             self.ph.sh(f"am force-stop {self.app}")
-            self.ph.sh(f"set -e; O=$(stat -c %u:%g {home}); {cmd}; chown -R $O {home}/files {home}/databases; restorecon -R {home}")
+            self.ph.sh(f"set -e; O=$(stat -c %u:%g {home}); L=$(stat -c %C {home}); {cmd}; chown -R $O {home}/files {home}/databases; "
+                       f"chcon -R $L {home}/files {home}/databases")
             self.open()
             time.sleep(4)
         pb, db = f"{home}/files/datastore/settings.preferences_pb", f"{home}/databases/marx.db"
@@ -225,7 +228,26 @@ class Hunt:
         self.step("🎧 manifest = junk", lambda: broken(f"mkdir -p {home}/files/book/en; echo '{{\"v\":1,' > {home}/files/book/en/manifest.json"))
         self.step("🎧 chapter index = junk", lambda: broken(f"mkdir -p {home}/files/book/en/V3; echo x > {home}/files/book/en/V3/index.json"))
         self.step("db write log = junk", lambda: broken(f"head -c 5000 /dev/urandom > {db}-wal"))
-        self.step("db = junk", lambda: broken(f"rm -f {db}-wal {db}-shm; head -c 20000 /dev/urandom > {db}"))
+
+        def notes(what):
+            r = subprocess.run([sys.executable, str(ROOT / "bin/update_data.py"), what, self.a.serial, self.app], capture_output=True, text=True, timeout=120)
+            if r.returncode:
+                raise self.ut.Red(f"notes {what}: {(r.stderr or r.stdout).strip()[-300:]}")
+
+        def notes_survive(cmd, name):
+            """#775: notes i ➡ 1 start (makes th copy) ➡ file broken ➡ start ➡ popup + evy note there (D-124)"""
+            self.ph.sh(f"am force-stop {self.app}")
+            notes("seed")
+            broken("true")
+            broken(cmd)
+            shown = " ".join(t for t, _, _ in self.ph.nodes())
+            self.ph.shot(self.a.shots, name)
+            if "Your notes file was damaged" not in shown:
+                raise self.ut.Red(f"no popup, on screen: {shown[:300]}")
+            self.ph.sh(f"am force-stop {self.app}")
+            notes("check")
+        self.step("db = junk ➡ notes back", lambda: notes_survive(f"rm -f {db}-wal {db}-shm; head -c 20000 /dev/urandom > {db}", "notes junk"))
+        self.step("db = empty ➡ notes back", lambda: notes_survive(f"rm -f {db}-wal {db}-shm; : > {db}", "notes empty"))
 
     def audio(self):
         ph = self.ph

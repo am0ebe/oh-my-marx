@@ -89,6 +89,6 @@ abstract class MarxDb : RoomDatabase() {
 
     companion object {
         fun create(context: Context) =
-            Room.databaseBuilder(context, MarxDb::class.java, "marx.db").build()
+            Room.databaseBuilder(context, MarxDb::class.java, "marx.db").openHelperFactory(DbRescue.factory(context)).build()
     }
 }
