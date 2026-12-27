@@ -20,6 +20,15 @@ _SDD: code says **wh** · th file says **y** · drift = a bug · fmt ➡ `pr/vib
 ## 🧾 decisions (newest on top)
 _Template v2.1 since 20 Nov (converted via `pr/vibe++/adr_convert.md`). Field names: Y = why · Ctx = what forced it · Scope = what it covers · Ck = how to check._
 
+### D-123 @1227 · 🌐 1 rule finds a txt th fell out o its language, 4 UI + quotes + whole book · evy screen walked i 13 langs · Accepted (M8 #769)
+- **ctx**: 73 spots w a foreign script were known (#761) · a wider look found ~460 i ~430 txts: JSON wrappers on screen (96) · whole ¶ left i German · 7 zh quotes i English · "[161]" w th nxt ¶'s 10 000 letters behind it, i all 11 langs · words half Latin · only UI strings were ckd
+- **dc**: (1) `bin/slips.py` = th 1 rule (script · fused · german / english · label · json · long), reads th German + English source nxt 2 th txt, so Marx's own Greek / French / English quotes pass · `check_langs.py` uses it ➡ CI + ship red on 1 new slip (2) `bin/reslip.py` re-asks only those, 1 at a ti, takes an answer only wh th rule finds nothing + length + footnotes fit · th rest by hand: `data/i18n_full/hand.json` (3) editors' German words ("4. Auflage" · Pfd. · Siehe · „ “) get th lang's own at export (`editor_words`) (4) `LangWalkTest` walks th real app i 13 langs: cut · torn mid-word · wrong script · still English, spoken labels 2
+- **found by th walk**: TalkBack said star, ★ close, ribbon, seal + strike days i English / German i evy lang · Urdu week row = "M T W" (Unicode's own data) · ru + fr share btns cut · hi "MEW p." = nonsense
+- **y**: th same model repeats th same slip ➡ a rule th judges th answer, not a better prompt · th source must sit nxt 2 it, else evy quote is a false alarm
+- **alt**: list o allowed words per lang (nvr done) · re-translate th whole book (~9 h, new slips) · only script ranges (misses German, JSON, long)
+- **limits**: finds language, not meaning · hi / bn / ur / ar hand fixes = no native reader looked
+- **ck**: `bin/slips.py` = 0 · `test_bin` `test_slip_i_th_book_o_a_quote_is_refused` + `test_what_counts_as_a_slip` · `LangWalkTest`
+
 ### D-122 @1226 · 🔄 An old build can't linger on screen · crash hunt = a script · gradle daemons go home aftr 10 min · Accepted (M8 #761)
 - **ctx**: 🦠's fon may hv been offered an old build · idle daemons held ~7 G on tow · th crash hunt's runner was lost twice
 - **dc**: (1) app back on screen (≥ 30 s apart) o dialog opened ➡ asks th server, its answer replaces th offer, also "taken back" (kit `Update.refresh`) · DEV page asks `version.json` past th cache + reloads itself once when it's old · (2) `bin/crash_hunt.py`: links · process death · rotation · broken files · 🎧 walk · monkey, against a local copy o th site · (3) `android/gradle.properties`: 10 min idle, 3 G + 2 G caps

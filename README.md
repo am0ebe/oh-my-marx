@@ -223,6 +223,8 @@ Every script answers `--help` (why · what · examples) and does nothing else wh
 | `translate.py` | app texts ➡ 11 languages (local LLM, cached) · `--export-only` rebuilds the files without the LLM · hand-written UI strings and pure rewordings live in `data/i18n/hand_ui.json` (they win over the cache) |
 | `translate_full.py` | the whole book + footnotes ➡ one language (hours, resumable) |
 | `check_langs.py` | ship guard: every menu language is complete and free of translation junk |
+| `slips.py` | lists every translated text that fell out of its language (wrong script, half-Latin word, German left standing, JSON) · `check_langs` runs it |
+| `reslip.py` | asks the local model again for exactly those texts, keeps only clean answers · `--hand` applies `data/i18n_full/hand.json` |
 | `ktstr.py` | not a command: the one decoder for Kotlin string literals that `check_langs`, `translate` and `notes` share |
 | `gpu_night.sh` | waits until the shared GPU is free, then runs one LLM job + `check_langs` (for `at` night runs) |
 | `matrix_e2e.py` | end-to-end smoke test against the live Matrix server (test accounts, comments, reading circle, photo upload + authenticated download) · `--app` = the real app UI does it · `--buddy CODE` = a bot joins your reading circle and answers live (phone test without a 2nd phone) · `--cleanup` · refuses before the server's signup rate limit |

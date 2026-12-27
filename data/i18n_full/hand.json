@@ -1,0 +1,48 @@
+{
+ "_": "hand fixes i th translated book, 4 slips both models repeat (#769) · {lang: {\"v 1,2\": [[old, new], …]}} · \"\" as old = th whole txt · applied by bin/reslip.py --hand · old txt gone = no-op",
+ "ar": {
+  "v V2,31": [["أصبحتdialectique (", "أصبحت الجدلية ("]],
+  "v V5,4": [["الفصل二十四", "الفصل الرابع والعشرين"]],
+  "v 1,95": [["لوحة مosaic متنوعة", "لوحة فسيفساء متنوعة"]],
+  "v 11,24": [["كل عامل مُdepositary فردًا صغير", "كل مُرسِّب منفرد صغير"]],
+  "v 21,8": [["بCapital قدره", "برأس مال قدره"]],
+  "v 22,15": [["دialectique داخلية", "جدلية داخلية"]],
+  "fn 1:23": [["ونominally متساوية", "ومتساوية اسميًا"]],
+  "fn 1:29": [["وال猎物", "والطريدة"]],
+  "fn 3:101": [["الObserver", "الأوبزرفر"]],
+  "fn 7:33": [["رجل资本", "الرأسمالي"], ["الInterest", "الفائدة"]],
+  "fn 13:194": [["دانzig", "دانتسيغ"]],
+  "fn 13:292": [["شippers", "الشاحنين"]],
+  "fn 23:75": [["وفランكلين", "وفرانكلين"], ["من正当", "من اللائق"]],
+  "fn 24:197": [["بروLETاري", "بروليتاري"]],
+  "fn 24:238": [["الكатегорِي", "المقولي"]],
+  "fn 24:239": [["هودجسキン", "هودجسكين"]]
+ },
+ "ru": {
+  "v 13,89": [["мule", "мюле"]],
+  "fn 3:51": [["кaffer оценивает", "кафр оценивает"], ["Кaffer — люди", "Кафры — люди"]],
+  "fn 4:6": [["кaphlikh", "капелике"]],
+  "fn 10:1": [["Оeuvres", "Oeuvres"]]
+ },
+ "hi": {
+  "fn 8:87": [["पर ब вызвать किया गया", "पर बुला लिया गया"]]
+ },
+ "ur": {
+  "v V1,4": [["ابstraction", "تجرید"]],
+  "v 8,27": [["نORMAL طویلی", "معمول کی طوالت"]],
+  "v 12,22": [["ہمogeneous", "یکساں"]],
+  "v 13,62": [["ن्यونت تک کم", "کم سے کم"]],
+  "v 13,253": [["س六十", "ساٹھ"]]
+ },
+ "it": {
+  "v 1,18": [["1. Auflage folgt: Wir kennen jetzt die Substanz des Werts. Es ist die Arbeit. Wir kennen sein Größenmaß. Es ist die Arbeitszeit. Seine Form, die den Wert eben zum Tausch-Wert stempelt, bleibt zu analysieren. Vorher jedoch sind die bereits gefundenen Bestimmungen etwas näher zu entwickeln.", "Nella 1ª edizione segue: Conosciamo ora la sostanza del valore. È il lavoro. Conosciamo la misura della sua grandezza. È il tempo di lavoro. La sua forma, che imprime appunto al valore il marchio di valore di scambio, resta da analizzare. Prima però occorre sviluppare un po' più da vicino le determinazioni già trovate."]],
+  "v 5,50": [["Alles ist auf Beste bestellt in der besten der möglichen Welten", "Tutto va per il meglio nel migliore dei mondi possibili"]],
+  "v 22,24": [["Molti scambi successivi non hanno fatto del ultimo che il rappresentante del primo.", "Plusieurs échanges successifs n'ont fait du dernier que le représentant du premier."], ["Mehrere aufeinander folgende Tauschakte machen aus dem letzten nur den Repräsentanten des ersten.", "Diversi scambi successivi fanno dell'ultimo soltanto il rappresentante del primo."]]
+ },
+ "id": {
+  "v 1,18": [["1. Auflage folgt: Wir kennen jetzt die Substanz des Werts. Es ist die Arbeit. Wir kennen sein Größenmaß. Es ist die Arbeitszeit. Seine Form, die den Wert eben zum Tausch-Wert stempelt, bleibt zu analysieren. Vorher jedoch sind die bereits gefundenen Bestimmungen etwas näher zu entwickeln.", "Edisi ke-1 melanjutkan: Kini kita mengenal substansi nilai. Substansi itu adalah kerja. Kita mengenal ukuran besarnya. Ukuran itu adalah waktu kerja. Bentuknya, yang justru mencap nilai sebagai nilai tukar, masih harus dianalisis. Namun sebelumnya, ketentuan-ketentuan yang sudah ditemukan perlu dikembangkan sedikit lebih jauh."]],
+  "v 23,207": [["", "9. Kent."]],
+  "fn 13:325": [["", "Lihat Liebig, \"Die Chemie in ihrer Anwendung auf Agrikultur und Physiologie\", edisi 7, 1862, terutama juga di jilid pertama \"Pengantar ke hukum-hukum alam pertanian\". Penguraian sisi negatif pertanian modern, dari sudut pandang ilmu alam, adalah salah satu jasa Liebig yang abadi. Sketsa-sketsa sejarahnya tentang pertanian pun, meski tidak bebas dari kekeliruan besar, mengandung titik-titik terang. Yang disayangkan, ia berani melontarkan pernyataan sembarangan seperti berikut: \"Dengan penghancuran tanah yang lebih halus dan pembajakan yang lebih sering, pertukaran udara di dalam bagian tanah yang berpori didorong, dan permukaan bagian tanah yang harus terkena udara diperluas dan diperbarui; tetapi mudah dipahami bahwa tambahan hasil ladang tidak dapat sebanding dengan kerja yang dicurahkan pada ladang itu, melainkan naik dalam perbandingan yang jauh lebih kecil.\" \"Hukum ini\", tambah Liebig, \"pertama kali dirumuskan oleh J. St. Mill dalam 'Princ. of Pol. Econ.', v. I, hlm. 17, sebagai berikut: 'Bahwa hasil tanah, caeteris paribus, bertambah dalam perbandingan yang menurun dibandingkan dengan bertambahnya jumlah pekerja yang dipekerjakan'\" (Tuan Mill bahkan mengulangi hukum mazhab Ricardo dalam rumusan yang keliru, sebab karena \"the decrease of the labourers employed\", berkurangnya pekerja yang dipakai, di Inggris selalu berjalan seiring dengan kemajuan pertanian, hukum yang ditemukan untuk dan di Inggris itu setidaknya di Inggris tidak akan berlaku), \"'adalah hukum umum pertanian', cukup aneh, karena dasarnya tidak ia ketahui.\" (Liebig, l.c., jilid I, hlm. 143 dan catatan.) Terlepas dari tafsir yang keliru atas kata \"kerja\", yang oleh Liebig dipahami lain daripada oleh ekonomi politik, bagaimanapun \"cukup aneh\" bahwa ia menjadikan Tuan J. St. Mill pewarta pertama sebuah teori yang pertama kali diterbitkan James Anderson pada masa A. Smith dan diulanginya dalam berbagai tulisan sampai awal abad ke-19, yang pada tahun 1815 dicaplok Malthus, seorang ahli plagiat (seluruh teori kependudukannya adalah plagiat tanpa malu), yang dikembangkan West pada waktu yang sama dan tanpa bergantung pada Anderson, yang pada tahun 1817 dikaitkan Ricardo dengan teori nilai umum dan sejak itu mengelilingi dunia dengan nama Ricardo, yang pada tahun 1820 divulgarkan oleh James Mill (ayah J. St. Mill), dan yang akhirnya diulangi antara lain juga oleh Tuan J. St. Mill sebagai dogma mazhab yang sudah menjadi basi. Tak dapat disangkal bahwa J. St. Mill memperoleh wibawanya, yang bagaimanapun \"aneh\", hampir semata-mata dari kekeliruan serupa itu."]],
+  "fn 1:9": [["Der Wert von Gebrauchsgegenständen, sobald sie gegeneinander ausgetauscht werden, ist bestimmt durch das Quantum der zu ihrer Produktion notwendig erheischten und gewöhnlich angewandten Arbeit.", "Nilai barang-barang kebutuhan, begitu dipertukarkan satu sama lain, ditentukan oleh kuantitas kerja yang niscaya dituntut dan biasanya dipakai untuk memproduksinya."]]
+ }
+}

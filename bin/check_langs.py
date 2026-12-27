@@ -11,7 +11,8 @@ y: a menu lang wo its files = half-EN app 4 that reader (0.9.0 · qa_1116) ➡ s
   + evy plan day's Andacht ("a") + "Und heute?" bridge ("x", Ludditen) i plans.json needs its entry too
     (@1116: bridges were EN i all 11 langs · ur missed 1 Andacht) ➡ bin/translate.py --only a x
 
-  + no half-Latin words ("تrier") · no quote still i Marx's German (#248) ➡ data/i18n/hand_fix.json
+  + no quote still i Marx's German (#248) ➡ data/i18n/hand_fix.json
+  + no txt fell out o its language, UI + quotes + whole book (bin/slips.py: "تrier" · "ك资本" · German ¶ · JSON) ➡ bin/reslip.py
 
   bin/check_langs.py [ROOT]      ROOT = repo root (dflt: th one above bin/) · tsts pass a fake tree
 examples:
@@ -25,6 +26,7 @@ import re
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import slips  # noqa: E402  (th 1 rule 4 "fell out o its language")
 from ktstr import unescape  # noqa: E402  (sibling module: th 1 Kotlin-string decoder)
 
 BUILTIN = {"en", "de"}
@@ -58,27 +60,7 @@ def ui_keys(root):
 
 PH = re.compile(r"%(?:\d+\$)?[-0]?\d*[sdf]")
 
-# LLM junk (#246): a Latin letter glued 2 a native letter i 1 word ("تrier" · "лophon" · "keranے") = th model
-#   gave up mid-word ➡ fix = data/i18n/hand_fix.json (+ translate.py --export-only) · zh hs no spaces ➡ "的App" = fine, skipped
-SCRIPT = {"ar": "ء-يٱ-ۓ", "ur": "ء-يٱ-ۓ", "ru": "Ѐ-ӿ",
-          "hi": "ऀ-ॣ०-ॿ", "bn": "ঀ-৿"}
-
-
 GERMAN = re.compile(r"\b(?:und|der|die|das|ist|nicht|sich|mit|von|auf|ein|eine|den|dem|des|zu|es|ob|du)\b")
-
-
-def fused(lang, ui):
-    """[(where, word)] w a Latin letter glued 2 th lang's own script · only langs i SCRIPT"""
-    r = SCRIPT.get(lang)
-    if not r:
-        return []
-    pat = re.compile(rf"\S*(?:[{r}][ً-ْ]*[A-Za-z]|[A-Za-z][{r}])\S*")
-    out = []
-    for kind, d in ui.items():
-        for k, t in (d.items() if isinstance(d, dict) else []):
-            for s in (t if isinstance(t, list) else [t]):
-                out += [(f"{kind}:{k[:20]}", m.group()) for m in pat.finditer(s if isinstance(s, str) else "")]
-    return out
 
 
 def placeholders(s):
@@ -90,18 +72,6 @@ def placeholders(s):
             n += 1
         out[int(num[1]) if num else n] = re.sub(r"^%(\d+\$)?", "", p)
     return out
-
-
-# #761: "ك资本 الخاص بك" = th Arabic tab "My Capital" w Chinese i it · (language names i th picker r not tr() strings)
-FOREIGN = {"zh": "一-鿿぀-ヿ", "ru": "Ѐ-ӿ", "ar": "؀-ۿ", "ur": "؀-ۿ", "hi": "ऀ-ॣ०-ॿ", "bn": "ঀ-৿",
-           "ko": "가-힯", "el": "Ͱ-Ͽ", "he": "֐-׿", "th": "฀-๿"}      # no such app lang, th model still slips i2 them
-
-
-def foreign(lang, ui):
-    """UI strings w letters o a script that's neither this lang's nor i th English one = th model slipped"""
-    own = FOREIGN.get(lang, "")
-    rx = re.compile("[" + "".join(sorted({r for r in FOREIGN.values() if r != own})) + "]")
-    return sorted(en for en, t in ui.items() if set(rx.findall(t)) - set(en))
 
 
 def _json(f):
@@ -125,7 +95,7 @@ def day_keys(root):
 def problems(root):
     root = pathlib.Path(root)
     out = []
-    keys, days = ui_keys(root), day_keys(root)
+    keys, days, src = ui_keys(root), day_keys(root), slips.sources(root)
     verses = _json(root / CONTENT / "verses.json") or []
     secs = {v["st"] for v in verses if v.get("st")}
     qd = {v["id"]: v["qd"] for v in verses if len(v.get("qd") or "") > 40 and len(GERMAN.findall(v["qd"])) >= 2}  # Dante = Italian i th src ✔️
@@ -147,10 +117,6 @@ def problems(root):
             if bad:
                 out.append(f"{lang}: {len(bad)} UI strings w broken %s/%d (e.g. {', '.join(repr(m[:30]) for m in bad[:3])}) "
                            "➡ bin/translate.py --only ui (re-asks them)")
-            bad = foreign(lang, ui.get("ui", {}))
-            if bad:
-                out.append(f"{lang}: {len(bad)} UI strings w a foreign script i them (e.g. {', '.join(repr(m[:30]) for m in bad[:3])}) "
-                           "➡ data/i18n/hand_ui.json + translate.py --export-only")
             miss = sorted(secs - set(ui.get("sec", {})))   # section heads (qa_1120: EN i all 11 langs)
             if miss:
                 out.append(f"{lang}: {len(miss)} section headings untranslated (e.g. {', '.join(repr(m[:30]) for m in miss[:2])}) "
@@ -166,10 +132,11 @@ def problems(root):
             if echo:
                 out.append(f"{lang}: {len(echo)} quotes still German (e.g. {', '.join(echo[:3])}) "
                            "➡ data/i18n/hand_fix.json + bin/translate.py --export-only")
-            junk = fused(lang, ui)
-            if junk:
-                out.append(f"{lang}: {len(junk)} half-Latin words (e.g. {', '.join(f'{w} ({at})' for at, w in junk[:3])}) "
-                           "➡ data/i18n/hand_fix.json + bin/translate.py --export-only")
+        # #246 "تrier" · #761 "ك资本" i th UI · #769 th same + German / English / JSON i quotes + th whole book ➡ 1 rule: slips.py
+        slip = [f"{kind} {k[:20]} {b[0][:50]}" for _, kind, k, _, b in slips.scan(root, src, [lang])]
+        if slip:
+            out.append(f"{lang}: {len(slip)} txts fell out o th language (e.g. {' · '.join(slip[:3])}) "
+                       f"➡ bin/slips.py {lang} · bin/reslip.py · by hand: data/i18n/hand_ui.json (UI) · hand_fix.json · i18n_full/hand.json (book)")
         if not (isinstance(full, dict) and full.get("v")):
             out.append(f"{lang}: full_{lang}.json missing/empty (no book text)")
     return out

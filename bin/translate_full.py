@@ -350,6 +350,38 @@ def fix_marks(de, t):
     missing = [m for m in dm if m not in MARK.findall(t)]
     return t + (" " + " ".join(missing) if missing else "")
 
+# short German words o th MEW editors th model left standing (#769: 343 × "Pfd." i id) · lang: edition · "goes on" · Greek · see · lb · £
+EDITOR = {
+    "it": ("ed. {}", "prosegue", "greco", "vedi", "libbre", "lire sterline"),
+    "es": ("ed. {}", "continúa", "griego", "véase", "libras", "libras esterlinas"),
+    "pt": ("ed. {}", "continua", "grego", "ver", "libras", "libras esterlinas"),
+    "zh": ("第{}版", "续", "希腊语", "见", "磅", "英镑"),
+    "ar": ("الطبعة {}", "تتابع", "باليونانية", "انظر", "رطل", "جنيه إسترليني"),
+    "fr": ("éd. {}", "poursuit", "grec", "voir", "livres", "livres sterling"),
+    "ru": ("изд. {}", "далее", "греч.", "см.", "фунтов", "фунтов стерлингов"),
+    "hi": ("संस्करण {}", "में आगे", "यूनानी", "देखें", "पाउंड", "पाउंड स्टर्लिंग"),
+    "bn": ("সংস্করণ {}", "এর পরে", "গ্রিক", "দেখুন", "পাউন্ড", "পাউন্ড স্টার্লিং"),
+    "ur": ("ایڈیشن {}", "میں آگے", "یونانی", "دیکھیں", "پاؤنڈ", "پاؤنڈ سٹرلنگ"),
+    "id": ("edisi {}", "berlanjut", "Yunani", "lihat", "pon", "pound sterling"),
+}
+
+
+def editor_words(lang, t):
+    """"⟨3. und 4. Auflage: …⟩" ➡ "⟨ed. 3–4: …⟩" · Griechisch · Siehe · Pfd. · Pfd.St. ➡ th lang's own"""
+    ed, on, greek, see, lb, pound = EDITOR[lang]
+    # „German quote marks“ ➡ th lang's own (same pairs as Lang.open / close i I18n.kt) · 1 wo its end = th opener only
+    a, b = {"fr": ("« ", " »")}.get(lang) or (("«", "»") if lang in ("it", "es", "ar", "ru") else ("“", "”"))
+    t = re.sub(r"„([^„“”]*)[“”]", lambda m: a + m[1].strip() + b, t).replace("„", a)
+
+    def edition(m):
+        return ed.format(m[1] + ("–" + m[2] if m[2] else "")) + (f" {on}" if m[3] else "")
+    t = re.sub(r"(\d)\.(?:\s*(?:[^\W\d]{1,4}|u\.|-|–|—)\s*(\d)\.)?\s*Auflage( folgt)?\b", edition, t)
+    t = re.sub(r"\b([Ss]iehe) Band (?=\d)", r"\1 MEW ", t)      # th editors' "Band 13" = o th Marx-Engels-Werke
+    t = re.sub(r"\bPfd\.?\s?St(?:erl)?\b\.?", pound, t)
+    t = re.sub(r"\bPfd\b\.?", lb, t)
+    return re.sub(r"\b[Ss]iehe\b", see, re.sub(r"\bGriechisch\b", greek, t))
+
+
 def export(langs):
     """data/i18n_full/<lang>.jsonl ➡ assets/content/full_<lang>.json = {"v": {id: txt}, "fn": {"kap:n": txt}}
     stale (German source changed since translation) ➡ left out ➡ app falls back 2 EN"""
@@ -365,11 +397,12 @@ def export(langs):
             if not de or x.get("src") != sha(de):
                 stale += 1; continue
             t = fix_marks(de, x["t"]); fixed += t != x["t"]
+            t = editor_words(lang, t)
             out[kind][k] = t
         # a ¶ th is only a footnote mark ("[161]") = th same i evy lang ➡ nothing 2 translate (UR hd a gap there)
         for (kind, k), (de, _) in src.items():
             if k not in hidden and MARK.fullmatch(de.strip()):
-                out[kind].setdefault(k, de.strip())
+                out[kind][k] = de.strip()      # · th model put th whole nxt ¶ behind "[161]" i 11 langs (#769)
         f = assets / f"full_{lang}.json"
         f.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
         print(f"{lang}: book {len(out['v'])} · footnotes {len(out['fn'])} · 🩹 refs fixed {fixed} · stale {stale} · not shown {skip}"

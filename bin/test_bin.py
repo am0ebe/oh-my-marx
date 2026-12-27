@@ -62,7 +62,56 @@ class ShipGuard(unittest.TestCase):
                                                  "full_ar.json": {"v": {"1": "x"}},
                                                  "i18n_zh.json": {"ui": {"a": "的App"}}, "full_zh.json": {"v": {"1": "x"}}})
         p = check_langs.problems(root)
-        self.assertEqual(len(p), 1); self.assertIn("ar: 1 half-Latin", p[0]); self.assertIn("تrier", p[0]); d.cleanup()
+        self.assertEqual(len(p), 1); self.assertIn("ar: 1 txts fell out", p[0]); self.assertIn("تrier", p[0]); d.cleanup()
+
+    def test_slip_i_th_book_o_a_quote_is_refused(self):
+        """#769: only UI strings were ckd ➡ 460 slips sat i quotes + book · 1 new one anywhere = red"""
+        verses = [{"id": "1,1", "de": "Der Kapitalist kauft die Arbeitskraft.", "en": "The capitalist buys labour-power."}]
+        ok = {"verses.json": verses, "i18n_ar.json": {"ui": {"a": "ب"}, "q": {"1,1": "الرأسمالي"}}, "full_ar.json": {"v": {"1,1": "الرأسمالي"}, "fn": {}}}
+        for bad in ({"i18n_ar.json": {"ui": {"a": "ب"}, "q": {"1,1": "الرأس资本"}}}, {"full_ar.json": {"v": {"1,1": "рассмотр"}, "fn": {}}}):
+            d, root = fake_tree(["en", "ar"], ok | bad)
+            with d:
+                p = check_langs.problems(root)
+                self.assertEqual(1, len(p), p); self.assertIn("ar: 1 txts fell out", p[0])
+        d, root = fake_tree(["en", "ar"], ok)
+        with d:
+            self.assertEqual([], check_langs.problems(root))
+
+    def test_what_counts_as_a_slip(self):
+        s = load("slips").slips
+        kinds = lambda *a: [x.split(":")[0] for x in s(*a)]
+        self.assertEqual(["script"], kinds("bn", "ଡাউনলোড"), "Odia letter i Bengali")
+        self.assertEqual(["fused"], kinds("ru", "дух Париcсо"), "Latin look-alike i a Russian word")
+        self.assertEqual(["json"], kinds("it", '{"it":"Povero"}'))
+        self.assertEqual(["german"], kinds("it", "Neben dem unterliegt die Maschine aber auch einem sozusagen moralischen und sie ist nicht"))
+        self.assertEqual(["long"], kinds("es", "x " * 200, "[161]"))
+        eng = "it is the interest of every master that they have as much of the work as possible"
+        self.assertEqual(["english"], kinds("zh", eng, "Es ist das Interesse jedes Meisters. " * 3))
+        # Marx's own quotes + formulas stay as they r
+        self.assertEqual([], kinds("fr", f"Il dit : « {eng} »", f'Er sagt: "{eng}"'))
+        self.assertEqual([], kinds("hi", "मेज़ Κλῖναι है"))
+        self.assertEqual([], kinds("zh", "G 变成了 G + ΔG，第Ⅱ卷 ½"))
+        self.assertEqual([], kinds("ar", "س وW وfabricant", "W fabricant", "W fabricant"))
+        self.assertEqual([], kinds("fr", "Plusieurs des dévideuses, des filatrices, des teinturiers, des ouvriers et des femmes des usines"))
+
+    def test_editors_german_labels_get_the_langs_own_word(self):
+        """#769: "⟨4. Auflage: …⟩", "14 Pfd.", "Siehe" stood i 11 langs"""
+        de = "⟨3. und 4. Auflage: x⟩ ⟨1.-4. Auflage: z⟩ 14 Pfd. = 3 Pfd.St., ⟨Griechisch: a⟩ <Siehe Band 13>"
+        self.assertEqual("« oui » «non» “是", tf.editor_words("fr", "„oui“") + " " + tf.editor_words("ru", "„non”") + " " + tf.editor_words("zh", "„是"))
+        self.assertEqual("⟨ed. 3–4: x⟩ ⟨ed. 1–4: z⟩ 14 libbre = 3 lire sterline, ⟨greco: a⟩ <vedi MEW 13>", tf.editor_words("it", de))
+        self.assertEqual("⟨ed. 3–4: natural⟩", tf.editor_words("es", "⟨3. y 4. Auflage: natural⟩"))
+        for lang in tf.LANGS:
+            self.assertEqual(["label"], [x.split(":")[0] for x in load("slips").slips(lang, de) if x.startswith("label")])
+            self.assertEqual([], load("slips").slips(lang, tf.editor_words(lang, de)), lang)
+
+    def test_reslip_repairs_wo_a_model(self):
+        r = load("reslip")
+        self.assertEqual('Disse "sì" l\'altro', r.unwrap('{"it": "Disse \\"sì\\" l\\\'altro"}'))
+        self.assertEqual("Povero", r.unwrap("Povero"))
+        self.assertEqual("Парисо Лиона", r.lookalike("Париcо Лионa"))
+        self.assertEqual("мule", r.lookalike("мule"), "no Cyrillic twin 4 u, l ➡ left 4 th model")
+        self.assertIn("invented", r.fits("it", "v", "Povero [7]", "Arm", ""))
+        self.assertIsNone(r.fits("it", "v", "Povero [7]", "Arm [7]", ""))
 
     def test_quote_left_in_german_is_refused(self):
         # #248: id echoed Marx's German for 12 quotes · Dante (Italian i th DE src) = fine
@@ -72,7 +121,8 @@ class ShipGuard(unittest.TestCase):
         d, root = fake_tree(["en", "id"], {"verses.json": verses, "full_id.json": {"v": {"1": "x"}},
                                            "i18n_id.json": {"ui": {}, "q": {"13,257": de + " ", "3,21": dante}}})
         p = check_langs.problems(root)
-        self.assertEqual(len(p), 1); self.assertIn("id: 1 quotes still German (e.g. 13,257)", p[0]); d.cleanup()
+        self.assertEqual(len(p), 2); self.assertIn("id: 1 quotes still German (e.g. 13,257)", p[0])
+        self.assertIn("id: 1 txts fell out", p[1], "slips.py sees it 2"); d.cleanup()
 
     def test_hand_ui_wins_and_renames_keep_the_old_translation(self):
         # #679: hand-written UI rows · `=` = EN reworded ➡ old key's translation · broken %s = left out · marked "hand" (nvr re-asked)
@@ -174,10 +224,11 @@ class Placeholders(unittest.TestCase):
     def test_foreign_script_in_ui_is_flagged(self):
         """#761: ar tab "My Capital" = "ك资本 الخاص بك" · emoji, Latin, own script = fine"""
         ui = {"My Capital": "ك资本 الخاص بك", "Read": "اقرأ", "Amen ☭ 📖": "آمين ☭ 📖 Kapital", "Start": "Нاчать"}
-        self.assertEqual(["My Capital", "Start"], check_langs.foreign("ar", ui))
-        self.assertEqual([], check_langs.foreign("zh", {"My Capital": "我的资本 Marx"}))
-        self.assertEqual([], check_langs.foreign("ur", {"Read": "پڑھیں"}))
-        self.assertEqual(["Start plan"], check_langs.foreign("ar", {"Start plan": "시ء الخطة"}), "Korean")
+        foreign = lambda lang, ui: [en for en, t in ui.items() if load("slips").slips(lang, t, "", en)]
+        self.assertEqual(["My Capital", "Start"], foreign("ar", ui))
+        self.assertEqual([], foreign("zh", {"My Capital": "我的资本 Marx"}))
+        self.assertEqual([], foreign("ur", {"Read": "پڑھیں"}))
+        self.assertEqual(["Start plan"], foreign("ar", {"Start plan": "시ء الخطة"}), "Korean")
 
     def test_swapped_order_is_numbered_not_a_crash(self):
         """#761: zh Plans screen crashed since 1.0.0: right placeholders, oth order"""

@@ -7,6 +7,9 @@
   "Start a circle": "Found a circle"
  },
  "it": {
+  "streak %d · tier %d": "serie %d · grado %d", "streak %d · ♀": "serie %d · ♀", "Strike days: %d of %d": "Giorni di sciopero: %d di %d",
+  "🏅 Milestone": "🏅 Traguardo", "⚡ 1 · Trigger": "⚡ 1 · Innesco",
+  "⚡ Trigger ➡ 👆 Action ➡ 🎁 Reward ➡ 💼 Investment ➡ ⚡ …": "⚡ Innesco ➡ 👆 Azione ➡ 🎁 Ricompensa ➡ 💼 Investimento ➡ ⚡ …",
   "The new version is signed with another key, so Android won't put it over this one. Our mistake, not your internet. This app keeps working.": "La nuova versione è firmata con un'altra chiave, perciò Android non la installa sopra questa. È un nostro errore, non la tua connessione. Questa app continua a funzionare.",
   "To switch anyway: save your notes first (uninstalling deletes them), then uninstall and install from the web page.": "Per passare comunque: salva prima le tue note (la disinstallazione le cancella), poi disinstalla e installa dalla pagina web.",
   "Save my notes": "Salva le mie note", "Copy details": "Copia i dettagli", "Install cancelled — Install asks again.": "Installazione annullata — premi di nuovo il pulsante per riprovare.",
@@ -18,6 +21,7 @@
   "Passages found: %d · shown: %d": "Passi trovati: %d · mostrati: %d", "Passages found: %d": "Passi trovati: %d", "Showing results for “%s”": "Risultati per «%s»"
  },
  "es": {
+  "streak %d · tier %d": "racha %d · grado %d", "streak %d · ♀": "racha %d · ♀", "Strike days: %d of %d": "Días de huelga: %d de %d",
   "The new version is signed with another key, so Android won't put it over this one. Our mistake, not your internet. This app keeps working.": "La nueva versión está firmada con otra clave, por eso Android no la instala sobre esta. Es un error nuestro, no de tu conexión. Esta app sigue funcionando.",
   "To switch anyway: save your notes first (uninstalling deletes them), then uninstall and install from the web page.": "Para cambiar de todos modos: guarda primero tus notas (al desinstalar se borran), luego desinstala e instala desde la página web.",
   "Save my notes": "Guardar mis notas", "Copy details": "Copiar los detalles", "Install cancelled — Install asks again.": "Instalación cancelada — pulsa el botón para intentarlo de nuevo.",
@@ -29,6 +33,7 @@
   "Passages found: %d · shown: %d": "Pasajes encontrados: %d · mostrados: %d", "Passages found: %d": "Pasajes encontrados: %d", "Showing results for “%s”": "Resultados para «%s»"
  },
  "pt": {
+  "streak %d · tier %d": "sequência %d · grau %d", "streak %d · ♀": "sequência %d · ♀", "Strike days: %d of %d": "Dias de greve: %d de %d",
   "The new version is signed with another key, so Android won't put it over this one. Our mistake, not your internet. This app keeps working.": "A nova versão está assinada com outra chave, por isso o Android não a instala por cima desta. O erro é nosso, não da sua internet. Este app continua funcionando.",
   "To switch anyway: save your notes first (uninstalling deletes them), then uninstall and install from the web page.": "Para trocar mesmo assim: salve primeiro suas notas (desinstalar as apaga), depois desinstale e instale pela página web.",
   "Save my notes": "Salvar minhas notas", "Copy details": "Copiar detalhes", "Install cancelled — Install asks again.": "Instalação cancelada — toque no botão para tentar de novo.",
@@ -40,6 +45,7 @@
   "Passages found: %d · shown: %d": "Passagens encontradas: %d · exibidas: %d", "Passages found: %d": "Passagens encontradas: %d", "Showing results for “%s”": "Resultados para “%s”"
  },
  "zh": {
+  "streak %d · tier %d": "连续 %d 天 · 第 %d 阶", "streak %d · ♀": "连续 %d 天 · ♀", "Strike days: %d of %d": "罢工日：%d / %d",
   "The new version is signed with another key, so Android won't put it over this one. Our mistake, not your internet. This app keeps working.": "新版本使用了不同的签名密钥，因此安卓无法将它覆盖安装到当前版本上。这是我们的失误，与你的网络无关。当前应用可以继续使用。",
   "To switch anyway: save your notes first (uninstalling deletes them), then uninstall and install from the web page.": "如果仍想更换：请先保存笔记（卸载会删除笔记），然后卸载，再从网页安装。",
   "%d more reading days to level %d · %s": "距等级 %2$d 还差 %1$d 天 · %3$s", "%d of %d chapters done": "共 %2$d 章，已完成 %1$d 章",
@@ -52,6 +58,7 @@
   "Passages found: %d · shown: %d": "找到的段落：%d · 已显示：%d", "Passages found: %d": "找到的段落：%d", "Showing results for “%s”": "显示“%s”的结果"
  },
  "ar": {
+  "streak %d · tier %d": "السلسلة %d · الدرجة %d", "streak %d · ♀": "السلسلة %d · ♀", "Strike days: %d of %d": "أيام الإضراب: %d من %d",
   "The new version is signed with another key, so Android won't put it over this one. Our mistake, not your internet. This app keeps working.": "النسخة الجديدة موقّعة بمفتاح مختلف، لذلك لا يثبّتها أندرويد فوق هذه النسخة. الخطأ منّا وليس من اتصالك بالإنترنت. هذا التطبيق يستمر في العمل.",
   "To switch anyway: save your notes first (uninstalling deletes them), then uninstall and install from the web page.": "للانتقال رغم ذلك: احفظ ملاحظاتك أولاً (إلغاء التثبيت يحذفها)، ثم ألغِ التثبيت وثبّت من صفحة الويب.",
   "My Capital": "رأس مالي", "Start plan": "ابدأ الخطة", "Your Marx verse ☭ Capital %s": "آية ماركس الخاصة بك ☭ رأس المال %s",
@@ -64,6 +71,8 @@
   "Passages found: %d · shown: %d": "المقاطع الموجودة: %d · المعروضة: %d", "Passages found: %d": "المقاطع الموجودة: %d", "Showing results for “%s”": "عرض نتائج «%s»"
  },
  "fr": {
+  "streak %d · tier %d": "série %d · palier %d", "streak %d · ♀": "série %d · ♀", "Strike days: %d of %d": "Jours de grève : %d sur %d",
+  "Share app": "Partager l’appli",
   "The new version is signed with another key, so Android won't put it over this one. Our mistake, not your internet. This app keeps working.": "La nouvelle version est signée avec une autre clé, Android ne l'installe donc pas par-dessus celle-ci. C'est notre erreur, pas ta connexion. Cette appli continue de fonctionner.",
   "To switch anyway: save your notes first (uninstalling deletes them), then uninstall and install from the web page.": "Pour changer quand même : sauvegarde d'abord tes notes (la désinstallation les efface), puis désinstalle et installe depuis la page web.",
   "Save my notes": "Sauvegarder mes notes", "Copy details": "Copier les détails", "Install cancelled — Install asks again.": "Installation annulée — touche le bouton pour réessayer.",
@@ -75,6 +84,9 @@
   "Passages found: %d · shown: %d": "Passages trouvés : %d · affichés : %d", "Passages found: %d": "Passages trouvés : %d", "Showing results for “%s”": "Résultats pour « %s »"
  },
  "ru": {
+  "streak %d · tier %d": "серия %d · ступень %d", "streak %d · ♀": "серия %d · ♀", "Strike days: %d of %d": "Дни забастовки: %d из %d",
+  "Copy": "Копия", "Share app": "Позвать друзей","Share card": "Отправить цитату",
+  "MEW p.": "MEW с.", "📖 Continue · %s · MEW %s": "📖 Продолжить · %s · MEW %s",
   "The new version is signed with another key, so Android won't put it over this one. Our mistake, not your internet. This app keeps working.": "Новая версия подписана другим ключом, поэтому Android не установит её поверх этой. Это наша ошибка, а не твой интернет. Это приложение продолжает работать.",
   "To switch anyway: save your notes first (uninstalling deletes them), then uninstall and install from the web page.": "Чтобы всё же перейти: сначала сохрани заметки (удаление приложения их сотрёт), затем удали приложение и установи с веб-страницы.",
   "Save my notes": "Сохранить мои заметки", "Copy details": "Скопировать подробности", "Install cancelled — Install asks again.": "Установка отменена — нажми кнопку, чтобы попробовать снова.",
@@ -86,6 +98,8 @@
   "Passages found: %d · shown: %d": "Найдено отрывков: %d · показано: %d", "Passages found: %d": "Найдено отрывков: %d", "Showing results for “%s”": "Результаты по запросу «%s»"
  },
  "hi": {
+  "streak %d · tier %d": "सिलसिला %d · स्तर %d", "streak %d · ♀": "सिलसिला %d · ♀", "Strike days: %d of %d": "हड़ताल के दिन: %d / %d",
+  "MEW p.": "MEW पृष्ठ", "%d of %d chapters done": "%2$d में से %1$d अध्याय पूरे", "Reading plan · day %d of %d": "पढ़ने की योजना · %2$d में से दिन %1$d",
   "The new version is signed with another key, so Android won't put it over this one. Our mistake, not your internet. This app keeps working.": "नया संस्करण किसी दूसरी कुंजी से हस्ताक्षरित है, इसलिए Android उसे इसके ऊपर इंस्टॉल नहीं करता। ग़लती हमारी है, आपके इंटरनेट की नहीं। यह ऐप चलता रहेगा।",
   "To switch anyway: save your notes first (uninstalling deletes them), then uninstall and install from the web page.": "फिर भी बदलना हो तो: पहले अपने नोट सहेजें (अनइंस्टॉल करने पर वे मिट जाते हैं), फिर अनइंस्टॉल करके वेब पेज से इंस्टॉल करें।",
   "%d more reading days to level %d · %s": "लेवल %2$d तक %1$d और पढ़ने के दिन · %3$s", "%d of %d chapters · %d MB": "%2$d अध्यायों में से %1$d · %3$d मेगाबाइट",
@@ -98,6 +112,8 @@
   "Passages found: %d · shown: %d": "मिले अंश: %d · दिखाए गए: %d", "Passages found: %d": "मिले अंश: %d", "Showing results for “%s”": "“%s” के नतीजे दिखा रहे हैं"
  },
  "bn": {
+  "streak %d · tier %d": "ধারা %d · স্তর %d", "streak %d · ♀": "ধারা %d · ♀", "Strike days: %d of %d": "ধর্মঘটের দিন: %d / %d",
+  "⬇️ Download page: the APK with built-in updates comes first": "⬇️ ডাউনলোড পেজ: বিল্ট-ইন আপডেট সহ APK সবার আগে",
   "The new version is signed with another key, so Android won't put it over this one. Our mistake, not your internet. This app keeps working.": "নতুন সংস্করণটি অন্য একটি কী দিয়ে স্বাক্ষরিত, তাই Android এটিকে এর ওপর ইনস্টল করে না। ভুলটা আমাদের, আপনার ইন্টারনেটের নয়। এই অ্যাপ চলতে থাকবে।",
   "To switch anyway: save your notes first (uninstalling deletes them), then uninstall and install from the web page.": "তবু বদলাতে চাইলে: আগে আপনার নোট সংরক্ষণ করুন (আনইনস্টল করলে সেগুলো মুছে যায়), তারপর আনইনস্টল করে ওয়েব পেজ থেকে ইনস্টল করুন।",
   "%d of %d chapters done": "%2$d টি অধ্যায়ের মধ্যে %1$d টি সম্পন্ন", "%d to go to %d": "%2$d পর্যন্ত %1$d বাকি", "%d of %d chapters · %d MB": "%2$d টি অধ্যায়ের মধ্যে %1$d টি · %3$d এমবি",
@@ -110,6 +126,7 @@
   "Passages found: %d · shown: %d": "পাওয়া অংশ: %d · দেখানো হয়েছে: %d", "Passages found: %d": "পাওয়া অংশ: %d", "Showing results for “%s”": "“%s”-এর ফলাফল দেখানো হচ্ছে"
  },
  "ur": {
+  "streak %d · tier %d": "سلسلہ %d · درجہ %d", "streak %d · ♀": "سلسلہ %d · ♀", "Strike days: %d of %d": "ہڑتال کے دن: %d / %d",
   "The new version is signed with another key, so Android won't put it over this one. Our mistake, not your internet. This app keeps working.": "نیا ورژن کسی اور کلید سے دستخط شدہ ہے، اس لیے Android اسے اس کے اوپر انسٹال نہیں کرتا۔ غلطی ہماری ہے، آپ کے انٹرنیٹ کی نہیں۔ یہ ایپ چلتی رہے گی۔",
   "To switch anyway: save your notes first (uninstalling deletes them), then uninstall and install from the web page.": "پھر بھی بدلنا ہو تو: پہلے اپنے نوٹس محفوظ کریں (اَن انسٹال کرنے سے وہ مٹ جاتے ہیں)، پھر اَن انسٹال کر کے ویب صفحے سے انسٹال کریں۔",
   "Shook the phone 15× — you caused a whole crisis.": "موبائل کو 15 بار ہلایا — تم نے پورا بحران پیدا کر دیا۔",
@@ -123,6 +140,8 @@
   "Passages found: %d · shown: %d": "ملے اقتباسات: %d · دکھائے گئے: %d", "Passages found: %d": "ملے اقتباسات: %d", "Showing results for “%s”": "“%s” کے نتائج دکھائے جا رہے ہیں"
  },
  "id": {
+  "streak %d · tier %d": "rangkaian %d · tingkat %d", "streak %d · ♀": "rangkaian %d · ♀", "Strike days: %d of %d": "Hari mogok: %d dari %d",
+  "🏅 Milestone": "🏅 Tonggak",
   "The new version is signed with another key, so Android won't put it over this one. Our mistake, not your internet. This app keeps working.": "Versi baru ditandatangani dengan kunci lain, jadi Android tidak memasangnya di atas versi ini. Ini kesalahan kami, bukan internetmu. Aplikasi ini tetap berfungsi.",
   "To switch anyway: save your notes first (uninstalling deletes them), then uninstall and install from the web page.": "Kalau tetap ingin pindah: simpan dulu catatanmu (mencopot aplikasi menghapusnya), lalu copot dan pasang dari halaman web.",
   "Save my notes": "Simpan catatanku", "Copy details": "Salin detail", "Install cancelled — Install asks again.": "Pemasangan dibatalkan — ketuk tombol untuk mencoba lagi.",

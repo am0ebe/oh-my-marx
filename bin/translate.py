@@ -28,6 +28,7 @@ import argparse, json, pathlib, re, sys, time, urllib.request
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "bin"))
 from check_langs import placeholders  # noqa: E402  (which arg goes where: 1 rule 4 th check + th repair)
+from translate_full import editor_words  # noqa: E402
 from ktstr import unescape  # noqa: E402  (sibling module: th 1 Kotlin-string decoder)
 ASSETS = ROOT / "android" / "app" / "src" / "main" / "assets" / "content"
 SRC = ROOT / "android" / "app" / "src" / "main" / "java"
@@ -221,7 +222,7 @@ def export(lang, cache):
     for (kind, k), x in cache.items():
         if kind == "ui" and k not in live:
             continue
-        out[kind][k] = hand_fix(lang, x["t"], fixes)
+        out[kind][k] = editor_words(lang, hand_fix(lang, x["t"], fixes))
     plans = {}
     for k, t in out["plan"].items():
         pid, part = k.rsplit(":", 1)
