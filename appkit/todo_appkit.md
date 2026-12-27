@@ -17,6 +17,7 @@
     - 🦠 Qs (testrig · chat · dialog · public · cali relay) ➡ [dc_1129.md](dc_1129.md) @1129
 
 ## ✔️
+- ✔️ @1227 #791 (omm crew) · 💾 `core/rescue` 0.7.0: a damaged database is kept, read out, topped up ([adr D-013](adr.md#d-013)) · 31 tsts on a toy schema · omm runs on it · cali: [plug it in](core/rescue/README.md) via M8
 - ✔️ @1204 #487 · 🩹 `templates/README.md` 2 links kb's html checker flagged (`{{SRC}}/releases` · `build.gradle.kts`) ➡ bare url (GitHub/Forgejo autolink it aftr fill) + code span · 0 local md links left i th tpl
 - ✔️ @1203 · 🔧 [adr D-006](adr.md#d-006) apptool: no shell alias (`2k` ➡ kb ktool) · README refs (2f88b90) · dotfiles line removed, commit = sys roll
 - ✔️ @1129 #423 · 📜 README § bin + apptool dflt-ok ➡ cli_lint 0/0 (8103311) · 🪞 lessons distill: 2 promoted ➡ § 🔄 (df6f565) · 118 ✔️ · local only (M8: no push)

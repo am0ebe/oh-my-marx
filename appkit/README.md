@@ -1,7 +1,7 @@
 # 🧰 appkit — 1 kit 4 all our Android apps
 
 **What:** everything general fr building our apps, so app #3 starts fr th kit, not fr a copy o app #1. An app = **config** (package · name · page url · key path), no app names inside th kit.
-**4 shelves** (pr/appkit D-001): 🔧 [tool/](tool/) ship + deploy · 📄 [templates/](templates/) README + web page · 🪞 [lessons/](lessons/) wh we L'd · 🧩 [core/](core/) shared code (updater now · chat nxt)
+**4 shelves** (pr/appkit D-001): 🔧 [tool/](tool/) ship + deploy · 📄 [templates/](templates/) README + web page · 🪞 [lessons/](lessons/) wh we L'd · 🧩 [core/](core/) shared code (updater · database rescue · chat nxt)
 **Status:** active · own git repo `pr/appkit/` since @1122 (#329, lifted fr omm, history kept) · Forgejo `am0/appkit` = origin + apps' subtree src (D-004), private til 🦠 says public · apps vendor it at `<app>/appkit/` (git subtree) ➡ omm ✔️ · cali nxt (#328)
 **Stack:** bash (apptool) · Gradle Kotlin DSL · Android lib module (Kotlin, WorkManager, PackageInstaller) · runs on tow (build + upload) + th fon (updater)
 
@@ -24,6 +24,10 @@ Reference app: omm (`bin/lib.sh` · `android/…/notify/UpdateWorker.kt` = its w
 - **download** (0.4.0, [adr D-009](adr.md#d-009)): retry ×6 + resume (`<apk>.part`, Range) · 404 ➡ current build fr version.json · 1 at a ti · th app's dialog: Install/Retry = `Update.start(ctx, l)` · Later = `Update.stop()` · draw `Update.load` (StateFlow): `Running(dl)` ➡ bar `dl.frac` + `Update.progressText(dl, de)` (MB + ETA) · `Ready(apk)` ➡ `installSession` · `Failed(why)` ➡ `Update.failText(why, de)` + Retry button (+ web page 4 `GONE`/`NO_APK`) · old `download(ctx, l) { frac }` still works (same retry, throws `DownloadFailed`)
 - **🔎 a refused install = 1 screenshot** (0.6.0): `Update.details(ctx, latest, apk, err)` = installed ⬄ new version + key (8 chars) · Android's words · show it small + a copy btn · "web page" btn opens `Update.pageWithInstalled(ctx)` ➡ th DEV page compares th keys (`key_note` i ur own `page()`) · ⚙️ shows `Update.key8(ctx)` · **no old offers** (0.6.1): `Activity.onResume` (≥ 30 s apart) + opening th dialog ➡ `latest = Update.refresh(ctx, latest)` (server's answer counts, offline keeps wh u hd) · th DEV page reloads itself when a browser shows an old copy (`key_note`)
 - **app keeps** th dialog / banner (its design system) · tsts: kit `UpdateTest` + `DownloadTest` (pure JVM) · app `UpdateWorkerTest` (Robolectric, its config)
+
+## 💾 core/rescue — a damaged database nvr costs th user their data (0.7.0, module `:rescue`, pkg `appkit.rescue`)
+- **wh:** Android deletes a damaged SQLite file wo a word ➡ here it's kept, read out, topped up fr a copy o th last start, 1 popup tells ([adr D-013](adr.md#d-013))
+- **app gives** `DbRescue("x.db", tables, counts)` = its table list + popup words ➡ **[plug it in: 1 page](core/rescue/README.md)** · tst: `./gradlew :rescue:testDebugUnitTest` fr an app
 
 ## 🔧 tool — `apptool` (ship · deploy · page · version)
 - `tool/apptool` = CLI (run fr th app root, `-h` evy cmd) · `tool/apptool.sh` = lib (`version_json` · `publish` · `app_version` · `enc` · JAVA_HOME/ANDROID_HOME dflts) · `tool/app-version.gradle.kts` = version scheme (last-shipped `appVersion` · minutes `versionCode` · `-Pdev -PdevBase` names · legacy 1st-entry stamp, harmless)
@@ -97,7 +101,7 @@ _🎯 1 copy o evy general thing · an extra nvr changes wh oth apps do unless t
   | tow page (tailnet, no adb) | `apptool deploy` | `-p, --publish` ➡ `LOCAL_DIRS` / `LOCAL_WEB` (unset = flag errors) |
   | status | new subcmd `apptool status` (`-s` alias i deploy) | read-only: fon · live versions · local build |
   | public gate (1st upload) | `publish()` | `PUBLIC_GATE=1` ➡ a new web dir needs `-y, --yes-public` once · unset = omm today |
-- 🧪 evy kit change: kit tsts (`tool/test_apptool.sh` · `./gradlew :selfupdate:testDebugUnitTest` fr an app) + th changing app's full tsts green ➡ push kit ➡ oth apps catch up on their nxt `subtree pull`
+- 🧪 evy kit change: kit tsts (`tool/test_apptool.sh` · `./gradlew :selfupdate:testDebugUnitTest :rescue:testDebugUnitTest` fr an app) + th changing app's full tsts green ➡ push kit ➡ oth apps catch up on their nxt `subtree pull`
 
 ## 🔄 kit ⬄ apps (git subtree, src = Forgejo `am0/appkit` · D-004 @1127)
 ```sh
