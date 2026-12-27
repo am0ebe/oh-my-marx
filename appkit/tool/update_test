@@ -23,7 +23,10 @@ usage: update_test --apk NEW.apk --live https://host/app/ --app APPID [options]
   -s, --serial SERIAL   use this running emulator (no lock, no boot, no stop) · nvr a real phone
   -k, --only WORD       only cases whose name contains WORD
   -S, --shots DIR       a screenshot per case
+  -L, --lock-only       only th lock step: can a run start now, o does it wait / stop? (no apk needed)
   -h, --help
+lock: th run takes th box's heavy lock itself (HEAVY_LOCK, dflt /tmp/tow_heavy.lock) ➡ 🚫 nvr start it (o a deploy th calls it)
+     under `flock <that lock>`: it sees th parent's lock + goes on under it, o stops at once · a wait ends red aftr HEAVY_WAIT_S (5400)
 env: HEAL_CERT = cert o a live build w a known wrong key (apptool deploy --heal) ➡ th old apk can't update, skipped + said
 
 examples:
@@ -68,6 +71,72 @@ def say(t):
 
 class Red(Exception):
     pass
+
+
+def lock_above():
+    """is this run alr under th heavy lock? ➡ "fd" (a handle on it came down fr a parent: `flock LOCK cmd` passes it on,
+    so th lock is held 4 us) · "flock" (a parent is `flock LOCK …` but closed th handle, `flock -o`) · None
+    y: cali @1227 (m8 #780) ran `flock /tmp/tow_heavy.lock bin/deploy --web` ➡ this script asked 4 th same lock w a new
+    handle + waited 4 its own parent, 4 good (30 min, a crew stuck behind it)"""
+    try:
+        want = os.stat(LOCK)
+    except OSError:
+        return None
+    for fd in os.listdir("/proc/self/fd"):
+        try:
+            st = os.stat(int(fd))
+        except (OSError, ValueError):
+            continue
+        if (st.st_dev, st.st_ino) == (want.st_dev, want.st_ino):
+            return "fd"
+    pid = os.getppid()
+    for _ in range(64):
+        if pid <= 1:
+            break
+        try:
+            argv = pathlib.Path(f"/proc/{pid}/cmdline").read_bytes().split(b"\0")
+            stat = pathlib.Path(f"/proc/{pid}/stat").read_text()
+        except OSError:
+            break
+        if os.path.basename(argv[0]) == b"flock" and any(os.path.realpath(x) == os.path.realpath(LOCK).encode() for x in argv[1:] if x):
+            return "flock"
+        pid = int(stat.rsplit(")", 1)[1].split()[1])
+    return None
+
+
+def heavy_lock():
+    """th heavy lock (1 heavy job on th box at a ti) ➡ th open handle, o None when a parent alr holds it 4 us
+    waits i th real line, says so evy minute, ends red aftr HEAVY_WAIT_S (dflt 5400 s): nvr an endless wait"""
+    above = lock_above()
+    if above == "fd":
+        say(f"🔒 {LOCK} is alr held 4 this run by a parent (started under `flock`) ➡ going on under it · nxt ti start wo th outer flock, this script takes th lock itself")
+        return None
+    if above == "flock":
+        raise Red(f"started under `flock {LOCK}` (a parent holds th lock, its handle is closed 4 us) ➡ this wd wait 4 itself 4 good · start it again WITHOUT th outer flock, th lock is taken here")
+    limit = int(os.environ.get("HEAVY_WAIT_S", "5400"))
+    lock = open(LOCK, "a")
+    say(f"⏳ waiting 4 {LOCK} (1 heavy job at a ti · gives up red aftr {limit} s)")
+    got = threading.Event()
+
+    def beat():
+        while not got.wait(60):
+            say("⏳ still waiting")
+    threading.Thread(target=beat, daemon=True).start()
+
+    def late(*_):
+        raise Red(f"waited {limit} s 4 {LOCK}, still held ➡ who: `fuser {LOCK}` · a hung job? stop it, then run again (longer: HEAVY_WAIT_S)")
+    old = signal.signal(signal.SIGALRM, late)
+    signal.alarm(max(1, limit))
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX)     # a real place i th line (asking evy 5 s = evybody who waits properly goes 1st)
+    except BaseException:
+        lock.close()
+        raise
+    finally:
+        signal.alarm(0)
+        signal.signal(signal.SIGALRM, old)
+        got.set()
+    return lock
 
 
 def out(cmd, check=True, timeout=120, **k):
@@ -469,6 +538,14 @@ def main():
     if len(sys.argv) == 1 or {"-h", "--help"} & set(sys.argv):
         print(__doc__)
         return 0
+    if {"-L", "--lock-only"} & set(sys.argv):            # only th lock step, th way a run takes it (a check + th kit's tst)
+        try:
+            lock = heavy_lock()
+        except Red as e:
+            say(f"🛑 {e}")
+            return 1
+        say("✔️ th heavy lock is ours" + ("" if lock else " (thru th parent)"))
+        return 0
     a = ap.parse_args()
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))
     work = pathlib.Path(tempfile.mkdtemp(prefix="update_test_"))
@@ -519,16 +596,7 @@ def main():
         if a.serial:
             ph = Phone(a.serial)
         else:
-            lock = open(LOCK, "a")
-            say(f"⏳ waiting 4 {LOCK} (1 heavy job at a ti)")
-            got = threading.Event()
-
-            def beat():
-                while not got.wait(60):
-                    say("⏳ still waiting")
-            threading.Thread(target=beat, daemon=True).start()
-            fcntl.flock(lock, fcntl.LOCK_EX)     # a real place i th line (asking evy 5 s = evybody who waits properly goes 1st)
-            got.set()
+            lock = heavy_lock()
             say("booting th emulator")
             import resource
             avd = {**os.environ, "ANDROID_AVD_HOME": os.environ.get("ANDROID_AVD_HOME", str(HOME / ".android/avd"))}

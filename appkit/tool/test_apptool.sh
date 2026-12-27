@@ -249,6 +249,19 @@ run "release key missing" 1 "$TOOL" ship -n; has "no release key"
 touch "$T/none.properties"
 run "apk not signed by th release key" 1 "$TOOL" ship -n; has "not th release key"; is "nothing uploaded" '[ -z "$(ls "$T/www")" ]'
 
+# 🔒 update_test + th heavy lock (m8 #780: a deploy started under `flock <lock>` waited 4 its own parent, 4 good)
+UT=$KIT/tool/update_test; export HEAVY_LOCK=$T/heavy.lock; : > "$HEAVY_LOCK"
+run "lock free ➡ taken" 0 python3 "$UT" --lock-only; has "is ours"
+run "lock: started under flock ➡ goes on under th parent's lock, no wait" 0 timeout 20 flock "$HEAVY_LOCK" python3 "$UT" --lock-only; has "thru th parent"; has "wo th outer flock"
+run "lock: thru a deploy-like chain o shells too" 0 timeout 20 flock "$HEAVY_LOCK" bash -c 'bash -c "python3 \"\$0\" --lock-only" "$0"' "$UT"; has "thru th parent"
+run "lock: under flock --close ➡ stops at once, says y" 1 timeout 20 flock --close "$HEAVY_LOCK" python3 "$UT" --lock-only; has "WITHOUT th outer flock"
+flock "$HEAVY_LOCK" sleep 6 & holder=$!; sleep 0.5      # (a kill o flock wd leave its `sleep` holding th lock ➡ wait it out)
+run "lock held by anoth job ➡ th wait ends red, not endless" 1 env HEAVY_WAIT_S=2 timeout 20 python3 "$UT" --lock-only; has "waited 2 s"; has "fuser"
+run "lock: a wait th gets th lock i time goes on" 0 timeout 20 python3 "$UT" --lock-only; has "is ours"
+wait "$holder" 2>/dev/null
+run "lock free again ➡ taken" 0 timeout 20 python3 "$UT" --lock-only; has "is ours"
+unset HEAVY_LOCK
+
 fi
 if [ "$part" != base ]; then
 # ── 🛡️ signing key + live gate ── real apks (aapt2 + apksigner, ~1 s each), 2 throw-away keys, no fakes
