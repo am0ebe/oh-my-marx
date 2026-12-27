@@ -246,6 +246,8 @@ class Hunt:
                 raise self.ut.Red(f"no popup, on screen: {shown[:300]}")
             self.ph.sh(f"am force-stop {self.app}")
             notes("check")
+            self.open()                      # step() wants th app alive at its end
+            time.sleep(3)
         self.step("db = junk ➡ notes back", lambda: notes_survive(f"rm -f {db}-wal {db}-shm; head -c 20000 /dev/urandom > {db}", "notes junk"))
         self.step("db = empty ➡ notes back", lambda: notes_survive(f"rm -f {db}-wal {db}-shm; : > {db}", "notes empty"))
 

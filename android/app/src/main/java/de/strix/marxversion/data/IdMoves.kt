@@ -45,6 +45,7 @@ object IdMoves {
     suspend fun migrate(ctx: Context, db: MarxDb, prefs: Prefs): Int {
         val moves = load(ctx)
         if (moves.size <= prefs.idMovesDone()) return 0
+        DbRescue.forgetCopy(ctx)      // th copy o th last start hs th old ids ➡ wd look like lost notes · nxt start makes a new 1
         return apply(db, moves).also { prefs.setIdMovesDone(moves.size) }
     }
 }

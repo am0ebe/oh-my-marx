@@ -114,11 +114,12 @@ class Meaning:
         best = max(((dot(t, v), k) for v, k in zip(rest, near)), default=(0, key), key=lambda x: x[0])
         return dot(t, own), best[1], best[0]
 
-    def wrong(self, key, txt):
+    def wrong(self, key, txt, slack=CLOSER):
+        """slack = near-ties r left alone i shipped txt · a new answer gets none (judge)"""
         if key not in self.at or len(self.src[key][0]) < 40:         # "l.c.p. 17." means nothing
             return None
         own, k, other = self.like(key, txt)
-        return f"means {k[1]} ({other:.2f}), not itself ({own:.2f})" if other - own > self.CLOSER else None
+        return f"means {k[1]} ({other:.2f}), not itself ({own:.2f})" if other - own > slack else None
 
 
 LONG = 2500      # German letters: above ~3000 th model tends 2 stop early (5 500 ➡ 900 letters, ur + id + pt)
@@ -135,6 +136,8 @@ def pieces(de, size=LONG // 2):
 
 
 def ask(model, lang, kind, de, en, temp):
+    if len(en) > 1.6 * len(de) + 40:
+        en = ""
     if len(de) > LONG and not en and len(parts := pieces(de)) > 1:
         got = [ask(model, lang, kind, p, "", temp) for p in parts]
         return ("" if lang == "zh" else " ").join(got) if all(got) else ""
@@ -307,7 +310,7 @@ def main():
         def judge(lang, kind, k, t, de, en, bad):
             if why := fits(lang, kind, t, de, en):
                 return why
-            return (length[lang](kind, de, t) or mean.wrong((kind, k), t) or twice(lang, kind, k, t)) if near(bad) else None
+            return (length[lang](kind, de, t) or mean.wrong((kind, k), t, 0) or twice(lang, kind, k, t)) if near(bad) else None
         rows = []
         for lang, kind, k, bad in suspects(langs, shipped, mean, a.meaning):
             de, en = book.get((kind, k)) or src.get((kind, k)) or ("", "")
