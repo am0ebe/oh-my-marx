@@ -62,6 +62,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import de.strix.marxversion.ui.tr
 
 /**
  * 🔘 5 btn kinds — nothing else (design_system.md § 5 · D-030 ✔️ A+ @1114):
@@ -198,7 +199,7 @@ fun ActionItem(
 
 /** ★ = close, evywhere (top-end o dialogs + sheets) · 36 visual, 48 target */
 @Composable
-fun CloseStar(onClick: () -> Unit, modifier: Modifier = Modifier, tint: Color = Ds.red, size: Dp = 36.dp, desc: String = "Close",
+fun CloseStar(onClick: () -> Unit, modifier: Modifier = Modifier, tint: Color = Ds.red, size: Dp = 36.dp, desc: String = tr("Schließen", "Close"),
               variant: CloseVariant = CloseVariant.V2) {   // ✔️ D-055 V2 (🦠 @1120 via M8) · was V1
     // qa_1116 L3 #6 + #7: th 1 star asset (res/drawable/ic_star.xml, bbox-centred i its box = no nudge) · bigger (pad 8 %) ·
     //   gold rim = th hero star's, scaled · circle = tint 10 % + 30 % hairline

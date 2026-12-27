@@ -29,7 +29,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import de.strix.marxversion.data.f
 import de.strix.marxversion.logic.STRIKES_MAX
+import de.strix.marxversion.ui.tr
 import kotlin.math.cos
 import kotlin.math.sin
 
@@ -49,7 +51,8 @@ fun StreakStar(n: Int, tier: Int, modifier: Modifier = Modifier, size: Dp = 92.d
     }
     val gold = Ds.gold
     val laurel = if (onGradient) Ds.gold else Ds.goldDeep
-    Box(modifier.size(size).semantics { contentDescription = "streak $n · tier $tier" }, contentAlignment = Alignment.Center) {
+    val said = tr("Serie %d · Stufe %d", "streak %d · tier %d").f(n, tier)
+    Box(modifier.size(size).semantics { contentDescription = said },contentAlignment = Alignment.Center) {
         Canvas(Modifier.fillMaxSize()) {
             val c = center; val r = this.size.minDimension / 2
             fun a(t: Int) = if (tier == t) grow else if (tier > t) 1f else 0f
@@ -133,8 +136,9 @@ private fun DrawScope.laurel(c: Offset, r: Float, col: Color, a: Float) {
 
 /** ♀ Frauentag (🦠 r4): 6dp white ring + violet glow, number INSIDE th circle, cross below · same stroke */
 @Composable
-private fun VenusEmblem(n: Int, modifier: Modifier, size: Dp) =
-    Box(modifier.size(size).semantics { contentDescription = "streak $n · ♀" }, contentAlignment = Alignment.Center) {
+private fun VenusEmblem(n: Int, modifier: Modifier, size: Dp) {
+    val said = tr("Serie %d · ♀", "streak %d · ♀").f(n)
+    Box(modifier.size(size).semantics { contentDescription = said },contentAlignment = Alignment.Center) {
         Canvas(Modifier.fillMaxSize()) {
             val s = this.size.minDimension; val stroke = 6.dp.toPx()
             val c = Offset(center.x, s * .38f); val r = s * .3f
@@ -146,11 +150,13 @@ private fun VenusEmblem(n: Int, modifier: Modifier, size: Dp) =
         Text("$n", color = Color.White, fontSize = ((if (n < 100) 26 else 20) * size.value / 92f).sp, fontWeight = FontWeight.Bold,
             modifier = Modifier.align(Alignment.TopCenter).padding(top = size * .26f))
     }
+}
 
 /** ✊ Streiktag slots next 2 th star: held = red ring + white fist · free = hollow ring (max 2, D-046) */
 @Composable
 fun StrikeSlots(held: Int, modifier: Modifier = Modifier, ring: Color = Color.White) {
-    Row(modifier.semantics { contentDescription = "Streiktage $held / $STRIKES_MAX" }, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+    val said = tr("Streiktage: %d von %d", "Strike days: %d of %d").f(held, STRIKES_MAX)
+    Row(modifier.semantics { contentDescription = said },horizontalArrangement = Arrangement.spacedBy(3.dp)) {
         repeat(STRIKES_MAX) { i ->
             Box(Modifier.size(16.dp).clip(CircleShape).then(if (i < held) Modifier.background(Ds.red) else Modifier)
                 .border(1.5.dp, if (i < held) Ds.white else ring.copy(alpha = .6f), CircleShape), contentAlignment = Alignment.Center) {

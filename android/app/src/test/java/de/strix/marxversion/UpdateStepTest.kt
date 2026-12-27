@@ -52,6 +52,13 @@ class UpdateStepTest {
         assertEquals("", de.strix.marxversion.ui.notesText(emptyList()) { "" })
     }
 
+    /** #769: th emoji goes, th quote mark right behind it stays (fr said "Lire à voix haute »") */
+    @Test fun plainKeepsTheOpeningQuote() {
+        assertEquals("« Lire » sur la carte", de.strix.marxversion.ui.plain("🔊 « Lire » sur la carte"))
+        assertEquals("“Listen” on the card", de.strix.marxversion.ui.plain("🔊 “Listen” on the card"))
+        assertEquals("2× faster", de.strix.marxversion.ui.plain("⏩ 2× faster"))
+    }
+
     /** 📜 #616 "What's new" aftr an update: DEV = th ⏳ entry, whatever number it's at (#747: 1.2.1, 1.2.2 …) · stable = its own entry · no lines = nothing */
     @Test fun whatsNewNotesAndWhenToShow() {
         val rel = listOf(Release("1.2.0", PENDING, listOf("a" to "A")), Release("1.0.0", "d", listOf("b" to "B")))

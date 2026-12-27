@@ -364,6 +364,9 @@ private fun Hero(days: List<DayLog>, feast: Feast?, dt: DayTime, hooked: Boolean
         // ♿ #693: open days = dark disc + full-white letter (was a white-tinted disc + 70 % white letter = 2.3 : 1 · th disc
         //   lightened th very ground th letter sat on) ➡ ≥ 3 : 1 on evy gradient (D-108 holds white-on-hero ≥ 3, a dark disc
         //   only adds) · each disc says its day + state (TalkBack read "M, T, W…") · CompactScale: th letter fits its disc at 200 %
+        // Unicode's own 1-letter days 4 Urdu = "M T W" (#769) ➡ 1st letter o th short name (پیر ➡ پ)
+        fun letter(d: LocalDate) = if (lang == Lang.UR) d.dayOfWeek.getDisplayName(TextStyle.SHORT, lang.locale).take(1)
+            else d.dayOfWeek.getDisplayName(TextStyle.NARROW, lang.locale)
         val sRead = tr("gelesen", "read"); val sRest = tr("Ruhetag", "rest day"); val sStrike = tr("Streiktag", "strike day")
         val sOpen = tr("heute, noch offen", "today, still open"); val sMissed = tr("nicht gelesen", "not read")
         de.strix.marxversion.ui.ds.CompactScale { Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -373,9 +376,8 @@ private fun Hero(days: List<DayLog>, feast: Feast?, dt: DayTime, hooked: Boolean
                     isRead -> Triple(white, Color(0xFF1D1230), "✓")
                     d in rest -> Triple(de.strix.marxversion.ui.ds.Ds.blue, white, "🕊")   // qa_1120: white dove on blue (was on white = invisible)
                     d in g.struck -> Triple(de.strix.marxversion.ui.ds.Ds.red, white, "✊")   // ✊ Streiktag: red, white fist
-                    d == today -> Triple(Color.Black.copy(alpha = 0.28f), white, d.dayOfWeek.getDisplayName(TextStyle.NARROW, lang.locale))   // open today = letter, no "!"
-                    else -> Triple(Color.Black.copy(alpha = if (d.isAfter(today)) 0.10f else 0.18f), white,
-                        d.dayOfWeek.getDisplayName(TextStyle.NARROW, lang.locale))
+                    d == today -> Triple(Color.Black.copy(alpha = 0.28f), white, letter(d))   // open today = letter, no "!"
+                    else -> Triple(Color.Black.copy(alpha = if (d.isAfter(today)) 0.10f else 0.18f), white, letter(d))
                 }
                 val state = when { isRead -> sRead; d in rest -> sRest; d in g.struck -> sStrike; d == today -> sOpen; d.isBefore(today) -> sMissed; else -> "" }
                 val spoken = d.dayOfWeek.getDisplayName(TextStyle.FULL, lang.locale) + if (state.isEmpty()) "" else ", $state"

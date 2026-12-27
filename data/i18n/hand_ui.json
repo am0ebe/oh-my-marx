@@ -21,6 +21,7 @@
   "Passages found: %d · shown: %d": "Passi trovati: %d · mostrati: %d", "Passages found: %d": "Passi trovati: %d", "Showing results for “%s”": "Risultati per «%s»"
  },
  "es": {
+  "Feedback": "Opinión",
   "streak %d · tier %d": "racha %d · grado %d", "streak %d · ♀": "racha %d · ♀", "Strike days: %d of %d": "Días de huelga: %d de %d",
   "The new version is signed with another key, so Android won't put it over this one. Our mistake, not your internet. This app keeps working.": "La nueva versión está firmada con otra clave, por eso Android no la instala sobre esta. Es un error nuestro, no de tu conexión. Esta app sigue funcionando.",
   "To switch anyway: save your notes first (uninstalling deletes them), then uninstall and install from the web page.": "Para cambiar de todos modos: guarda primero tus notas (al desinstalar se borran), luego desinstala e instala desde la página web.",
@@ -33,6 +34,7 @@
   "Passages found: %d · shown: %d": "Pasajes encontrados: %d · mostrados: %d", "Passages found: %d": "Pasajes encontrados: %d", "Showing results for “%s”": "Resultados para «%s»"
  },
  "pt": {
+  "Share app": "Enviar app", "Share card": "Enviar cartão", "Source": "Código",
   "streak %d · tier %d": "sequência %d · grau %d", "streak %d · ♀": "sequência %d · ♀", "Strike days: %d of %d": "Dias de greve: %d de %d",
   "The new version is signed with another key, so Android won't put it over this one. Our mistake, not your internet. This app keeps working.": "A nova versão está assinada com outra chave, por isso o Android não a instala por cima desta. O erro é nosso, não da sua internet. Este app continua funcionando.",
   "To switch anyway: save your notes first (uninstalling deletes them), then uninstall and install from the web page.": "Para trocar mesmo assim: salve primeiro suas notas (desinstalar as apaga), depois desinstale e instale pela página web.",
@@ -71,6 +73,7 @@
   "Passages found: %d · shown: %d": "المقاطع الموجودة: %d · المعروضة: %d", "Passages found: %d": "المقاطع الموجودة: %d", "Showing results for “%s”": "عرض نتائج «%s»"
  },
  "fr": {
+  "Ask for it in %s": "Je le veux aussi : %s",
   "streak %d · tier %d": "série %d · palier %d", "streak %d · ♀": "série %d · ♀", "Strike days: %d of %d": "Jours de grève : %d sur %d",
   "Share app": "Partager l’appli",
   "The new version is signed with another key, so Android won't put it over this one. Our mistake, not your internet. This app keeps working.": "La nouvelle version est signée avec une autre clé, Android ne l'installe donc pas par-dessus celle-ci. C'est notre erreur, pas ta connexion. Cette appli continue de fonctionner.",
@@ -85,7 +88,7 @@
  },
  "ru": {
   "streak %d · tier %d": "серия %d · ступень %d", "streak %d · ♀": "серия %d · ♀", "Strike days: %d of %d": "Дни забастовки: %d из %d",
-  "Copy": "Копия", "Share app": "Позвать друзей","Share card": "Отправить цитату",
+  "Copy": "Копия", "Share app": "Позвать друзей","Share card": "Послать цитату",
   "MEW p.": "MEW с.", "📖 Continue · %s · MEW %s": "📖 Продолжить · %s · MEW %s",
   "The new version is signed with another key, so Android won't put it over this one. Our mistake, not your internet. This app keeps working.": "Новая версия подписана другим ключом, поэтому Android не установит её поверх этой. Это наша ошибка, а не твой интернет. Это приложение продолжает работать.",
   "To switch anyway: save your notes first (uninstalling deletes them), then uninstall and install from the web page.": "Чтобы всё же перейти: сначала сохрани заметки (удаление приложения их сотрёт), затем удали приложение и установи с веб-страницы.",
@@ -98,6 +101,7 @@
   "Passages found: %d · shown: %d": "Найдено отрывков: %d · показано: %d", "Passages found: %d": "Найдено отрывков: %d", "Showing results for “%s”": "Результаты по запросу «%s»"
  },
  "hi": {
+  "🔊 Load the AI voice?": "🔊 एआई आवाज़ लोड करें?",
   "streak %d · tier %d": "सिलसिला %d · स्तर %d", "streak %d · ♀": "सिलसिला %d · ♀", "Strike days: %d of %d": "हड़ताल के दिन: %d / %d",
   "MEW p.": "MEW पृष्ठ", "%d of %d chapters done": "%2$d में से %1$d अध्याय पूरे", "Reading plan · day %d of %d": "पढ़ने की योजना · %2$d में से दिन %1$d",
   "The new version is signed with another key, so Android won't put it over this one. Our mistake, not your internet. This app keeps working.": "नया संस्करण किसी दूसरी कुंजी से हस्ताक्षरित है, इसलिए Android उसे इसके ऊपर इंस्टॉल नहीं करता। ग़लती हमारी है, आपके इंटरनेट की नहीं। यह ऐप चलता रहेगा।",

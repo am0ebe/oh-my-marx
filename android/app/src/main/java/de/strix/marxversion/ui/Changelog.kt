@@ -216,8 +216,8 @@ fun WhatsNewDialog(r: Release, onDone: () -> Unit) =
     }
 
 /** leading emoji off (same rule as bin/notes.py --plain) · Changelog.kt keeps them (GitHub release notes use them) */
-private val LEAD = Regex("^[^\\p{L}\\p{N}„“\"(]+")
-private fun plain(s: String) = s.replaceFirst(LEAD, "")
+private val LEAD = Regex("^[^\\p{L}\\p{N}„“«「\"(]+")      // « = fr / ru / ar / it / es open a quote w it (#769: "Lire à voix haute »")
+internal fun plain(s: String) = s.replaceFirst(LEAD, "")
 
 @Composable
 fun ReleaseNotes() {

@@ -24,6 +24,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import de.strix.marxversion.ui.tr
 
 /**
  * 📜 holy-book devices (C4 · D-053 b · design § 14.3) · all drawn / type, no raster
@@ -48,9 +49,10 @@ fun Headpiece(modifier: Modifier = Modifier) = Text("❦  ✥  ❦  ✥  ❦", s
 @Composable
 fun Tailpiece(sealed: Boolean, modifier: Modifier = Modifier) = Box(modifier.fillMaxWidth().padding(vertical = Space.l), contentAlignment = Alignment.Center) {
     // qa_1120: 1 symbol only — read ➡ th ☭ seal · not yet ➡ ☙ ❧ (both stacked looked weird)
+    val said = tr("gelesen", "read")
     if (!sealed) Text("☙  ❧", style = OmmType.bookHead, color = Ds.ink.copy(alpha = .35f), textAlign = TextAlign.Center)
     else Box(Modifier.size(34.dp).rotate(-8f).clip(CircleShape)
-        .background(Brush.radialGradient(listOf(Ds.red, Ds.redDeep))).semantics { contentDescription = "sealed" },
+        .background(Brush.radialGradient(listOf(Ds.red, Ds.redDeep))).semantics { contentDescription = said },
         contentAlignment = Alignment.Center) {
         Text("☭", color = Ds.gold, style = OmmType.bookHead.copy(fontWeight = FontWeight.Bold))
     }
@@ -58,10 +60,13 @@ fun Tailpiece(sealed: Boolean, modifier: Modifier = Modifier) = Box(modifier.fil
 
 /** (9) red silk ribbon hanging fr th top edge, swallowtail end · put at TopEnd o a bookmarked page */
 @Composable
-fun Ribbon(modifier: Modifier = Modifier) = Canvas(modifier.width(14.dp).height(72.dp).semantics { contentDescription = "bookmark ribbon" }) {
-    val w = size.width; val h = size.height
-    drawPath(Path().apply { moveTo(0f, 0f); lineTo(w, 0f); lineTo(w, h); lineTo(w / 2, h - w * .8f); lineTo(0f, h); close() },
-        Brush.horizontalGradient(listOf(Ds.redDeep, Ds.red, Ds.redDeep)))
+fun Ribbon(modifier: Modifier = Modifier) {
+    val said = tr("Lesezeichen", "Bookmarked")
+    Canvas(modifier.width(14.dp).height(72.dp).semantics { contentDescription = said }) {
+        val w = size.width; val h = size.height
+        drawPath(Path().apply { moveTo(0f, 0f); lineTo(w, 0f); lineTo(w, h); lineTo(w / 2, h - w * .8f); lineTo(0f, h); close() },
+            Brush.horizontalGradient(listOf(Ds.redDeep, Ds.red, Ds.redDeep)))
+    }
 }
 
 /** (10) 2dp gold gradient on th page's outer edge */
