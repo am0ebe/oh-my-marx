@@ -1,6 +1,12 @@
 # eos omm — resume log · newest on TOP
 _1 block per /eos · written by /eos § 3 · todo keeps 1 line: `▶ resume ➡ eos.md`_
 
+## 261227 evening · ✔️ #775 + #788 (M8): DEV 1.2.4 live · ¶ th told their neighbour = 0 · notes rescue
+- **at** · app code b93c33d · CI 1780 ✅ · update tst 11 / 11 · kit 0.6.2 (tree = kit's) · `bin/slips.py` = 0 · why ➡ [D-124](adr.md) + [D-125](adr.md)
+- **▶ NEXT** · todo 🔵: fon sheet box 19 (🔍 search) · notes rescue ➡ appkit (cali wants it, `data/DbRescue.kt`: table names = th only app part)
+- **👤 🦠** · stable = his word · DEV on th fon ➡ notes still there?
+- **⚠️** · big translation run ➡ aftr it `reslip.py --meaning -n` (CI can't see chains) · `reslip.py` leaves th 2nd M loaded 5 min ➡ `ollama stop gemma3:27b` · DB entity change = `DbRescue.read` + `fill` must know old + new columns · deploy = no outer flock, update_test takes th lock itself · 🦊 on a diff w translations: cut at 150 k ➡ `critic -H -o … -f <file>` wo a "#N" i th txt
+
 ## 261227 ~14:10 · ✔️ #769 (M8): 13 langs cleaned · DEV 1.2.3 live
 - **at** · f4693f5 · CI 1771 ✅ · update tst 11 / 11 · deploylog 14:10 · `bin/slips.py` = 0 (was ~900 spots) · `LangWalkTest` 13 langs = 0 findings · 324 unit · why ➡ [D-123](adr.md)
 - **▶ NEXT** · todo 🔵: ~170 ¶ th tell th nxt ¶ twice (rule 1st, then `reslip.py`) · broken `marx.db` kept aside · fon sheet box 19 (🔍 search)
