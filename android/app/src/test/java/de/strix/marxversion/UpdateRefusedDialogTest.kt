@@ -41,11 +41,16 @@ class UpdateRefusedDialogTest {
         rule.waitUntil(30_000) { vm.loaded.value }
         rule.runOnUiThread { vm.note("1,1", "Ware = Zelle") }
         rule.waitUntil(10_000) { vm.marks.value.any { it.note == "Ware = Zelle" } }
-        rule.runOnUiThread { vm.update.value = Update.Latest("9.9.9", 999_999, apk = "omm.apk"); vm.showUpdate.value = true }
-        await("Install")
-        rule.runOnUiThread { Update.installError.value =
-            "INSTALL_FAILED_UPDATE_INCOMPATIBLE: Existing package signatures do not match newer version; ignoring! (5)" }
-        await("Save my notes")
+        // th app's own start asks th live server, its "nothing newer" can land any ti aftr ours (#791: red i a fresh fork) + a new dialog
+        //   clears an old error ➡ keep putting ours til it shows
+        val offer = Update.Latest("9.9.9", 999_999, apk = "omm.apk")
+        rule.runOnUiThread { vm.update.value = offer; vm.showUpdate.value = true }
+        rule.waitUntil(30_000) { vm.update.value = offer; has("Install") }
+        rule.waitUntil(30_000) {
+            vm.update.value = offer
+            Update.installError.value = "INSTALL_FAILED_UPDATE_INCOMPATIBLE: Existing package signatures do not match newer version; ignoring! (5)"
+            has("Save my notes")
+        }
         assertTrue(has("Later")); assertFalse("notes 1st, th page aftr", has("Open web page"))
 
         // 🔎 #747: installed ⬄ new + Android's words, on screen + i th clipboard

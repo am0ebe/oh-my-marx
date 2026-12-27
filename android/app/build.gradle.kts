@@ -93,6 +93,9 @@ android {
             t.maxParallelForks = 1
             // 🧪 #496 CI 3.5 G cap: smaller fork RSS (C1 JIT only · 64m code cache · serial GC) ➡ -PleanTest
             if (project.hasProperty("leanTest")) t.jvmArgs("-XX:TieredStopAtLevel=1", "-XX:ReservedCodeCacheSize=64m", "-XX:+UseSerialGC")
+            // 🧪 #791 CI 1781 "daemon disappeared" = killed at th 3.5 G cap: 1 fork ran all 336 tsts + grew 2 1.8-2.2 G (+ now + then its 64m
+            //   code cache ran out = 11 tsts red by chance) ➡ a fresh fork evy 15 classes · measured numbers ➡ adr D-127
+            if (project.hasProperty("leanTest")) t.setForkEvery(15)
             // ⏰ #536 CI 1420 + 1424 hung i testDebugUnitTest (~56 min ➡ runner deadline), local 193 ✔️ i 1m19 ➡ CI (-PleanTest) logs evy STARTED
             //   (last one wo a result = th hanger) + th task dies aftr 20 min instead o th whole job
             if (project.hasProperty("leanTest")) {

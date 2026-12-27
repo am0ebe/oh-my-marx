@@ -20,6 +20,13 @@ _SDD: code says **wh** · th file says **y** · drift = a bug · fmt ➡ `pr/vib
 ## 🧾 decisions (newest on top)
 _Template v2.1 since 20 Nov (converted via `pr/vibe++/adr_convert.md`). Field names: Y = why · Ctx = what forced it · Scope = what it covers · Ck = how to check._
 
+### D-127 @1227 · 🧪 On CI th unit tsts get a fresh process evy 15 classes · Accepted (M8 #791, CI 1781)
+- **ctx**: CI 1781 died "daemon disappeared" = killed at th runner's 3.5 G cap · measured on tow, CI's flags, no cap: peak 4.0 G b4 #791, 3.9 G w it ➡ not th new module, evy run scraped along th cap · 1 tst process ran all 336 tsts + grew 2 1.8-2.2 G nxt 2 th build's own 2 G · its small code cache can run out 2 = tsts red by chance (11 i 1 local run)
+- **dc**: `forkEvery = 15` only w `-PleanTest` (CI) ➡ tst half peaks 2.8 G (was 3.4), 3 min instead o 2.5
+- **y**: bounds both w 1 line · **alt**: 2 gradle calls i `ci.yml` (helps memory, not th code cache) · bigger cap (3.5 G = runner's max)
+- **found by it**: `UpdateRefusedDialogTest` raced th live server's answer ➡ holds its own state now
+- **ck**: `cilog <run>` android ✅ · measure again: CI's gradle line wo a cap + `ps` RSS evy 2 s (🚫 no capped run on tow: alert popups on 🦠's desktop)
+
 ### D-126 @1227 · 💾 Th notes rescue lives i th kit, here = only our 3 tables · Accepted (M8 #791)
 - **ctx**: cali needs th same rescue 4 its trainings (a damaged file = gone wo a word) · 2 copies wd drift
 - **dc**: `appkit/core/rescue` (kit 0.7.0, its adr D-013) does it all · omm = `data/NotesRescue.kt`: table list · wh a nonsense row looks like · 2 notes, nobody knows which is newer ➡ note under note · popup counts · `ui/RescueDialog.kt` = our look + words
