@@ -4,9 +4,10 @@ import android.app.Application
 import android.database.sqlite.SQLiteDatabase
 import androidx.test.core.app.ApplicationProvider
 import de.strix.marxversion.data.DayLog
-import de.strix.marxversion.data.DbRescue
+import appkit.rescue.DbRescue
 import de.strix.marxversion.data.Mark
 import de.strix.marxversion.data.MarxDb
+import de.strix.marxversion.data.NotesRescue
 import de.strix.marxversion.data.ReadLog
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -24,7 +25,8 @@ import org.robolectric.annotation.Config
 import java.io.File
 import java.io.RandomAccessFile
 
-/** 💾 #775 (adr D-124) a broken `marx.db` nvr costs a reader their notes · 1 [start] = 1 app process (own MarxDb) */
+/** 💾 #775 (adr D-124) a broken `marx.db` nvr costs a reader their notes · 1 [start] = 1 app process (own MarxDb)
+ *  · th rescue = th kit's (D-126), its own tst runs on a toy schema · here = th same cases on our real tables + config */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], application = Application::class)
 class DbRescueTest {
@@ -32,7 +34,7 @@ class DbRescueTest {
     private val f: File get() = ctx.getDatabasePath("marx.db")
     private val dir: File get() = f.parentFile!!
 
-    @Before @After fun clean() { dir.listFiles()?.forEach { it.delete() }; DbRescue.brokenNow.value = false; DbRescue.midFill = {} }
+    @Before @After fun clean() { dir.listFiles()?.forEach { it.delete() }; NotesRescue.brokenNow.value = false; NotesRescue.midFill = {} }
 
     private fun <R> start(use: suspend (MarxDb) -> R): R {
         val d = MarxDb.create(ctx)
@@ -52,8 +54,8 @@ class DbRescueTest {
     @Test fun healthyFileIsLeftAlone() {
         seed()
         assertEquals(120, notes().size)
-        assertNull(DbRescue.report(ctx)); assertTrue(kept().isEmpty())
-        assertFalse(DbRescue.damaged(File(dir, DbRescue.GOOD)))
+        assertNull(NotesRescue.report(ctx)); assertTrue(kept().isEmpty())
+        assertFalse(DbRescue.damaged(File(dir, NotesRescue.copyName)))
     }
 
     /** th whole file = noise · nothing readable ➡ th copy o th last start brings all back */
@@ -63,17 +65,17 @@ class DbRescueTest {
         val got = notes()
         assertEquals(120, got.size); assertEquals(note(77), got["1,77"])
         start { d -> assertEquals(2, d.logs().days().first().size); assertEquals(120, d.logs().readIds().first().size) }
-        val r = DbRescue.report(ctx)!!
-        assertEquals(120 to 2, r.marks to r.days)
+        val r = NotesRescue.report(ctx)!!
+        assertEquals("notes + marks, reading days", listOf(120, 2), r.counts)
         assertEquals("th broken file is kept as it was", 20_000L, File(dir, r.file!!).length())
-        assertNotNull(DbRescue.zip(ctx, r)!!.takeIf { it.length() > 0 })
-        DbRescue.reportSeen(ctx); assertNull("told once", DbRescue.report(ctx))
-        notes(); assertNull("nxt start: quiet", DbRescue.report(ctx))
+        assertNotNull(NotesRescue.zip(ctx, r, File(ctx.cacheDir, "share/x.zip"))!!.takeIf { it.length() > 0 })
+        NotesRescue.seen(ctx); assertNull("told once", NotesRescue.report(ctx))
+        notes(); assertNull("nxt start: quiet", NotesRescue.report(ctx))
     }
 
     /** 1 page broken, no copy: evy oth page's rows r read out o th broken file */
     @Test fun onePageBroken_theRestIsReadFromTheBrokenFile() {
-        seed(); File(dir, DbRescue.GOOD).delete()
+        seed(); File(dir, NotesRescue.copyName).delete()
         val page = SQLiteDatabase.openDatabase(f.path, null, SQLiteDatabase.OPEN_READONLY).use { it.pageSize }
         val at = f.readBytes().let { b -> note(60).toByteArray().let { n -> (0..b.size - n.size).first { i -> n.indices.all { b[i + it] == n[it] } } } }
         junk(at / page * page, page.toInt())
@@ -81,7 +83,7 @@ class DbRescueTest {
         val got = notes()
         assertTrue("only ${got.size} back", got.size in 90..119)
         got.forEach { (id, n) -> assertEquals(note(id.substringAfter(',').toInt()), n) }
-        assertEquals(got.size, DbRescue.report(ctx)!!.marks)
+        assertEquals(got.size, NotesRescue.report(ctx)!!.counts[0])
     }
 
     /** both: th broken file hs th newest note, th copy hs th lost page · newer row wins */
@@ -98,13 +100,13 @@ class DbRescueTest {
     @Test fun emptyOrMissingFile_backFromTheCopy() {
         seed(); notes()
         f.writeBytes(ByteArray(0))
-        assertEquals(120, notes().size); assertEquals(120, DbRescue.report(ctx)!!.marks)
-        assertNull("no file 2 share", DbRescue.report(ctx)!!.file)
+        assertEquals(120, notes().size); assertEquals(120, NotesRescue.report(ctx)!!.counts[0])
+        assertNull("no file 2 share", NotesRescue.report(ctx)!!.file)
         notes(); dir.listFiles()!!.filter { it.name.startsWith("marx.db") }.forEach { it.delete() }
         assertEquals(120, notes().size)
     }
 
-    @Test fun freshInstallSaysNothing() { assertTrue(notes().isEmpty()); assertNull(DbRescue.report(ctx)) }
+    @Test fun freshInstallSaysNothing() { assertTrue(notes().isEmpty()); assertNull(NotesRescue.report(ctx)) }
 
     private val wal get() = File(f.path + "-wal")
     /** 5 notes written, app killed: they r only i th write log (closing th db wd fold it i ➡ files taken while it's open) */
@@ -121,10 +123,10 @@ class DbRescueTest {
     @Test fun aKilledAppsWriteLogIsFine() {
         seed(); notes(); killedAfterFiveNotes()
         assertTrue("th tst stages a log", wal.length() > 10_000)
-        assertEquals(DbRescue.Log3.OK, DbRescue.logState(wal))
+        assertEquals(DbRescue.LogState.OK, DbRescue.logState(wal))
         wal.appendBytes(ByteArray(900) { 3 })                       // th last write cut off half way = normal
-        assertEquals(DbRescue.Log3.OK, DbRescue.logState(wal))
-        assertEquals(125, notes().size); assertNull(DbRescue.report(ctx))
+        assertEquals(DbRescue.LogState.OK, DbRescue.logState(wal))
+        assertEquals(125, notes().size); assertNull(NotesRescue.report(ctx))
     }
 
     /** 🦊: SQLite drops th whole log wo a word, th notes i it r i no copy yet ➡ th reader must hear about it */
@@ -132,10 +134,10 @@ class DbRescueTest {
         for (at in listOf(0, 17)) {                                 // th fixed number · th salts
             clean(); seed(); notes(); killedAfterFiveNotes()
             wal.writeBytes(wal.readBytes().also { it[at] = (it[at] + 1).toByte() })
-            assertEquals(DbRescue.Log3.HEAD, DbRescue.logState(wal))
+            assertEquals(DbRescue.LogState.HEAD, DbRescue.logState(wal))
             assertEquals(120, notes().size)
-            val r = DbRescue.report(ctx)!!
-            assertNotNull("th log can be shared", DbRescue.zip(ctx, r)!!.takeIf { it.length() > 500 })
+            val r = NotesRescue.report(ctx)!!
+            assertNotNull("th log can be shared", NotesRescue.zip(ctx, r, File(ctx.cacheDir, "share/x.zip"))!!.takeIf { it.length() > 500 })
         }
     }
 
@@ -145,24 +147,24 @@ class DbRescueTest {
         val b = wal.readBytes(); val frame = 24 + java.nio.ByteBuffer.wrap(b).getInt(8)
         val at = 32 + frame * ((b.size - 32) / frame / 2) + 200
         wal.writeBytes(b.also { it[at] = (it[at] + 1).toByte() })
-        assertEquals(DbRescue.Log3.MIDDLE, DbRescue.logState(wal))
+        assertEquals(DbRescue.LogState.MIDDLE, DbRescue.logState(wal))
         val got = notes()
         assertTrue("old ones all there, front o th log 2: ${got.size}", got.size in 121..124)
-        assertNotNull(DbRescue.report(ctx)!!.file)
+        assertNotNull(NotesRescue.report(ctx)!!.file)
     }
 
     /** however th db got poorer: th copy isn't overwritten by it, its rows come back */
     @Test fun aDbThatLostRowsNeverReplacesTheCopy() {
         seed(); notes()
         start { d -> d.openHelper.writableDatabase.execSQL("DELETE FROM Mark WHERE verseId = '1,5'") }
-        assertEquals(note(5), notes()["1,5"]); assertNotNull("told", DbRescue.report(ctx))
+        assertEquals(note(5), notes()["1,5"]); assertNotNull("told", NotesRescue.report(ctx))
     }
 
     /** a note emptied o a mark taken off by th reader = a row stays ➡ no false alarm, it doesn't come back */
     @Test fun aNoteTheReaderDeletedStaysDeleted() {
         seed(); notes()
         start { d -> d.marks().put(Mark("1,5", updatedAt = 9_999)) }
-        assertNull(notes()["1,5"]); assertNull(DbRescue.report(ctx))
+        assertNull(notes()["1,5"]); assertNull(NotesRescue.report(ctx))
     }
 
     /** breaks while th app runs (a query hits it): set aside, not deleted · th nxt start brings th rows back */
@@ -174,12 +176,12 @@ class DbRescueTest {
             d.openHelper.let { raw.path }                               // open · now Android's own handler reports it
             org.robolectric.util.ReflectionHelpers.getField<SQLiteDatabase>(raw, "delegate").let {
                 org.robolectric.util.ReflectionHelpers.callInstanceMethod<Any?>(it, "onCorruption") }
-            assertTrue("reader is told", DbRescue.brokenNow.value)
+            assertTrue("reader is told", NotesRescue.brokenNow.value)
             assertFalse("not left i place", f.exists())
             assertTrue("not deleted", dir.listFiles()!!.any { ".broken-" in it.name && it.length() > 0 })
         } finally { runCatching { d.close() } }
-        assertEquals(120, notes().size); assertEquals(120, DbRescue.report(ctx)!!.marks)
-        assertFalse(DbRescue.brokenNow.value)
+        assertEquals(120, notes().size); assertEquals(120, NotesRescue.report(ctx)!!.counts[0])
+        assertFalse(NotesRescue.brokenNow.value)
     }
 
     // ── cali's review (#787 A-D, pr/cali/review_of_omm_rescue_1227.md) ──
@@ -201,7 +203,7 @@ class DbRescueTest {
         notes()
         start { d -> d.marks().put(Mark("1,1", note = "second text", updatedAt = 1_000_000)) }
         assertEquals("second text", notes()["1,1"])
-        assertNull("a healthy file, nothing 2 tell", DbRescue.report(ctx))
+        assertNull("a healthy file, nothing 2 tell", NotesRescue.report(ctx))
     }
 
     /** A, w a file th really broke: wh stood i th file is later than th copy, wh ever th stamps say */
@@ -224,7 +226,7 @@ class DbRescueTest {
         val prefs = de.strix.marxversion.data.Prefs(ctx)          // prefs outlive a tst method (Robolectric)
         try { runBlocking { prefs.setIdMovesDone(0); assertTrue(de.strix.marxversion.data.IdMoves.migrate(ctx, d, prefs) > 0) } } finally { d.close() }
         assertEquals(mapOf(new to "mine"), notes())
-        assertNull("a healthy file, nothing 2 tell", DbRescue.report(ctx))
+        assertNull("a healthy file, nothing 2 tell", NotesRescue.report(ctx))
     }
 
     /** C · a phone kills th app ➡ th log stays ➡ th bad piece must not be found again at evy start */
@@ -234,11 +236,11 @@ class DbRescueTest {
         val at = 32 + frame * ((b.size - 32) / frame / 2) + 200
         wal.writeBytes(b.also { it[at] = (it[at] + 1).toByte() })
         killed { }
-        assertNotNull("told th 1st time", DbRescue.report(ctx)); DbRescue.reportSeen(ctx)
+        assertNotNull("told th 1st time", NotesRescue.report(ctx)); NotesRescue.seen(ctx)
         killed { d -> d.marks().put(Mark("3,1", note = "a new note", updatedAt = 9000)) }
-        assertNull("start 2", DbRescue.report(ctx))
+        assertNull("start 2", NotesRescue.report(ctx))
         killed { }
-        assertNull("start 3", DbRescue.report(ctx))
+        assertNull("start 3", NotesRescue.report(ctx))
         assertEquals("1 log copy", 1, dir.listFiles()!!.count { it.name.endsWith("-wal") && it.name != wal.name })
         assertEquals("a new note", notes()["3,1"])
     }
@@ -249,7 +251,7 @@ class DbRescueTest {
         killed { d -> d.marks().put(Mark("1,1", note = "ganz anders", updatedAt = 2)); d.marks().put(Mark("1,2", note = "kurz und mehr", updatedAt = 2)) }
         killed { }                                                 // start: copy made, w th edits
         wal.writeBytes(wal.readBytes().also { it[17] = (it[17] + 1).toByte() })
-        assertEquals(DbRescue.Log3.HEAD, DbRescue.logState(wal))
+        assertEquals(DbRescue.LogState.HEAD, DbRescue.logState(wal))
         assertEquals(mapOf("1,1" to "erste Fassung\n\nganz anders", "1,2" to "kurz und mehr"), notes())
     }
 
@@ -257,7 +259,7 @@ class DbRescueTest {
     @Test fun idMovesWaitForADueRescue() {
         seed(); notes()
         f.writeBytes(ByteArray(20_000) { (it * 31 + 7).toByte() })
-        DbRescue.midFill = { throw android.database.sqlite.SQLiteFullException("database or disk is full") }
+        NotesRescue.midFill = { throw android.database.sqlite.SQLiteFullException("database or disk is full") }
         val prefs = de.strix.marxversion.data.Prefs(ctx)
         val was = runBlocking { prefs.idMovesDone() }
         runBlocking { prefs.setIdMovesDone(0) }
@@ -265,7 +267,7 @@ class DbRescueTest {
             start { d -> assertEquals(0, de.strix.marxversion.data.IdMoves.migrate(ctx, d, prefs)) }
             assertEquals("not ticked off", 0, runBlocking { prefs.idMovesDone() })
         } finally { runBlocking { prefs.setIdMovesDone(was) } }
-        DbRescue.midFill = {}
+        NotesRescue.midFill = {}
         assertEquals(120, notes().size)
     }
 
@@ -280,22 +282,35 @@ class DbRescueTest {
     @Test fun writtenBetweenAFailedAndAGoodRescue_bothStay() {
         seed(); notes()
         f.writeBytes(ByteArray(20_000) { (it * 31 + 7).toByte() })
-        DbRescue.midFill = { throw android.database.sqlite.SQLiteFullException("database or disk is full") }
+        NotesRescue.midFill = { throw android.database.sqlite.SQLiteFullException("database or disk is full") }
         start { d -> d.marks().put(Mark("1,5", bookmark = true, updatedAt = 9_999)); d.marks().put(Mark("1,6", note = "neu", updatedAt = 9_999)) }
-        DbRescue.midFill = {}
+        NotesRescue.midFill = {}
         val got = start { d -> d.marks().all().first().associateBy { it.verseId } }
         assertEquals(note(5), got["1,5"]!!.note); assertTrue(got["1,5"]!!.bookmark)
         assertEquals("neu\n\n" + note(6), got["1,6"]!!.note)
+    }
+
+    /** 🔒 files DEV 1.2.4 left on a fon b4 th move i2 th kit: a due rescue ("00" = both real) + a popup not seen yet (3 lines) */
+    @Test fun filesFromTheBuildBeforeTheKit() {
+        assertEquals("marx_good.db", NotesRescue.copyName)
+        File(dir.apply { mkdirs() }, "marx_rescue.txt").writeText("12\n3\nmarx.db.kept-5")
+        assertEquals(DbRescue.Report(listOf(12, 3), "marx.db.kept-5"), NotesRescue.report(ctx))
+        File(dir, "marx_rescue.txt").writeText("12\n3\n")
+        assertEquals(DbRescue.Report(listOf(12, 3), null), NotesRescue.report(ctx))
+        NotesRescue.seen(ctx)
+        seed(); notes(); start { d -> d.marks().put(Mark("1,5", note = "neu", updatedAt = 1)) }
+        File(f.path + ".broken-00").createNewFile()
+        assertEquals("neu\n\n" + note(5), notes()["1,5"])
     }
 
     /** a fill th fails (full disk) must not cost th copy: th file stays "broken-", th nxt start tries again */
     @Test fun aFailedRescueRunsAgain_andTheCopyStays() {
         seed(); notes()
         f.writeBytes(ByteArray(20_000) { (it * 31 + 7).toByte() })
-        DbRescue.midFill = { throw android.database.sqlite.SQLiteFullException("database or disk is full") }
+        NotesRescue.midFill = { throw android.database.sqlite.SQLiteFullException("database or disk is full") }
         repeat(2) { assertTrue("app runs on, empty", notes().isEmpty()) }     // 2nd start: a healthy, EMPTY db ➡ must not become th copy
-        assertNull("nothing 2 tell yet", DbRescue.report(ctx))
-        DbRescue.midFill = {}
+        assertNull("nothing 2 tell yet", NotesRescue.report(ctx))
+        NotesRescue.midFill = {}
         assertEquals(120, notes().size)
         assertTrue(dir.listFiles()!!.none { ".broken-" in it.name })
     }

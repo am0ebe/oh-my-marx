@@ -5,7 +5,8 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performClick
-import de.strix.marxversion.data.DbRescue
+import appkit.rescue.DbRescue
+import de.strix.marxversion.data.NotesRescue
 import de.strix.marxversion.ui.AppVm
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -36,12 +37,12 @@ class RescueDialogTest {
     @Suppress("DEPRECATION")
     private fun back() = rule.runOnUiThread { org.robolectric.shadows.ShadowDialog.getLatestDialog().onBackPressed() }
 
-    @After fun reset() { DbRescue.brokenNow.value = false; rule.activity.getDatabasePath(file).delete() }
+    @After fun reset() { NotesRescue.brokenNow.value = false; rule.activity.getDatabasePath(file).delete() }
 
     @Test fun tellsWhatCameBack_sharesTheFile_closesWithBack() {
         rule.waitUntil(30_000) { vm.loaded.value }
         rule.activity.getDatabasePath(file).apply { parentFile!!.mkdirs() }.writeBytes(ByteArray(100) { 7 })
-        rule.runOnUiThread { vm.rescued.value = DbRescue.Report(12, 34, file) }
+        rule.runOnUiThread { vm.rescued.value = DbRescue.Report(listOf(12, 34), file) }
         await("Your notes file was damaged")
         assertTrue("counts", has("notes and marks: 12 · reading days: 34"))
         rule.onAllNodesWithText("Share damaged file").onFirst().performClick()
@@ -58,7 +59,7 @@ class RescueDialogTest {
 
     @Test fun nothingLeftToShare_noShareButton() {
         rule.waitUntil(30_000) { vm.loaded.value }
-        rule.runOnUiThread { vm.rescued.value = DbRescue.Report(1, 1, null) }
+        rule.runOnUiThread { vm.rescued.value = DbRescue.Report(listOf(1, 1), null) }
         await("Your notes file was damaged")
         assertFalse(has("Share damaged file"))
         rule.onAllNodesWithText("Ok").onFirst().performClick()
@@ -67,7 +68,7 @@ class RescueDialogTest {
 
     @Test fun brokenWhileRunning_asksForARestart() {
         rule.waitUntil(30_000) { vm.loaded.value }
-        rule.runOnUiThread { DbRescue.brokenNow.value = true }
+        rule.runOnUiThread { NotesRescue.brokenNow.value = true }
         await("Your notes file is damaged")
         assertTrue(has("Restart app"))
         back()

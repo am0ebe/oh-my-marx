@@ -20,6 +20,12 @@ _SDD: code says **wh** · th file says **y** · drift = a bug · fmt ➡ `pr/vib
 ## 🧾 decisions (newest on top)
 _Template v2.1 since 20 Nov (converted via `pr/vibe++/adr_convert.md`). Field names: Y = why · Ctx = what forced it · Scope = what it covers · Ck = how to check._
 
+### D-126 @1227 · 💾 Th notes rescue lives i th kit, here = only our 3 tables · Accepted (M8 #791)
+- **ctx**: cali needs th same rescue 4 its trainings (a damaged file = gone wo a word) · 2 copies wd drift
+- **dc**: `appkit/core/rescue` (kit 0.7.0, its adr D-013) does it all · omm = `data/NotesRescue.kt`: table list · wh a nonsense row looks like · 2 notes, nobody knows which is newer ➡ note under note · popup counts · `ui/RescueDialog.kt` = our look + words
+- **y**: same behavior (D-124 holds) · file names on phones unchanged, DEV 1.2.4's leftovers r understood
+- **ck**: `DbRescueTest` (22, our real tables) · `RescueDialogTest` (3) · kit `:rescue:testDebugUnitTest` (31, toy schema, runs i our CI 2)
+
 ### D-125 @1227 · 📖 A ¶ th tells its neighbour is found by letters (CI) + by meaning (local model) · Accepted (M8 #775)
 - **ctx**: 🦊 #769 saw ~170 ¶ w th nxt ¶'s txt i them · a closer look: 3 kinds: own + nxt ¶ · **only** th nxt ¶ (own txt gone) · cut 2 a stump (ur `17,8`: 3000 letters ➡ 60) · footnotes 2 · cause: th English ¶ handed over as a help holds anoth stretch o th book than th German 1
 - **dc**: (1) `slips.neighbours`: ¶ cut i2 12-letter pieces (zh 5), how many stand i a ¶ ≤ 3 away, minus th German's own share ➡ `twice` · length vs wh this lang usually needs ➡ `bloated` / `short` · `check_langs` uses it ➡ CI + ship red (2) `reslip.py` asks those wo th English, takes an answer only wh bge-m3 (on tow) finds its own German closest + length .62-1.5 (3) `reslip.py --meaning` = th whole book ckd by meaning ➡ also finds chains (¶ 1 tells 2, 2 tells 3: no shared letters)
@@ -31,7 +37,7 @@ _Template v2.1 since 20 Nov (converted via `pr/vibe++/adr_convert.md`). Field na
 
 ### D-124 @1227 · 💾 A broken notes file is kept, read out + topped up fr a copy · Accepted (M8 #775 "user must nvr lose notes")
 - **ctx**: `marx.db` = notes · marks · read ¶ · streak · file damaged (power cut mid-write, bad storage) ➡ Android's dflt deletes it + starts empty, wo a word
-- **dc** (`data/DbRescue.kt`, around Room's opener, not on th main thread): evy start, b4 th 1st query, SQLite's `quick_check` ➡ ok = 1 copy `marx_good.db` · broken / empty / gone ➡ file set aside (renamed, nvr deleted) ➡ fresh file ➡ evy row still readable (row by row, so 1 bad page costs only its rows) + wh only th copy hs ➡ 1 popup: wh happened · how many notes + days r back · "Share damaged file" (zip)
+- **dc** (code since D-126: kit `appkit/core/rescue` + `data/NotesRescue.kt`; around Room's opener, not on th main thread): evy start, b4 th 1st query, SQLite's `quick_check` ➡ ok = 1 copy `marx_good.db` · broken / empty / gone ➡ file set aside (renamed, nvr deleted) ➡ fresh file ➡ evy row still readable (row by row, so 1 bad page costs only its rows) + wh only th copy hs ➡ 1 popup: wh happened · how many notes + days r back · "Share damaged file" (zip)
 - **write log** (`-wal` = th newest notes, til Android folds it i): SQLite stops at its 1st bad piece wo a word, th db still "looks" healthy ➡ we walk its checksums · start bad ➡ set aside · middle bad ➡ front kept, a copy aside · alw told, even if nothing came back (🦊) · a cut last write = normal, quiet
 - **th copy is nvr replaced by a poorer db**: a note th copy hs + th db lacks = lost ➡ fill + tell (th app itself nvr drops a row, a deleted note stays as an empty row)
 - **wh is newer = th order o events** (db > broken file > copy), nvr `updatedAt`: that's th phone's clock, it can go back ➡ an edit snapped back 2 its old txt on a healthy file · can't tell (th log broke, o written betw a failed + a good rescue) ➡ both kept, note under note

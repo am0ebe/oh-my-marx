@@ -379,11 +379,11 @@ class AppVm(app: Application) : AndroidViewModel(app) {
         scope.launch { update.value = Update.refresh(getApplication(), update.value) }
     }
 
-    /** 📜 #616 "What's new" aftr an update (DEV ➡ DEV too): th notes this build carries, once per new set o lines · MainActivity queues th popup */
-    /** 💾 #775 th notes file was broken ➡ wh came back · null = nothing 2 tell (b4 `init`: its coroutine sets it) */
-    val rescued = MutableStateFlow<de.strix.marxversion.data.DbRescue.Report?>(null)
-    fun rescueSeen() { rescued.value = null; scope.launch(Dispatchers.IO) { de.strix.marxversion.data.DbRescue.reportSeen(getApplication()) } }
+    /** 💾 #775 th notes file was broken ➡ wh came back · null = nothing 2 tell */
+    val rescued = de.strix.marxversion.data.NotesRescue.pending
+    fun rescueSeen() { rescued.value = null; scope.launch(Dispatchers.IO) { de.strix.marxversion.data.NotesRescue.seen(getApplication()) } }
 
+    /** 📜 #616 "What's new" aftr an update (DEV ➡ DEV too): th notes this build carries, once per new set o lines · MainActivity queues th popup */
     val whatsNew = MutableStateFlow<Release?>(null)
     fun whatsNewSeen() {
         val r = whatsNew.value ?: return
@@ -438,8 +438,8 @@ class AppVm(app: Application) : AndroidViewModel(app) {
         }
         scope.launch { update.value = Update.check(app) }
         scope.launch(Dispatchers.IO) { checkWhatsNew() }
-        // 💾 #775 open th db (= check + rescue), then ask if there's sth 2 tell
-        scope.launch(Dispatchers.IO) { marx.db.openHelper.writableDatabase; rescued.value = de.strix.marxversion.data.DbRescue.report(app) }
+        // 💾 #775 open th db = check + rescue ➡ sets `rescued` if there's sth 2 tell
+        scope.launch(Dispatchers.IO) { marx.db.openHelper.writableDatabase }
     }
 
     private val pool by lazy { dailyPool(content.verses) }

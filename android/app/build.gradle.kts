@@ -153,6 +153,7 @@ configurations.configureEach {
 
 dependencies {
     implementation(project(":selfupdate"))   // 🧩 appkit
+    implementation(project(":rescue"))       // 💾 appkit (D-126)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.viewmodel.compose)

@@ -378,16 +378,16 @@ private fun App(vm: AppVm) {
         if (list.isEmpty()) LaunchedEffect(Unit) { done() }
         else de.strix.marxversion.ui.PlanUnlockedDialog(list, onOpen = { close(); nav.go("plans") }, onDismiss = close)
     }
-    // 💾 #775 th notes file was broken ➡ wh came back (data/DbRescue.kt) · broke just now ➡ restart
+    // 💾 #775 th notes file was broken ➡ wh came back (data/NotesRescue.kt) · broke just now ➡ restart
     val rescued by vm.rescued.collectAsStateWithLifecycle()
-    val brokenNow by de.strix.marxversion.data.DbRescue.brokenNow.collectAsStateWithLifecycle()
+    val brokenNow by de.strix.marxversion.data.NotesRescue.brokenNow.collectAsStateWithLifecycle()
     LaunchedEffect(rescued) { if (rescued != null) fx.reward(R_RESCUE) }
     RewardSlot(R_RESCUE) { done ->
         val r = rescued
         if (r == null) LaunchedEffect(Unit) { done() }
         else de.strix.marxversion.ui.RescueDialog(r) { vm.rescueSeen(); done() }
     }
-    if (brokenNow) de.strix.marxversion.ui.BrokenNowDialog { de.strix.marxversion.data.DbRescue.brokenNow.value = false }
+    if (brokenNow) de.strix.marxversion.ui.BrokenNowDialog { de.strix.marxversion.data.NotesRescue.brokenNow.value = false }
     // 📜 #616 "What's new" aftr an update · queued like a badge (nvr on top o th Amen fx o a medal)
     val whatsNew by vm.whatsNew.collectAsStateWithLifecycle()
     LaunchedEffect(whatsNew) { if (whatsNew != null) fx.reward(R_NEWS) }
