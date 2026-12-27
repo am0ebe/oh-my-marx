@@ -28,7 +28,8 @@ object DbRescue {
     internal const val GOOD = "marx_good.db"
     private const val REPORT = "marx_rescue.txt"
     private const val BROKEN = ".broken-"        // set aside, rows not brought over yet
-    private const val KEPT = ".kept-"            // brought over · stays 4 good
+    private const val BOTH = "00"                // marker: a row i th db + anoth i th copy ➡ can't tell which is newer ➡ keep both txts
+    private const val KEPT = ".kept-"           // brought over · stays 4 good
     private val PARTS = listOf("", "-wal", "-shm", "-journal")
 
     /** wh came back: rows i th db now · file = th damaged one (name i databases/), null = th file was simply gone */
@@ -79,14 +80,15 @@ object DbRescue {
         Log3.OK
     }.getOrDefault(Log3.OK)
 
-    /** th copy hs a note th db lacks (o hs older) ➡ th db lost writes, however it happened · th app itself nvr drops a Mark row
-     *  (IdMoves renames them ➡ [forgetCopy]) */
+    /** th copy hs a row th db lacks ➡ th db lost writes, however it happened · th app itself nvr drops a Mark row (IdMoves renames
+     *  them ➡ [forgetCopy]) · 🚫 "older" = no proof: `updatedAt` = phone clock, it can go back (cali #787 A) */
     internal fun poorerThanCopy(db: File, copy: File): Boolean = copy.exists() && runCatching {
-        fun ages(f: File) = openToRead(f).use { d -> d.rawQuery("SELECT verseId, updatedAt FROM Mark", null).use { c ->
-            buildMap<String, Long> { while (c.moveToNext()) put(c.getString(0), c.getLong(1)) } } }
-        val now = ages(db)
-        ages(copy).any { (id, at) -> (now[id] ?: Long.MIN_VALUE) < at }
+        fun ids(f: File) = openToRead(f).use { d -> d.rawQuery("SELECT verseId FROM Mark", null).use { c ->
+            buildSet<String> { while (c.moveToNext()) add(c.getString(0)) } } }
+        (ids(copy) - ids(db)).isNotEmpty()
     }.getOrDefault(false)
+    /** a rescue is still due (th last fill failed) ➡ IdMoves waits: th copy is needed, + rows come back under their old ids */
+    fun due(ctx: Context, name: String = "marx.db") = asides(ctx, name).isNotEmpty()
     fun forgetCopy(ctx: Context) { File(dir(ctx), GOOD).delete() }
 
     /** rename = no space needed, works while it's open (th open handle follows th file) */
@@ -114,19 +116,28 @@ object DbRescue {
         val db = ctx.getDatabasePath(name)
         val wal = File(db.path + "-wal")
         val copy = File(dir(ctx), GOOD)
-        fun marker() { File(db.path + BROKEN + "0").createNewFile() }         // nothing 2 set aside, but a fill is due (+ runs again if it fails)
+        // nothing 2 set aside, but a fill is due (+ runs again if it fails) · unsure = th db may be th older 1 ([BOTH])
+        fun marker(unsure: Boolean) { File(db.path + BROKEN + if (unsure) BOTH else "0").createNewFile() }
+        // killed when setAside hd mvd th file but not its log yet ➡ SQLite wd delete th log nxt 2 a new file (cali #787 D)
+        if (!db.exists()) asides(ctx, name).lastOrNull { isMain(it) && it.length() > 0 }?.let { m ->
+            PARTS.drop(1).forEach { p -> if (!File(m.path + p).exists()) File(db.path + p).renameTo(File(m.path + p)) } }
         val log = logState(wal)
         when {
-            db.length() == 0L -> if (copy.exists() && asides(ctx, name).isEmpty()) { setAside(db); marker() }   // file gone / cut 2 nothing
+            db.length() == 0L -> if (copy.exists() && asides(ctx, name).isEmpty()) { setAside(db); marker(true) }   // file gone / cut 2 nothing
             damaged(db) -> setAside(db)
-            log == Log3.HEAD -> { setAside(db, listOf("-wal", "-shm")); marker() }
+            log == Log3.HEAD -> { setAside(db, listOf("-wal", "-shm")); marker(true) }
             // th good front part o th log stays i use ➡ a copy goes aside · no space 4 it ➡ th marker alone still fills + tells
-            log == Log3.MIDDLE -> { runCatching { wal.copyTo(File(db.path + BROKEN + System.currentTimeMillis() + "-wal")) }; marker() }
+            log == Log3.MIDDLE -> {
+                if (asides(ctx, name).none { it.name.endsWith("-wal") }) runCatching { wal.copyTo(File(db.path + BROKEN + System.currentTimeMillis() + "-wal")) }
+                marker(true)
+            }
             asides(ctx, name).isNotEmpty() -> {}                              // th copy is still needed
-            poorerThanCopy(db, copy) -> marker()
+            File(db.path + "-journal").length() > 0 -> {}                     // fons wo a write log: killed mid-write, SQLite undoes it at th open ➡ copy nxt ti
+            poorerThanCopy(db, copy) -> marker(false)
             else -> copyGood(ctx, db)
         }
     }
+    private fun isMain(f: File) = PARTS.drop(1).none { f.name.endsWith(it) }
 
     // ── aftr th open: rows back ──
 
@@ -135,7 +146,7 @@ object DbRescue {
 
     private class Rows {
         val marks = HashMap<String, Mark>(); val reads = HashMap<String, Long>(); val days = LinkedHashMap<Pair<String, String>, Int>()
-        fun mark(m: Mark) { if ((marks[m.verseId]?.updatedAt ?: Long.MIN_VALUE) < m.updatedAt) marks[m.verseId] = m }
+        fun mark(m: Mark) { marks.putIfAbsent(m.verseId, m) }      // 1st 1 wins ➡ read th latest file 1st
     }
 
     /** row by row: 1 bad page costs its own rows, not all behind it · a damaged page can hand out nonsense ➡ only rows th look like ours */
@@ -171,18 +182,30 @@ object DbRescue {
     private fun fill(ctx: Context, name: String, db: SupportSQLiteDatabase) {
         val todo = asides(ctx, name)
         if (todo.isEmpty()) return
-        val mains = todo.filter { f -> PARTS.drop(1).none { f.name.endsWith(it) } }
+        val mains = todo.filter { isMain(it) }
         val rows = Rows()
-        mains.forEach { read(it, rows) }
+        mains.reversed().forEach { read(it, rows) }              // wh is later = th order o th files, nvr th stamps (phone clock)
         read(File(dir(ctx), GOOD), rows)
+        // th db started empty + hs th row alr = written aftr th break, b4 this fill came thru · o its log broke = its row may be th
+        //   older 1 (🦊: edit sat only i th log, th copy hs it) ➡ keep both · else th db's own row is right
+        val both = mains.any { it.length() > 0 || it.name.endsWith(BROKEN + BOTH) }
         var back = 0
         db.beginTransaction()
         try {
             midFill()
             rows.marks.values.forEach { m ->
-                val args = arrayOf<Any?>(m.verseId, m.highlight, if (m.bookmark) 1 else 0, m.note, m.updatedAt, m.verseId, m.updatedAt)
-                db.compileStatement("INSERT OR REPLACE INTO Mark (verseId, highlight, bookmark, note, updatedAt) SELECT ?, ?, ?, ?, ? " +
-                    "WHERE NOT EXISTS (SELECT 1 FROM Mark WHERE verseId = ? AND updatedAt >= ?)").use { s ->
+                val there = db.query("SELECT highlight, bookmark, note, updatedAt FROM Mark WHERE verseId = ?", arrayOf(m.verseId)).use { c ->
+                    if (!c.moveToFirst()) null else Mark(m.verseId, if (c.isNull(0)) null else c.getInt(0), c.getInt(1) == 1, c.getString(2), c.getLong(3)) }
+                if (there != null && !both) return@forEach
+                val x = when {
+                    there == null -> m
+                    m.note != null && there.note.orEmpty().contains(m.note) -> IdMoves.merge(m.copy(note = null), there)     // a 2nd run: alr i
+                    there.note != null && m.note.orEmpty().contains(there.note) -> IdMoves.merge(m, there.copy(note = null))    // it only grew
+                    else -> IdMoves.merge(m, there)
+                }
+                if (x == there) return@forEach
+                val args = arrayOf<Any?>(x.verseId, x.highlight, if (x.bookmark) 1 else 0, x.note, x.updatedAt)
+                db.compileStatement("INSERT OR REPLACE INTO Mark (verseId, highlight, bookmark, note, updatedAt) VALUES (?, ?, ?, ?, ?)").use { s ->
                     args.forEachIndexed { i, a -> when (a) { null -> s.bindNull(i + 1); is String -> s.bindString(i + 1, a); else -> s.bindLong(i + 1, (a as Number).toLong()) } }
                     back += s.executeUpdateDelete()
                 }
@@ -191,13 +214,16 @@ object DbRescue {
                 .use { it.bindString(1, id); it.bindLong(2, at); back += it.executeUpdateDelete() } }
             rows.days.forEach { (k, n) -> db.compileStatement("INSERT OR IGNORE INTO DayLog (date, planId, planDay) VALUES (?, ?, ?)")
                 .use { it.bindString(1, k.first); it.bindString(2, k.second); it.bindLong(3, n.toLong()); back += it.executeUpdateDelete() } }
+            // damage = alw told, also when nothing came back: a note newer than th copy may be gone, only th reader can know
+            // b4 th commit: no space 4 this file ➡ nothing is i, th whole fill runs again (else rows i + files still "broken-" = in twice)
+            val kept = todo.lastOrNull { it.length() > 0 }?.name?.let { n -> PARTS.drop(1).fold(n) { x, p -> x.removeSuffix(p) } }
+            File(dir(ctx), REPORT).writeText(listOf(
+                count(db, "SELECT count(*) FROM Mark WHERE highlight IS NOT NULL OR bookmark = 1 OR note IS NOT NULL"),
+                count(db, "SELECT count(DISTINCT date) FROM DayLog"), kept?.replace(BROKEN, KEPT).orEmpty()).joinToString("\n"))
             db.setTransactionSuccessful()
         } finally { db.endTransaction() }
-        // damage = alw told, also when nothing came back: a note newer than th copy may be gone, only th reader can know
-        val kept = todo.lastOrNull { it.length() > 0 }?.name?.let { n -> PARTS.drop(1).fold(n) { x, p -> x.removeSuffix(p) } }
-        File(dir(ctx), REPORT).writeText(listOf(
-            count(db, "SELECT count(*) FROM Mark WHERE highlight IS NOT NULL OR bookmark = 1 OR note IS NOT NULL"),
-            count(db, "SELECT count(DISTINCT date) FROM DayLog"), kept?.replace(BROKEN, KEPT).orEmpty()).joinToString("\n"))
+        // write log folded i + cut 2 0 ➡ its bad piece isn't found again at evy start (Android kills apps, nobody closes th db · cali #787 C)
+        runCatching { db.query("PRAGMA wal_checkpoint(TRUNCATE)").use { it.moveToFirst() } }
         todo.forEach { f -> if (f.length() == 0L) f.delete() else f.renameTo(File(f.path.replace(BROKEN, KEPT))) }
         Log.w(TAG, "notes rescued: $back rows back")
     }

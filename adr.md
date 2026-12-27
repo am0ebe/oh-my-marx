@@ -31,15 +31,17 @@ _Template v2.1 since 20 Nov (converted via `pr/vibe++/adr_convert.md`). Field na
 
 ### D-124 @1227 · 💾 A broken notes file is kept, read out + topped up fr a copy · Accepted (M8 #775 "user must nvr lose notes")
 - **ctx**: `marx.db` = notes · marks · read ¶ · streak · file damaged (power cut mid-write, bad storage) ➡ Android's dflt deletes it + starts empty, wo a word
-- **dc** (`data/DbRescue.kt`, around Room's opener, not on th main thread): evy start, b4 th 1st query, SQLite's `quick_check` ➡ ok = 1 copy `marx_good.db` · broken / empty / gone ➡ file set aside (renamed, nvr deleted) ➡ fresh file ➡ evy row still readable (row by row, so 1 bad page costs only its rows) + th copy, newer row wins ➡ 1 popup: wh happened · how many notes + days r back · "Share damaged file" (zip)
+- **dc** (`data/DbRescue.kt`, around Room's opener, not on th main thread): evy start, b4 th 1st query, SQLite's `quick_check` ➡ ok = 1 copy `marx_good.db` · broken / empty / gone ➡ file set aside (renamed, nvr deleted) ➡ fresh file ➡ evy row still readable (row by row, so 1 bad page costs only its rows) + wh only th copy hs ➡ 1 popup: wh happened · how many notes + days r back · "Share damaged file" (zip)
 - **write log** (`-wal` = th newest notes, til Android folds it i): SQLite stops at its 1st bad piece wo a word, th db still "looks" healthy ➡ we walk its checksums · start bad ➡ set aside · middle bad ➡ front kept, a copy aside · alw told, even if nothing came back (🦊) · a cut last write = normal, quiet
 - **th copy is nvr replaced by a poorer db**: a note th copy hs + th db lacks = lost ➡ fill + tell (th app itself nvr drops a row, a deleted note stays as an empty row)
+- **wh is newer = th order o events** (db > broken file > copy), nvr `updatedAt`: that's th phone's clock, it can go back ➡ an edit snapped back 2 its old txt on a healthy file · can't tell (th log broke, o written betw a failed + a good rescue) ➡ both kept, note under note
+- **review by cali** (#787, `pr/cali/review_of_omm_rescue_1227.md`): A clock back · B id moves vs copy (open 1st, then drop it) · C popup evy start (write log folded i aftr a fill) · D killed betw 2 renames ➡ each red on th 1st version, fixed b4 any release
 - **breaks while th app runs**: file set aside, popup "Restart app" ➡ th nxt start brings th rows back · til then nothing can be saved (Room keeps th dead connection)
 - **can he get them back?** yes: evything up 2 th last app start (copy) + wh is still readable o th rest · lost only: rows written since th last start **and** on th damaged page / behind th damaged piece o th log
 - **y**: a damaged file is mostly readable · th copy covers "all noise" · rename needs no free space
 - **alt**: only keep it aside + say so (then th reader has a file he can't open) · Google backup (≥ 1 day old, off on many fons) · ask him 2 export (nobody does)
-- **limits**: file broken: a mark removed since th last start can come back · kept files r nvr cleaned up (small)
-- **ck**: `DbRescueTest` (13) · `RescueDialogTest` (3) · `bin/crash_hunt.py … files` ("db = junk" steps)
+- **limits**: file broken: a read-mark / day undone since th last start can come back · a future schema 2: copy + kept files still hv th old columns ➡ `read` must know both · kept files r nvr cleaned up (small)
+- **ck**: `DbRescueTest` (21) · `RescueDialogTest` (3) · `bin/crash_hunt.py … files` ("db = junk" steps)
 
 ### D-123 @1227 · 🌐 1 rule finds a txt th fell out o its language, 4 UI + quotes + whole book · evy screen walked i 13 langs · Accepted (M8 #769)
 - **ctx**: 73 spots w a foreign script were known (#761) · a wider look found ~460 i ~430 txts: JSON wrappers on screen (96) · whole ¶ left i German · 7 zh quotes i English · "[161]" w th nxt ¶'s 10 000 letters behind it, i all 11 langs · words half Latin · only UI strings were ckd · 🦊 then found 2 kinds th 1st rule missed: + ~500 hits (German ⟨glosses⟩ copied, lone Latin words)

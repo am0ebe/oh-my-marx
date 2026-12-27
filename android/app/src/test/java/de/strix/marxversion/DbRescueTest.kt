@@ -182,6 +182,112 @@ class DbRescueTest {
         assertFalse(DbRescue.brokenNow.value)
     }
 
+    // ── cali's review (#787 A-D, pr/cali/review_of_omm_rescue_1227.md) ──
+
+    /** 1 app process th Android kills (th normal end on a phone): th write log is not folded i */
+    private fun killed(use: suspend (MarxDb) -> Unit) {
+        val d = MarxDb.create(ctx)
+        val main: ByteArray; val log: ByteArray
+        try {
+            runBlocking { d.openHelper.writableDatabase; use(d) }
+            main = f.readBytes(); log = if (wal.exists()) wal.readBytes() else ByteArray(0)
+        } finally { d.close() }
+        f.writeBytes(main); wal.writeBytes(log); File(f.path + "-shm").delete()
+    }
+
+    /** A · stamps = phone clock, it can go back ➡ an older stamp is no proof o a loss */
+    @Test fun clockSetBack_theNewestTextStays() {
+        start { d -> d.marks().put(Mark("1,1", note = "first text", updatedAt = 2_000_000)) }
+        notes()
+        start { d -> d.marks().put(Mark("1,1", note = "second text", updatedAt = 1_000_000)) }
+        assertEquals("second text", notes()["1,1"])
+        assertNull("a healthy file, nothing 2 tell", DbRescue.report(ctx))
+    }
+
+    /** A, w a file th really broke: wh stood i th file is later than th copy, wh ever th stamps say */
+    @Test fun clockSetBack_brokenFileBeatsTheCopy() {
+        seed(); notes()
+        start { d -> d.marks().put(Mark("1,1", note = "second text", updatedAt = 1)) }
+        val page = SQLiteDatabase.openDatabase(f.path, null, SQLiteDatabase.OPEN_READONLY).use { it.pageSize }
+        val at = f.readBytes().let { b -> note(60).toByteArray().let { n -> (0..b.size - n.size).first { i -> n.indices.all { b[i + it] == n[it] } } } }
+        junk(at / page * page, page.toInt())
+        val got = notes()
+        assertEquals("second text", got["1,1"]); assertEquals(note(60), got["1,60"])
+    }
+
+    /** B · th real migrate, called b4 anything opened th db (th race AppVm.init can lose) */
+    @Test fun idMove_noteDoesNotComeBackUnderItsOldId() {
+        val moves = de.strix.marxversion.data.IdMoves.load(ctx)
+        val (old, new) = moves.entries.first { it.value !in moves }
+        start { d -> d.marks().put(Mark(old, note = "mine", updatedAt = 1000)) }
+        val d = MarxDb.create(ctx)
+        val prefs = de.strix.marxversion.data.Prefs(ctx)          // prefs outlive a tst method (Robolectric)
+        try { runBlocking { prefs.setIdMovesDone(0); assertTrue(de.strix.marxversion.data.IdMoves.migrate(ctx, d, prefs) > 0) } } finally { d.close() }
+        assertEquals(mapOf(new to "mine"), notes())
+        assertNull("a healthy file, nothing 2 tell", DbRescue.report(ctx))
+    }
+
+    /** C · a phone kills th app ➡ th log stays ➡ th bad piece must not be found again at evy start */
+    @Test fun brokenLogIsToldOnce_notAtEveryStart() {
+        seed(); notes(); killedAfterFiveNotes()
+        val b = wal.readBytes(); val frame = 24 + java.nio.ByteBuffer.wrap(b).getInt(8)
+        val at = 32 + frame * ((b.size - 32) / frame / 2) + 200
+        wal.writeBytes(b.also { it[at] = (it[at] + 1).toByte() })
+        killed { }
+        assertNotNull("told th 1st time", DbRescue.report(ctx)); DbRescue.reportSeen(ctx)
+        killed { d -> d.marks().put(Mark("3,1", note = "a new note", updatedAt = 9000)) }
+        assertNull("start 2", DbRescue.report(ctx))
+        killed { }
+        assertNull("start 3", DbRescue.report(ctx))
+        assertEquals("1 log copy", 1, dir.listFiles()!!.count { it.name.endsWith("-wal") && it.name != wal.name })
+        assertEquals("a new note", notes()["3,1"])
+    }
+
+    /** 🦊: an edit sat only i th log, th copy alr hs it, then th log breaks ➡ th db shows th old txt ➡ both kept, nobody can tell which is newer */
+    @Test fun brokenLog_anEditOnlyTheCopyHas() {
+        start { d -> d.marks().put(Mark("1,1", note = "erste Fassung", updatedAt = 1)); d.marks().put(Mark("1,2", note = "kurz", updatedAt = 1)) }
+        killed { d -> d.marks().put(Mark("1,1", note = "ganz anders", updatedAt = 2)); d.marks().put(Mark("1,2", note = "kurz und mehr", updatedAt = 2)) }
+        killed { }                                                 // start: copy made, w th edits
+        wal.writeBytes(wal.readBytes().also { it[17] = (it[17] + 1).toByte() })
+        assertEquals(DbRescue.Log3.HEAD, DbRescue.logState(wal))
+        assertEquals(mapOf("1,1" to "erste Fassung\n\nganz anders", "1,2" to "kurz und mehr"), notes())
+    }
+
+    /** 🦊: a rescue still due ➡ th id moves wait (they drop th copy it needs) */
+    @Test fun idMovesWaitForADueRescue() {
+        seed(); notes()
+        f.writeBytes(ByteArray(20_000) { (it * 31 + 7).toByte() })
+        DbRescue.midFill = { throw android.database.sqlite.SQLiteFullException("database or disk is full") }
+        val prefs = de.strix.marxversion.data.Prefs(ctx)
+        val was = runBlocking { prefs.idMovesDone() }
+        runBlocking { prefs.setIdMovesDone(0) }
+        try {
+            start { d -> assertEquals(0, de.strix.marxversion.data.IdMoves.migrate(ctx, d, prefs)) }
+            assertEquals("not ticked off", 0, runBlocking { prefs.idMovesDone() })
+        } finally { runBlocking { prefs.setIdMovesDone(was) } }
+        DbRescue.midFill = {}
+        assertEquals(120, notes().size)
+    }
+
+    /** D · killed when th file was aside + its log not yet */
+    @Test fun killedBetweenTheRenames_theLogsNotesSurvive() {
+        seed(); notes(); killedAfterFiveNotes()
+        f.renameTo(File(f.path + ".broken-123"))
+        assertEquals("th 5 newest notes sat only i th log", 125, notes().size)
+    }
+
+    /** a rescue failed, th reader goes on i th empty db + marks a ¶ he hd a note on ➡ later both r there */
+    @Test fun writtenBetweenAFailedAndAGoodRescue_bothStay() {
+        seed(); notes()
+        f.writeBytes(ByteArray(20_000) { (it * 31 + 7).toByte() })
+        DbRescue.midFill = { throw android.database.sqlite.SQLiteFullException("database or disk is full") }
+        start { d -> d.marks().put(Mark("1,5", bookmark = true, updatedAt = 9_999)); d.marks().put(Mark("1,6", note = "neu", updatedAt = 9_999)) }
+        DbRescue.midFill = {}
+        val got = start { d -> d.marks().all().first().associateBy { it.verseId } }
+        assertEquals(note(5), got["1,5"]!!.note); assertTrue(got["1,5"]!!.bookmark)
+        assertEquals("neu\n\n" + note(6), got["1,6"]!!.note)
+    }
+
     /** a fill th fails (full disk) must not cost th copy: th file stays "broken-", th nxt start tries again */
     @Test fun aFailedRescueRunsAgain_andTheCopyStays() {
         seed(); notes()

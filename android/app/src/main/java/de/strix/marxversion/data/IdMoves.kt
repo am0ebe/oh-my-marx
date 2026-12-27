@@ -45,7 +45,11 @@ object IdMoves {
     suspend fun migrate(ctx: Context, db: MarxDb, prefs: Prefs): Int {
         val moves = load(ctx)
         if (moves.size <= prefs.idMovesDone()) return 0
-        DbRescue.forgetCopy(ctx)      // th copy o th last start hs th old ids ➡ wd look like lost notes · nxt start makes a new 1
+        // th copy hs th old ids ➡ wd look like lost notes at th nxt start ➡ drop it · but open th db 1st: th open makes th copy, + AppVm
+        //   starts both side by side ➡ dropped too early = a fresh copy w old ids (cali #787 B)
+        db.openHelper.writableDatabase
+        if (DbRescue.due(ctx)) return 0       // a rescue failed (full disk) ➡ it goes 1st, th moves run at a later start
+        DbRescue.forgetCopy(ctx)
         return apply(db, moves).also { prefs.setIdMovesDone(moves.size) }
     }
 }
