@@ -4,7 +4,7 @@
 ④ privacy txt says "only on ur fon", th account also sits i ur Google backup ➡ fix th txt (rec) ⬄ drop it fr th backup ❓
 ④ counter cap 50 000 readers / day ([D-117](adr.md)) keep · lower · none ❓
 ④ review file i th public repo ok ⬄ move 2 `priv/` ([D-118](adr.md)) ❓ (+ leave-Kreis offline ❓ = i th review file)
-⑤ nxt 🤖: [eos.md](eos.md) top block: fon sheet box 19 (🔍 search) · th notes rescue ➡ appkit, so cali can take it
+⑤ nxt 🤖: [eos.md](eos.md) top block: fon sheet box 19 (🔍 search) · ✔️ #791 notes rescue sits i appkit 0.7.0, omm runs on it ([D-126](adr.md)) ➡ cali plugs it in ([1 page](appkit/core/rescue/README.md))
 
 ## #727 pt9-11 + #730 @1226 — phase log (cut 2× by th usage limit)
 - 9 weak tst + tst gaps + leftovers (delete-account order · v1 db file opens · download cap · page reads batched · 🎧 queue off main) · 9979594 · 303 tsts · CI 1717 ✅ · 🦊 4-7 🔄 (docs / claims) ➡ fixed

@@ -240,7 +240,12 @@ class Hunt:
             notes("seed")
             broken("true")
             broken(cmd)
-            shown = " ".join(t for t, _, _ in self.ph.nodes())
+            for _ in range(4):               # popups come 1 aft anoth: th seeded days also earn a badge, either can be 1st
+                shown = " ".join(t for t, _, _ in self.ph.nodes())
+                if "Your notes file was damaged" in shown or "New badge" not in shown:
+                    break
+                self.tap("Close")
+                time.sleep(2)
             self.ph.shot(self.a.shots, name)
             if "Your notes file was damaged" not in shown:
                 raise self.ut.Red(f"no popup, on screen: {shown[:300]}")

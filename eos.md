@@ -1,9 +1,15 @@
 # eos omm — resume log · newest on TOP
 _1 block per /eos · written by /eos § 3 · todo keeps 1 line: `▶ resume ➡ eos.md`_
 
+## 261227 late · ✔️ #791 (M8): notes rescue = kit 0.7.0, omm runs on it · no deploy (same behavior)
+- **at** · `appkit/core/rescue` (kit tree = ours) · here only `data/NotesRescue.kt` = table list ([D-126](adr.md)) · kit adr D-013 · 1-page how-to: `appkit/core/rescue/README.md`, its example = cali's 13 tables, ran once against its schema 10
+- **▶ NEXT** · fon sheet box 19 (🔍 search) · cali plugs it in (M8 sends it) ➡ its finds = kit fixes 1st, then `subtree pull`
+- **👤 🦠** · stable = his word · DEV 1.2.4 on th fon ➡ notes still there?
+- **⚠️** · new Room table / column ➡ ck `NotesRescue` list + `clean`, a table not listed nvr comes back · kit module i dev: build it inside `omm/appkit/` (gradle's there), mv 2 th kit, then pull
+
 ## 261227 evening · ✔️ #775 + #788 (M8): DEV 1.2.4 live · ¶ th told their neighbour = 0 · notes rescue
 - **at** · app code b93c33d · CI 1780 ✅ · update tst 11 / 11 · kit 0.6.2 (tree = kit's) · `bin/slips.py` = 0 · why ➡ [D-124](adr.md) + [D-125](adr.md)
-- **▶ NEXT** · todo 🔵: fon sheet box 19 (🔍 search) · notes rescue ➡ appkit (cali wants it, `data/DbRescue.kt`: table names = th only app part)
+- **▶ NEXT** · (done: rescue ➡ kit, block above) · fon sheet box 19 (🔍 search)
 - **👤 🦠** · stable = his word · DEV on th fon ➡ notes still there?
 - **⚠️** · big translation run ➡ aftr it `reslip.py --meaning -n` (CI can't see chains) · `reslip.py` leaves th 2nd M loaded 5 min ➡ `ollama stop gemma3:27b` · DB entity change = `DbRescue.read` + `fill` must know old + new columns · deploy = no outer flock, update_test takes th lock itself · 🦊 on a diff w translations: cut at 150 k ➡ `critic -H -o … -f <file>` wo a "#N" i th txt
 
