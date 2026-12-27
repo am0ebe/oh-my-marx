@@ -209,6 +209,8 @@ class LangWalkTest(private val param: Lang) {
 
     @Test fun everyScreen() {
         val app = ApplicationProvider.getApplicationContext<MarxApp>()
+        // marx.db outlives a tst class ➡ a note anoth tst saved stood on My Capital = "still English" (CI 1770, oth order than here)
+        Thread { app.db.clearAllTables() }.apply { start(); join() }
         try {
             for (l in setOf(Lang.EN, param).filter { it != Lang.EN || english.isEmpty() }) {
                 lang = l; table = app.content.tr(l)

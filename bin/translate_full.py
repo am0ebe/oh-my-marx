@@ -24,9 +24,11 @@ Length-warning causes (@1106): ⇧ bloated = DE⬄EN misaligned (EN para covers 
 
 Overnight:  nohup bin/translate_full.py > data/i18n_full/run.log 2>&1 &     then  tail -f data/i18n_full/run.log
 """
-import argparse, hashlib, json, pathlib, random, re, sys, time, urllib.request
+import argparse, functools, hashlib, json, pathlib, random, re, sys, time, urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "bin"))
+from slips import GLOSS, gloss_key  # noqa: E402
 DATA = ROOT / "data"
 OUT = DATA / "i18n_full"
 
@@ -366,9 +368,22 @@ EDITOR = {
 }
 
 
+@functools.cache
+def gloss_table():
+    """data/i18n_full/gloss.json {lang: {German gloss: translation}} · 158 phrases th model copied i ~530 places (#769)"""
+    f, h = OUT / "gloss.json", OUT / "gloss_hand.json"
+    table = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
+    for de, by_lang in (json.loads(h.read_text(encoding="utf-8")) if h.exists() else {}).items():     # by hand = wins
+        for lang, t in (by_lang.items() if isinstance(by_lang, dict) else ()):
+            table.setdefault(lang, {})[de] = t
+    return {lang: {de: t.strip() for de, t in d.items()} for lang, d in table.items()}
+
+
 def editor_words(lang, t):
     """"⟨3. und 4. Auflage: …⟩" ➡ "⟨ed. 3–4: …⟩" · Griechisch · Siehe · Pfd. · Pfd.St. ➡ th lang's own"""
     ed, on, greek, see, lb, pound = EDITOR[lang]
+    known = gloss_table().get(lang, {})
+    t = GLOSS.sub(lambda m: m[0][0] + known.get(gloss_key(m[1]), m[1]) + m[0][-1], t)
     # „German quote marks“ ➡ th lang's own (same pairs as Lang.open / close i I18n.kt) · 1 wo its end = th opener only
     a, b = {"fr": ("« ", " »")}.get(lang) or (("«", "»") if lang in ("it", "es", "ar", "ru") else ("“", "”"))
     t = re.sub(r"„([^„“”]*)[“”]", lambda m: a + m[1].strip() + b, t).replace("„", a)

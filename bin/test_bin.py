@@ -87,6 +87,11 @@ class ShipGuard(unittest.TestCase):
         self.assertEqual(["long"], kinds("es", "x " * 200, "[161]"))
         eng = "it is the interest of every master that they have as much of the work as possible"
         self.assertEqual(["english"], kinds("zh", eng, "Es ist das Interesse jedes Meisters. " * 3))
+        # 🦊: a lone Latin word + a copied ⟨German⟩ gloss slipped thru th 1st rule
+        self.assertEqual(["stray"], kinds("ar", "من أجل فت acquire هذه السلع", "Um diese Waren zu erwerben", "to get these"))
+        self.assertEqual([], kinds("ar", "المرسوم (Edict) الملكي في XVIII قرن", "Das königliche Edikt", "decree"))
+        self.assertEqual(["gloss"], kinds("it", "Workhouses ⟨Arbeitshäusern⟩", "Workhouses ⟨Arbeitshäusern⟩"))
+        self.assertEqual([], kinds("it", "Workhouses ⟨case di lavoro⟩, ⟨Fahrenheit⟩", "Workhouses ⟨Arbeitshäusern⟩ ⟨Fahrenheit⟩"))
         # Marx's own quotes + formulas stay as they r
         self.assertEqual([], kinds("fr", f"Il dit : « {eng} »", f'Er sagt: "{eng}"'))
         self.assertEqual([], kinds("hi", "मेज़ Κλῖναι है"))

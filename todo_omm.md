@@ -175,7 +175,8 @@ _maintenance @1206 (#544): 🔵 = bugs + infra only · rest moved ➡ `## 💭` 
   - ❓ 🦠 DEV as a non-debuggable build (real speed, slower 2 build) ⬄ keep debug ❓ · rec: keep, + R8 on release 1st
 - 📜 🤖 `te/ref/cmds_*.sh` rows 4 th 3 scripts o #693 (`sbom.py` · `perf_bench.sh` · `baseline_profile.sh`) · skipped i th blast (te = oth crew's file) ➡ add outside a blast
 - 💥 🤖 crash hunt (#710) ✔️ @1226 #761: `bin/crash_hunt.py` = nothing broke (links · process death · rotation · broken files · 🎧 · monkey) · left: API 26-28 image 4 minSdk
-- 🌐 🤖 73 spots where th translation model slipped i2 anoth script mid-word (#761 scan: quotes / Andachten / headings 15 · whole book 58: ar 36 · ur 17 · hi 3 · bn 2) ➡ re-ask those rows (`2m q`), then widen `check_langs.foreign` fr UI 2 all · UI strings ✔️ by hand
+- 🌐 🤖 ✔️ @1227 #769 73 foreign-script spots ➡ were ~900 spots i 11 langs ([D-123](adr.md)): re-asked + by hand, `bin/slips.py` = 0, `check_langs` red on a new one · evy screen walked i 13 langs (`LangWalkTest`)
+  - 💭 meaning not ckd by a native reader (ar · ur · hi · bn): 1 friend per lang, recipe ➡ [D-123](adr.md) limits (~10 min) · UI jokes i those langs r often word-by-word
 - 💾 🤖 a broken `marx.db` = Android puts an empty one i its place, wo a word (notes gone) ➡ keep th broken file aside + say so once ([D-122](adr.md))
 - ♿ 🤖 a11y rest aftr #710 (🎧 bar · Kreis chat · Stammtisch · comments · Hooked · dialogs · moments = walked + fixed @1225): left = 🔍 search hits list not i th walk · ⚙️ "Settings" stands twice (bar + page title) ➡ 🦠 pick: drop th page title ❓
 - 🐛 🤖 EN book gaps: 110 ➡ **15** aftr audio's re-roll (#591, live 261211 06:05) · left = 8 headings + 7 ¶ (13,17 · 13,185 · 13,305 · 23,197 · 23,207 · 23,210 · 23,231 = tables / long ¶) ➡ stay gaps (D-101: no system TTS) · optional: respell tables as prose 4 th voice ([audiobook_en.md](audiobook_en.md))

@@ -61,8 +61,8 @@ def cheap(lang, t):
 
 
 def fits(lang, kind, t, de, en):
-    if slips.slips(lang, t, de, en):
-        return "slip: " + slips.slips(lang, t, de, en)[0][:70]
+    if bad := slips.slips(lang, F.editor_words(lang, t), de, en):      # as th export will ship it
+        return "slip: " + bad[0][:70]
     lo, hi = F.RATIO[lang]
     r = len(t) / max(len(de), 1)
     if len(de) > 80 and not lo * .8 <= r <= hi:
@@ -128,17 +128,64 @@ def hand(langs, dry):
                 print(f"✍️ {lang} {key}")
 
 
+def gloss(langs, model):
+    """⟨German⟩ glosses still standing ➡ asked 12 at a ti w wh stands b4 them ➡ data/i18n_full/gloss.json (kept = nvr asked again)"""
+    f = F.OUT / "gloss.json"
+    table = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
+    src = slips.sources(ROOT)
+    for lang in langs:
+        todo = {}
+        for _, kind, k, _, bad in slips.scan(ROOT, src, [lang]):
+            de = src[kind, k][0]
+            for b in bad:
+                if b.startswith("gloss: "):
+                    for m in slips.GLOSS.finditer(de):
+                        if slips.gloss_key(m[1]) in b[7:].split(" | "):
+                            todo[slips.gloss_key(m[1])] = {"text": m[1], "stands_behind": de[max(0, m.start() - 90):m.start()].strip()}
+        have = table.setdefault(lang, {})
+        keys = [k for k in todo if k not in have]
+        name = F.LANGS[lang].split(" (")[0]
+        for temp in (.1, .4, .7):
+            left = [k for k in keys if k not in have]
+            for i in range(0, len(left), 12):
+                part = left[i:i + 12]
+                ids = [f"g{n}" for n in range(len(part))]
+                prompt = (f"In Marx's 'Das Kapital' the editors put a short German translation in brackets behind foreign words. "
+                          f"Translate each \"text\" into {name}, in the sense it has there (\"stands_behind\" = what comes before it, "
+                          f"only for context). Every word in {name}, same length, no notes, no brackets, no German left.\n\n"
+                          + json.dumps({n: todo[k] for n, k in zip(ids, part)}, ensure_ascii=False, indent=1))
+                body = {"model": model, "prompt": prompt, "stream": False, "keep_alive": "2m",
+                        "format": {"type": "object", "required": ids, "properties": {n: {"type": "string"} for n in ids}},
+                        "options": {"temperature": temp, "num_ctx": 8192, "num_predict": 2500}}
+                req = urllib.request.Request(URL, data=json.dumps(body).encode(), headers={"Content-Type": "application/json"})
+                try:
+                    out = json.loads(json.load(urllib.request.urlopen(req, timeout=300))["response"])
+                except (OSError, ValueError, KeyError) as e:
+                    print(f"  ⚠️ {type(e).__name__}", flush=True)
+                    continue
+                for n, k in zip(ids, part):
+                    t = out.get(n, "").strip(" ⟨⟩<>\n").strip('"„“”«»')
+                    if t and slips.gloss_key(t) != k and len(t) < 3 * len(k) + 25 and not slips.slips(lang, t, "x" * 99, todo[k]["stands_behind"]):
+                        have[k] = t
+        print(f"{lang}: {len(keys)} glosses asked · left: {[k for k in keys if k not in have]}", flush=True)
+        f.write_text(json.dumps(table, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("langs", nargs="*", help="dflt: all 11")
     ap.add_argument("-n", "--dry", action="store_true", help="list, ask + write nothing")
     ap.add_argument("-H", "--hand", action="store_true", help="only data/i18n_full/hand.json")
+    ap.add_argument("-g", "--gloss", action="store_true", help="only th ⟨German⟩ glosses ➡ data/i18n_full/gloss.json (GPU line)")
     ap.add_argument("-t", "--tries", type=int, default=3, help="asks per model")
     ap.add_argument("-m", "--model", default="qwen3:30b-a3b-instruct-2507-q4_K_M")
     ap.add_argument("-s", "--second", default="gemma3:27b", help="asked wh th 1st model can't")
     a = ap.parse_args()
     langs = a.langs or list(slips.LANGS)
-    if a.hand:
+    if a.gloss:
+        gloss(langs, a.model)
+        F.gloss_table.cache_clear()
+    elif a.hand:
         hand(langs, a.dry)
     else:
         src = {(kd, k): (de, en) for kd, k, de, en in T.src_items({"q", "a", "x", "chap", "sec", "ui"})}

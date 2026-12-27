@@ -5,6 +5,8 @@ y: "ك资本", "تrier", a ¶ still i German, 10 000 letters under a "[161]" ➡
 wh counts as a slip (th German + English source nxt 2 it decides, so Marx's own Greek / Latin / English quotes pass):
   script    letters o a script th's neither this lang's nor i th source
   fused     Latin letters glued 2 th lang's own i 1 word
+  stray     1 Latin word alone i a native sentence, i neither source
+  gloss     an editors' ⟨German translation⟩ copied instead o translated ➡ data/i18n_full/gloss.json (reslip.py --gloss)
   german    a stretch o German prose left as it was · english = same, wo th German source quoting it
   label     a short word o th German editors ("4. Auflage" · Siehe · Pfd.) ➡ translate_full.editor_words()
   json      th model's wrapper i th txt
@@ -57,6 +59,19 @@ def _prose(t, words, need=5, quoted=""):
     return None
 
 
+GLOSS = re.compile(r"[⟨<]([^⟨⟩<>]{3,})[⟩>]")
+SAME_GLOSS = {"fahrenheit", "i. i. kaufmann", "batiste", "gummi", "griechisch: tokos"}      # names + words evy lang keeps
+
+
+def gloss_key(g):
+    return g.strip(" \n\"'„“”«».,").lower()
+
+
+def glosses(t):
+    """th editors' ⟨German translation⟩ behind a foreign quote, normalized · only real words"""
+    return [k for k in map(gloss_key, GLOSS.findall(t)) if re.search(r"[a-zäöüß]{3}", k)]
+
+
 def slips(lang, t, de="", en=""):
     """["kind: th spot", …] 4 1 translated txt"""
     out, src = [], de + en
@@ -78,6 +93,15 @@ def slips(lang, t, de="", en=""):
                     or (lat[0].lower() in de.lower() and lat[0].lower() in en.lower())):
                 continue
             out.append(f"fused: {w}")
+        # 1 Latin word alone betw native ones, i neither source ("فت acquire هذه") · i (…) = th original term beside its translation ➡ fine
+        ws = [(m[0], m.start()) for m in WORD.finditer(t)]
+        for i, (w, at) in list(enumerate(ws))[1:-1]:
+            if re.fullmatch(r"[A-Za-zÀ-ɏ]{4,}", w) and not re.fullmatch(r"[IVXLCDM]+", w) and w.lower() not in src.lower() \
+                    and t[max(0, at - 1):at] not in ("(", "（", "<", "⟨", '"', "“", "«", "'") \
+                    and all(any(script(c) in own for c in x) for x, _ in ws[max(0, i - 1):i] + ws[i + 1:i + 2]):
+                out.append(f"stray: {w}")
+    if (left := sorted({g for g in glosses(t) if g in set(glosses(de)) and g not in SAME_GLOSS})):
+        out.append(f"gloss: {' | '.join(left)}")
     if re.match(r'\s*\{\s*"', t) or re.search(r'"(?:de|en|k\d)"\s*:', t) or "\\" in t:
         out.append(f"json: {t[:40]}")
     if (p := _prose(t, DE - {"des"} if lang == "fr" else DE)):
