@@ -293,8 +293,8 @@ for p in 1 $(pidof zygote64 zygote netd system_server 2>/dev/null); do
   nsenter --mount=/proc/$p/ns/mnt -- mount --bind $D/ca $C
   nsenter --mount=/proc/$p/ns/mnt -- mount --bind $D/hosts /system/etc/hosts
 done
-iptables -t nat -D OUTPUT -d 10.0.2.2 -p tcp --dport 443 -j DNAT --to-destination 10.0.2.2:{PORT} 2>/dev/null || true
-iptables -t nat -I OUTPUT -d 10.0.2.2 -p tcp --dport 443 -j DNAT --to-destination 10.0.2.2:{PORT}
+iptables -w 30 -t nat -D OUTPUT -d 10.0.2.2 -p tcp --dport 443 -j DNAT --to-destination 10.0.2.2:{PORT} 2>/dev/null || true
+iptables -w 30 -t nat -I OUTPUT -d 10.0.2.2 -p tcp --dport 443 -j DNAT --to-destination 10.0.2.2:{PORT}
 cmd connectivity airplane-mode disable; cmd notification set_dnd off    # th AVD keeps wh an earlier run switched on
 settings put global window_animation_scale 0; settings put global transition_animation_scale 0; settings put global animator_duration_scale 0
 settings put global package_verifier_enable 0; settings put global verifier_verify_adb_installs 0""")
@@ -631,7 +631,12 @@ class Run:
                 self.alive()                                      # 0 bytes free: no update possible, but th app must still open
                 self.ph.sh(f"am force-stop {self.a.app}")
                 self.ph.sh(f"truncate -s {size - (8 << 20)} {fill}; sync")
-                left = int(self.ph.sh("df -k /data | tail -1").split()[3])
+                for _ in range(10):                               # Android 17 hands space back late (57 MB free aftr 8 MB given) ➡ top up til it stays
+                    time.sleep(1)
+                    left = int(self.ph.sh("df -k /data | tail -1").split()[3])
+                    if left <= 25_000:
+                        break
+                    self.ph.sh(f"dd if=/dev/zero bs=1048576 count={(left >> 10) - 8} >> {fill} 2>/dev/null; sync", check=False)
                 if left > 40_000:
                     raise Red(f"tst bug: disk not full, {left >> 10} MB left")
             self.start(dialog=True)
