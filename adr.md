@@ -20,6 +20,21 @@ _SDD: code says **wh** · th file says **y** · drift = a bug · fmt ➡ `pr/vib
 ## 🧾 decisions (newest on top)
 _Template v2.1 since 20 Nov (converted via `pr/vibe++/adr_convert.md`). Field names: Y = why · Ctx = what forced it · Scope = what it covers · Ck = how to check._
 
+### D-128 @1229 · 📲 Y 🦠's updates got refused · a tap alw asks · save + bring back = 1 file · Proposed (🦠 via M8 #804 "deal breaker … updates just work out of the box")
+- **ctx**: 🦠 hd 2 uninstall omm + cali, in-app + page apk both refused
+- **found, omm = th signing key, twice** (download log, times UTC · it hs no client id ➡ phone ⬄ tow told apart by speed + a browser's 3 parallel parts = a strong guess, no proof):
+  - 12-26 01:47 in-app + 03:01 browser: 1224 (wrong key) over his good build ➡ refused = his screenshot 04:02 (`UPDATE_INCOMPATIBLE`)
+  - 04:03 browser takes 1224 again = uninstall + fresh install ➡ **from here th wrong key sits on his phone**
+  - 12-26 13:36 (1226.1347) + 12-27 21:43 (1.2.4), good builds ➡ refused over 1224 · 14 s later th *stable* page opens: only builds b4 1.2.1 do that ➡ 1224 was still on it
+  - ➡ our healing deploy cost him th 2nd uninstall · nobody told him i th app: 1224 is too old 2 name th reason
+- **found, cali**: 12-20 = key (cali D-190) · since then 3 in-app downloads (0.2.1 · 0.2.4-b2 · 0.2.8), no browser download aftr any · no phone-like download o 0.2.9 ➡ "cali refused again" is **not proven**, ask his version
+- **found, a trap i our code** (cali's find F1): evy tapped Install asked Android 4 "no question" ➡ fr th 2nd in-app update on = th silent path = th 1 his GrapheneOS refused @1123 (D-083) · whether it hit him since = can't tell
+- **ruled out**: GrapheneOS fs-verity rule (system apps only, its release notes) · GrapheneOS bug #9505 (Android 17 QPR2, 12-04 ➡ 12-26: needs a v4 signature, ours = v2, + it stops fresh installs too) · Google's developer verification (so far BR · ID · SG · TH only, GrapheneOS prob unaffected) · sdk · ABI · version code (all builds read w `aapt2`)
+- **dc**: (1) kit 0.8.0: a tap alw shows Android's question, only th bg worker tries silent (kit D-015) · (2) "Save my data" = 1 tap, 1 file i Downloads · "Bring it back" = pick it (Today on a fresh install + ⚙️) · chat login + circles stay out (`Prefs.SKIP`: plain file, a password nvr goes there) · (3) refusal screen: reason · save · 4 steps · "Send report" = share sheet w th txt ready (no address i it: repo-guard stops a new line w our public mail address ➡ prefilled mail = 🦠's call ❓) · (4) DEV: "Update worked: old ➡ new" on Today
+- **y**: Android nvr lets anoth key over an app ➡ th only help is a way out th loses nothing · notes as shared txt (#730) cd not come back i
+- **alt**: kit's `_good.db` as th file (needs th same schema, hs no settings) · Google backup (GrapheneOS = Seedvault, off by dflt) · key rotation v3 (needs both keys + helps only Android 9+ w a lineage signed by th wrong key)
+- **ck**: `SavedDataTest` (7) · `UpdateRefusedDialogTest` · `UpdateTest.aTappedInstallAlwaysAsks` · `update_test --save` on Android 15 + 17 QPR2
+
 ### D-127 @1227 · 🧪 On CI th unit tsts get a fresh process evy 15 classes · Accepted (M8 #791, CI 1781)
 - **ctx**: CI 1781 died "daemon disappeared" = killed at th runner's 3.5 G cap · measured on tow, CI's flags, no cap: peak 4.0 G b4 #791, 3.9 G w it ➡ not th new module, evy run scraped along th cap · 1 tst process ran all 336 tsts + grew 2 1.8-2.2 G nxt 2 th build's own 2 G · its small code cache can run out 2 = tsts red by chance (11 i 1 local run)
 - **dc**: `forkEvery = 15` only w `-PleanTest` (CI) ➡ tst half peaks 2.8 G (was 3.4), 3 min instead o 2.5

@@ -12,7 +12,7 @@ AUTHOR=am0ebe                         # public name
 SIGN_KEY=$HOME/.android/omm.keystore
 SIGN_CERT=20b07726a11b8939aec4c56f65e5e4b1fbfcca514b96abad601b235603e23d37
 # 📲 real update on th emulator b4 evy upload: fr th live apk + these older ones (evy channel takes its own app id's)
-UPDATE_TEST="python3 appkit/tool/update_test --data bin/update_data.py --open pop=update"
+UPDATE_TEST="python3 appkit/tool/update_test --data bin/update_data.py --open pop=update --save oh-my-marx --avd omm35,omm372"   # Android 15 + 17 QPR2 (= th base o 🦠's GrapheneOS, #804)
 UPDATE_OLDER="OhMyMarx-1.0.0.apk"; UPDATE_OLDER_DEV="OhMyMarx-1.1.0-dev.1212.1217.apk"
 NOTES=bin/notes.py                    # release notes 4 a version ⬅ ui/Changelog.kt
 SHIP_GUARD=bin/check_langs.py         # 🌐 evy Lang.menu lang needs i18n_xx.json + full_xx.json (0.9.0 claimed ur/hi/bn b4 th book existed)

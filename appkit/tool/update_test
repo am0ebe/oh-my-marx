@@ -7,6 +7,8 @@ wh:  1. gets th apk live on th channel + th older ones (--older) · boots an emu
         (own CA + hosts entry on th emulator ➡ th old apks run unmodified + ask "th real" https address)
      2. green paths, per old apk: install ➡ put data in ➡ update a) i th app itself, b) w th apk fr th page ➡ new version
         runs, no crash, data still there · + 1 update w a link th breaks half way (resume)
+        + like ppl do it (adr D-015): browser ➡ evy version i th app, 1 by 1 ➡ browser on top · 2nd in-app update still asks ·
+        anoth app owns th updates · an older copy i a 2nd profile · anoth key ➡ save ➡ uninstall ➡ bring back (--save)
      3. red paths on th new apk: wrong key · link cut · damaged file · 404 · disk full ➡ th app names wh is wrong,
         old version + data stay
 exit 0 = all green · anything else = don't upload · nothing leaves th box, no real server is asked while an app runs
@@ -20,7 +22,10 @@ usage: update_test --apk NEW.apk --live https://host/app/ --app APPID [options]
                         it finds th case's name i $UPDATE_CASE (`green page-apk 1.2.0 ➡ 1.2.1`) ➡ can stage more 4 1 case (a damaged file)
   -i, --open KEY=VALUE  string extra th opens th app's update dialog (dflt pop=update)
   -m, --main CLASS      activity (dflt: th launcher one)
-  -v, --avd NAME        dflt omm35
+  -b, --save NAME       th app hs "Save my data" + "Bring it back", its file i Downloads starts w NAME ➡ + th way back tst:
+                        anoth key ➡ save ➡ uninstall ➡ bring back
+  -v, --avd NAME        dflt omm35 (Android 15) · omm372 = Android 17 QPR2 · `omm35,omm372` = both, side by side
+  -P, --port N          emulator port, even (dflt 5580) · th 2nd AVD gets N + 2
   -s, --serial SERIAL   use this running emulator (no lock, no boot, no stop) · nvr a real phone
   -k, --only WORD       only cases whose name contains WORD
   -S, --shots DIR       a screenshot per case
@@ -62,7 +67,8 @@ PORT = 0   # set by Site
 # wh th app must say (th kit's English lines · an app w its own words keeps these key words)
 SAY = {"key": r"signing key|signed with", "cut": r"Connection lost", "sha": r"damaged", "gone": r"not on the server", "space": r"storage full"}
 ASK = r"(?i)update|update anyway"   # Android's own question
-CLOSE = r"(?i)close|ok|got it"     # closes an app popup th covers th update dialog · nvr "later": th update dialog's own no
+BROWSER = "com.android.documentsui"   # stands 4 "a browser / file manager installed it": on evy image, no store
+CLOSE = r"(?i)close|ok|got it"    # closes an app popup th covers th update dialog · nvr "later": th update dialog's own no
 T0 = time.time()
 
 
@@ -353,7 +359,7 @@ settings put global package_verifier_enable 0; settings put global verifier_veri
 class Run:
     def __init__(self, a, ph, site, work):
         self.a, self.ph, self.site, self.work = a, ph, site, work
-        self.bad, self.good, self.main = [], 0, a.main
+        self.bad, self.good, self.main, self.asked = [], 0, a.main, False
         os.environ["UPDATE_CASE"] = ""       # th --data script reads it: which case is it seeding / checking 4 (adr D-014)
 
     def data(self, what):
@@ -376,13 +382,17 @@ class Run:
         if c := self.ph.crash(self.a.app):
             raise Red("crash: " + c)
 
-    def fresh(self, apk):
-        """old apk, 1st start (makes its files), data in, stopped"""
+    def fresh(self, apk, by=None, *how):
+        """old apk, 1st start (makes its files), data in, stopped · `by` = installer o record (dflt: adb = none)"""
         app, p = self.a.app, self.ph
         p.sh(f"am force-stop {app}", check=False)
         p.adb("uninstall", app, check=False)
         p.sh("logcat -c; logcat -b crash -c", check=False)
         p.adb("install", apk)
+        if by:                                           # th app itself as installer must be installed 1st ➡ 2nd install names it
+            p.adb("install", "-r", "-i", by, *how, apk) if by == app else (p.adb("uninstall", app), p.adb("install", "-i", by, *how, apk))
+            if self.installer() != by:
+                raise Red(f"tst bug: installer o record = {self.installer()}, not {by}")
         p.sh(f"pm grant {app} android.permission.POST_NOTIFICATIONS; appops set {app} REQUEST_INSTALL_PACKAGES allow", check=False)
         if not self.main:
             r = p.sh(f"cmd package resolve-activity --brief -c android.intent.category.LAUNCHER {app}").split()[-1]
@@ -406,6 +416,7 @@ class Run:
             ask = self.asks(ns)
             for t, x, y in ns:
                 if re.fullmatch(ask, t):
+                    self.asked = self.asked or ask == ASK
                     self.ph.sh(f"input tap {x} {y}")
                     break
                 if re.search("|".join(SAY.values()) + r"|INSTALL_FAILED|Didn.t work", t):
@@ -479,6 +490,123 @@ class Run:
         self.ph.wait([r"9\.2\.0"], 30, close=False)
         self.site.json = {}
 
+    # ── th ways ppl really update (adr D-015): evy case above starts fr 1 fresh `adb install` + does 1 update ──
+    def installer(self):
+        m = re.search(r"installerPackageName=(\S+)", self.ph.sh(f"dumpsys package {self.a.app}", check=False))
+        return m[1] if m else None
+
+    def step_in_app(self, new):
+        """1 more update i th app, on top o wh's there"""
+        code = ident(new)[1]
+        self.site.offer(new, ident(new)[2], code)
+        self.update_in_app(code)
+        self.site.json = {}
+        self.alive()
+
+    def by_hand(self, apk, *how):
+        """th way a browser / file manager does it: Android's installer, somebody else = installer o record"""
+        self.ph.adb("install", "-r", "-i", BROWSER, *how, apk)
+
+    def chain(self, olds, new):
+        """browser ➡ in-app ➡ in-app (now WE r th installer) ➡ browser on top (someone else again) · data survives all o it"""
+        self.fresh(olds[0], BROWSER)
+        for apk in [*olds[1:], new]:
+            self.step_in_app(apk)
+            if self.installer() != self.a.app:
+                raise Red(f"installer o record = {self.installer()}, not th app itself")
+        self.ph.sh(f"am force-stop {self.a.app}")
+        self.by_hand(new)
+        self.alive()
+        self.ph.sh(f"am force-stop {self.a.app}")
+        self.data("check")
+
+    def out_of_the_old(self, old, new):
+        """an old build th updated itself b4 (= its own installer ➡ its nxt update tries th silent path, th 1 a real phone refused) ➡
+        th page's apk on top is th way out: no uninstall, data stays, installer o record = th browser ➡ nxt update asks again"""
+        self.fresh(old, self.a.app)
+        self.by_hand(new)
+        if self.ph.version(self.a.app) != ident(new)[1] or self.installer() != BROWSER:
+            raise Red(f"version {self.ph.version(self.a.app)} · installer {self.installer()}")
+        self.alive()
+        self.ph.sh(f"am force-stop {self.a.app}")
+        self.data("check")
+
+    def asks_again(self, new, code):
+        """2nd in-app update o th new build: Android's question must come (a tap nvr takes th silent path, a real phone refused it)"""
+        self.fresh(new, self.a.app)
+        self.site.offer(new, "9.0.0", code + 1000)
+        self.asked = False
+        self.update_in_app(code)
+        self.site.json = {}
+        if not self.asked:
+            raise Red("installed wo Android's question")
+        self.alive()
+        self.ph.sh(f"am force-stop {self.a.app}")
+        self.data("check")
+
+    def owned(self, old, new):
+        """Android 14+: a store / Obtainium said "updates o this app r mine" ➡ Android warns, a yes must still go thru"""
+        if int(self.ph.sh("getprop ro.build.version.sdk")) < 34:
+            return say("   Android < 14: no update owner")
+        self.fresh(old, BROWSER, "--update-ownership")
+        if f"updateOwnerPackageName={BROWSER}" not in self.ph.sh(f"dumpsys package {self.a.app}"):
+            raise Red("tst bug: nobody owns th updates")
+        self.step_in_app(new)
+        self.ph.sh(f"am force-stop {self.a.app}")
+        self.data("check")
+
+    def two_profiles(self, old, new):
+        """an older copy also sits i a 2nd user profile (Private Space = th same thing) ➡ th update goes thru + reaches both"""
+        self.fresh(old, BROWSER)
+        n = re.search(r"id (\d+)", self.ph.sh("pm create-user ut_second"))
+        if not n:
+            raise Red("tst bug: no 2nd profile")
+        try:
+            self.ph.sh(f"am start-user -w {n[1]}; cmd package install-existing --user {n[1]} {self.a.app}")
+            if f"User {n[1]}:" not in self.ph.sh(f"dumpsys package {self.a.app}"):
+                raise Red("tst bug: not i th 2nd profile")
+            self.step_in_app(new)
+            self.ph.sh(f"am force-stop {self.a.app}")
+            self.data("check")
+        finally:
+            self.ph.sh(f"pm remove-user {n[1]}", check=False)
+
+    def way_back(self, new, code, evil):
+        """anoth key ➡ save (1 tap) ➡ uninstall ➡ th oth-key build ➡ bring back ➡ data is there · th 2 btn words = th kit's, evy app keeps them"""
+        save, back, name = "Save my data", "Bring it back", self.a.save
+        self.fresh(new)
+        self.ph.sh(f"rm -f /sdcard/Download/{name}*")
+        self.site.offer(evil, "9.9.9", code + 1000)
+        self.start(dialog=True)
+        self.ph.wait([r"^Install$"], 40, tap=True)
+        end = time.time() + 100
+        while True:
+            ns = list(self.ph.nodes())
+            if any(t == save for t, _, _ in ns):
+                break
+            if time.time() > end:
+                raise Red(f"no '{save}' aftr a refusal · screen: {[t[:60] for t, _, _ in ns][:12]}")
+            for t, x, y in ns:
+                if re.fullmatch(self.asks(ns), t):
+                    self.ph.sh(f"input tap {x} {y}")
+                    break
+        self.ph.wait([f"^{save}$"], 10, tap=True)
+        self.ph.wait([re.escape(name)], 20)
+        self.ph.shot(self.a.shots, "saved says")
+        file = self.ph.sh(f"ls /sdcard/Download/ | grep {name}").split()[0]
+        self.site.json = {}
+        self.ph.adb("uninstall", self.a.app)
+        self.ph.adb("install", evil)
+        self.ph.sh(f"pm grant {self.a.app} android.permission.POST_NOTIFICATIONS", check=False)
+        self.start()
+        self.ph.wait([f"^{back}$"], 60, tap=True)
+        self.ph.wait([re.escape(file)], 30, tap=True, close=False)
+        self.ph.wait([r"[Bb]ack again|✔️"], 30)
+        self.ph.shot(self.a.shots, "back says")
+        self.alive()
+        self.ph.sh(f"am force-stop {self.a.app}")
+        self.data("check")
+
     # ── red ── (th new apk is installed · th site claims a still newer one)
     def red(self, kind, new, code, evil):
         self.ph.sh(f"am force-stop {self.a.app}")
@@ -492,9 +620,12 @@ class Run:
                 free = int(self.ph.sh("df -k /data | tail -1").split()[3])
                 # th fs keeps a reserve df still counts as free ➡ big part by fallocate, then write til "No space left", then gv 8 MB back
                 self.ph.sh(f"fallocate -l {(free - 400_000) * 1024} {fill}")
-                full = self.ph.sh(f"dd if=/dev/zero bs=1048576 count=1000 2>&1 >> {fill}", check=False)
-                if "No space" not in full:
-                    raise Red(f"cdn't fill th disk: {full.strip()[-120:]}")
+                for _ in range(6):                                # Android 17: th fs frees a bit more aftr "No space left" ➡ again til it stays full
+                    full = self.ph.sh(f"dd if=/dev/zero bs=1048576 count=1000 2>&1 >> {fill}; sync", check=False)
+                    if "No space" not in full:
+                        raise Red(f"cdn't fill th disk: {full.strip()[-120:]}")
+                    if int(self.ph.sh("df -k /data | tail -1").split()[3]) < 25_000:
+                        break
                 # sums here, not i th phone's shell: its $(( )) = 32 bit, a 10 GB file overflows ➡ th disk was empty again + th update went through
                 size = int(self.ph.sh(f"stat -c %s {fill}"))
                 self.alive()                                      # 0 bytes free: no update possible, but th app must still open
@@ -535,11 +666,56 @@ class Run:
         self.data("check")
 
 
+def side_by_side(avds, a):
+    """1 run per AVD (= Android version) at th same ti, under 1 heavy lock · < 10 GB free memory ➡ 1 aftr anoth · exit = th worst one"""
+    lock = heavy_lock()
+    free = int(re.search(r"MemAvailable:\s+(\d+)", pathlib.Path("/proc/meminfo").read_text())[1]) >> 20
+    base, skip = [], False
+    for x in sys.argv[1:]:                               # same args wo --avd / --port
+        if skip:
+            skip = False
+        elif x in ("-v", "--avd", "-P", "--port"):
+            skip = True
+        else:
+            base.append(x)
+    # th children see th lock's handle ("fd") ➡ go on under it
+    fds = (lock.fileno(),) if lock else tuple(int(f) for f in os.listdir("/proc/self/fd") if os.path.realpath(f"/proc/self/fd/{f}") == os.path.realpath(LOCK))
+    say(f"{len(avds)} Android versions, {'side by side' if free >= 10 else f'1 aftr anoth ({free} GB memory free)'}")
+
+    def go(i, avd):
+        p = subprocess.Popen([sys.executable, "-u", os.path.abspath(__file__), *base, "--avd", avd, "--port", str(int(a.port) + 2 * i)],
+                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, pass_fds=fds)
+        kids.append(p)
+        for line in p.stdout:
+            print(f"{avd} {line}", end="", flush=True)
+        rcs[avd] = p.wait()
+
+    rcs, kids = {}, []
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))
+    try:
+        ts = [threading.Thread(target=go, args=(i, v)) for i, v in enumerate(avds)]
+        for t in ts:
+            t.start()
+            if free < 10:
+                t.join()
+        for t in ts:
+            t.join()
+    finally:
+        for p in kids:                                   # Ctrl-C / kill: each stops its own emulator
+            if p.poll() is None:
+                p.terminate()
+        if lock:
+            lock.close()
+    say(" · ".join(f"{'✔️' if rcs.get(v) == 0 else '❌'} {v}" for v in avds))
+    return max((rcs.get(v, 2) for v in avds), key=abs)
+
+
 def main():
     ap = argparse.ArgumentParser(add_help=False)
     for s, l, k in (("-a", "--apk", {"required": True}), ("-l", "--live", {"required": True}), ("-p", "--app", {"required": True}),
                     ("-o", "--older", {"action": "append", "default": []}), ("-d", "--data", {}), ("-i", "--open", {"default": "pop=update"}),
-                    ("-m", "--main", {}), ("-v", "--avd", {"default": "omm35"}), ("-s", "--serial", {}), ("-k", "--only", {}), ("-S", "--shots", {})):
+                    ("-m", "--main", {}), ("-v", "--avd", {"default": "omm35"}), ("-P", "--port", {"default": "5580"}), ("-s", "--serial", {}), ("-k", "--only", {}), ("-S", "--shots", {}),
+                    ("-b", "--save", {})):
         ap.add_argument(s, l, **k)
     if len(sys.argv) == 1 or {"-h", "--help"} & set(sys.argv):
         print(__doc__)
@@ -553,6 +729,12 @@ def main():
         say("✔️ th heavy lock is ours" + ("" if lock else " (thru th parent)"))
         return 0
     a = ap.parse_args()
+    if len(avds := a.avd.split(",")) > 1 and not a.serial:
+        try:
+            return side_by_side(avds, a)
+        except Red as e:
+            say(f"❌ update tst cd not run: {e}")
+            return 2
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))
     work = pathlib.Path(tempfile.mkdtemp(prefix="update_test_"))
     emu = lock = None
@@ -572,9 +754,10 @@ def main():
             f = cache / n
             if not f.exists():
                 try:
-                    with urllib.request.urlopen(a.live + n, timeout=120) as r, open(f"{f}.part", "wb") as w:
+                    part = f"{f}.{os.getpid()}.part"     # 2 runs side by side
+                    with urllib.request.urlopen(a.live + n, timeout=120) as r, open(part, "wb") as w:
                         shutil.copyfileobj(r, w)
-                    os.replace(f"{f}.part", f)
+                    os.replace(part, f)
                 except OSError as e:
                     if n == live["apk"]:
                         raise Red(f"can't get th live apk: {e}")
@@ -606,11 +789,11 @@ def main():
             say("booting th emulator")
             import resource
             avd = {**os.environ, "ANDROID_AVD_HOME": os.environ.get("ANDROID_AVD_HOME", str(HOME / ".android/avd"))}
-            emu = subprocess.Popen([SDK / "emulator/emulator", "-avd", a.avd, "-port", "5580", "-no-window", "-no-audio", "-no-boot-anim",
+            emu = subprocess.Popen([SDK / "emulator/emulator", "-avd", a.avd, "-port", a.port, "-no-window", "-no-audio", "-no-boot-anim",
                                     "-no-snapshot", "-gpu", "swiftshader_indirect", "-memory", "3072", "-cores", "4"],
                                    cwd=work, env=avd, stdout=open(work / "emu.log", "w"), stderr=subprocess.STDOUT,
                                    preexec_fn=lambda: resource.setrlimit(resource.RLIMIT_CORE, (0, 0)))   # a segfault = an 8 GB core file
-            ph = Phone("emulator-5580")
+            ph = Phone(f"emulator-{a.port}")
             end = time.time() + 180
             while out([ADB, "-s", ph.s, "shell", "getprop sys.boot_completed"], check=False, timeout=20).strip() != "1":
                 if emu.poll() is not None or time.time() > end:
@@ -638,6 +821,16 @@ def main():
                 r.alive()
                 ph.sh(f"am force-stop {a.app}")
                 r.data("check")
+            olds.sort(key=lambda o: ident(o)[1])
+            names = " ➡ ".join(ident(o)[2] for o in olds)
+            r.case(f"green chain: browser {names} ➡ {name} i th app, 1 by 1 ➡ browser on top", lambda: r.chain(olds, a.apk))
+            for o in olds:
+                r.case(f"green way out: {ident(o)[2]} (its own installer) ➡ page apk on top", lambda: r.out_of_the_old(o, a.apk))
+            r.case("green 2nd in-app update still asks", lambda: r.asks_again(a.apk, code))
+            r.case("green updates owned by anoth app", lambda: r.owned(olds[-1], a.apk))
+            r.case("green older copy i a 2nd profile", lambda: r.two_profiles(olds[-1], a.apk))
+            if a.save:
+                r.case("green way back: anoth key ➡ save ➡ uninstall ➡ bring back", lambda: r.way_back(a.apk, code, evil))
             r.case("green left open ➡ offers th newest", lambda: r.left_open(a.apk, code))
             r.case("green link breaks half way ➡ resumes", resume)
             if a.only:

@@ -1,6 +1,11 @@
 # eos appkit — resume log · newest on TOP
 _1 block per /eos · written by /eos § 3 · todo keeps 1 line: `▶ resume ➡ eos.md`_
 
+## 261229 · #804 (omm crew) · 0.8.0: a tapped Install alw asks · update_test walks real paths · save i Downloads
+- **at** · [adr D-015](adr.md#d-015) · tag `v0.8.0` · proven fr omm: DEV fr 6 builds on Android 17 QPR2, stable fr all 16 public releases on Android 15 · new: `--save NAME` · `--avd a,b` = side by side · `Update.noteVersion / arrivedFrom / reportMail` · `appkit.rescue.saveToDownloads + readCapped`
+- **▶ NEXT** · cali: `subtree pull` ➡ `noteVersion(this)` aftr `init` ➡ btn words "Save my data" + "Bring it back" ➡ `--save <file start>` + `--avd omm35,omm372` i its `UPDATE_TEST`
+- **⚠️** · GrapheneOS itself = no emulator image ➡ 1 tap on 🦠's fon = th only proof
+
 ## 261227 ~23:00 · #793 (cali crew) · 0.7.1: update_test names its case 4 th data script
 - **at** · tag `v0.7.1` on origin · `UPDATE_CASE` i th env o `--data CMD` + th script's last line i th log ([adr D-014](adr.md#d-014)) · test_apptool 234 ✔️ · cali plugged `core/rescue` in (cali adr D-210, 13 tables, its own 15 tsts + emulator) ➡ nothing found i th kit's rescue
 - **▶ NEXT** · omm pulls 0.7.1 on its nxt kit pull (nothing 2 change there: a script th ignores th variable works as b4)

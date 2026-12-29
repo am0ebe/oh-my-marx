@@ -82,6 +82,10 @@ def main():
         pb = pathlib.Path(d) / "settings.pb"
 
         def settings():
+            # b4 0.10.0 th 1st start wrote no settings file (all 16 public releases r tsted, #804)
+            if what == "seed" and not adb("shell", f"ls {prefs} 2>/dev/null || true").strip():
+                adb("shell", f"D={home}/files/datastore; mkdir -p $D; chown $(stat -c %u:%g {home}) {home}/files $D; chcon $(stat -c %C {home}) {home}/files $D")
+                return b""
             adb("pull", prefs, str(pb))
             return pb.read_bytes()
 
@@ -112,7 +116,9 @@ def main():
             gone += [f"{t} {r}" for r in rows if r not in have]
         now = pb_read(settings())
         adb("pull", keep, str(pb))
-        lost = set(pb_read(pb.read_bytes())) - set(now) | {k for k, v in SETTINGS.items() if now.get(k) != v}
+        # th way back (another key ➡ uninstall ➡ bring back, D-128): login + tokens r left out on purpose ➡ only th values we put i count
+        names = set() if "way back" in os.environ.get("UPDATE_CASE", "") else set(pb_read(pb.read_bytes()))
+        lost = names - set(now) |{k for k, v in SETTINGS.items() if now.get(k) != v}
         if gone or lost:
             sys.exit(f"❌ lost aftr th update: {gone} · settings {sorted(lost)}")
         print("✔️ marks · notes · read log · streak · settings still there")

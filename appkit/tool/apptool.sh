@@ -47,7 +47,7 @@ key_note() {
   if (!v) return;
   document.getElementById('ky').textContent = '🔑 Installed: ' + v + ' · key ' + (k || '?') + ' — this build: $1 · key ' + mine + '. ' +
     (!k ? '' : k === mine ? '✔️ Same key: installs over it, your data stays.'
-      : '🛑 Another key: Android refuses it. Save your notes, uninstall the installed app once (in every user profile, without keeping its data), then install this one.');
+      : '🛑 Another key: Android refuses it. Save your data in the app first, uninstall the installed app once (in every user profile, without keeping its data), then install this one.');
 })();
 </script>
 EOF

@@ -211,6 +211,9 @@ fun TodayScreen(vm: AppVm, askNotif: () -> Unit, openChapter: (String, String) -
                     fontSize = 14.sp, modifier = Modifier.padding(12.dp))
             }
         }
+        // ── ✔️ update went thru (DEV) · 💾 fresh install: saved data back? (D-128) ──
+        UpdateWorkedCard(vm, Modifier.padding(horizontal = 16.dp).padding(bottom = 10.dp))
+        BringBackCard(vm, Modifier.padding(horizontal = 16.dp).padding(bottom = 10.dp))
         // ── 🔥 streak widget on top (@1112): chain + week + Stempelkarte = th 1st thing u see ──
         // Column, not Box: Hero emits th widget + its 4 HookNotes as siblings ➡ i a Box they stacked ON th hero (qa_1117 r3 🐛 "top hook occludes")
         Column(Modifier.padding(horizontal = 16.dp).padding(bottom = 12.dp)) { Hero(days, feast, dt, s.testMode) }   // D-036 = A (🦠 @1116)

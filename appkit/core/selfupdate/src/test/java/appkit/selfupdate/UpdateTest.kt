@@ -121,6 +121,18 @@ class UpdateTest {
         assertEquals("https://example.org/app/#v=1.2.0", Update.pageWithInstalled("https://example.org/app/", "1.2.0", null))
     }
 
+    /** adr D-015: a tap nvr takes th silent path (refused on a real phone fr th 2nd in-app update on) · only th worker may */
+    @Test fun aTappedInstallAlwaysAsks() {
+        assertEquals(android.content.pm.PackageInstaller.SessionParams.USER_ACTION_REQUIRED, Update.userAction(bg = false))
+        assertEquals(android.content.pm.PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED, Update.userAction(bg = true))
+    }
+
+    @Test fun cameFromNamesTheOldVersion() {
+        assertEquals("1.2.4", Update.cameFrom(519574, "1.2.4", updated = true))
+        assertEquals("an old build wo th note", "", Update.cameFrom(0, null, updated = true))
+        assertNull("fresh install", Update.cameFrom(0, null, updated = false))
+    }
+
     /** 🔢 adr D-011: names went fr 1.2.0-dev.1226.1347 2 1.2.1 · only versionCode counts ➡ evy old fon sees it · a lower / odd name changes nothing */
     @Test fun plainNumbersReachOldBuilds() {
         val json = """{"version":"1.2.1","code":517900,"apk":"App-1.2.1.apk","sha256":"${"0".repeat(64)}","mb":33}"""

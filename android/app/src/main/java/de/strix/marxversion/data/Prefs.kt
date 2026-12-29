@@ -200,4 +200,47 @@ class Prefs(private val context: Context) {
     suspend fun flag(f: String) = context.store.edit { it[O.flags] = it[O.flags].orEmpty() + f }
     suspend fun shared() = context.store.edit { it[O.shares] = (it[O.shares] ?: 0) + 1 }
     suspend fun ordenShown(ids: Set<String>) = context.store.edit { it[O.shown] = it[O.shown].orEmpty() + ids }
+
+    // ── 💾 SavedData (D-128) ──
+
+    /** th [KEEP] settings th r stored ➡ name ➡ "i:8" (type + value) */
+    suspend fun keep(): Map<String, String> = context.store.data.first().asMap().entries.filter { it.key.name in KEEP }.associate { (k, v) ->
+        k.name to when (v) {
+            is Boolean -> "b:$v"; is Int -> "i:$v"; is Long -> "l:$v"; is Float -> "f:$v"
+            is Set<*> -> "S:" + kotlinx.serialization.json.JsonArray(v.map { kotlinx.serialization.json.JsonPrimitive(it.toString()) })
+            else -> "s:$v"
+        }
+    }
+
+    /** th file's settings win · sets + counters only grow · unknown name o broken value = skipped */
+    suspend fun bringBack(m: Map<String, String>) = context.store.edit { p ->
+        // type ≠ th key's own (a file changed by hand) ➡ skip: stored, it wd crash evy start (DataStore casts on read)
+        for ((name, raw) in m) if (KEEP[name] == raw.firstOrNull()) runCatching {
+            val v = raw.substring(2)
+            when (raw.take(2)) {
+                "b:" -> p[booleanPreferencesKey(name)] = v.toBooleanStrict()
+                "i:" -> intPreferencesKey(name).let { k -> p[k] = if (name == O.shares.name) maxOf(p[k] ?: 0, v.toInt()) else v.toInt() }
+                "l:" -> longPreferencesKey(name).let { k -> p[k] = maxOf(p[k] ?: 0, v.toLong()) }
+                "f:" -> p[floatPreferencesKey(name)] = v.toFloat().also { require(it.isFinite()) }
+                "S:" -> stringSetPreferencesKey(name).let { k -> p[k] = p[k].orEmpty() +
+                    (kotlinx.serialization.json.Json.parseToJsonElement(v) as kotlinx.serialization.json.JsonArray).map { (it as kotlinx.serialization.json.JsonPrimitive).content } }
+                "s:" -> p[stringPreferencesKey(name)] = v
+            }
+        }
+        // numbers th app builds a clock / a font size fr ➡ out o range wd crash or hide th app
+        p[K.notifHour]?.let { p[K.notifHour] = it.coerceIn(0, 23) }; p[K.notifMinute]?.let { p[K.notifMinute] = it.coerceIn(0, 59) }
+        p[K.readScale]?.let { p[K.readScale] = it.coerceIn(0.5f, 3f) }
+        p[K.planStart]?.let { d -> if (runCatching { java.time.LocalDate.parse(d) }.isFailure) { p.remove(K.planStart); p.remove(K.activePlan); p.remove(K.planVer) } }
+    }
+
+    companion object {
+        /** i th saved file · evy key th app stores is i 1 o th 2 lists (SavedDataTest reads this file's source) */
+        val KEEP = mapOf("lang" to 's', "notif_on" to 'b', "notif_hour" to 'i', "notif_minute" to 'i', "book_mobile" to 'b', "sounds" to 'b',
+            "active_plan" to 's', "plan_start" to 's', "plan_ver" to 'i', "plans_open" to 'S', "read_scale" to 'f', "book_speed" to 'f',
+            "read_scroll" to 'b', "read_pos" to 's', "auto_update" to 'b', "orden_flags" to 'S', "orden_shares" to 'i', "orden_shown" to 'S',
+            "read_secs" to 'l', "mx_name" to 's')
+        /** nvr i it: chat login (a password) + circles, they hang on it · today's tokens + "seen" marks · tst switches · id_moves_done = this install's own */
+        val SKIP = setOf("mx_user", "mx_token", "mx_pw", "kreise", "kseen_", "kreis_nudge_day", "comm_day", "comm_token", "popup_seen", "notes_seen",
+            "id_moves_done", "test_mode", "dev_unlock", "dev_preview")
+    }
 }

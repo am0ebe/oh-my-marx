@@ -23,8 +23,6 @@ import appkit.selfupdate.Update
 import appkit.selfupdate.Update.Load
 import appkit.selfupdate.Update.Refused
 import de.strix.marxversion.BuildConfig
-import de.strix.marxversion.data.Lang
-import de.strix.marxversion.data.Mark
 import de.strix.marxversion.data.f
 import de.strix.marxversion.ui.ds.Ds
 import de.strix.marxversion.ui.ds.Space
@@ -77,26 +75,23 @@ fun UpdateDialog(vm: AppVm, onDismiss: () -> Unit) {
     // 🔴 #730: name y Android said no (was: "internet?" on evy refusal) · usr cancelled / no space ➡ Install again · else ➡ web page
     val no = err?.let { Update.refused(it) } ?: if (sessionFailed) Refused.OTHER else null
     val broken = no != null && no != Refused.ABORTED && no != Refused.SPACE
-    // 🔑 anoth signing key = th only way is uninstall ➡ notes out 1st, then th page
-    val marks by vm.marks.collectAsStateWithLifecycle()
-    var saved by remember { mutableStateOf(false) }
-    val notes = if (no == Refused.KEY) notesText(marks) { vm.content.verse(it)?.let { v -> if (vm.settings.value.lang == Lang.DE) v.de else v.en.ifBlank { v.de } } } else ""
+    // 🔑 anoth signing key = th only way is uninstall ➡ th data out 1st (a file i Downloads outlives th uninstall, D-128), then th page
+    var saved by remember { mutableStateOf<String?>(null) }
+    val saveNow = rememberSaveData(vm) { saved = it }
     val step = updateStep(hasUpdate = u != null, hasApk = u?.apk != null, load = load, broken = broken, waitAllow = waitAllow)
     /** Primary = 📳 Confirm (§ 8) */
     fun act(label: String, run: () -> Unit) = DialogAction(label) { haptics.confirm(); run() }
-    val save = act(tr("Meine Notizen sichern", "Save my notes")) {
-        saved = runCatching { ctx.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, notes), null)) }.isSuccess
-    }
+    val save = act(tr("Meine Daten sichern", "Save my data"), saveNow)
     val primary: DialogAction? = when (step) {
         UpStep.NONE, UpStep.LOADING -> null                                   // newest / downloading: th bar is th feedback
-        UpStep.WEB -> if (notes.isNotEmpty() && !saved) save else act(tr("Webseite öffnen", "Open web page"), openPage)
+        UpStep.WEB -> if (no == Refused.KEY && saved == null) save else act(tr("Webseite öffnen", "Open web page"), openPage)
         UpStep.ALLOW -> act(tr("Erlauben", "Allow")) { runCatching { ctx.startActivity(Update.allowIntent(ctx)) } }
         UpStep.INSTALL -> act(tr("Installieren", "Install")) { started = true; ready?.let { install(it) } ?: u?.let { Update.start(ctx, it) } }
         UpStep.RETRY -> act(tr("Nochmal", "Retry")) { started = true; u?.let { Update.start(ctx, it) } }
     }
     // "Later" mid-download = stop (th part stays, nxt Install resumes · kit README § selfupdate)
-    // #732: "saved" = th share sheet opened, not "sth was saved" (back out o it = nothing) ➡ Save stays as th 2nd btn, th star closes
-    val defer = if (saved && step == UpStep.WEB && notes.isNotEmpty()) save
+    // refused 4 anoth reason ➡ th page 1st, saving = 2nd btn (ppl who give up uninstall) · "saved" = really written + read back, not "sheet opened" (#732)
+    val defer = if (broken && no != Refused.KEY && saved == null) save
         else if (u != null && (step != UpStep.WEB || no == Refused.KEY)) DialogAction(tr("Später", "Later")) { if (load is Load.Running) Update.stop(); onDismiss() } else null
     val body = MaterialTheme.typography.bodyMedium
 
@@ -107,13 +102,17 @@ fun UpdateDialog(vm: AppVm, onDismiss: () -> Unit) {
                     style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
                 no != null -> {
                     Text(refusedText(no), style = MaterialTheme.typography.bodyLarge)
-                    if (no == Refused.KEY) Text(tr("Trotzdem wechseln: erst deine Notizen sichern (Deinstallieren löscht sie), dann deinstallieren und von der Webseite installieren.",
-                        "To switch anyway: save your notes first (uninstalling deletes them), then uninstall and install from the web page."),
+                    if (no == Refused.KEY) Text(tr("So wechselst du, ohne etwas zu verlieren: 1. Daten sichern. 2. Diese App deinstallieren. 3. Von der Webseite installieren. 4. Auf „Heute“ steht dann „Zurückholen“.",
+                        "How to switch without losing anything: 1. Save your data. 2. Uninstall this app. 3. Install from the web page. 4. “Today” then offers “Bring it back”."),
                         style = body, modifier = Modifier.padding(top = Space.s))
+                    saved?.let { Text(savedText(it), style = body, modifier = Modifier.padding(top = Space.s)) }
                     // 🔎 #747 small: both versions + keys + Android's own words ➡ 1 screenshot (o Copy) = diagnosis
                     if (no != Refused.ABORTED) {
                         val info = remember(err, u, ready) { Update.details(ctx, u, ready, err) }
                         var copied by remember(info) { mutableStateOf(false) }
+                        // 📮 same lines ready 2 send, any app (share sheet) · nothing goes by itself · above th tech lines = seen on a small phone 2
+                        TextBtn(tr("Bericht schicken", "Send report"), { runCatching { ctx.startActivity(Intent.createChooser(
+                            Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_SUBJECT, "$APP_NAME: update refused").putExtra(Intent.EXTRA_TEXT, info), null)) } })
                         Text(info, style = MaterialTheme.typography.labelMedium, color = Ds.inkMuted, modifier = Modifier.padding(top = Space.s))
                         TextBtn(if (copied) tr("Kopiert ✓", "Copied ✓") else tr("Details kopieren", "Copy details"), {
                             ctx.getSystemService(android.content.ClipboardManager::class.java)
@@ -157,14 +156,6 @@ private fun refusedText(r: Refused): String = when (r) {
     Refused.ABORTED -> tr("Installation abgebrochen — „Installieren“ fragt nochmal.", "Install cancelled — Install asks again.")
     else -> tr("Android hat die Installation abgelehnt — hol sie auf der Webseite.", "Android refused the install — get it on the web page.")
 }
-
-/** 📝 own notes + bookmarks as plain txt, newest 1st, 2 send oneself (#730) · "" = nothing 2 save · pure (UpdateStepTest) */
-fun notesText(marks: List<Mark>, text: (String) -> String?): String = marks.filter { it.note != null || it.bookmark || it.highlight != null }
-    .sortedByDescending { it.updatedAt }.joinToString("\n\n") { m ->
-        val t = text(m.verseId).orEmpty().replace(Regex("\\[\\d+[a-z]?]"), "").trim()
-        listOfNotNull("Kapital ${m.verseId}" + (if (m.bookmark) " 🔖" else ""), t.take(160).let { if (t.length > 160) "$it …" else it }.ifBlank { null },
-            m.note?.let { "✍️ $it" }).joinToString("\n")
-    }
 
 /** th dialog's 1 nxt step (pure, UpdateStepTest) · order = wh wins when 2 hold */
 enum class UpStep { NONE, WEB, ALLOW, INSTALL, LOADING, RETRY }

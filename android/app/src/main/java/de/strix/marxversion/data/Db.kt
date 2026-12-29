@@ -46,6 +46,10 @@ interface MarkDao {
     @Upsert
     suspend fun put(m: Mark)
 
+    // 💾 SavedData: evy row (an emptied note too)
+    @Query("SELECT * FROM Mark")
+    suspend fun every(): List<Mark>
+
     // 🔁 IdMoves: rename verse ids (old ➡ new) i 1 go
     @Query("SELECT * FROM Mark WHERE verseId IN (:ids)")
     suspend fun byIds(ids: List<String>): List<Mark>
@@ -61,6 +65,13 @@ interface LogDao {
 
     @Upsert
     suspend fun readAll(rs: List<ReadLog>)
+
+    // 💾 SavedData
+    @Query("SELECT * FROM ReadLog")
+    suspend fun everyRead(): List<ReadLog>
+
+    @Query("SELECT * FROM DayLog")
+    suspend fun everyDay(): List<DayLog>
 
     @Query("SELECT verseId FROM ReadLog")
     fun readIds(): Flow<List<String>>

@@ -42,16 +42,6 @@ class UpdateStepTest {
         assertEquals(UpStep.WEB, step(Load.Ready(File("x.apk")), broken = true))
     }
 
-    /** 🔴 #730: "save my notes" b4 an uninstall = evy note + bookmark + colour, readable wo th app · nothing marked = no button */
-    @Test fun notesTextHoldsEveryNote() {
-        val m = { id: String, n: String?, b: Boolean, h: Int?, at: Long -> de.strix.marxversion.data.Mark(id, h, b, n, at) }
-        val t = de.strix.marxversion.ui.notesText(listOf(m("1,1", "Ware ☭", false, null, 1), m("13,5", null, true, null, 3), m("2,1", null, false, 1, 2), m("3,1", null, false, null, 9))) {
-            if (it == "1,1") "Der Reichtum[1] der Gesellschaften " + "x".repeat(200) else "kurz" }
-        assertEquals(listOf("Kapital 13,5 🔖", "Kapital 2,1", "Kapital 1,1"), t.split("\n\n").map { it.lines()[0] })
-        assertTrue(t.endsWith("…\n✍️ Ware ☭")); assertFalse("footnote marks out", "[1]" in t)
-        assertEquals("", de.strix.marxversion.ui.notesText(emptyList()) { "" })
-    }
-
     /** #769: th emoji goes, th quote mark right behind it stays (fr said "Lire à voix haute »") */
     @Test fun plainKeepsTheOpeningQuote() {
         assertEquals("« Lire » sur la carte", de.strix.marxversion.ui.plain("🔊 « Lire » sur la carte"))

@@ -24,7 +24,7 @@ val NotesRescue = DbRescue("marx.db", listOf(
     "SELECT count(DISTINCT date) FROM DayLog"), tag = "omm")
 
 /** nobody can tell which is newer ➡ note under note · 1 holds th oth (it only grew) ➡ th longer 1 */
-private fun keepBoth(old: Mark, now: Mark): Mark = when {
+internal fun keepBoth(old: Mark, now: Mark): Mark = when {
     old.note != null && now.note.orEmpty().contains(old.note) -> IdMoves.merge(old.copy(note = null), now)
     now.note != null && old.note.orEmpty().contains(now.note) -> IdMoves.merge(old, now.copy(note = null))
     else -> IdMoves.merge(old, now)

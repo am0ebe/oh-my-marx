@@ -383,6 +383,44 @@ class AppVm(app: Application) : AndroidViewModel(app) {
     val rescued = de.strix.marxversion.data.NotesRescue.pending
     fun rescueSeen() { rescued.value = null; scope.launch(Dispatchers.IO) { de.strix.marxversion.data.NotesRescue.seen(getApplication()) } }
 
+    /** 💾 D-128 saved ➡ th file's name i Downloads · null = no (older Android / no space) ➡ th screen asks Android's "save as" instead */
+    fun saveData(done: (String?) -> Unit) = scope.launch {
+        val name = de.strix.marxversion.data.SavedData.fileName()
+        val ok = withContext(Dispatchers.IO) {
+            runCatching { appkit.rescue.saveToDownloads(getApplication(), name, de.strix.marxversion.data.SavedData.MIME, dataBytes()) }.getOrNull() != null
+        }
+        done(if (ok) name else null)
+    }
+    private suspend fun dataBytes(): ByteArray = de.strix.marxversion.data.SavedData.run {
+        write(collect(marx.db, marx.prefs, BuildConfig.APPLICATION_ID + " " + BuildConfig.VERSION_NAME, System.currentTimeMillis()))
+    }
+    /** Android's "save as" gave us a place */
+    fun saveDataTo(uri: android.net.Uri, done: (Boolean) -> Unit) = scope.launch {
+        done(withContext(Dispatchers.IO) { runCatching {
+            val all = dataBytes()                        // 1st th data, then open (= empty) th file
+            getApplication<Application>().contentResolver.openOutputStream(uri, "wt")?.use { it.write(all) } ?: error("no stream") }.isSuccess })
+    }
+    /** picked file ➡ back i th app · null = not our file / unreadable, nothing changed */
+    fun bringBack(uri: android.net.Uri, done: (de.strix.marxversion.data.SavedData.Back?) -> Unit) = scope.launch {
+        val back = withContext(Dispatchers.IO) { runCatching {
+            appkit.rescue.readCapped(getApplication(), uri, de.strix.marxversion.data.SavedData.MAX)?.let(de.strix.marxversion.data.SavedData::read)
+                ?.let { de.strix.marxversion.data.SavedData.bringBack(getApplication(), marx.db, marx.prefs, it) }
+        }.getOrNull() }
+        if (back != null) marx.prefs.settings.first().let { s ->
+            loadFull(s.lang); schedule(getApplication(), s.notifOn, s.notifHour, s.notifMinute); widgets()
+        }
+        done(back)
+    }
+    /** a fresh install w nothing o one's own yet ➡ Today offers "bring it back" (an updated app hs its data) */
+    val fresh: StateFlow<Boolean> = combine(marks, days) { m, d -> m.isEmpty() && d.isEmpty() && !updatedInstall() }.stateIn(scope, SharingStarted.Eagerly, false)
+    val freshSeen = MutableStateFlow(app.getSharedPreferences("saved_data", android.content.Context.MODE_PRIVATE).getBoolean("asked", false))
+    fun freshAsked() { freshSeen.value = true
+        getApplication<Application>().getSharedPreferences("saved_data", android.content.Context.MODE_PRIVATE).edit().putBoolean("asked", true).apply() }
+
+    /** ✔️ "update worked: 1.2.4 ➡ 1.2.5" (DEV) · null = nothing 2 tell · "" = th old build kept no note */
+    val arrivedFrom = MutableStateFlow(if (IS_DEV) runCatching { Update.arrivedFrom(app) }.getOrNull() else null)
+    fun arrivedSeen() { arrivedFrom.value = null; Update.arrivedSeen(getApplication()) }
+
     /** 📜 #616 "What's new" aftr an update (DEV ➡ DEV too): th notes this build carries, once per new set o lines · MainActivity queues th popup */
     val whatsNew = MutableStateFlow<Release?>(null)
     fun whatsNewSeen() {

@@ -49,9 +49,9 @@ class UpdateRefusedDialogTest {
         rule.waitUntil(30_000) {
             vm.update.value = offer
             Update.installError.value = "INSTALL_FAILED_UPDATE_INCOMPATIBLE: Existing package signatures do not match newer version; ignoring! (5)"
-            has("Save my notes")
+            has("Save my data")
         }
-        assertTrue(has("Later")); assertFalse("notes 1st, th page aftr", has("Open web page"))
+        assertTrue(has("Later")); assertFalse("data 1st, th page aftr", has("Open web page"))
 
         // 🔎 #747: installed ⬄ new + Android's words, on screen + i th clipboard
         val info = rule.onAllNodesWithText("installed ${BuildConfig.VERSION_NAME} (", substring = true).fetchSemanticsNodes()
@@ -61,15 +61,19 @@ class UpdateRefusedDialogTest {
         val clip = rule.activity.getSystemService(android.content.ClipboardManager::class.java).primaryClip!!.getItemAt(0).text.lines()
         assertTrue(clip.toString(), clip[1].startsWith("new 9.9.9 (999999) · key ") && "UPDATE_INCOMPATIBLE" in clip[2] && clip[3].startsWith("Android "))
 
-        repeat(2) { n ->   // 2nd round = usr backed out o th sheet + taps Save again
-            while (shadowOf(rule.activity).nextStartedActivity != null) Unit
-            rule.onAllNodesWithText("Save my notes").onFirst().performClick()
-            await("Open web page")
-            assertTrue("Save is gone aftr tap ${n + 1}", has("Save my notes"))
-            val chooser = shadowOf(rule.activity).nextStartedActivity
-            assertEquals(Intent.ACTION_CHOOSER, chooser.action)
-            @Suppress("DEPRECATION") val send = chooser.getParcelableExtra<Intent>(Intent.EXTRA_INTENT)!!
-            assertTrue("✍️ Ware = Zelle" in send.getStringExtra(Intent.EXTRA_TEXT)!!)
-        }
+        // 📮 th report = share sheet w th txt ready, th reader sends it
+        while (shadowOf(rule.activity).nextStartedActivity != null) Unit
+        rule.onAllNodesWithText("Send report").onFirst().performClick()
+        val chooser = shadowOf(rule.activity).nextStartedActivity
+        assertEquals(Intent.ACTION_CHOOSER, chooser.action)
+        @Suppress("DEPRECATION") val report = chooser.getParcelableExtra<Intent>(Intent.EXTRA_INTENT)!!
+        assertTrue("reason KEY · ${BuildConfig.APPLICATION_ID} · profile 0" in report.getStringExtra(Intent.EXTRA_TEXT)!!)
+
+        // 💾 no Downloads folder here (Robolectric) = like a phone th can't: Android's "save as" opens · backed out = not saved ➡ Save stays
+        //    (th real file i Downloads = emulator, update_test "red key")
+        rule.onAllNodesWithText("Save my data").onFirst().performClick()
+        rule.waitUntil(10_000) { shadowOf(rule.activity).peekNextStartedActivityForResult()?.intent?.action == Intent.ACTION_CREATE_DOCUMENT || has("Open web page") }
+        if (!has("Open web page")) assertTrue("nothing saved ➡ th btn stays", has("Save my data"))
+        else assertTrue("saved ➡ says where", rule.onAllNodesWithText("oh-my-marx-", substring = true).fetchSemanticsNodes().isNotEmpty())
     }
 }

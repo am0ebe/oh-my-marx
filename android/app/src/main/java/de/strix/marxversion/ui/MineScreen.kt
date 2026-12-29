@@ -331,6 +331,11 @@ fun SettingsScreen(vm: AppVm, askNotifPermission: () -> Unit) {
             HorizontalDivider()
         }
 
+        // ── 💾 save my data · bring it back (ui/SavedDataUi.kt, D-128) ──
+        Gap(8)
+        SavedDataSection(vm)
+        HorizontalDivider()
+
         // ── 📜 release notes (ui/Changelog.kt) ──
         Gap(8)
         ReleaseNotes()

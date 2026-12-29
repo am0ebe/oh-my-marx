@@ -16,6 +16,15 @@ _Code says **what**, this file says **why**. If code and a decision disagree, th
 ## 🧾 Decisions
 _Newest on top. Append only: never delete, supersede instead. Rules below the examples._
 
+### D-015 @1229 · A tapped Install always gets Android's question; the update test walks the ways people really update · Proposed (omm via M8 #804, 🦠 "updates just work out of the box")
+- **Context:** `installSession` asked Android for an install without a question on every tap. The first in-app update after a browser install still showed the question (we were not the installer yet). From the second one on, Android could take the silent path. That path was refused on a real GrapheneOS phone (omm D-083), and a refused tap had no second try. The test never saw it: every case started from one fresh `adb install` and did one update, on Android 15 only.
+- **Decision:** `bg = false` (a tap) sends `USER_ACTION_REQUIRED`; only the background worker, which has a notification as its way out, asks for a silent install. `update_test` gets five cases: browser install, then every version in the app one by one, then the browser on top · the second in-app update still asks · another app owns the updates (Android 14+) · an older copy in a second user profile · another key: save, uninstall, bring back (`--save`, only for apps that have it).
+- **Also new:** `details` ends with reason code, app id and profile, and names the Android build · `reportMail` = the same lines as a mail the user sends · `noteVersion` / `arrivedFrom` = "update worked: 1.2.4 ➡ 1.2.5" · `core/rescue` `saveToDownloads` + `readCapped` = a saved file that outlives an uninstall, one tap, read back before the app says "saved".
+- **Why:** one more tap is a small price, a dead end costs all data. A tap can always show a question, so there is no reason to try the riskier path there.
+- **Alternatives:** try silent first and ask when it is refused (two paths, and the refusal is only visible on such a phone) · detect GrapheneOS (fragile, other systems may do the same).
+- **Limits:** builds before this one keep the old behavior for their next update. GrapheneOS itself has no emulator image here, so its own rules stay untested; Android 17 QPR2 (its base) is.
+- **Check:** `UpdateTest.aTappedInstallAlwaysAsks` · `cameFromNamesTheOldVersion` · `update_test` "still asks".
+
 ### D-014 @1227 · The update test tells the app's data script which case it is in · Proposed (cali via M8 #793, 🦠 "goon")
 - **Context:** cali needed one case "an update and a damaged database file at once". The test calls the app's script only with `seed` and `check`, the same for every case, so the script could not stage anything for one case only. A damaged file under every case would lose the plain case (healthy file, update, data still there), and under an in-app update it is no test at all: the old app starts first and Android deletes the file before the new build is on the phone.
 - **Decision:** `update_test` puts the name of the running case into the environment (`UPDATE_CASE`, e.g. `green page-apk 0.2.8 ➡ 0.2.9`; empty outside a case). A script that ignores it works as before.
