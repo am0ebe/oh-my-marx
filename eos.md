@@ -2,7 +2,7 @@
 _1 block per /eos · written by /eos § 3 · todo keeps 1 line: `▶ resume ➡ eos.md`_
 
 ## 261229 · 🔴 #804 (M8, top prio): updates must just work · DEV 1.2.5 = proof build
-- **at** · y + evidence ➡ [D-128](adr.md) · code CI 1794 ✅ · kit 0.8.2 (its adr D-015) · update tst: DEV fr 6 builds on Android 17 QPR2 · stable candidate fr 1.0.0 + 1.1.0 (18 / 18, Android 15) + page apk over all 16 public releases (0.4.0 ➡ 1.1.0), data still there · live? ➡ `apptool status` + `pr/ops/deploys.md`
+- **at** · y + evidence ➡ [D-128](adr.md) · code CI 1794 ✅ · kit 0.8.2 (its adr D-015) · update tst: DEV fr 6 builds on Android 17 QPR2 · stable candidate fr 1.0.0 + 1.1.0 (18 / 18, Android 15) + page apk over all 16 public releases (0.4.0 ➡ 1.1.0), data still there · **live @1229**, gate 36 / 36 on Android 15 + 17, deploylog ✔️
 - **▶ NEXT** · his tap ➡ worked: stable ship = his word (`bin/ship.sh`, needs a ⏳ entry on top o `Changelog.kt`: there's none) · refused: read th report's reason line 1st
 - **👤 🦠** · Install 1× i omm DEV (1.2.5) · which version does cali DEV show ❓ · prefill our mail address i "Send report" ❓ (repo-guard blocks it as a new line)
 - **⚠️** · AVD `omm372` = Android 17 QPR2, new · GrapheneOS itself can't be emulated ➡ his tap is th only proof · 1.2.4 on th fon updates w th OLD code: browser-installed ➡ asks = fine · updated itself b4 ➡ page APK on top once

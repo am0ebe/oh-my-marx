@@ -1,4 +1,5 @@
 # 📱 fon sesh @1223 — 1 sheet · ≤ 19 min · 1 DEV build (#679 + #693)
+> 📲 **@1229 1st: DEV 1.2.5 = update proof** · DEV app ➡ banner ➡ Install ➡ Android asks ➡ yes ➡ Heute says "Update hat geklappt" ❓ · refused ➡ "Bericht schicken" (1.2.4 hs only "Details kopieren"), no uninstall
 > 🟢 **@1226: go** · DEV build **1.2.4** is live w th right key ➡ DEV app (1212.1217) ➡ Install, no uninstall, data stays (tsted 1212.1217 ➡ new on an emulator, #747 [D-121](adr.md)) · only if 1223 / 1224 is on th fon (⚙️ ➡ Über): uninstall DEV once
 
 _wh: evy open 🦠🧪 box fr [v1_checks.md](v1_checks.md) ⓪ + [todo_omm.md](todo_omm.md) 👀 + 🏔️ chat card, i walking order · + th 4 things this run changed_
