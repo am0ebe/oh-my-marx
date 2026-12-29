@@ -1,6 +1,15 @@
 # eos appkit — resume log · newest on TOP
 _1 block per /eos · written by /eos § 3 · todo keeps 1 line: `▶ resume ➡ eos.md`_
 
+## 261227 ~23:00 · #793 (cali crew) · 0.7.1: update_test names its case 4 th data script
+- **at** · tag `v0.7.1` on origin · `UPDATE_CASE` i th env o `--data CMD` + th script's last line i th log ([adr D-014](adr.md#d-014)) · test_apptool 234 ✔️ · cali plugged `core/rescue` in (cali adr D-210, 13 tables, its own 15 tsts + emulator) ➡ nothing found i th kit's rescue
+- **▶ NEXT** · omm pulls 0.7.1 on its nxt kit pull (nothing 2 change there: a script th ignores th variable works as b4)
+
+## 261227 late · #791 (omm crew) · 0.7.0: core/rescue
+- **at** · tag `v0.7.0` on origin · module `:rescue` ([adr D-013](adr.md#d-013) · [plug it in](core/rescue/README.md)) · 31 tsts, run fr omm (`cd ../omm/android && ./gradlew :rescue:testDebugUnitTest`) · test_apptool 234 ✔️ · omm pulled it
+- **▶ NEXT** · cali plugs it in (via M8) ➡ wh it finds = fix here 1st
+- **⚠️** · file names on phones (`_good.db` · `_rescue.txt` · `.broken-` · `.kept-`) nvr change
+
 ## 261211 12:5x · #567 Obtainium out of shipped files ➡ v0.3.0
 - **at** · tag `v0.3.0` on origin (apptool 0.3.0, adr D-008) · `grep -rni obtainium core templates tool README.md` = only th `hasnt` page guard · test_apptool 110 ✔️ · cali alr pulled 0.3.0 (0 callers, per cali refl @1211)
 - **▶ NEXT** · wait 4 🦠 on dc_1129 Q1-4 · nothing 🤖 i 🔵

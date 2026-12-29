@@ -17,6 +17,7 @@
     - 🦠 Qs (testrig · chat · dialog · public · cali relay) ➡ [dc_1129.md](dc_1129.md) @1129
 
 ## ✔️
+- ✔️ @1227 #793 (cali crew) · 📲 `update_test` 0.7.1: th app's data script finds th running case i `$UPDATE_CASE` + its last line shows i th log ([adr D-014](adr.md#d-014)) · cali: page-apk cases = update + damaged file at once · test_apptool 234 ✔️
 - ✔️ @1227 #791 (omm crew) · 💾 `core/rescue` 0.7.0: a damaged database is kept, read out, topped up ([adr D-013](adr.md#d-013)) · 31 tsts on a toy schema · omm runs on it · cali: [plug it in](core/rescue/README.md) via M8
 - ✔️ @1204 #487 · 🩹 `templates/README.md` 2 links kb's html checker flagged (`{{SRC}}/releases` · `build.gradle.kts`) ➡ bare url (GitHub/Forgejo autolink it aftr fill) + code span · 0 local md links left i th tpl
 - ✔️ @1203 · 🔧 [adr D-006](adr.md#d-006) apptool: no shell alias (`2k` ➡ kb ktool) · README refs (2f88b90) · dotfiles line removed, commit = sys roll
