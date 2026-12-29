@@ -16,6 +16,13 @@ _Code says **what**, this file says **why**. If code and a decision disagree, th
 ## 🧾 Decisions
 _Newest on top. Append only: never delete, supersede instead. Rules below the examples._
 
+### D-014 @1227 · The update test tells the app's data script which case it is in · Proposed (cali via M8 #793, 🦠 "goon")
+- **Context:** cali needed one case "an update and a damaged database file at once". The test calls the app's script only with `seed` and `check`, the same for every case, so the script could not stage anything for one case only. A damaged file under every case would lose the plain case (healthy file, update, data still there), and under an in-app update it is no test at all: the old app starts first and Android deletes the file before the new build is on the phone.
+- **Decision:** `update_test` puts the name of the running case into the environment (`UPDATE_CASE`, e.g. `green page-apk 0.2.8 ➡ 0.2.9`; empty outside a case). A script that ignores it works as before.
+- **Why:** one line, no new verb, no second emulator run. The script decides by the words in the name (`page-apk` = the new apk is installed over an app that is not started in between).
+- **Alternatives:** a flag for the whole run (two runs of the gate, twice the emulator time) · the script counts its own calls (breaks with `--only`) · a third verb `damage` called by the kit (the kit would have to know what "damaged" means for an app).
+- **Check:** cali `bin/update_data.py` damages the file in the `page-apk` cases; its gate run for DEV 0.2.9 is green with them (cali adr D-210).
+
 ### D-013 @1227 · A damaged database never costs a user their data: `core/rescue`, the app only lists its tables · Proposed (omm via M8 #791, 🦠 "goon"; built in omm as its D-124, reviewed by cali #787)
 - **Context:** Android answers a damaged SQLite file by deleting it and starting empty, without a word. omm built a rescue for its notes; cali has the same hole for its trainings. omm's version knew three flat tables. cali has auto numbers, sets that hang on a training, rows the user deletes, and ten schema versions.
 - **Decision:** the kit owns everything that is not about one app: check before the first query, set the file aside, copy of the last start, walk through the write log, fill in one transaction, popup state, restart, zip. An app gives a list of tables (`Table`): key, auto number, which column points to which table, whether rows are ever deleted, a `clean` for nonsense and old schemas, and `both` for the only question the kit cannot answer (two rows, nobody knows which is newer). Which file is later is decided by the order of the files, never by a time stamp.

@@ -17,6 +17,7 @@ usage: update_test --apk NEW.apk --live https://host/app/ --app APPID [options]
   -p, --app APPID       application id
   -o, --older NAME      more old apks on that channel (repeat · kept i ~/.cache/appkit once seen)
   -d, --data CMD        app's own script: `CMD seed SERIAL APPID` puts data in, `CMD check SERIAL APPID` = still there (exit 0)
+                        it finds th case's name i $UPDATE_CASE (`green page-apk 1.2.0 ➡ 1.2.1`) ➡ can stage more 4 1 case (a damaged file)
   -i, --open KEY=VALUE  string extra th opens th app's update dialog (dflt pop=update)
   -m, --main CLASS      activity (dflt: th launcher one)
   -v, --avd NAME        dflt omm35
@@ -353,11 +354,14 @@ class Run:
     def __init__(self, a, ph, site, work):
         self.a, self.ph, self.site, self.work = a, ph, site, work
         self.bad, self.good, self.main = [], 0, a.main
+        os.environ["UPDATE_CASE"] = ""       # th --data script reads it: which case is it seeding / checking 4 (adr D-014)
 
     def data(self, what):
         if self.a.data:
             py = [sys.executable] if self.a.data.split()[0].endswith(".py") else []   # works wo an exec bit
-            out([*py, *self.a.data.split(), what, self.ph.s, self.a.app], timeout=180)
+            said = out([*py, *self.a.data.split(), what, self.ph.s, self.a.app], timeout=180).strip()
+            if said:                                     # its last line = wh it put in / found (th log shows which case staged wh)
+                say(f"   {what}: {said.splitlines()[-1][:200]}")
 
     def start(self, dialog=False):
         k, v = self.a.open.split("=", 1)
@@ -421,6 +425,7 @@ class Run:
         if self.a.only and self.a.only not in name:
             return
         t = time.time()
+        os.environ["UPDATE_CASE"] = name
         try:
             f()
             self.good += 1
@@ -429,6 +434,7 @@ class Run:
             self.bad.append(name)
             c = "" if "FATAL" in str(e) else self.ph.crash(self.a.app)
             say(f"❌ {name} · {e}" + (f" · crash: {c}" if c else ""))
+        os.environ["UPDATE_CASE"] = ""
         self.ph.shot(self.a.shots, name)
 
     # ── green ──
