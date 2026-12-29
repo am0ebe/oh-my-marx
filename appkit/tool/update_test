@@ -293,8 +293,8 @@ for p in 1 $(pidof zygote64 zygote netd system_server 2>/dev/null); do
   nsenter --mount=/proc/$p/ns/mnt -- mount --bind $D/ca $C
   nsenter --mount=/proc/$p/ns/mnt -- mount --bind $D/hosts /system/etc/hosts
 done
-iptables -t nat -D OUTPUT -d 10.0.2.2 -p tcp --dport 443 -j DNAT --to-destination 10.0.2.2:{PORT} 2>/dev/null || true
-iptables -t nat -I OUTPUT -d 10.0.2.2 -p tcp --dport 443 -j DNAT --to-destination 10.0.2.2:{PORT}
+iptables -w 30 -t nat -D OUTPUT -d 10.0.2.2 -p tcp --dport 443 -j DNAT --to-destination 10.0.2.2:{PORT} 2>/dev/null || true
+iptables -w 30 -t nat -I OUTPUT -d 10.0.2.2 -p tcp --dport 443 -j DNAT --to-destination 10.0.2.2:{PORT}
 cmd connectivity airplane-mode disable; cmd notification set_dnd off    # th AVD keeps wh an earlier run switched on
 settings put global window_animation_scale 0; settings put global transition_animation_scale 0; settings put global animator_duration_scale 0
 settings put global package_verifier_enable 0; settings put global verifier_verify_adb_installs 0""")
