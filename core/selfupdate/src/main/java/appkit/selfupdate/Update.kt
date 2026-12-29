@@ -190,14 +190,16 @@ object Update {
     /** 🔎 1 screenshot = diagnosis: both versions + keys · Android's own words + code · phone's Android + who installed us
      *  plain technical lines, not translated (4 a bug report) · no names, no ids */
     fun details(ctx: Context, l: Latest?, apk: File?, err: String?): String =
-        details(cfg.versionName, cfg.versionCode, key8(ctx), l, apk?.let { key8(ctx, it) }, err, "${Build.VERSION.RELEASE} (${Build.VERSION.SDK_INT})", installer(ctx))
+        details(cfg.versionName, cfg.versionCode, key8(ctx), l, apk?.let { key8(ctx, it) }, err, "${Build.VERSION.RELEASE} (${Build.VERSION.SDK_INT}) ${Build.DISPLAY}", installer(ctx),
+            "reason ${err?.let { refused(it) } ?: "-"} · ${ctx.packageName} · profile ${android.os.Process.myUid() / 100_000}")   // profile 0 = th owner, else a 2nd user / Private Space
 
-    /** 🧪 seam */
-    fun details(version: String, code: Int, key: String?, l: Latest?, newKey: String?, err: String?, android: String, installer: String?): String = listOfNotNull(
+    /** 🧪 seam · `last` = 1 more line (reason code · app id · profile) */
+    fun details(version: String, code: Int, key: String?, l: Latest?, newKey: String?, err: String?, android: String, installer: String?, last: String? = null): String = listOfNotNull(
         "installed $version ($code) · key ${key ?: "?"}",
         l?.let { "new ${it.version} (${it.code}) · key ${newKey ?: "?"}" + if (key != null && newKey != null) (if (key == newKey) " = same" else " ≠ other key") else "" },
         err?.trim()?.ifBlank { null },
         "Android $android · installer ${installer ?: "-"}",
+        last,
     ).joinToString("\n")
 
     /** 🌐 th channel's page + wh is installed, behind `#` (a browser nvr sends th part 2 th server) ➡ th page compares th keys */
@@ -439,14 +441,15 @@ object Update {
 
     /**
      * 📦 install via a PackageInstaller session = WE become th installer o record ➡ nxt update can be silent (Android 12+).
-     * always asks 4 USER_ACTION_NOT_REQUIRED: not eligible (1st ti, < 12) ➡ Android asks th usr anyway (InstallReceiver
-     * shows its dialog) · result ➡ InstallReceiver · `bg` = no screen 2 show a dialog on ➡ notification instead
+     * `bg` = th worker, no screen 2 show a dialog on ➡ asks 4 a silent install (not eligible ➡ notification) · a TAPPED Install ➡ Android
+     * alw shows its question (adr D-015): "no question" was asked 4 on evy tap ➡ fr th 2nd in-app update on = th silent path, th 1 a real
+     * phone (GrapheneOS, omm D-083) refused, w no 2nd try · result ➡ InstallReceiver
      */
     fun installSession(ctx: Context, apk: File, bg: Boolean) {
         val pi = ctx.packageManager.packageInstaller
         val p = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL).apply {
             setAppPackageName(ctx.packageName)
-            if (Build.VERSION.SDK_INT >= 31) setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED)
+            if (Build.VERSION.SDK_INT >= 31) setRequireUserAction(userAction(bg))
         }
         val id = pi.createSession(p)
         pi.openSession(id).use { s ->
@@ -457,4 +460,31 @@ object Update {
         }
     }
     const val EXTRA_BG = "bg"
+
+    /** 🧪 seam: a tap = alw w Android's question · th bg worker = wo, if Android lets us */
+    fun userAction(bg: Boolean): Int =
+        if (bg) PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED else PackageInstaller.SessionParams.USER_ACTION_REQUIRED
+
+    // ── ✔️ "update worked: 1.2.4 ➡ 1.2.5" (adr D-015) ──
+
+    /** app start (Application.onCreate, aftr init): notes which version runs ➡ th nxt one knows where it came fr */
+    fun noteVersion(ctx: Context) = runCatching {
+        val sp = ctx.getSharedPreferences(cfg.prefs, Context.MODE_PRIVATE)
+        val ran = sp.getInt("ran_code", 0)
+        if (ran == cfg.versionCode) return@runCatching
+        val info = ctx.packageManager.getPackageInfo(ctx.packageName, 0)
+        val from = cameFrom(ran, sp.getString("ran_name", null), info.lastUpdateTime > info.firstInstallTime)
+        sp.edit().putInt("ran_code", cfg.versionCode).putString("ran_name", cfg.versionName).apply { if (from == null) remove("came_from") else putString("came_from", from) }.apply()
+    }
+
+    /** 🧪 seam: null = fresh install (nothing 2 tell) · "" = updated, but th old build kept no note o its version (kit < 0.8.0) */
+    fun cameFrom(ranCode: Int, ranName: String?, updated: Boolean): String? = if (ranCode > 0 && ranName != null) ranName else if (updated) "" else null
+
+    /** th version this install was updated fr, til [arrivedSeen] · null = nothing 2 tell · "" = unknown */
+    fun arrivedFrom(ctx: Context): String? = ctx.getSharedPreferences(cfg.prefs, Context.MODE_PRIVATE).getString("came_from", null)
+    fun arrivedSeen(ctx: Context) = ctx.getSharedPreferences(cfg.prefs, Context.MODE_PRIVATE).edit().remove("came_from").apply()
+
+    /** 📮 a report wo typing: opens th mail app w everything i it (adr D-015) · th usr sees th txt + sends it themselves, nothing goes by itself */
+    fun reportMail(to: String, text: String): Intent = Intent(Intent.ACTION_SENDTO, "mailto:".toUri())
+        .putExtra(Intent.EXTRA_EMAIL, arrayOf(to)).putExtra(Intent.EXTRA_SUBJECT, "${cfg.appName} ${cfg.versionName}: update refused").putExtra(Intent.EXTRA_TEXT, text)
 }
