@@ -631,7 +631,12 @@ class Run:
                 self.alive()                                      # 0 bytes free: no update possible, but th app must still open
                 self.ph.sh(f"am force-stop {self.a.app}")
                 self.ph.sh(f"truncate -s {size - (8 << 20)} {fill}; sync")
-                left = int(self.ph.sh("df -k /data | tail -1").split()[3])
+                for _ in range(10):                               # Android 17 hands space back late (57 MB free aftr 8 MB given) ➡ top up til it stays
+                    time.sleep(1)
+                    left = int(self.ph.sh("df -k /data | tail -1").split()[3])
+                    if left <= 25_000:
+                        break
+                    self.ph.sh(f"dd if=/dev/zero bs=1048576 count={(left >> 10) - 8} >> {fill} 2>/dev/null; sync", check=False)
                 if left > 40_000:
                     raise Red(f"tst bug: disk not full, {left >> 10} MB left")
             self.start(dialog=True)

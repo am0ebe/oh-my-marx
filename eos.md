@@ -1,10 +1,10 @@
 # eos omm — resume log · newest on TOP
 _1 block per /eos · written by /eos § 3 · todo keeps 1 line: `▶ resume ➡ eos.md`_
 
-## 261229 ~19:40 · 🔴 #804 (M8, top prio): updates must just work · code written, NOT committed, not live yet
-- **at** · y + evidence ➡ [D-128](adr.md) · kit part sits i omm's `appkit/` (0.8.0, its adr D-015), still 2 copy 2 `pr/appkit` + push + `subtree pull` · done: kit tool tsts 234 ✔️ · translations + check_langs ✔️ · targeted tsts 50 / 51 (th red = any JSON passed as ours, fixed, re-run i th full suite) · Android 17 QPR2 baseline: live cali 0.2.8 / 0.2.5 ➡ 0.2.9 in-app + page ✔️
-- **▶ NEXT** · full suite + lint + apks (`scratchpad g2.log`) ➡ `update_test --avd omm35,omm372` (new cases nvr ran yet ➡ expect tst bugs) · DEV fr evy build (1212.1217 · 1226.1347 · 1.2.1-1.2.4) · stable candidate fr all 16 public releases (cached i `~/.cache/appkit/update_test/de.strix.marxversion`) ➡ commit ➡ CI ✅ ➡ `bin/deploy.sh` = DEV 1.2.5 + deploylog ➡ kit push ➡ tell cali (0.2.10) + M8
-- **👤 🦠** · Install 1× i omm DEV (1.2.5) · which version does cali DEV show ❓ · stable ship = his word
+## 261229 · 🔴 #804 (M8, top prio): updates must just work · DEV 1.2.5 = proof build
+- **at** · y + evidence ➡ [D-128](adr.md) · code CI 1794 ✅ · kit 0.8.2 (its adr D-015) · update tst: DEV fr 6 builds on Android 17 QPR2 · stable candidate fr 1.0.0 + 1.1.0 (18 / 18, Android 15) + page apk over all 16 public releases (0.4.0 ➡ 1.1.0), data still there · live? ➡ `apptool status` + `pr/ops/deploys.md`
+- **▶ NEXT** · his tap ➡ worked: stable ship = his word (`bin/ship.sh`, needs a ⏳ entry on top o `Changelog.kt`: there's none) · refused: read th report's reason line 1st
+- **👤 🦠** · Install 1× i omm DEV (1.2.5) · which version does cali DEV show ❓ · prefill our mail address i "Send report" ❓ (repo-guard blocks it as a new line)
 - **⚠️** · AVD `omm372` = Android 17 QPR2, new · GrapheneOS itself can't be emulated ➡ his tap is th only proof · 1.2.4 on th fon updates w th OLD code: browser-installed ➡ asks = fine · updated itself b4 ➡ page APK on top once
 
 ## 261227 late · ✔️ #791 (M8): notes rescue = kit 0.7.0, omm runs on it · no deploy (same behavior)
