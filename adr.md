@@ -20,6 +20,14 @@ _SDD: code says **wh** · th file says **y** · drift = a bug · fmt ➡ `pr/vib
 ## 🧾 decisions (newest on top)
 _Template v2.1 since 20 Nov (converted via `pr/vibe++/adr_convert.md`). Field names: Y = why · Ctx = what forced it · Scope = what it covers · Ck = how to check._
 
+### D-129 @1230 · ⏰ Th daily verse is planned by th wall clock · 🎬 th start shows th launcher icon · Accepted (M8 #826, review_1225 leftovers)
+- **ctx, verse**: listed as "1 h off aftr a clock change" · WorkManager's own rule read (2.10.5 bytecode) ➡ 2 more: th first delay counts fr th day th work was made (app opened again b4 th 1st verse ➡ verse too early) · aftr th 1st verse only "last run + 24 h" counts (**a new time i ⚙️ did nothing**, a late run stayed late)
+- **dc, verse**: `schedule()` sets th exact nxt slot (`setNextScheduleTimeOverride`), zone-aware · th worker sets tomorrow's slot itself aftr each run · **y**: 1 rule 4 all 3 · **alt**: a `TIMEZONE_CHANGED` receiver (nvr fires on a clock change) · exact alarms (extra permission, a daily nudge needs no minute)
+- **limit**: app opened betw th slot + a late run ➡ that day's nudge is skipped (he's i th app alr) · travel: right aftr th nxt run o app start
+- **ctx, splash**: ~120 ms bare spinner betw Android's own splash (launcher icon) + Today = a flicker
+- **dc, splash**: `ui/ds/Splash.kt` = same icon, size, spot, on paper · spinner joins only aftr 0.7 s · **y**: th hand-over isn't seen, no new library · **alt**: `core-splashscreen` (holds Android's splash; + a dep, + a theme swap) · Android 8-11 hs no own splash ➡ paper, then th icon
+- **ck**: `ReminderTimeTest` (7, asks WorkManager's table · 1 = th old way, proven wrong) · `SplashTest` (2)
+
 ### D-128 @1229 · 📲 Y 🦠's updates got refused · a tap alw asks · save + bring back = 1 file · Proposed (🦠 via M8 #804 "deal breaker … updates just work out of the box")
 - **ctx**: 🦠 hd 2 uninstall omm + cali, in-app + page apk both refused
 - **found, omm = th signing key, twice** (download log, times UTC · it hs no client id ➡ phone ⬄ tow told apart by speed + a browser's 3 parallel parts = a strong guess, no proof):

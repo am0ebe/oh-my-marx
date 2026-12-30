@@ -18,13 +18,11 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -110,12 +108,11 @@ class MainActivity : ComponentActivity() {
             val s by vm.settings.collectAsStateWithLifecycle()
             val loaded by vm.loaded.collectAsStateWithLifecycle()
             val full by vm.full.collectAsStateWithLifecycle()
-            // ⚡ #693: th 1st frame = only th spinner · "fully drawn" = th book is parsed + Today is up ➡ th number th counts
+            // ⚡ #693: th 1st frame = only th splash (ui/ds/Splash.kt) · "fully drawn" = th book is parsed + Today is up ➡ th number th counts
             //   (logcat "Fully drawn …: +Nms" · Play vitals TTFD · ART takes it as th end o startup 4 its profile)
             androidx.activity.compose.ReportDrawnWhen { loaded }
             MarxTheme(s.lang, if (loaded) vm.content.tr(s.lang) else null, full?.takeIf { it.first == s.lang }?.second) {
-                if (!loaded) Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
-                else App(vm)
+                if (!loaded) de.strix.marxversion.ui.ds.MarxSplash(APP_NAME, IS_DEV) else App(vm)
             }
         }
         if (savedInstanceState == null) openLosung(intent)  // not again on rotate (same intent comes back)

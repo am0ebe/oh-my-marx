@@ -31,6 +31,7 @@ import kotlinx.coroutines.flow.first
 import java.time.Duration
 import java.time.LocalDate
 import java.time.LocalDateTime
+import java.time.ZoneId
 import java.util.concurrent.TimeUnit
 
 // Hooked: external *owned* trigger. WorkManager runs it ~daily even aft reboot / app killed.
@@ -42,9 +43,17 @@ private const val WORK = "marx_losung"
 class LosungWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, params) {
     override suspend fun doWork(): Result {
         val app = applicationContext as MarxApp
+        tell(app)
+        // ⏰ tomorrow's slot by th clock on th wall: +24 h drifts 1 h on evy summer / winter switch + stays late aftr 1 late run
+        //   last on purpose: killed halfway ➡ WorkManager runs today's again
+        app.prefs.settings.first().let { if (it.notifOn) schedule(app, true, it.notifHour, it.notifMinute) }
+        return Result.success()
+    }
+
+    private suspend fun tell(app: MarxApp) {
         app.content.load()
         val lang = app.prefs.settings.first().lang
-        val v = todaysVerse(app) ?: return Result.success()
+        val v = todaysVerse(app) ?: return
         val table = app.content.tr(lang)
         val quote = quoteFor(v, lang, table)
         // teaser only — th rest = reward 4 opening th app (zh/ar: no spaces ➡ cut by chars)
@@ -52,7 +61,6 @@ class LosungWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
         val feast = Feast.on(de.strix.marxversion.logic.Now.date())?.let { it.emoji + " " } ?: ""
         show(applicationContext, feast + table.t(lang, TITLE.first, TITLE.second).f(v.id), lang.quote(teaser))
         refreshWidgets(applicationContext)  // new day ➡ new verse on th widget too
-        return Result.success()
     }
 }
 
@@ -91,15 +99,22 @@ fun show(ctx: Context, title: String, text: String) {
     NotificationManagerCompat.from(ctx).notify(1, n)
 }
 
-/** (re)plan th daily work so it first fires at hh:mm, then evy 24h */
+/** ms til th nxt hh:mm on th wall clock · zone-aware: a night w a clock change is 23 o 25 h long · exactly now = tomorrow */
+internal fun msToNext(now: LocalDateTime, zone: ZoneId, hour: Int, minute: Int): Long {
+    var next = now.withHour(hour).withMinute(minute).withSecond(0).withNano(0)
+    if (!next.isAfter(now)) next = next.plusDays(1)
+    return Duration.between(now.atZone(zone), next.atZone(zone)).toMillis()
+}
+
+/** (re)plan th daily work 4 th nxt hh:mm · called on app start · new time i ⚙️ · by th worker itself aftr each run
+ *  🐛 #826: was a first delay + UPDATE. WorkManager counts a first delay fr th day th work was 1st made ➡ app opened again b4 th 1st
+ *  verse = it came too early · aftr th 1st verse a first delay is ignored ➡ a new time i ⚙️ did nothing · th override = th real slot */
 fun schedule(ctx: Context, on: Boolean, hour: Int, minute: Int) {
     val wm = WorkManager.getInstance(ctx)
     if (!on) { wm.cancelUniqueWork(WORK); return }
-    val now = de.strix.marxversion.logic.Now.dateTime()
-    var next = now.withHour(hour).withMinute(minute).withSecond(0)
-    if (next.isBefore(now)) next = next.plusDays(1)
+    val wait = msToNext(de.strix.marxversion.logic.Now.dateTime(), ZoneId.systemDefault(), hour, minute)
     val req = PeriodicWorkRequestBuilder<LosungWorker>(24, TimeUnit.HOURS)
-        .setInitialDelay(Duration.between(now, next).toMinutes(), TimeUnit.MINUTES)
+        .setNextScheduleTimeOverride(System.currentTimeMillis() + wait)
         .build()
     wm.enqueueUniquePeriodicWork(WORK, ExistingPeriodicWorkPolicy.UPDATE, req)
 }

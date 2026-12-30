@@ -226,6 +226,7 @@ Every script answers `--help` (why · what · examples) and does nothing else wh
 | `slips.py` | lists every translated text that fell out of its language (wrong script, half-Latin word, German left standing, JSON) or tells the neighbouring paragraph instead of its own · `check_langs` runs it |
 | `reslip.py` | asks the local model again for exactly those texts, keeps only clean answers · `--meaning` also compares every paragraph's meaning with its German source and the neighbours (run it after a big translation) · `--gloss` translates the editors' ⟨German⟩ glosses (`gloss.json`, corrections in `gloss_hand.json`) · `--hand` applies `data/i18n_full/hand.json` |
 | `ktstr.py` | not a command: the one decoder for Kotlin string literals that `check_langs`, `translate` and `notes` share |
+| `jsonl.py` | not a command: how the scripts read and write `data/*.jsonl` · a run that was killed mid-line costs that one line, rebuilds replace all their files at once |
 | `gpu_night.sh` | waits until the shared GPU is free, then runs one LLM job + `check_langs` (for `at` night runs) |
 | `matrix_e2e.py` | end-to-end smoke test against the live Matrix server (test accounts, comments, reading circle, photo upload + authenticated download) · `--app` = the real app UI does it · `--buddy CODE` = a bot joins your reading circle and answers live (phone test without a 2nd phone) · `--cleanup` · refuses before the server's signup rate limit |
 | `eggs.py` | the 30 holiday icons ➡ Android vectors + preview gallery |

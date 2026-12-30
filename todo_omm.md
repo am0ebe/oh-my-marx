@@ -168,13 +168,12 @@ _✂️ rule (🦠 @1113): drop candidate ➡ flag `✂️` on its line, nvr rm 
 
 ## 🔵
 _maintenance @1206 (#544): 🔵 = bugs + infra only · rest moved ➡ `## 💭` (bottom)_
-- 🛡️ 🤖 review_1225 leftovers (#717) ➡ table = SSOT: [review_1225.md](review_1225.md) § 📋 listed (6 open rows, all low · pt9-10 @1226 closed: `pageSeen` batch · download cap · 🎧 queue off main + release · snippet · tst gaps ×3 · weak tst · dead code ×5) · left:
-  - ⚡ quick: exec bit on `translate.py` `frac.py` `eggs.py` (chmod = guarded ➡ 🦠 o outside a blast) · non-atomic writes i th resumable `bin/*.py` (reviewer's claim, not reproduced)
-  - 🟡 needs th emulator: DST re-arm o th daily verse (ck WorkManager `UPDATE` + a new first delay 1st, not blind) · ~~1 walk o th 🎧 changes~~ ✔️ #761
+- 🛡️ 🤖 review_1225 leftovers (#717) ➡ table = SSOT: [review_1225.md](review_1225.md) § 📋 listed (#826 @1230 closed 3: daily-verse time · 🎧 walk · cut files) · left:
+  - ⚡ 🦠 exec bit, 5 s (chmod = guarded 4 🤖): `chmod +x ~/gopro/go/pr/omm/bin/translate.py ~/gopro/go/pr/omm/bin/frac.py ~/gopro/go/pr/omm/bin/eggs.py`
   - 🧹 kept on purpose: `andachtId` · ds `HookPostIt` `MarxVoice` `StampRow` `SuggestChip` (design-system catalog) ➡ 🦠: rm th 4 unused ds parts ⬄ keep as catalog ❓
   - 📮 oth crews' rows (ops 5 · appkit 7) = § 📮 there ➡ M8 routes · not ours 2 fix
 - 🌍 🤖 ✔️ @1227 (both parts done: #727 · #769) translated full text: 81 ids per lang th book no longer hs (dead weight i th APK) + 2 ¶ untranslated ➡ reader shows EN there (HI `13,17` · UR `23,182`) · found @1226 by `everyTranslatedLangDecodes_noTableEmpty` · fix = `bin/translate.py` export drops ids not i `verses.json` + translate th 2 ¶ (local M, GPU line) ➡ both ratchets i `ContentDecodeTest` ➡ 0
-- ⚡ 🤖 perf rest aftr #693 ([D-113](adr.md): R8 + baseline profile + stream parse = built + measured) · left: splash screen (1st frame = a bare spinner 4 ~120 ms) · card bitmap cache (1080×1200 re-rendered per swipe) · measure each on th emulator 1st (`bin/baseline_profile.sh` neighbours, [D-114](adr.md)) · ⚠️ DEV = debug build = unshrunk ➡ wh 🦠 feels on DEV ≠ stable
+- ⚡ 🤖 perf rest aftr #693 ([D-113](adr.md): R8 + baseline profile + stream parse = built + measured) · ✔️ splash #826 ([D-129](adr.md)) · left: card bitmap cache (1080×1200 re-rendered per swipe) · measure each on th emulator 1st (`bin/baseline_profile.sh` neighbours, [D-114](adr.md)) · ⚠️ DEV = debug build = unshrunk ➡ wh 🦠 feels on DEV ≠ stable
   - ❓ 🦠 DEV as a non-debuggable build (real speed, slower 2 build) ⬄ keep debug ❓ · rec: keep, + R8 on release 1st
 - 📜 🤖 `te/ref/cmds_*.sh` rows 4 th 3 scripts o #693 (`sbom.py` · `perf_bench.sh` · `baseline_profile.sh`) · skipped i th blast (te = oth crew's file) ➡ add outside a blast
 - 💥 🤖 crash hunt (#710) ✔️ @1226 #761: `bin/crash_hunt.py` = nothing broke (links · process death · rotation · broken files · 🎧 · monkey) · left: API 26-28 image 4 minSdk
