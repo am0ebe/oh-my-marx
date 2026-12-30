@@ -22,7 +22,9 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import de.strix.marxversion.ui.ds.COMPACT_SCALE
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -121,12 +123,14 @@ fun PlanDetail(vm: AppVm, id: String, started: () -> Unit) {
                     Column(Modifier.padding(start = Space.m).weight(1f)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(dayLabel, style = MaterialTheme.typography.labelLarge, color = Ds.ink)
-                            Text("  " + d.verseIds.joinToString(", "), style = MaterialTheme.typography.labelSmall, color = Ds.inkMuted,
-                                maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            // where it starts + how long · a ~10 min part = ~10 ¶, all their numbers don't fit (D-133)
+                            Text("  " + d.verseIds.firstOrNull().orEmpty() + " · " + tr("~%d Min.", "~%d min").f(partMinutes(vm, d)),
+                                style = MaterialTheme.typography.labelSmall, color = Ds.inkMuted)
                         }
                         first?.let {
+                            // ♿ big font ➡ th whole quote, not 3 words + "…"
                             Text(quoted(verseQuote(it)), style = MaterialTheme.typography.bodyMedium, color = Ds.ink,
-                                maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                maxLines = if (LocalDensity.current.fontScale > COMPACT_SCALE) Int.MAX_VALUE else 1, overflow = TextOverflow.Ellipsis)
                         }
                     }
                 }

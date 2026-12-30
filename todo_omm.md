@@ -169,6 +169,7 @@ _✂️ rule (🦠 @1113): drop candidate ➡ flag `✂️` on its line, nvr rm 
 
 ## 🔵
 _maintenance @1206 (#544): 🔵 = bugs + infra only · rest moved ➡ `## 💭` (bottom)_
+- 🐛 🤖 quote o th day i EN = just "VI." on some days (seen @1230): ¶ 13,305 "Streusand drauf!" hs th wrong English ¶ next 2 it (`align.py`), th only 1 o 271 quotes ➡ gv it a `qe` · 🚫 don't rm it fr th pool: its size picks th day's quote, evy day wd change
 - 🛡️ 🤖 review_1225 leftovers (#717) ➡ table = SSOT: [review_1225.md](review_1225.md) § 📋 listed (#826 @1230 closed 3: daily-verse time · 🎧 walk · cut files) · left:
   - ⚡ 🦠 exec bit, 5 s (chmod = guarded 4 🤖): `chmod +x ~/gopro/go/pr/omm/bin/translate.py ~/gopro/go/pr/omm/bin/frac.py ~/gopro/go/pr/omm/bin/eggs.py`
   - 🧹 kept on purpose: `andachtId` · ds `HookPostIt` `MarxVoice` `StampRow` `SuggestChip` (design-system catalog) ➡ 🦠: rm th 4 unused ds parts ⬄ keep as catalog ❓

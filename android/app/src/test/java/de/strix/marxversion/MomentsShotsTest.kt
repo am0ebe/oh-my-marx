@@ -92,7 +92,7 @@ class MomentsShotsTest {
         rule.setContent { MarxTheme(Lang.EN, null) { PromotionScreen(2, 28, milestone = 30, hooked = false) {} } }
         dialogShot("moment_rank_3")
         assertTrue("3 cards = LEVEL 4 (D-084: start = 1)", has("LEVEL 4")); assertTrue(!has("GENEHMIGT") && !has("APPROVED")); assertTrue(has("Expanded reproduction")); assertTrue(has("30 days in a row"))
-        assertTrue("rank-3 perk line (built @1120 #206)", has("Marx Basics"))
+        assertTrue("rank 3 opens no plan any more (D-133) ➡ no line th says so", !has("Marx Basics"))
     }
 
     /** 🎄 C3b: ♀ Frauentag · 🎄 Xmas tree · 🎃 Halloween + level perks (5 gear · 7 gold) ➡ hero_feasts.png */

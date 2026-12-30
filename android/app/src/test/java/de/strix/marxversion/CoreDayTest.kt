@@ -3,6 +3,7 @@ package de.strix.marxversion
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.os.Looper
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
@@ -40,7 +41,12 @@ class CoreDayTest {
 
     private fun pump() { repeat(3) { shadowOf(Looper.getMainLooper()).idle() }; rule.mainClock.advanceTimeBy(600); rule.waitForIdle() }
     private fun has(t: String) = rule.onAllNodesWithText(t, substring = true).fetchSemanticsNodes().isNotEmpty()
-    private fun wait(what: String, ok: () -> Boolean) = rule.waitUntil(what, 30_000) { pump(); ok() }
+    /** red ➡ says wh stood on th screen instead */
+    private fun wait(what: String, ok: () -> Boolean) = try { rule.waitUntil(what, 30_000) { pump(); ok() } } catch (e: androidx.compose.ui.test.ComposeTimeoutException) {
+        fun texts(n: androidx.compose.ui.semantics.SemanticsNode): List<String> =
+            n.config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.Text).orEmpty().map { it.text.take(60) } + n.children.flatMap(::texts)
+        throw AssertionError("$what · on screen: " + rule.onAllNodes(androidx.compose.ui.test.isRoot()).fetchSemanticsNodes().map { texts(it).take(12) }, e)
+    }
     private fun logs() = runBlocking { app.db.logs().days().first() }
 
     /** marx.db + prefs outlive a tst method ➡ only our own days, + gone again */
@@ -48,13 +54,16 @@ class CoreDayTest {
     @Before fun b() { clear(); runBlocking {
         app.db.logs().day(DayLog(day.minusDays(2).toString(), OLD_AMEN, 0)); app.db.logs().day(DayLog(day.minusDays(1).toString(), OLD_AMEN, 0))
         app.prefs.ordenShown(de.strix.marxversion.logic.Orden.entries.map { it.name }.toSet())   // a "new badge" dialog wd stand 1st i th queue
+        app.prefs.ordenShown(de.strix.marxversion.data.ContentRepo(app).apply { load() }.plans.map { "plan:${it.id}" }.toSet())   // same: "new plan" (oth tsts' read days stay i th db)
         app.prefs.setQuoteDay("-"); app.prefs.startPlan("30tage", day.minusDays(2).toString(), 2) } }
     @After fun a() = clear()
 
-    private fun shot(sc: ActivityScenario<MainActivity>, name: String) {
+    /** `on` = a txt o th dialog 2 shoot (its own window) · null = th app itself */
+    private fun shot(sc: ActivityScenario<MainActivity>, name: String, on: String? = null) {
         if (System.getProperty("shots") != "1") return
+        val dialog = on?.let { (rule.onAllNodesWithText(it, substring = true).onFirst().fetchSemanticsNode().root as androidx.compose.ui.platform.ViewRootForTest).view.rootView }
         sc.onActivity { act ->
-            val v = org.robolectric.shadows.ShadowDialog.getLatestDialog()?.takeIf { it.isShowing }?.window?.decorView ?: act.window.decorView
+            val v = dialog ?: act.window.decorView
             val b = Bitmap.createBitmap(v.width, v.height, Bitmap.Config.ARGB_8888); v.draw(Canvas(b))
             File(System.getProperty("shotsDir") ?: "build/shots").apply { mkdirs() }.let { d -> File(d, "core_$name.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) } }
         }
@@ -65,22 +74,23 @@ class CoreDayTest {
         ActivityScenario.launch(MainActivity::class.java).use { sc ->
             wait("home") { rule.onAllNodesWithTag("planHome").fetchSemanticsNodes().isNotEmpty() && has("Read today's part") }
             val plan = rule.onAllNodesWithTag("planHome").onFirst().fetchSemanticsNode().boundsInRoot
-            val amen = rule.onAllNodesWithText("Amen").onFirst().fetchSemanticsNode()
+            val amen = rule.onAllNodesWithText("Say Amen").onFirst().fetchSemanticsNode()
             assertTrue("plan part above th quote", plan.top < amen.positionInRoot.y)
             assertTrue("+ on th 1st screen", plan.bottom < 891 * 3)
             shot(sc, "home")
-            rule.onAllNodesWithText("Amen").onFirst().performScrollTo().performClick()
+            rule.onAllNodesWithText("Say Amen").onFirst().performScrollTo().performClick()
             wait("amen noted") { runBlocking { app.prefs.settings.first().quoteDay } == day.toString() }
             repeat(4) { pump() }
             assertEquals("still 2", 2, streak(logs())); assertTrue(logs().none { it.date == day.toString() })
-            assertTrue("Amen btn gone 4 today", rule.onAllNodesWithText("Amen").fetchSemanticsNodes().isEmpty())
+            assertTrue("Amen btn gone 4 today", rule.onAllNodesWithText("Say Amen").fetchSemanticsNodes().isEmpty())
 
             rule.onAllNodesWithText("Read today's part").onFirst().performScrollTo().performClick()
             wait("plan day") { has("Day complete!") }
             rule.onAllNodesWithText("Day complete!", substring = true).onFirst().performScrollTo().performClick()
             wait("time clock") { has("3 days in a row") }
             assertEquals(3, streak(logs())); assertEquals("30tage", logs().first { it.date == day.toString() }.planId)
-            shot(sc, "day_done")
+            repeat(4) { pump() }
+            shot(sc, "day_done", on = "3 days in a row")
         }
     }
 }

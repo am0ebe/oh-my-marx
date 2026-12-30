@@ -147,7 +147,8 @@ class ShotsTest {
         tap("Today", true); tap("In book", true); shot("in_book_flash")   // ✨ passage pulses (QA r4)
         // 📤 share panel (L5): list rows + Tonal copy · chapter has no nav bar (D-031) ➡ back 2 Today
         rule.activity.onBackPressedDispatcher.let { d -> rule.runOnUiThread { d.onBackPressed() } }
-        tap("Share app", true); dialogShot("share_app")
+        rule.waitUntil(10_000) { rule.onAllNodesWithText("Share app").fetchSemanticsNodes().isNotEmpty() }
+        rule.onAllNodesWithText("Share app").onFirst().performScrollTo().performClick(); dialogShot("share_app")   // below th 1st screen since th plan stands on top (D-132)
         rule.onAllNodesWithContentDescription("Close").onFirst().performClick()
         // 🆕 update dialog (L5): fake "newer version out" ➡ Primary-L Install + Text Later
         val vm = androidx.lifecycle.ViewModelProvider(rule.activity)[de.strix.marxversion.ui.AppVm::class.java]

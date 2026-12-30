@@ -102,6 +102,12 @@ class LangWalkTest(private val param: Lang) {
     private fun alien(s: String) = s.codePoints().toArray().filter { Character.isLetter(it) }.map { Character.UnicodeScript.of(it).name }
         .firstOrNull { it !in setOf("LATIN", "COMMON", "INHERITED") && it !in scripts[lang].orEmpty() }
 
+    /** Marx quotes Greek (¶ 8,13, on Plans since th parts r ~10 min): right only if th English walk showed th very same foreign words on this screen */
+    private fun quotedInEnglish(script: String, screen: String, x: String): Boolean {
+        val words = Regex("\\p{L}+").findAll(x).map { it.value }.filter { w -> w.codePoints().anyMatch { Character.UnicodeScript.of(it).name == script } }.toList()
+        return words.isNotEmpty() && words.all { w -> english[screen].orEmpty().any { w in it } }
+    }
+
     /** a translation th reads like th English on purpose (fr "Pause", es "Capital %s") = i th table · DE hs no table ➡ SAME_DE */
     private val sameHere by lazy { table?.ui.orEmpty().filter { (en, t) -> en == t }.keys.map { en ->
         Regex(en.split(Regex("%(?:\\d+\\$)?[-0]?\\d*[sdf]")).joinToString(".+") { Regex.escape(it) }) }.filter { it.pattern != ".+" } }
@@ -137,7 +143,7 @@ class LangWalkTest(private val param: Lang) {
                 for (x in listOf(s, said)) if (x.isNotEmpty()) {
                     if (lang == Lang.EN) english.getOrPut(screen) { mutableSetOf() } += x
                     else {
-                        if (NATIVE.none { it in x }) alien(x)?.let { add("script $it", screen, x) }
+                        if (NATIVE.none { it in x }) alien(x)?.takeIf { sc -> !quotedInEnglish(sc, screen, x) }?.let { add("script $it", screen, x) }
                         if (lang in scripts && x.length == 1 && x[0] in 'A'..'Z') add("script LATIN", screen, x)      // Urdu week row: S S F T W T M
                         if (x in english[screen].orEmpty() && Regex("\\p{L}{3,}").containsMatchIn(x) && !SAME.containsMatchIn(x) && !same(x) && x !in myNotes()) add("english", screen, x)
                     }

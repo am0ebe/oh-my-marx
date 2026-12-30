@@ -111,7 +111,7 @@ fun RewardDialogs(vm: AppVm, st: RewardState) {
 
 /** minutes a plan part takes i th shown lang */
 @Composable
-private fun partMinutes(vm: AppVm, d: de.strix.marxversion.data.PlanDay) =
+internal fun partMinutes(vm: AppVm, d: de.strix.marxversion.data.PlanDay) =
     readMinutes(d.verseIds.mapNotNull { vm.content.verse(it) }.map { verseText(it) }.joinToString(" "))
 
 /** 🎯 Home's main thing, right under th streak (D-132): today's part + 1 big btn · done ➡ quiet ✔️ + tomorrow's Q · reading = Plans tab */

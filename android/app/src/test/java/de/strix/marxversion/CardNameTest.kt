@@ -35,7 +35,7 @@ class CardNameTest {
             repeat(10) { shadowOf(Looper.getMainLooper()).idle(); Thread.sleep(50) }
             rule.waitUntil(30_000) { rule.onAllNodesWithText("Today", substring = true).fetchSemanticsNodes().isNotEmpty() }
             val amenCards = rule.onAllNodes(SemanticsMatcher("a card th is th Amen button") { n ->
-                n.config.getOrNull(SemanticsActions.OnClick)?.label == "Amen" && n.config.getOrNull(SemanticsProperties.Role) == Role.Button
+                n.config.getOrNull(SemanticsActions.OnClick)?.label == "Say Amen"&& n.config.getOrNull(SemanticsProperties.Role) == Role.Button
             }, useUnmergedTree = true).fetchSemanticsNodes()
             assertTrue("Today shows th day's card as th Amen button", amenCards.isNotEmpty())
             amenCards.forEach { n ->

@@ -30,7 +30,7 @@ STREAK, PLAN2 = 40, "erschoepft"  # 2nd plan, running · by th new rules still l
 
 def days(last):
     """a 40-day streak up 2 `last`: 35 old Amen days (losung, D-132) ➡ 3 parts o th start plan ➡ 2 o th 2nd plan"""
-    parts = [("losung", 0)] * (STREAK - 5) + [("30tage", n) for n in (1, 2, 3)] + [(PLAN2, n) for n in (1, 2)]
+    parts = [("losung", 0)] * (STREAK - 5) + [("30tage", n) for n in range(3)] + [(PLAN2, n) for n in range(2)]   # th app counts plan days fr 0
     return [((last - datetime.timedelta(STREAK - 1 - i)).isoformat(), *p) for i, p in enumerate(parts)]
 
 

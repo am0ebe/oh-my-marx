@@ -96,6 +96,7 @@ fun CardCarousel(
 ) {
     val ctx = LocalContext.current
     val lang = LocalLang.current
+    val amen = tr("Amen sagen", "Say Amen")
     val count = extras.size + (if (today != null) 1 else 0) + HISTORY
     val pager = rememberPagerState { count }
     fun item(i: Int): CardItem? = when {
@@ -135,7 +136,7 @@ fun CardCarousel(
             val amenHere = it.kind == CardItem.Kind.TODAY && !amenToday
             Box(Modifier.fillMaxWidth().aspectRatio(CARD_RATIO).shadow(10.dp, Shapes.l).clip(Shapes.l)
                 .background(Brush.verticalGradient(listOf(Color(0xFF2B1B4F), Color(0xFFB3261E), Color(0xFFF29E4C))))
-                .then(if (amenHere) Modifier.clickable(role = androidx.compose.ui.semantics.Role.Button, onClickLabel = "Amen") { onAmen(it.v) }
+                .then(if (amenHere) Modifier.clickable(role = androidx.compose.ui.semantics.Role.Button, onClickLabel = amen) { onAmen(it.v) }
                       else Modifier)
                 // ♿ th quote = th card's name, on th card itself (CI 1700: it sat on th bitmap, which is drawn off th main
                 //   thread ➡ til it arrived a screen reader met a big tappable "button" th said nothing · slow fon = seconds)
@@ -194,7 +195,7 @@ fun CardCarousel(
     }
     // small on purpose (D-131 · D-132): th 1 big btn on Home = "read today's part" · was big + red + "read today"
     if (cur.kind == CardItem.Kind.TODAY && !amenToday)
-        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { de.strix.marxversion.ui.ds.TextBtn("Amen", { onAmen(cur.v) }) }
+        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { de.strix.marxversion.ui.ds.TextBtn(amen, { onAmen(cur.v) }) }
     Text(
         tr("⬅ wischen: frühere Losungen · ⬇ ziehen: Orakel · 📳 schütteln: Krise", "⬅ swipe: earlier verses · ⬇ pull: oracle · 📳 shake: crisis"),
         fontSize = 11.sp, color = MaterialTheme.colorScheme.secondary, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth(),

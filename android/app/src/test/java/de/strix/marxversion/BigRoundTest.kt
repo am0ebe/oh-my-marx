@@ -79,6 +79,6 @@ class BigRoundTest {
             assertTrue("bridge DE+EN", d.bridgeDe.isNotBlank() && d.bridgeEn.isNotBlank())
         }
         assertTrue("Luddites day", p.days.any { d -> d.verseIds.any { id -> verses.first { it.id == id }.de.contains("Ludditen") } })
-        assertEquals("2nd i th list (aft th flagship)", "ludditen", plans[1].id)
+        assertTrue("1 o th nxt 3, right aft th start plan (D-133)", "ludditen" in plans.subList(1, 4).map { it.id })
     }
 }
