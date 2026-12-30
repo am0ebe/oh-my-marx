@@ -47,6 +47,7 @@ class CoreDayTest {
     private fun clear() = runBlocking { (0L..2L).forEach { app.db.logs().undoDay(day.minusDays(it).toString()) } }
     @Before fun b() { clear(); runBlocking {
         app.db.logs().day(DayLog(day.minusDays(2).toString(), OLD_AMEN, 0)); app.db.logs().day(DayLog(day.minusDays(1).toString(), OLD_AMEN, 0))
+        app.prefs.ordenShown(de.strix.marxversion.logic.Orden.entries.map { it.name }.toSet())   // a "new badge" dialog wd stand 1st i th queue
         app.prefs.setQuoteDay("-"); app.prefs.startPlan("30tage", day.minusDays(2).toString(), 2) } }
     @After fun a() = clear()
 
