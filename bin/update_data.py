@@ -2,7 +2,7 @@
 """update_data — a reader's stuff 4 th update tst: puts it i2 th app, looks aftr th update if it's all still there
 
 y:   an update th installs but loses th notes = th worst kind o "works" (appkit/tool/update_test calls this)
-wh:  marks (colour · bookmark · note) + read log + streak i marx.db · 3 settings by value + evy oth key th app hd alr stored
+wh:  marks (colour · bookmark · note) + read log + 40-day streak i marx.db · 2nd plan running · 3 settings by value + evy oth key th app hd alr stored
      + a chat login + circle, which must be GONE once th version wo chat runs (#831)
      app must be stopped · emulator w root only
 
@@ -12,6 +12,7 @@ examples:
   bin/update_data.py seed emulator-5554 de.strix.marxversion
   bin/update_data.py check emulator-5554 de.strix.marxversion      # exit 1 + wh is gone
 """
+import datetime
 import os
 import pathlib
 import re
@@ -24,16 +25,27 @@ import tempfile
 ADB = pathlib.Path(os.environ.get("ANDROID_HOME") or pathlib.Path.home() / "Android/Sdk") / "platform-tools/adb"
 MARKS = [("1,1", 2, 1, "Ware = Gebrauchswert + Wert ☭ „ä“", 1700000000000), ("13,5", None, 0, "Maschinerie · nochmal lesen", 1700000000001)]
 READ = [("1,1", 1700000000002), ("1,2", 1700000000003)]
-DAYS = [("2026-11-30", "losung", 0), ("2026-12-01", "kapital", 1), ("2026-12-02", "kapital", 2), ("2026-12-03", "kapital", 3)]   # losung = an old Amen day (D-132)
-ROWS = {"Mark": ("verseId, highlight, bookmark, note, updatedAt", MARKS), "ReadLog": ("verseId, at", READ), "DayLog": ("date, planId, planDay", DAYS)}
+STREAK, PLAN2 = 40, "erschoepft"  # 2nd plan, running · by th new rules still locked (5 plan days < 21) ➡ must stay his (D-133)
 
 
-# known settings, put i as real values (🦊 #732: names alone = a reset value wd pass) · none th app changes by itself
-SETTINGS = {"read_scale": struct.pack("<Bf", 0x15, 1.25), "book_speed": struct.pack("<Bf", 0x15, 1.5), "notif_hour": b"\x18\x07"}
+def days(last):
+    """a 40-day streak up 2 `last`: 35 old Amen days (losung, D-132) ➡ 3 parts o th start plan ➡ 2 o th 2nd plan"""
+    parts = [("losung", 0)] * (STREAK - 5) + [("30tage", n) for n in (1, 2, 3)] + [(PLAN2, n) for n in (1, 2)]
+    return [((last - datetime.timedelta(STREAK - 1 - i)).isoformat(), *p) for i, p in enumerate(parts)]
+
+
+def rows(last):
+    return {"Mark": ("verseId, highlight, bookmark, note, updatedAt", MARKS), "ReadLog": ("verseId, at", READ), "DayLog": ("date, planId, planDay", days(last))}
 
 
 def pb_str(s):
     return b"\x2a" + bytes([len(s)]) + s.encode()
+
+
+# known settings, put i as real values (🦊 #732: names alone = a reset value wd pass) · none th app changes by itself
+SETTINGS = {"read_scale": struct.pack("<Bf", 0x15, 1.25), "book_speed": struct.pack("<Bf", 0x15, 1.5), "notif_hour": b"\x18\x07",
+            "active_plan": pb_str(PLAN2), "plan_start": pb_str("2026-12-01")}
+
 
 
 # 🧹 #831: an old install w a chat login + a circle ➡ th 1st version wo chat must wipe it (data/ChatGone.kt), nothing else
@@ -92,6 +104,7 @@ def main():
 
     home = f"/data/data/{app}"
     db, keep = f"{home}/databases/marx.db", f"/data/local/tmp/ut_{app}_keys"
+    day = f"/data/local/tmp/ut_{app}_day"
     prefs = f"{home}/files/datastore/settings.preferences_pb"
 
     with tempfile.TemporaryDirectory() as d:
@@ -112,8 +125,10 @@ def main():
         c = sqlite3.connect(f)
         if what == "seed":
             c.execute("PRAGMA journal_mode=DELETE")
-            for t, (cols, rows) in ROWS.items():
-                c.executemany(f"INSERT OR REPLACE INTO {t} ({cols}) VALUES ({', '.join('?' * len(rows[0]))})", rows)  # nosec B608 — names fr ROWS above
+            last = datetime.date.today() - datetime.timedelta(1)
+            adb("shell", f"echo {last} > {day}")                        # check may run aftr midnight ➡ same days
+            for t, (cols, put) in rows(last).items():
+                c.executemany(f"INSERT OR REPLACE INTO {t} ({cols}) VALUES ({', '.join('?' * len(put[0]))})", put)  # nosec B608 — names fr rows() above
             c.commit()
             c.close()
             adb("push", str(f), db)
@@ -127,9 +142,9 @@ def main():
             adb("shell", f"{own} {prefs}; chmod 600 {prefs}; chcon $L {prefs}")
             return 0
         gone = []
-        for t, (cols, rows) in ROWS.items():
-            have = set(c.execute(f"SELECT {cols} FROM {t}").fetchall())  # nosec B608 — names fr ROWS above
-            gone += [f"{t} {r}" for r in rows if r not in have]
+        for t, (cols, put) in rows(datetime.date.fromisoformat(adb("shell", f"cat {day}").strip())).items():
+            have = set(c.execute(f"SELECT {cols} FROM {t}").fetchall())  # nosec B608 — names fr rows() above
+            gone += [f"{t} {r}" for r in put if r not in have]
         now = pb_read(settings())
         adb("pull", keep, str(pb))
         # th way back (another key ➡ uninstall ➡ bring back, D-128): login + tokens r left out on purpose ➡ only th values we put i count
@@ -140,7 +155,7 @@ def main():
         ver = re.search(r"versionName=([\d.]+)", adb("shell", f"dumpsys package {app}"))
         if ver and tuple(int(x) for x in ver[1].strip(".").split(".")) > LAST_CHAT and (left := sorted(filter(is_chat, now))):
             sys.exit(f"❌ chat login / circles still on th fon in {ver[1]}: {left}")
-        print("✔️ marks · notes · read log · streak · settings still there")
+        print(f"✔️ marks · notes · read log · {STREAK}-day streak · 2nd plan · settings still there" + (" · chat gone" if names and not any(map(is_chat, now)) else ""))
         return 0
 
 

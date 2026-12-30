@@ -1,5 +1,6 @@
 """python3 -m unittest bin/test_bin.py · tsts 4 th bin/ scripts (no android, no LLM, no network: urlopen is mocked)"""
 import contextlib
+import datetime
 import hashlib
 import importlib.util
 import io
@@ -1318,6 +1319,14 @@ class UpdateData(unittest.TestCase):
         self.assertEqual(len(self.m.CHAT["kreise"]), 2 + self.m.CHAT["kreise"][1])      # set entry: its own length byte fits
         self.assertTrue(all(map(self.m.is_chat, [*self.m.CHAT, "kseen_123"])))
         self.assertFalse(any(map(self.m.is_chat, [*self.m.SETTINGS, "orden_shown", "plans_open"])))
+
+    def test_streak_is_40_days_in_a_row(self):
+        last = datetime.date(2026, 12, 29)
+        d = self.m.days(last)
+        self.assertEqual([x[0] for x in d], [(last - datetime.timedelta(n)).isoformat() for n in range(39, -1, -1)])
+        plans = {p["id"]: p for p in json.loads((ROOT / "android/app/src/main/assets/content/plans.json").read_text())}
+        self.assertTrue({x[1] for x in d} - {"losung"} <= set(plans))
+        self.assertLess(sum(x[1] != "losung" for x in d), plans[self.m.PLAN2]["lock"]["days"])   # else th rule opens it anyway
 
     def test_appended_value_wins(self):
         old = self.m.pb_write({"read_scale": b"\x15\x00\x00\x80\x3f", "lang": b"\x2a\x02DE"})
