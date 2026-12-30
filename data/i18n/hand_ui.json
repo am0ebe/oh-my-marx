@@ -76,6 +76,7 @@
   "Until a restart the app can't save anything. After it, the app brings back everything still readable.": "重启之前，应用无法保存任何内容。重启后，应用会恢复所有还能读取的内容。"
  },
  "ar": {
+  "Read today's part": "اقرأ جزء اليوم",
   "streak %d · tier %d": "السلسلة %d · الدرجة %d", "streak %d · ♀": "السلسلة %d · ♀", "Strike days: %d of %d": "أيام الإضراب: %d من %d",
   "The new version is signed with another key, so Android won't put it over this one. Our mistake, not your internet. This app keeps working.": "النسخة الجديدة موقّعة بمفتاح مختلف، لذلك لا يثبّتها أندرويد فوق هذه النسخة. الخطأ منّا وليس من اتصالك بالإنترنت. هذا التطبيق يستمر في العمل.",
   "To switch anyway: save your notes first (uninstalling deletes them), then uninstall and install from the web page.": "للانتقال رغم ذلك: احفظ ملاحظاتك أولاً (إلغاء التثبيت يحذفها)، ثم ألغِ التثبيت وثبّت من صفحة الويب.",
