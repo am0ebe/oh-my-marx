@@ -23,6 +23,7 @@ if __name__ == "__main__" and {"-h", "--help"} & set(sys.argv[1:]):
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 EN = ROOT / "data" / "raw" / "en"
 sys.path.insert(0, str(ROOT / "bin"))
+import jsonl
 from fetch import DE2EN
 
 EN_PREFACES = {"V1": ["p1"], "V2": ["p3"], "V3": ["p2", "p4"], "V4": ["p5"], "V5": ["p6"], "V6": ["p7"]}
@@ -303,8 +304,7 @@ def main():
         ch_n = fnmap.get((x["kap"], x["n"]))
         x["en"] = en_notes_all.get(ch_n, "") if ch_n else ""
     out = ROOT / "data"
-    (out / "verses.jsonl").write_text("".join(json.dumps(v, ensure_ascii=False) + "\n" for v in verses), encoding="utf-8")
-    (out / "notes.jsonl").write_text("".join(json.dumps(x, ensure_ascii=False) + "\n" for x in notes_de), encoding="utf-8")
+    jsonl.swap({out / "verses.jsonl": jsonl.lines(verses), out / "notes.jsonl": jsonl.lines(notes_de)})
     if not show:
         print("\n".join(stats))
     print(f"verses w EN: {sum(1 for v in verses if v['en'])}/{len(verses)} · notes w EN: {sum(1 for x in notes_de if x['en'])}/{len(notes_de)}")

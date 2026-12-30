@@ -13,6 +13,8 @@ examples (ollama on tow = GPU):
 import argparse, json, pathlib, sys, time, urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "bin"))
+import jsonl  # noqa: E402  (sibling module: a cut run costs ≤ 1 line)
 OUT = ROOT / "data" / "andachten.jsonl"
 SKIP = {"jahr"}
 
@@ -56,17 +58,14 @@ def main():
     a = ap.parse_args()
     verses = {json.loads(l)["id"]: json.loads(l) for l in open(ROOT / "data" / "verses.jsonl", encoding="utf-8")}
     plans = json.load(open(ROOT / "data" / "plans.json", encoding="utf-8"))
-    rows = [json.loads(l) for l in OUT.read_text(encoding="utf-8").splitlines() if l.strip()] if OUT.exists() else []
-    rows = kept(rows, a.plans, a.redo)
+    rows = kept(jsonl.rows(OUT), a.plans, a.redo)
     done = {(x["plan"], x["day"]): x for x in rows}
     todo = [(p, i, d) for p in plans if p["id"] not in SKIP and (not a.plans or p["id"] in a.plans)
             for i, d in enumerate(p["days"]) if done.get((p["id"], i), {}).get("v") != d["v"]]
     print(f"{len(todo)} Andachten to write", file=sys.stderr)
     if a.redo:   # th kept rows 1st, as 1 swap (a crash here leaves th old file, not half o it) ➡ then append like any run
-        tmp = OUT.with_name(OUT.name + ".tmp")
-        tmp.write_text("".join(json.dumps(x, ensure_ascii=False) + "\n" for x in rows), encoding="utf-8")
-        tmp.replace(OUT)
-    with open(OUT, "a", encoding="utf-8") as out:
+        jsonl.swap({OUT: jsonl.lines(rows)})
+    with jsonl.append(OUT) as out:
         for n, (p, i, d) in enumerate(todo, 1):
             t = time.time()
             de = "\n\n".join(verses[v]["de"] for v in d["v"])[:5000]

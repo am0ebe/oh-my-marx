@@ -27,6 +27,7 @@ import argparse, json, pathlib, re, sys, time, urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "bin"))
+import jsonl  # noqa: E402  (sibling module: a cut run costs ≤ 1 line)
 from check_langs import placeholders  # noqa: E402  (which arg goes where: 1 rule 4 th check + th repair)
 from translate_full import editor_words  # noqa: E402
 from ktstr import unescape  # noqa: E402  (sibling module: th 1 Kotlin-string decoder)
@@ -176,17 +177,14 @@ def fix_ph(en, t):
 
 def load_cache(lang):
     """cached translations · one w broken placeholders is dropped here ➡ th run re-asks it (qa_1120 ar/ur ٪s)"""
-    f = CACHE / f"{lang}.jsonl"
     c = {}
-    if f.exists():
-        for l in open(f, encoding="utf-8"):
-            x = json.loads(l)
-            en = x["src"].split("\x00")[-1] if "src" in x else x["k"]
-            t = fix_ph(en, x["t"])
-            if t is None:
-                c.pop((x["kind"], x["k"]), None)
-                continue
-            c[(x["kind"], x["k"])] = x | {"t": t}
+    for x in jsonl.rows(CACHE / f"{lang}.jsonl"):
+        en = x["src"].split("\x00")[-1] if "src" in x else x["k"]
+        t = fix_ph(en, x["t"])
+        if t is None:
+            c.pop((x["kind"], x["k"]), None)
+            continue
+        c[(x["kind"], x["k"])] = x | {"t": t}
     return c | hand_ui(lang, c)
 
 
@@ -264,7 +262,7 @@ def main():
                 if not todo:
                     continue
                 print(f"── {lang} {kind}: {len(todo)} to translate", file=sys.stderr)
-                with open(CACHE / f"{lang}.jsonl", "a", encoding="utf-8") as fo:
+                with jsonl.append(CACHE / f"{lang}.jsonl") as fo:
                     for n, b in enumerate(batches(todo), 1):
                         t = time.time()
                         try:

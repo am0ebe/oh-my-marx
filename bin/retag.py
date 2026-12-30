@@ -18,6 +18,7 @@ import argparse, hashlib, json, pathlib, sys, time, urllib.request
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "data" / "tags.jsonl"
 sys.path.insert(0, str(ROOT / "bin"))
+import jsonl  # noqa: E402  (sibling module: a cut run costs ≤ 1 line)
 from score import TAGS  # noqa: E402  (same 25 topics)
 
 # = logic/Daily.kt NERVT (chip ➡ tags) · test_bin ck they match
@@ -78,7 +79,7 @@ def peek(rows, verses, scores, n=3):
 
 
 def load_rows():
-    return [json.loads(l) for l in open(OUT, encoding="utf-8")] if OUT.exists() else []
+    return jsonl.rows(OUT)
 
 
 def main():
@@ -107,7 +108,7 @@ def main():
     todo = [v for v in verses if v["kind"] == "text" and de_sha(v["de"]) not in done]
     if a.limit: todo = todo[:a.limit]
     print(f"{len(todo)} to re-tag ({len(done)} done)", file=sys.stderr, flush=True)
-    with open(OUT, "a", encoding="utf-8") as out:
+    with jsonl.append(OUT) as out:
         for i, v in enumerate(todo, 1):
             t = time.time()
             p = PROMPT.format(kap=v["kap"], title=v["sec_title"] or "-", de=v["de"][:4000], tags=", ".join(TAGS))

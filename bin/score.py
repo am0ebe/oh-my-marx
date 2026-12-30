@@ -14,6 +14,8 @@ examples (ollama on tow = GPU):
 import argparse, json, pathlib, sys, time, urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "bin"))
+import jsonl  # noqa: E402  (sibling module: a cut run costs ≤ 1 line)
 OUT = ROOT / "data" / "scores.jsonl"
 TAGS = ["arbeitszeit", "lohn", "ausbeutung", "kinderarbeit", "gesundheit", "wohnen", "konsum", "geld",
         "ware", "wert", "maschine", "fabrik", "krise", "arbeitslosigkeit", "kolonien", "gewalt", "natur",
@@ -60,11 +62,11 @@ def main():
     ap.add_argument("-u", "--url", default="http://localhost:11434/api/generate")
     a = ap.parse_args()
     verses = [json.loads(l) for l in open(ROOT / "data" / "verses.jsonl", encoding="utf-8")]
-    done = {json.loads(l)["id"] for l in open(OUT, encoding="utf-8")} if OUT.exists() else set()
+    done = {r["id"] for r in jsonl.rows(OUT)}
     todo = [v for v in verses if v["kind"] == "text" and v["id"] not in done and (not a.ids or v["id"] in a.ids)]
     if a.limit: todo = todo[:a.limit]
     print(f"{len(todo)} to score ({len(done)} done)", file=sys.stderr)
-    with open(OUT, "a", encoding="utf-8") as out:
+    with jsonl.append(OUT) as out:
         for i, v in enumerate(todo, 1):
             t = time.time()
             p = PROMPT.format(kap=v["kap"], title=v["sec_title"] or "-", de=v["de"][:6000], en=(v["en"] or "(missing)")[:6000])

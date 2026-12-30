@@ -949,6 +949,83 @@ class PublishHook(unittest.TestCase):
         self.assertEqual(left, [], "temp dir gone (was left behind)")
 
 
+class CutFiles(unittest.TestCase):
+    """bin/jsonl.py · review_1225: a run killed mid-line ➡ th nxt start died on it · a rebuild cut mid-write = half a file"""
+
+    def setUp(self):
+        d = tempfile.TemporaryDirectory(); self.addCleanup(d.cleanup)
+        self.dir = pathlib.Path(d.name); self.f = self.dir / "x.jsonl"; self.j = load("jsonl")
+
+    def quiet(self, fn, *a):
+        with contextlib.redirect_stderr(io.StringIO()) as e:
+            return fn(*a), e.getvalue()
+
+    def test_a_cut_last_line_costs_only_itself(self):
+        whole = '{"id": "1,1", "t": "ä"}\n'.encode()
+        cut = '{"id": "1,2", "t": "für'.encode()[:-2]                       # ends inside th ü
+        self.f.write_bytes(whole + cut)
+        with self.assertRaises(ValueError):                                 # th old way 2 read it
+            [json.loads(l) for l in open(self.f, encoding="utf-8")]
+        got, said = self.quiet(self.j.rows, self.f)
+        self.assertEqual([r["id"] for r in got], ["1,1"]); self.assertIn("cut off", said)
+        self.assertEqual(self.f.read_bytes(), whole + cut, "reading nvr changes th file (anoth tool may be writing it)")
+        with self.j.append(self.f) as o:
+            o.write('{"id": "1,2"}\n')
+        self.assertEqual([r["id"] for r in self.j.rows(self.f)], ["1,1", "1,2"])
+
+    def test_a_whole_last_line_without_newline_is_kept(self):
+        self.f.write_text('{"id": 1}\n{"id": 2}')
+        with self.j.append(self.f) as o:
+            o.write('{"id": 3}\n')
+        self.assertEqual([r["id"] for r in self.j.rows(self.f)], [1, 2, 3])
+
+    def test_a_broken_line_in_the_middle_stays_loud(self):
+        for txt in ('{"id": 1}\n{"id"\n{"id": 3}\n', '{"id": 1}\n{"id"\n'):
+            self.f.write_text(txt)
+            with self.assertRaises(ValueError):
+                self.j.rows(self.f)
+
+    def test_missing_and_empty(self):
+        self.assertEqual(self.j.rows(self.f), [])
+        with self.j.append(self.f) as o:
+            o.write("")
+        self.assertEqual(self.j.rows(self.f), [])
+
+    def test_swap_all_or_nothing(self):
+        a, b = self.dir / "a", self.dir / "b"
+        a.write_text("old a"); b.write_text("old b")
+        with self.assertRaises(UnicodeEncodeError):                         # th 2nd file can't be written (= full disk)
+            self.j.swap({a: "new a", b: "\ud800"})
+        self.assertEqual((a.read_text(), b.read_text()), ("old a", "old b"))
+        self.assertEqual(sorted(p.name for p in self.dir.iterdir()), ["a", "b"], "no .tmp left")
+        self.j.swap({a: "new a", b: "new b"})
+        self.assertEqual((a.read_text(), b.read_text()), ("new a", "new b"))
+
+    def test_score_goes_on_after_a_cut_run(self):
+        s = load("score")
+        (self.dir / "data").mkdir()
+        (self.dir / "data/verses.jsonl").write_text("".join(json.dumps(
+            {"id": i, "kind": "text", "kap": "1", "sec_title": "", "de": "txt", "en": "txt"}) + "\n" for i in ("1,1", "1,2")))
+        self.f.write_text('{"id": "1,1"}\n{"id": "1,2", "qu')
+        with mock.patch.object(s, "ROOT", self.dir), mock.patch.object(s, "OUT", self.f), mock.patch.object(sys, "argv", ["score.py"]), \
+             mock.patch.object(s, "ask", lambda *a: {"quote_de": "txt", "juice": 1, "difficulty": 1, "tags": []}):
+            self.quiet(s.main)
+        self.assertEqual([json.loads(l)["id"] for l in self.f.read_text().splitlines()], ["1,1", "1,2"])
+
+    def test_split_remap_only_hands_back_text(self):
+        """split.main writes it i 1 swap w de.jsonl ➡ a cut can't leave th ids moved i half o th files"""
+        sp = load("split")
+        (self.dir / "i18n_full").mkdir()
+        rank, full = self.dir / "rank.jsonl", self.dir / "i18n_full/it.jsonl"
+        rank.write_text('{"group": "1", "star": ["15,40"], "roast": []}\n')
+        full.write_text('{"kind": "v", "k": "15,40"}\n{"kind": "fn", "k": "15,40"}\n')
+        b4 = rank.read_text(), full.read_text()
+        got = sp.remapped({"15,40": "15,1"}, self.dir)
+        self.assertEqual((rank.read_text(), full.read_text()), b4)
+        self.assertEqual(json.loads(got[rank])["star"], ["15,1"])
+        self.assertEqual([json.loads(l)["k"] for l in got[full].splitlines()], ["15,1", "15,40"])
+
+
 class Andacht(unittest.TestCase):
     """bin/andacht.py · review_1225: `--plans X --redo` wiped evy oth plan's Andachten (hours o GPU) b4 it wrote 1 line"""
     ROWS = [{"plan": "vampir", "day": 0, "v": ["1,1"], "de": "a", "en": "a"},

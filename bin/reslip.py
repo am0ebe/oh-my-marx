@@ -28,6 +28,7 @@ import time
 import urllib.request
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import jsonl  # noqa: E402
 import slips  # noqa: E402
 import translate as T  # noqa: E402
 import translate_full as F  # noqa: E402
@@ -176,7 +177,7 @@ def store(lang, kind, k, t, de, en, dry):
             x["warn"] = w
     else:
         x, f = {"kind": kind, "k": k, "src": de + "\x00" + en, "t": t}, T.CACHE / f"{lang}.jsonl"
-    with open(f, "a", encoding="utf-8") as o:
+    with jsonl.append(f) as o:
         o.write(json.dumps(x, ensure_ascii=False) + "\n")
 
 

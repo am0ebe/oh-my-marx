@@ -26,6 +26,7 @@ if __name__ == "__main__" and {"-h", "--help"} & set(sys.argv[1:]):
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 RAW = ROOT / "data" / "raw" / "de"
 sys.path.insert(0, str(ROOT / "bin"))
+import jsonl   # noqa: E402
 from frac import fix_html   # noqa: E402
 
 PREFACES = {"011": "V1", "018": "V2", "031": "V3", "033": "V4", "036": "V5", "041": "V6"}
@@ -136,12 +137,13 @@ def main():
     out = ROOT / "data"
     old = [json.loads(l) for l in open(out / "de.jsonl", encoding="utf-8")] if (out / "de.jsonl").exists() else []
     moves = id_moves(old, verses)
+    # 1 swap 4 all: cut betw th remap + de.jsonl ➡ th nxt run saw th old ids again + moved evythg a 2nd time (review_1225)
+    files = {out / "de.jsonl": jsonl.lines(verses), out / "notes_de.jsonl": jsonl.lines(notes)}
     if moves:
-        save_moves(moves)
-        remap_data(moves)
+        files |= moved_map(moves) | remapped(moves)
+    jsonl.swap(files)
+    if moves:
         print(f"🔁 {len(moves)} verse ids moved ➡ data/id_moves.json + id-keyed data remapped (eg {next(iter(moves.items()))})")
-    (out / "de.jsonl").write_text("".join(json.dumps(v, ensure_ascii=False) + "\n" for v in verses), encoding="utf-8")
-    (out / "notes_de.jsonl").write_text("".join(json.dumps(x, ensure_ascii=False) + "\n" for x in notes), encoding="utf-8")
     per = {}
     for v in verses: per[v["kap"]] = per.get(v["kap"], 0) + 1
     print(f"{len(verses)} Absätze · {len(notes)} Fußnoten · per Kap: {per}")
@@ -165,23 +167,25 @@ def compose(prev, moves):
     out = {a: moves.get(b, b) for a, b in prev.items()} | moves
     return {a: b for a, b in out.items() if a != b}
 
-def save_moves(moves):
+def moved_map(moves):
+    """{id_moves.json: its new txt}"""
     prev = json.loads(MOVES.read_text(encoding="utf-8")) if MOVES.exists() else {}
-    MOVES.write_text(json.dumps(compose(prev, moves), ensure_ascii=False, indent=0), encoding="utf-8")
+    return {MOVES: json.dumps(compose(prev, moves), ensure_ascii=False, indent=0)}
 
-def remap_data(moves, data=ROOT / "data"):
-    """rename verse ids i evy id-keyed pipeline file (1×, right when th split moved them) ➡ no LLM re-run needed"""
+def remapped(moves, data=ROOT / "data"):
+    """{path: new txt} · verse ids renamed i evy id-keyed pipeline file (1×, right when th split moved them) ➡ no LLM re-run needed"""
     m = lambda i: moves.get(i, i)
+    files = {}
     def rewrite(p, f):
         if p.exists():
-            rows = [f(json.loads(l)) for l in open(p, encoding="utf-8")]
-            p.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
+            files[p] = jsonl.lines(f(r) for r in jsonl.rows(p))
     rewrite(data / "rank.jsonl", lambda r: r | {"star": [m(i) for i in r["star"]], "roast": [m(i) for i in r["roast"]]})
     rewrite(data / "andachten.jsonl", lambda r: r | {"v": [m(i) for i in r["v"]]})
     for p in sorted((data / "i18n").glob("*.jsonl")):
         rewrite(p, lambda r: r | {"k": m(r["k"])} if r.get("kind") == "q" else r)
     for p in sorted((data / "i18n_full").glob("*.jsonl")):
         rewrite(p, lambda r: r | {"k": m(r["k"])} if r.get("kind") == "v" else r)
+    return files
 
 if __name__ == "__main__":
     main()

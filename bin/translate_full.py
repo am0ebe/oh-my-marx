@@ -28,6 +28,7 @@ import argparse, functools, hashlib, json, pathlib, random, re, sys, time, urlli
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "bin"))
+import jsonl  # noqa: E402  (sibling module: a cut run costs ≤ 1 line)
 from slips import GLOSS, gloss_key  # noqa: E402
 DATA = ROOT / "data"
 OUT = DATA / "i18n_full"
@@ -222,12 +223,7 @@ def batches(todo, max_chars=2500, max_n=8):
         yield b
 
 def load(lang):
-    f = OUT / f"{lang}.jsonl"
-    c = {}
-    if f.exists():
-        for l in open(f, encoding="utf-8"):
-            x = json.loads(l); c[(x["kind"], x["k"])] = x
-    return c
+    return {(x["kind"], x["k"]): x for x in jsonl.rows(OUT / f"{lang}.jsonl")}
 
 def run(lang, only, model, url, limit):
     cache = load(lang)
@@ -238,7 +234,7 @@ def run(lang, only, model, url, limit):
     total = sum(len(de) for _, _, de, _ in todo)
     print(f"── {lang}: {len(todo)} items · {total // 1000}k chars to do", flush=True)
     done_chars, t0, toks = 0, time.time(), 0
-    f = open(OUT / f"{lang}.jsonl", "a", encoding="utf-8")
+    f = jsonl.append(OUT / f"{lang}.jsonl")
     for kind in ("v", "fn"):
         part = [(k, de, en) for kd, k, de, en in todo if kd == kind]
         for b in batches(part):

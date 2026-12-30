@@ -15,6 +15,8 @@ examples:
 import argparse, json, pathlib, sys, time, urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "bin"))
+import jsonl  # noqa: E402  (sibling module: a cut run costs ≤ 1 line)
 OUT = ROOT / "data" / "teasers.jsonl"
 SKIP = {"jahr"}
 
@@ -61,15 +63,13 @@ def main():
     verses = {json.loads(l)["id"]: json.loads(l) for l in open(ROOT / "data" / "verses.jsonl", encoding="utf-8")}
     plans = json.load(open(ROOT / "data" / "plans.json", encoding="utf-8"))
     done = set()
-    if OUT.exists():
-        for l in open(OUT, encoding="utf-8"):
-            x = json.loads(l)
-            if not (a.redo and (not a.plans or x["plan"] in a.plans)):
-                done.add((x["plan"], tuple(x["v"])))
+    for x in jsonl.rows(OUT):
+        if not (a.redo and (not a.plans or x["plan"] in a.plans)):
+            done.add((x["plan"], tuple(x["v"])))
     todo = [(p, i, d) for p in plans if p["id"] not in SKIP and (not a.plans or p["id"] in a.plans)
             for i, d in enumerate(p["days"]) if (p["id"], tuple(d["v"])) not in done]
     print(f"{len(todo)} teasers to write", file=sys.stderr)
-    with open(OUT, "a", encoding="utf-8") as out:
+    with jsonl.append(OUT) as out:
         for n, (p, i, d) in enumerate(todo, 1):
             t = time.time()
             de = "\n\n".join(verses[v]["de"] for v in d["v"] if v in verses)[:5000]

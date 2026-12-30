@@ -13,6 +13,8 @@ examples (ollama on tow = GPU):
 import argparse, json, pathlib, sys, time, urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "bin"))
+import jsonl  # noqa: E402  (sibling module: a cut run costs ≤ 1 line)
 OUT = ROOT / "data" / "rank.jsonl"
 
 SCHEMA = {"type": "object", "required": ["best", "roasts"],
@@ -48,10 +50,10 @@ def main():
         s = by_de.get(v["de"])
         if v["kind"] == "text" and s and s["quote_de"]:
             groups.setdefault(v["sec"] or v["kap"], []).append((v["id"], s["quote_de"]))
-    done = set() if a.redo or not OUT.exists() else {json.loads(l)["group"] for l in open(OUT, encoding="utf-8")}
+    done = set() if a.redo else {r["group"] for r in jsonl.rows(OUT)}
     todo = [(g, items) for g, items in groups.items() if g not in done]
     print(f"{len(todo)} sections to rank", file=sys.stderr)
-    with open(OUT, "w" if a.redo else "a", encoding="utf-8") as out:
+    with open(OUT, "w", encoding="utf-8") if a.redo else jsonl.append(OUT) as out:
         for n, (g, items) in enumerate(todo, 1):
             t = time.time()
             stars, roasts = set(), set()

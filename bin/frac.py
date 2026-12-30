@@ -16,6 +16,8 @@ examples:
 import argparse, hashlib, json, pathlib, re, subprocess, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "bin"))
+import jsonl  # noqa: E402  (sibling module: all files written aside, then renamed)
 DATA = ROOT / "data"
 # only glyphs Literata hs (⅕ ⅙ ⅐ ⅑ ⅒ … missing ➡ ¹⁄₅ form) · subset keeps U+2150-215F + U+2070-209F (bin/font_subset.sh)
 VULGAR = {(1, 2): "½", (1, 3): "⅓", (2, 3): "⅔", (1, 4): "¼", (3, 4): "¾", (1, 8): "⅛", (3, 8): "⅜", (5, 8): "⅝", (7, 8): "⅞"}
@@ -52,7 +54,6 @@ def carry(txt: str, ps) -> str:
 
 def sha(s, n): return hashlib.sha1(s.encode()).hexdigest()[:n]
 def jl(p): return [json.loads(l) for l in open(p, encoding="utf-8")]
-def dump(p, rows): p.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
 
 def changed(name, key):
     """{key: (old, new)} 4 rows whose DE txt split.py changed (old = git HEAD)"""
@@ -119,7 +120,7 @@ def migrate(dry: bool):
           f"{sum(len(x[2]) for x in N.values())} tokens)")
     for f, n in count.items(): print(f"  {f}: {n}")
     if dry: print("  --dry: nothing written"); return
-    for f, rows in files.items(): dump(DATA / f, rows)
+    jsonl.swap({DATA / f: jsonl.lines(rows) for f, rows in files.items()})
     print("✔️ written ➡ nxt: bin/build.py && bin/translate.py --export-only && bin/translate_full.py --export")
 
 def test():
