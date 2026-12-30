@@ -60,6 +60,9 @@ _✂️ rule (🦠 @1113): drop candidate ➡ flag `✂️` on its line, nvr rm 
 
 ## 👀
 - _🦠 boxes below + [v1_checks](v1_checks.md) = optional, not a gate (maintenance @1206 · #544)_
+- 🎯 **#831 core = read a part a day** (@1230 · [D-130 .. D-133](adr.md)) · DEV 1.2.6
+  - [x] 🤖 CI 1818 ✅ · update tst 18 / 18 on Android 15 + 17 · emulator: 40-day streak ➡ part read ➡ 41
+  - [ ] 🦠 DEV app ➡ Install ➡ Home ➡ "Heute lesen" ➡ read ➡ "Tag geschafft" ➡ ☭ hits th star: feels right? · 7 / 21 read days til more plans open ok ❓
 - 🌐 **#769 13 langs** (@1227 · [D-123](adr.md)) · ~900 spots i th wrong language fixed · DEV 1.2.3
   - [x] 🤖 `bin/slips.py` = 0 · `LangWalkTest` 0 findings · 324 unit + lint · CI 1771 ✅
   - [ ] 🦠 know sb who reads ar · hi · bn · ur? ➡ send them that lang's rows (~40 short lines, recipe i D-123) · nobody = leave it, labels i these langs stay "as good as th model + me" ❓

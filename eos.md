@@ -1,7 +1,15 @@
 # eos omm — resume log · newest on TOP
 _1 block per /eos · written by /eos § 3 · todo keeps 1 line: `▶ resume ➡ eos.md`_
 
-## 261230 · ⏳ #831 (M8, 🦠's words: "core = read ~10 min a day") + #826 · code written, cut 4 ctx size
+## 261230 ~20:00 · ✔️ #840 = #831 finished (M8): DEV 1.2.6 live
+- **at** · 6b1629b · CI 1818 ✅ · update tst 18 / 18 on Android 15 + 17 (chat login · notes · 40-day streak · 2nd plan running, `bin/update_data.py`) · deploylog 19:56 · `chat-last` pushed · cali's review [review_831.md](review_831.md): A B C fixed
+- **▶ NEXT** · wh 🦠 says aftr using it · then 🔵 "VI." quote · stable = his word
+- **👤 🦠** · unlock numbers 7 / 21 ok ❓ · oth plans' parts 1-8 min: keep light (rec) ⬄ fill 2 10 ❓ · read a finished plan again = new feature ❓ · todo 🏔️ chat block ✂️ ok 2 rm ❓ · `chmod +x` line (todo 🔵)
+- **👤 ops #834**, nothing off b4 stable wo chat is out: `matrix` (continuwuity) · Draupnir + its MON alerts · Caddy `/_matrix` + `.well-known/matrix` + `matrix_reg` log + f2b jail · `/oh-my-marx/k/` page · backups · `omm-api` STAYS · old accounts can't be told apart aftr th update ➡ switch-off date soon aftr stable
+- **⚠️** · tst th launches MainActivity ➡ `uiApp()` 4 db + prefs (androidx keeps th 1st app) · `gradlew … --tests` only right behind th tst task · shots b4 ⬄ aftr = `priv/img/831_*` · old "b4" build = git worktree `w826` i `/tmp/claude-1000/s/357361354469/scratchpad/` ➡ `git worktree prune` aftr a reboot
+- **🗣️** · `LangWalkTest`: Greek i a translation passes if th English screen shows th same words (Marx's own, ¶ 8,13) = a rule made wider, 🦠 / M8 can veto
+
+## 261230 · (done, block above) #831 (M8, 🦠's words: "core = read ~10 min a day") + #826 · code written, cut 4 ctx size
 - **at** · #826 = c431a75 (scripts) + d0f2e31 (verse time · splash) · #831 = 1b44c27 · y + rules ➡ [D-129 .. D-133](adr.md) · tag `chat-last` = last code w chat (local, push it) · test state = last line o this block
 - **done i code** · chat out wholly + wiped fr th fon (`data/ChatGone.kt`) · streak = plan part only, old Amen days count on · ☭ only at day done, over th star · Home = streak ➡ part ➡ quote · 1 plan ➡ 3 ➡ rest · `30tage` parts 8-9.5 min · privacy txt, README, SERVICE
 - **▶ NEXT**, i order
