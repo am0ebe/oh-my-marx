@@ -30,6 +30,8 @@ import org.robolectric.annotation.GraphicsMode
 class CardNameTest {
     @get:Rule val rule = createEmptyComposeRule(effectRule)
 
+    @org.junit.Before fun noAmenYet() = kotlinx.coroutines.runBlocking { uiApp().prefs.setQuoteDay("-"); Unit }   // anoth tst may hv said it (prefs outlive a tst)
+
     @Test fun todaysCardCarriesItsNameItself() {
         ActivityScenario.launch(MainActivity::class.java).use {
             repeat(10) { shadowOf(Looper.getMainLooper()).idle(); Thread.sleep(50) }

@@ -11,7 +11,6 @@ import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ActivityScenario
-import androidx.test.core.app.ApplicationProvider
 import de.strix.marxversion.data.DayLog
 import de.strix.marxversion.logic.OLD_AMEN
 import de.strix.marxversion.logic.streak
@@ -36,7 +35,7 @@ import java.io.File
 @Config(sdk = [35], qualifiers = "w411dp-h891dp-xxhdpi", application = ShotsApp::class)
 class CoreDayTest {
     @get:Rule val rule = createEmptyComposeRule(effectRule)
-    private val app get() = ApplicationProvider.getApplicationContext<MarxApp>()
+    private val app get() = uiApp()
     private val day get() = de.strix.marxversion.logic.Now.date()
 
     private fun pump() { repeat(3) { shadowOf(Looper.getMainLooper()).idle() }; rule.mainClock.advanceTimeBy(600); rule.waitForIdle() }
@@ -55,7 +54,7 @@ class CoreDayTest {
         app.db.logs().day(DayLog(day.minusDays(2).toString(), OLD_AMEN, 0)); app.db.logs().day(DayLog(day.minusDays(1).toString(), OLD_AMEN, 0))
         app.prefs.ordenShown(de.strix.marxversion.logic.Orden.entries.map { it.name }.toSet())   // a "new badge" dialog wd stand 1st i th queue
         app.prefs.setQuoteDay("-"); app.prefs.startPlan("30tage", day.minusDays(2).toString(), 2) } }
-    @After fun a() = clear()
+    @After fun a() = clear()   // 🚫 prefs here: a DataStore write i @After hung th run once (#444) ➡ who needs th Amen btn resets quoteDay b4 it starts
 
     /** `on` = a txt o th dialog 2 shoot (its own window) · null = th app itself */
     private fun shot(sc: ActivityScenario<MainActivity>, name: String, on: String? = null) {
@@ -87,7 +86,7 @@ class CoreDayTest {
             wait("plan day") { has("Day complete!") }
             rule.onAllNodesWithText("Day complete!", substring = true).onFirst().performScrollTo().performClick()
             try { wait("time clock") { has("3 days in a row") } } catch (e: AssertionError) {
-                var seen = ""; sc.onActivity { seen = "${androidx.lifecycle.ViewModelProvider(it)[de.strix.marxversion.ui.AppVm::class.java].days.value} · same app ${it.application === app}" }
+                var seen = ""; sc.onActivity { seen = "${androidx.lifecycle.ViewModelProvider(it)[de.strix.marxversion.ui.AppVm::class.java].days.value}" }
                 throw AssertionError("today $day · db ${logs()} · screen's list $seen · ${e.message}", e)
             }
             assertEquals(3, streak(logs())); assertEquals("30tage", logs().first { it.date == day.toString() }.planId)

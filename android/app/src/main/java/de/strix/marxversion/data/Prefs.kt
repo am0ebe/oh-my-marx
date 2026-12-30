@@ -162,8 +162,9 @@ class Prefs(private val context: Context) {
         val shown = stringSetPreferencesKey("orden_shown")   // announced (so "new medal!" pops once)
         val readSecs = longPreferencesKey("read_secs")       // ⏱️ D-059: active reading time i th 📖 book (page ≥ 10 s, ≤ 5 min per page)
     }
-    data class OrdenState(val flags: Set<String>, val shares: Int, val shown: Set<String>?, val readSecs: Long = 0)
-    val orden: Flow<OrdenState> = context.store.data.map { OrdenState(it[O.flags].orEmpty(), it[O.shares] ?: 0, it[O.shown], it[O.readSecs] ?: 0) }
+    /** `shown` + `plansSeeded` i 1 snapshot: [seedPlans] writes both at once, read as 2 flows 1 comes later ➡ "new plans!" 4 old ones (cali #843) */
+    data class OrdenState(val flags: Set<String>, val shares: Int, val shown: Set<String>?, val readSecs: Long = 0, val plansSeeded: Boolean = false)
+    val orden: Flow<OrdenState> = context.store.data.map { OrdenState(it[O.flags].orEmpty(), it[O.shares] ?: 0, it[O.shown], it[O.readSecs] ?: 0, it[K.plansSeeded] ?: false) }
     suspend fun addReadSecs(s: Long) = context.store.edit { it[O.readSecs] = (it[O.readSecs] ?: 0) + s }
     suspend fun flag(f: String) = context.store.edit { it[O.flags] = it[O.flags].orEmpty() + f }
     suspend fun shared() = context.store.edit { it[O.shares] = (it[O.shares] ?: 0) + 1 }

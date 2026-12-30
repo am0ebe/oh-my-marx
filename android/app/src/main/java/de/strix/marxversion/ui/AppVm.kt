@@ -155,12 +155,13 @@ class AppVm(app: Application) : AndroidViewModel(app) {
     }
     /** picked file ➡ back i th app · null = not our file / unreadable, nothing changed */
     fun bringBack(uri: android.net.Uri, done: (de.strix.marxversion.data.SavedData.Back?) -> Unit) = scope.launch {
-        marx.prefs.unseedPlans()   // 🐛 cali #843: his old days land 1st ➡ all plans open ➡ "15 new plans!" ➡ news wait til seedPlans noted them
+        // 🐛 cali #843: his old days land 1st ➡ all plans open ➡ "15 new plans!" ➡ news off (+ wait til newPlans knows it) til seedPlans noted them
+        runCatching { marx.prefs.unseedPlans(); kotlinx.coroutines.withTimeoutOrNull(2_000) { plansTold.first { it?.plansSeeded == false } } }
         val back = withContext(Dispatchers.IO) { runCatching {
             appkit.rescue.readCapped(getApplication(), uri, de.strix.marxversion.data.SavedData.MAX)?.let(de.strix.marxversion.data.SavedData::read)
                 ?.let { de.strix.marxversion.data.SavedData.bringBack(getApplication(), marx.db, marx.prefs, it) }
         }.getOrNull() }
-        if (content.loaded) seedPlans()   // also aftr a bad file, else no plan news til th nxt start
+        if (content.loaded) runCatching { seedPlans() }   // also aftr a bad file, else no plan news til th nxt start
         if (back != null) marx.prefs.settings.first().let { s ->
             loadFull(s.lang); schedule(getApplication(), s.notifOn, s.notifHour, s.notifMinute); widgets()
         }
@@ -315,8 +316,9 @@ class AppVm(app: Application) : AndroidViewModel(app) {
     /** 🎁 locked plans th just opened, not announced yet (DEV switch = no fanfare, it opens all) */
     //   🐛 @1120 startup crash (DEV 1119.1944): fired b4 th lazy content load ➡ content.plans lateinit ➡ guard like plansOpen
     //   (plansOpen re-emits once _loaded flips ➡ this re-runs) · tst: UpgradeStartTest
-    val newPlans: StateFlow<List<Plan>> = combine(plansOpen, marx.prefs.orden, settings) { open, o, s ->
-        if (!content.loaded || !s.plansSeeded || (IS_DEV && s.devUnlock)) emptyList()
+    private val plansTold = marx.prefs.orden.stateIn(scope, SharingStarted.Eagerly, null)
+    val newPlans: StateFlow<List<Plan>> = combine(plansOpen, plansTold, settings) { open, o, s ->
+        if (!content.loaded || o == null || !o.plansSeeded || (IS_DEV && s.devUnlock)) emptyList()
         else content.plans.filter { it.lock != null && it.id in open && it.id != s.activePlan && "plan:${it.id}" !in o.shown.orEmpty() }
     }.stateIn(scope, SharingStarted.Eagerly, emptyList())
     fun plansSeen(ids: List<String>) = scope.launch { marx.prefs.ordenShown(ids.map { "plan:$it" }.toSet()) }

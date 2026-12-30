@@ -219,6 +219,7 @@ class LangWalkTest(private val param: Lang) {
 
     @Test fun everyScreen() {
         val app = ApplicationProvider.getApplicationContext<MarxApp>()
+        kotlinx.coroutines.runBlocking { uiApp().prefs.setQuoteDay("-") }   // Amen btn on screen ➡ its translation is ckd evy run (was: only on CI, #840)
         try {
             for (l in setOf(Lang.EN, param).filter { it != Lang.EN || english.isEmpty() }) {
                 lang = l; table = app.content.tr(l)
