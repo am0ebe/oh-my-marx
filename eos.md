@@ -1,6 +1,22 @@
 # eos omm — resume log · newest on TOP
 _1 block per /eos · written by /eos § 3 · todo keeps 1 line: `▶ resume ➡ eos.md`_
 
+## 261230 · ⏳ #831 (M8, 🦠's words: "core = read ~10 min a day") + #826 · code written, cut 4 ctx size
+- **at** · #826 = c431a75 (scripts) + d0f2e31 (verse time · splash) · #831 = 1b44c27 · y + rules ➡ [D-129 .. D-133](adr.md) · tag `chat-last` = last code w chat (local, push it) · test state = last line o this block
+- **done i code** · chat out wholly + wiped fr th fon (`data/ChatGone.kt`) · streak = plan part only, old Amen days count on · ☭ only at day done, over th star · Home = streak ➡ part ➡ quote · 1 plan ➡ 3 ➡ rest · `30tage` parts 8-9.5 min · privacy txt, README, SERVICE
+- **▶ NEXT**, i order
+  1. tsts: `gate.sh` + `s831.sh` i th scratchpad (`/tmp/claude-1000/s/357361354469/scratchpad/`, gone aftr a reboot) = targeted ➡ full suite + lint + both apks ➡ shots b4 ⬄ aftr · else by hand under `flock /tmp/tow_heavy.lock` · fix reds (likely: `a11y_baseline` · `LangWalkTest` til translated · `ShotsTest`)
+  2. 16 UI strings × 11 langs: `mtool q run --need 21 --ollama -- python3 bin/translate.py --only ui` ➡ `check_langs.py` = 0 (it's red now ➡ CI red b4 that)
+  3. look at shots: Home + plan end (`app/build/shots/core_*.png` · `today` · w826's = b4) + splash on th emulator (`emu.sh`: films 2 cold starts, nvr ran)
+  4. APK size b4 ⬄ aftr (= th proof) ➡ adr D-130
+  5. 🦊 `critic` ➡ push + tag ➡ CI ✅ ➡ `bin/deploy.sh` (1.2.6 · runs th update tst w a chat login i it, takes th lock itself) ➡ deploylog · stable = 🦠's word
+  6. ops #834 list: `matrix` (continuwuity) · Draupnir + its MON alerts · Caddy `/_matrix` + `.well-known/matrix` + `matrix_reg` log + f2b jail · `/oh-my-marx/k/` page · backups · `omm-api` STAYS · nothing off b4 stable wo chat is out
+  7. docs left: `design_system.md` (nav · comments · Circle · fx) · `fon_sesh_1223.md` ③ · `v1_checks.md` 4-6 + 11 · `chat_*.md` · todo 🏔️ "1.1 = public chat" + chat boxes ➡ flag ✂️ · blast top 5
+  8. `git worktree remove` th scratchpad's `w826` (= d0f2e31, th "b4" build)
+- **👤 🦠** · unlock numbers 7 / 21 ok ❓ · fill th oth plans' parts 2 10 min 2 ❓ (rec: keep light) · `chmod +x` line (todo 🔵) · `android/omm.properties` + 2 `priv/matrix_e2e_*.json` = unused now
+- **📱** his DEV: log = 1.2.5 pulled whole 4×, last 1230 08:30 · no device id ➡ likely, not proven
+- **⚠️** · tow OOM @1230 16:30: queued jobs got killed, a killed `flock` left its gradle alive ➡ ck `ps` 4 orphans · 🚫 2nd emulator / browser beside th lock (M8) · changelog top = 1.2.6 PENDING
+
 ## 261229 · 🔴 #804 (M8, top prio): updates must just work · DEV 1.2.5 = proof build
 - **at** · y + evidence ➡ [D-128](adr.md) · code CI 1794 ✅ · kit 0.8.2 (its adr D-015) · update tst: DEV fr 6 builds on Android 17 QPR2 · stable candidate fr 1.0.0 + 1.1.0 (18 / 18, Android 15) + page apk over all 16 public releases (0.4.0 ➡ 1.1.0), data still there · **live @1229**, gate 36 / 36 on Android 15 + 17, deploylog ✔️
 - **▶ NEXT** · his tap ➡ worked: stable ship = his word (`bin/ship.sh`, needs a ⏳ entry on top o `Changelog.kt`: there's none) · refused: read th report's reason line 1st
