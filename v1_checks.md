@@ -56,7 +56,7 @@ _v1 = stable **1.0.0** · DEV = 0.15.0-dev.1204.1552 · tick here · todo boxes 
 - [ ] 🦠 3 · 🔊 DE + EN quote pack upload = **newly public** dirs on scagent.de (`voice_up.py -u -y`) · 1 ok 4 both? (rec ✔️) ❓
 - 🔊 Today 🔊 quote fon tst = aftr 🤖 uploads th DE pack (3) ➡ 1 line i th nxt batch
 
-## ③ chat ➡ 1.1 (public 🍺 Stammtisch = DEV-only flag `PUB_ON` til ops #532: Draupnir + MON live)
+## ✂️ ③ = skip, chat is out since 1.2.6 (#831, [D-130](adr.md)) · was: chat ➡ 1.1 (public 🍺 Stammtisch = DEV-only flag `PUB_ON` til ops #532: Draupnir + MON live)
 - [ ] 🦠 0 · mod ❓ left: pings + reports ➡ [chat_mod.md](chat_mod.md) § ❓ · block a person + Datenschutz/Impressum ➡ M8's brief ❓
 - [ ] 🦠🧪 11 · 👥 **friend tst** (needs a friend, ~10 min): 2 fons · Kreis code ➡ chat both ways · Amen · 📖 Note w „👥 auch im Lesesaal" ➡ friend sees it · + same i th 🍺 Stammtisch once ops' room is up · rec: 1.1 gate, not 1.0 (Kreis = stable since 0.13, 🦠 ⬄ bot ✔️ @1203) ❓
 

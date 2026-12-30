@@ -24,6 +24,6 @@ _🦠 @1206: "app = good enough = done · prototype-MVP-usable · only change on
 ## ❄️ frozen (no change wo 🦠)
 - 🎨 look + avatar style · no "Ware" respell / re-render · no new feats
 - 🔊 DE quote pack upload = 🔵, 🦠 gate (newly public dir)
-- 💬 public chat 🍺 Stammtisch = DEV-only (`PUB_ON = IS_DEV`) til ops' Draupnir + MON live (ops #532) ➡ then `PUB_ON = true` + `bin/ship.sh minor` = 1.1.0
+- 💬❌ chat = out since 1.2.6 (#831, [D-130](adr.md)), last code w it = tag `chat-last`
 - 🇬🇧 EN audiobook · avatars · same-voice re-render = 1.1 picks ([v1_checks.md](v1_checks.md) § ⓪ 🔵), only on 🦠 "go"
 - 🦠 v1_checks boxes = optional, not a gate

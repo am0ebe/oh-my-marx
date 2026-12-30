@@ -1,6 +1,7 @@
 # design system — omm ☭ 🎨
 _spec @1113 · built: L0 `ui/ds/` @1114 · § 14 C1-C7 @1120 · SSOT 4 look + feel: rules ➡ tokens ➡ components ➡ per-screen deltas ➡ build lanes · § 14 addendum @1119 (celebrations · holidays · holy book · note · close, D-045..055)_
 _y lives i [adr.md](adr.md) D-029..036 (💬 = open, 🤖 pick marked) · base = app @ `eb033ae` (`ui/Theme.kt` + 20 `ui/*.kt` + headless shots) · [qa_1112.md](qa_1112.md) § 🎨 qa-D1..D10 + r4 sweep #7_
+_⚠️ @1230: 4 tabs, no Circle · comments sheet, circle panels + chat voices below = history (#831, [D-130](adr.md)) · ☭ + quote fx ➡ [D-131](adr.md)_
 _contrast = WCAG 2.x, computed (text ≥ 4.5 · large txt / icon / border ≥ 3) · sizes = dp / sp_
 
 ## 0 · 💬 open choices (🦠 decides · "picks ok" = enough)

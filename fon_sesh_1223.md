@@ -22,7 +22,7 @@ _DEV build: **1.2.4** (live · CI 1780 ✅ · deploylog 261227 · = 1.2.3 + #775
 - [ ] 🦠🧪 8 · Pläne ➡ 🔊 ➡ bottom bar + lock screen show · stops aftr th day's last ¶ ❓
 - [ ] 🦠🧪 9 · ⚙️ Sprache English ➡ 📖 Kap 1 🎧 ➡ "Load · 312 MB … in English" (load only if on wifi ➡ "Chapter 1. Commodities") ➡ ⚙️ back 2 Deutsch ➡ voice stops, 🎧 = DE book ❓
 
-## ③ 👥 Kreis ⬄ bot (5 min · code ➡ M8 1st)
+## ✂️ ③ 👥 Kreis ⬄ bot = skip, chat is out since 1.2.6 (#831, [D-130](adr.md))
 - [ ] 🦠🧪 10 · 👥 ➡ "Kreis gründen" ➡ code ➡ M8 ➡ bot says hello + Amen aftr "Aktualisieren" ➡ write sth ➡ bot answers ❓
 - [ ] 🦠🧪 11 · 😊 ➡ panel ➡ ✊ lands i th field · ➤ sends · 🖼️ ➡ a cam photo ➡ shows i th chat · looks ok? ❓
 - [ ] 🦠🧪 12 · 📖 a ¶ ➡ menu 🔗 Link ➡ paste i th Kreis ➡ "📖 Kapital …" ➡ tap ➡ same ¶ opens ❓

@@ -2,7 +2,8 @@
 _✂️ rule (🦠 @1113): drop candidate ➡ flag `✂️` on its line, nvr rm wo 🦠 ok · dropped @1113 ➡ [notes.md § 🗃️](notes.md)_
 
 ## 🏔️
-- 💬 **1.1 = public chat on stable** (no date · gate = ops #532 Draupnir + MON live ✔️ @1206) ➡ `PUB_ON = true` ➡ `bin/ship.sh minor` · all else optional ➡ [maintenance.md](maintenance.md) § ❄️
+- ✂️ _whole block below = drop candidate: th chat is out (🦠 #831, [D-130](adr.md)) · 🦠 ok ➡ rm_
+- ✂️ 💬 **1.1 = public chat on stable** (no date · gate = ops #532 Draupnir + MON live ✔️ @1206) ➡ `PUB_ON = true` ➡ `bin/ship.sh minor` · all else optional ➡ [maintenance.md](maintenance.md) § ❄️
   - ✔️ 🤖 #596 all app pieces built: 🙈 block ([D-105](adr.md)) · Datenschutz draft [datenschutz.md](datenschutz.md) · buddy bot answers Lesesaal notes · #597 update DL retry + ETA ([D-106](adr.md))
   - [x] 🤖 CI 1548 ✅ · **DEV 1.1.0-dev.1211.1801** live (deploylog 18:02)
   - [ ] 🦠🧪 **chat card ~10 min** (DEV 1.1.0-dev.1211.1801 · side 2 = bot on tow)
