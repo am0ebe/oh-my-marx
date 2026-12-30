@@ -645,9 +645,16 @@ class Notes(unittest.TestCase):
 class Page(unittest.TestCase):
     """lib.sh page() dry-run: fake apk ➡ th 3 files th app + agents read (no build, no upload)"""
 
-    def render(self, chan="stable"):
+    def test_chat_ends_line(self):
+        """#850: 1.1.0 = last release w chat ➡ says so · th nxt one doesn't mention it i th feature list"""
+        for ver, there in (("1.1.0", True), ("1.2.6", False)):
+            h = (self.render(ver=ver)[0] / "index.html").read_text()
+            self.assertEqual("gone in the next one" in h, there, ver)
+            self.assertIn('href="https://scagent.de/"', h)      # way home
+
+    def render(self, chan="stable", ver="0.10.0"):
         d = tempfile.TemporaryDirectory(); self.addCleanup(d.cleanup)
-        out = pathlib.Path(d.name); ver = "0.10.0"; apk = f"OhMyMarx-{ver}.apk"
+        out = pathlib.Path(d.name); apk = f"OhMyMarx-{ver}.apk"
         (out / apk).write_bytes(b"not really an apk")
         r = subprocess.run(["bash", "-c", 'source bin/lib.sh; page "$@"', "_", str(out), ver, apk, chan],
                            cwd=ROOT, capture_output=True, text=True)
@@ -681,6 +688,7 @@ class Page(unittest.TestCase):
         h = (out / "index.html").read_text()
         self.assertIn(f'href="{apk}"', h)
         self.assertIn('name="robots" content="noindex"', h)
+        self.assertIn("New in this test build", h)              # #850: says wh's dif fr th release
         self.assertFalse((out / "llms.txt").exists())
 
 

@@ -100,6 +100,9 @@ page() {
     # 🆕 th in-app updater (appkit core/selfupdate) + th Dev tab on th stable page read this
     version_json "$out" "$ver" "$apk"
     if [ "$chan" = dev ]; then
+        # wh's dif fr th release (#850: th page said nothing, e.g. th chat is gone) · no notes 4 this number = no block
+        li=$(bin/notes.py "$ver" --html --plain)
+        [ -n "$li" ] && news="<section class=\"w\"><h2>New in this test build</h2><ul>$li</ul></section>"
         cat > "$out/index.html" <<EOF
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex"><title>$APP DEV 🧪</title><link rel="icon" type="image/png" href="../favicon.png">
@@ -109,6 +112,7 @@ page() {
 next to the normal one, with its own data. Can break. Normal install: <a href="../">$WEB/</a></p>
 <a class="b" href="$apk">⬇️ Download DEV $ver · ${mb} MB</a>
 <p><small>The DEV app tells you about newer dev builds itself.</small></p>
+$news
 $(key_note "$ver")
 <p><small>⚠️ "App not installed"? The DEV builds of <b>23 and 24 December 2026</b> (1.2.0-dev.1223.1800 · 1.2.0-dev.1224.0539) had a wrong
 key (<code>bf4f7628</code>). If one of them is on your phone: uninstall Oh My Marx DEV once and install it from here. Notes in the DEV app
@@ -119,7 +123,9 @@ EOF
     fi
     # what's new = same as th app (⚙️): no emoji · this version open · older ones folded
     # older = only versions BELOW this one (Changelog.kt may alr hold th nxt, unshipped release on top)
-    local v old="" past=""
+    local v old="" past="" bye=""
+    # 👋 1.1.0 = last release w chat (D-130): say it ends, don't sell it (#850) · next stable ➡ line gone by itself
+    [ "$ver" = 1.1.0 ] && bye="<li>👥 Comments and reading circles: still in this version, gone in the next one</li>"
     li=$(bin/notes.py "$ver" --html --plain)
     for v in $(bin/notes.py --versions); do
         [ -n "$past" ] && old+="<h3>$v</h3><ul>$(bin/notes.py "$v" --html --plain)</ul>"
@@ -172,9 +178,9 @@ EOF
 <style>$CSS</style>
 <h1>$EMO $APP</h1>
 <p>Read Marx like the Bible: a daily verse from <i>Das Kapital</i>, the whole book, reading plans, streaks —
-and a Hooked mode that confesses every habit trick the app plays on you. In English, German (Marx's original), Italiano · Español · Português · 中文 · عربي.</p>
+and a Hooked mode that confesses every habit trick the app plays on you. In English, German (Marx's original) and 11 more: Italiano · Español · Português · Français · Русский · 中文 · عربي · हिन्दी · বাংলা · اردو · Indonesia.</p>
 <div class="sh"><img src="shots/today.png" alt="Today: streak and quote of the day" loading="lazy"><img src="shots/read.png" alt="The book reader" loading="lazy"><img src="shots/plans.png" alt="Reading plans" loading="lazy"><img src="shots/mine.png" alt="My Capital: level and badges" loading="lazy"><img src="shots/card.png" alt="A share card" loading="lazy"></div>
-<ul class="ft"><li>📖 Daily verse + the whole book offline, 13 languages</li><li>🗓️ A reading plan: about 10 minutes a day, streaks, badges</li><li>🪝 Hooked mode: confesses every habit trick</li><li>🎧 Audiobook in German + English (Android 10+)</li><li>Free, open source, no ads, no tracking</li></ul>
+<ul class="ft"><li>📖 Daily verse + the whole book offline, 13 languages</li><li>🗓️ A reading plan: about 10 minutes a day, streaks, badges</li><li>🪝 Hooked mode: confesses every habit trick</li><li>🎧 Audiobook in German + English (Android 10+)</li>$bye<li>Free, open source, no ads, no tracking</li></ul>
 <!-- 1 tab box 4 both ways in (strix @1106): Release (dflt) | dev (quiet, 4 testers) · each: APK (updates itself) -->
 <div class="tb big">
 <input type="radio" name="a" id="as" checked><label for="as">Release $ver</label><input type="radio" name="a" id="ad"><label for="ad">Dev</label>
@@ -214,6 +220,7 @@ $news
 <button class="sb" id="sh"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="fill:none"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg> Share $APP</button>
 <p class="fb" id="feedback">💬 Bug, idea, praise? <a href="mailto:$MAIL?subject=Oh%20My%20Marx%20$ver&amp;body=What%20did%20you%20do%3F%0A%0A%0AWhat%20did%20you%20expect%3F%0A%0A%0AVersion%3A%20$ver%0A(screenshot%20optional%2C%20helps)">$MAIL</a>
 · <a href="$SRC/issues/new/choose">GitHub issue</a></p>
+<p class="fb">More from us: <a href="https://scagent.de/">scagent.de</a></p>
 </footer>
 <!-- 📣 share panel: same on fon + PC -->
 <dialog id="sd" aria-label="Share">
