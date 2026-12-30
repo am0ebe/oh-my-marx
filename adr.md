@@ -29,12 +29,13 @@ _Template v2.1 since 20 Nov (converted via `pr/vibe++/adr_convert.md`). Field na
   - same 30 days, same picks per day ➡ who is mid-plan keeps th day, th parts just get longer (no new cut, D-042)
 - **y**: core = "read 10 min a day" · more choice only once sb really reads · **alt**: `jahr` (whole book) as start = 312 days, day 1 = prefaces · cut anew at 10 min = a new plan 2 write
 - **open**: th oth plans' parts r still 1-8 min, shown honestly ("~2 min") ❓ 🦠 fill them th same way ⬄ keep as light ones
-- **ck**: `PlanUnlockTest` 6 · `test_bin PlanParts` 4 · `bin/build.py` `LOCKS` · `PART`
+  - "bring it back" ➡ his old plans r no news either (`unseedPlans` ➡ days in ➡ `seedPlans`) · finished plan = 🏁 line, no "Start plan" btn (it led 2 no part) · read a plan a 2nd ti = new feature ❓ 🦠 (both: review #843)
+- **ck**: `PlanUnlockTest` 7 · `BringBackPlansTest` 2 · `test_bin PlanParts` 4 · `bin/build.py` `LOCKS` · `PART`
 
 ### D-132 @1230 · 🔥 Th streak grows only by reading th plan's part · old days all still count · Accepted (🦠 via M8 #831)
 - **dc**: an Amen on th quote writes no reading day any more · th old ones (`losung` rows) stay i th log + count as b4 ➡ nobody loses a day, no switch date needed · Home: streak ➡ today's part w 1 big btn ➡ th quote below, smaller, a small "Amen"
 - **y**: th streak shd say "I read", not "I tapped" · supersedes: 1 verse = a reading day (Fogg) · **alt**: a cut-off date per install (more state, same result)
-- **limit**: who only tapped Amen til now: th streak breaks unless they read (that's th point)
+- **limit**: who only tapped Amen til now: th streak breaks unless they read (that's th point) ➡ What's new says it i plain words (cali's review #843, [review_831.md](review_831.md) A)
 - **ck**: `CoreDayTest` (real app: 2 old Amen days ➡ Amen = still 2 ➡ part read = 3) · update tst: a `losung` day must survive
 
 ### D-131 @1230 · ☭ Hammer + sickle only wh th day's part is read, right over th streak star · th quote gets its own small hop · Accepted (🦠 via M8 #831 "not th quote … just a gimmick") · supersedes D-034 + D-039

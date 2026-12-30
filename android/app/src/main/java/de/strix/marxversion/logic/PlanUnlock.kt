@@ -31,6 +31,9 @@ fun nextUnlock(plans: List<Plan>, open: Set<String>, s: UnlockStats): NextUnlock
     return NextUnlock(plans.count { it.lockedFor(open) && it.lock == l }, (l.days - s.readDays).coerceAtLeast(1), l.plans > 0)
 }
 
+/** nothing left 2 read i this plan (= [planIndex] has no nxt part) ➡ "Start plan" wd be a dead btn */
+fun planOver(doneDays: Set<Int>, planSize: Int): Boolean = (doneDays.maxOrNull() ?: -1) + 1 >= planSize
+
 /** finished = evy day o ANY cut logged (a re-cut plan doesn't un-finish ppl) */
 fun plansDone(plans: List<Plan>, done: Map<String, Int>): Int =
     plans.count { p -> (done[p.id] ?: 0) >= (listOf(p.days.size) + p.old.values.map { it.size }).min() }

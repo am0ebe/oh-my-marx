@@ -151,6 +151,8 @@ class Prefs(private val context: Context) {
         it[O.shown] = it[O.shown].orEmpty() + known.map { id -> "plan:$id" }
         it[K.plansSeeded] = true
     }
+    /** "bring it back" is about 2 add old days ➡ no plan news til [seedPlans] ran again */
+    suspend fun unseedPlans() = context.store.edit { it[K.plansSeeded] = false }
     suspend fun setQuoteDay(day: String) = context.store.edit { it[K.quoteDay] = day }
 
     // 🎖️ Orden (logic/Orden.kt): th few things th DB doesn't alr know + which medals were alr announced

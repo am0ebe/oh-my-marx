@@ -155,12 +155,13 @@ class AppVm(app: Application) : AndroidViewModel(app) {
     }
     /** picked file ➡ back i th app · null = not our file / unreadable, nothing changed */
     fun bringBack(uri: android.net.Uri, done: (de.strix.marxversion.data.SavedData.Back?) -> Unit) = scope.launch {
+        marx.prefs.unseedPlans()   // 🐛 cali #843: his old days land 1st ➡ all plans open ➡ "15 new plans!" ➡ news wait til seedPlans noted them
         val back = withContext(Dispatchers.IO) { runCatching {
             appkit.rescue.readCapped(getApplication(), uri, de.strix.marxversion.data.SavedData.MAX)?.let(de.strix.marxversion.data.SavedData::read)
                 ?.let { de.strix.marxversion.data.SavedData.bringBack(getApplication(), marx.db, marx.prefs, it) }
         }.getOrNull() }
+        if (content.loaded) seedPlans()   // also aftr a bad file, else no plan news til th nxt start
         if (back != null) marx.prefs.settings.first().let { s ->
-            if (content.loaded) seedPlans(force = true)
             loadFull(s.lang); schedule(getApplication(), s.notifOn, s.notifHour, s.notifMinute); widgets()
         }
         done(back)
@@ -303,9 +304,9 @@ class AppVm(app: Application) : AndroidViewModel(app) {
         if (!content.loaded || open.isEmpty()) null else nextUnlock(content.plans, open, unlockStats(d))
     }.stateIn(scope, SharingStarted.Eagerly, null)
     /** D-133, once per install + aftr "bring it back": plans u alr had r urs + no news · a fresh install ➡ only th mark */
-    private suspend fun seedPlans(force: Boolean = false) {
+    private suspend fun seedPlans() {
         val s = marx.prefs.settings.first()
-        if (s.plansSeeded && !force) return
+        if (s.plansSeeded) return
         val d = marx.db.logs().days().first()
         val told = marx.prefs.orden.first().shown.orEmpty().filter { it.startsWith("plan:") }.map { it.removePrefix("plan:") }   // opened by th old rules
         val keep = startedPlans(d, s.activePlan) + told

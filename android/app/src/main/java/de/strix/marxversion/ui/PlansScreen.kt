@@ -140,7 +140,9 @@ fun PlanDetail(vm: AppVm, id: String, started: () -> Unit) {
         }
         // 1 Primary-L pinned at th bottom · only th existing action ("start") — active plan = gold Tag up top, no btn
         if (!active) Box(Modifier.fillMaxWidth().padding(horizontal = Space.gutter, vertical = Space.m)) {
-            Primary(tr("Plan starten", "Start plan"), { vm.startPlan(p.id); started() })
+            if (de.strix.marxversion.logic.planOver(done, planDays.size))   // 🐛 cali #843: started again it hd no part 2 read
+                Text("🏁 " + tr("Plan übererfüllt!", "Plan overfulfilled!"), style = MaterialTheme.typography.titleMedium, color = Ds.ink)
+            else Primary(tr("Plan starten", "Start plan"), { vm.startPlan(p.id); started() })
         }
     }
 }

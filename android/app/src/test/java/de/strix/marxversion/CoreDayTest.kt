@@ -54,7 +54,6 @@ class CoreDayTest {
     @Before fun b() { clear(); runBlocking {
         app.db.logs().day(DayLog(day.minusDays(2).toString(), OLD_AMEN, 0)); app.db.logs().day(DayLog(day.minusDays(1).toString(), OLD_AMEN, 0))
         app.prefs.ordenShown(de.strix.marxversion.logic.Orden.entries.map { it.name }.toSet())   // a "new badge" dialog wd stand 1st i th queue
-        app.prefs.ordenShown(de.strix.marxversion.data.ContentRepo(app).apply { load() }.plans.map { "plan:${it.id}" }.toSet())   // same: "new plan" (oth tsts' read days stay i th db)
         app.prefs.setQuoteDay("-"); app.prefs.startPlan("30tage", day.minusDays(2).toString(), 2) } }
     @After fun a() = clear()
 
@@ -87,7 +86,10 @@ class CoreDayTest {
             rule.onAllNodesWithText("Read today's part").onFirst().performScrollTo().performClick()
             wait("plan day") { has("Day complete!") }
             rule.onAllNodesWithText("Day complete!", substring = true).onFirst().performScrollTo().performClick()
-            wait("time clock") { has("3 days in a row") }
+            try { wait("time clock") { has("3 days in a row") } } catch (e: AssertionError) {
+                var seen = ""; sc.onActivity { seen = "${androidx.lifecycle.ViewModelProvider(it)[de.strix.marxversion.ui.AppVm::class.java].days.value} · same app ${it.application === app}" }
+                throw AssertionError("today $day · db ${logs()} · screen's list $seen · ${e.message}", e)
+            }
             assertEquals(3, streak(logs())); assertEquals("30tage", logs().first { it.date == day.toString() }.planId)
             repeat(4) { pump() }
             shot(sc, "day_done", on = "3 days in a row")

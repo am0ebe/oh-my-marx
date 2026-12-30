@@ -71,6 +71,15 @@ class PlanUnlockTest {
         assertFalse("nvr '0 more days'", line(UnlockStats(readDays = 20))!!.daysLeft < 1)
     }
 
+    /** 🐛 cali #843: "Start plan" on a finished plan = no part 2 read ➡ th btn shows only if there is 1 */
+    @Test fun startBtnOnlyIfAPartIsLeft() {
+        for (n in 0..7) {
+            val done = (0 until n).map { DayLog("2026-12-0${it + 1}", "x", it) }
+            assertEquals("$n of 7 read", de.strix.marxversion.logic.planIndex(done, 7, "2026-12-30") == null,
+                de.strix.marxversion.logic.planOver(done.map { it.planDay }.toSet(), 7))
+        }
+    }
+
     @Test fun plansDone_countsAnyCut() {
         val p = plan("wf", ver = 2, days = listOf(day("a"), day("b"), day("c")), old = mapOf("1" to listOf(day("a"), day("b"))))
         assertEquals(1, plansDone(listOf(p), mapOf("wf" to 2)))   // finished v1 (2 days) = done, though v2 hs 3

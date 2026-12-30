@@ -8,6 +8,7 @@
  },
  "it": {
   "Say Amen": "Di' amen",
+  "The streak grows with the reading plan, an Amen on the quote no longer counts. The days you already have still count": "La serie cresce con il piano di lettura, un amen alla citazione non conta più. I giorni già raccolti continuano a contare",
   "streak %d · tier %d": "serie %d · grado %d", "streak %d · ♀": "serie %d · ♀", "Strike days: %d of %d": "Giorni di sciopero: %d di %d",
   "🏅 Milestone": "🏅 Traguardo", "⚡ 1 · Trigger": "⚡ 1 · Innesco",
   "⚡ Trigger ➡ 👆 Action ➡ 🎁 Reward ➡ 💼 Investment ➡ ⚡ …": "⚡ Innesco ➡ 👆 Azione ➡ 🎁 Ricompensa ➡ 💼 Investimento ➡ ⚡ …",
@@ -27,6 +28,7 @@
  },
  "es": {
   "Say Amen": "Di amén",
+  "The streak grows with the reading plan, an Amen on the quote no longer counts. The days you already have still count": "La racha crece con el plan de lectura, un amén en la cita ya no cuenta. Los días que ya llevas siguen contando",
   "Feedback": "Opinión",
   "streak %d · tier %d": "racha %d · grado %d", "streak %d · ♀": "racha %d · ♀", "Strike days: %d of %d": "Días de huelga: %d de %d",
   "The new version is signed with another key, so Android won't put it over this one. Our mistake, not your internet. This app keeps working.": "La nueva versión está firmada con otra clave, por eso Android no la instala sobre esta. Es un error nuestro, no de tu conexión. Esta app sigue funcionando.",
@@ -45,6 +47,7 @@
  },
  "pt": {
   "Say Amen": "Dizer amém",
+  "The streak grows with the reading plan, an Amen on the quote no longer counts. The days you already have still count": "A sequência cresce com o plano de leitura, um amém na citação não conta mais. Os dias que você já tem continuam contando",
   "Share app": "Enviar app", "Share card": "Enviar cartão", "Source": "Código",
   "streak %d · tier %d": "sequência %d · grau %d", "streak %d · ♀": "sequência %d · ♀", "Strike days: %d of %d": "Dias de greve: %d de %d",
   "The new version is signed with another key, so Android won't put it over this one. Our mistake, not your internet. This app keeps working.": "A nova versão está assinada com outra chave, por isso o Android não a instala por cima desta. O erro é nosso, não da sua internet. Este app continua funcionando.",
@@ -63,6 +66,7 @@
  },
  "zh": {
   "Say Amen": "说阿门",
+  "The streak grows with the reading plan, an Amen on the quote no longer counts. The days you already have still count": "连续天数随阅读计划增长，对语录说阿门不再计入。你已有的天数依然算数",
   "streak %d · tier %d": "连续 %d 天 · 第 %d 阶", "streak %d · ♀": "连续 %d 天 · ♀", "Strike days: %d of %d": "罢工日：%d / %d",
   "The new version is signed with another key, so Android won't put it over this one. Our mistake, not your internet. This app keeps working.": "新版本使用了不同的签名密钥，因此安卓无法将它覆盖安装到当前版本上。这是我们的失误，与你的网络无关。当前应用可以继续使用。",
   "To switch anyway: save your notes first (uninstalling deletes them), then uninstall and install from the web page.": "如果仍想更换：请先保存笔记（卸载会删除笔记），然后卸载，再从网页安装。",
@@ -81,6 +85,7 @@
  },
  "ar": {
   "Say Amen": "قل آمين",
+  "The streak grows with the reading plan, an Amen on the quote no longer counts. The days you already have still count": "السلسلة تنمو مع خطة القراءة، وقول آمين عند الاقتباس لم يعد يُحتسب. الأيام التي جمعتها من قبل لا تزال محسوبة",
   "Read today's part": "اقرأ جزء اليوم",
   "streak %d · tier %d": "السلسلة %d · الدرجة %d", "streak %d · ♀": "السلسلة %d · ♀", "Strike days: %d of %d": "أيام الإضراب: %d من %d",
   "The new version is signed with another key, so Android won't put it over this one. Our mistake, not your internet. This app keeps working.": "النسخة الجديدة موقّعة بمفتاح مختلف، لذلك لا يثبّتها أندرويد فوق هذه النسخة. الخطأ منّا وليس من اتصالك بالإنترنت. هذا التطبيق يستمر في العمل.",
@@ -100,6 +105,7 @@
  },
  "fr": {
   "Say Amen": "Dire amen",
+  "The streak grows with the reading plan, an Amen on the quote no longer counts. The days you already have still count": "La série grandit avec le plan de lecture, un amen sur la citation ne compte plus. Tes jours déjà acquis comptent toujours",
   "Ask for it in %s": "Je le veux aussi : %s",
   "streak %d · tier %d": "série %d · palier %d", "streak %d · ♀": "série %d · ♀", "Strike days: %d of %d": "Jours de grève : %d sur %d",
   "Share app": "Partager l’appli",
@@ -119,6 +125,7 @@
  },
  "ru": {
   "Say Amen": "Сказать «Аминь»",
+  "The streak grows with the reading plan, an Amen on the quote no longer counts. The days you already have still count": "Серия растёт с планом чтения, «Аминь» под цитатой больше не считается. Уже набранные дни остаются в счёте",
   "streak %d · tier %d": "серия %d · ступень %d", "streak %d · ♀": "серия %d · ♀", "Strike days: %d of %d": "Дни забастовки: %d из %d",
   "Copy": "Копия", "Share app": "Позвать друзей","Share card": "Послать цитату",
   "MEW p.": "MEW с.", "📖 Continue · %s · MEW %s": "📖 Продолжить · %s · MEW %s",
@@ -138,6 +145,7 @@
  },
  "hi": {
   "Say Amen": "आमीन कहें",
+  "The streak grows with the reading plan, an Amen on the quote no longer counts. The days you already have still count": "सिलसिला पढ़ने की योजना से बढ़ता है, उद्धरण पर आमीन अब नहीं गिना जाता। आपके पहले के दिन अब भी गिने जाते हैं",
   "🔊 Load the AI voice?": "🔊 एआई आवाज़ लोड करें?",
   "streak %d · tier %d": "सिलसिला %d · स्तर %d", "streak %d · ♀": "सिलसिला %d · ♀", "Strike days: %d of %d": "हड़ताल के दिन: %d / %d",
   "MEW p.": "MEW पृष्ठ", "%d of %d chapters done": "%2$d में से %1$d अध्याय पूरे", "Reading plan · day %d of %d": "पढ़ने की योजना · %2$d में से दिन %1$d",
@@ -158,6 +166,7 @@
  },
  "bn": {
   "Say Amen": "আমেন বলুন",
+  "The streak grows with the reading plan, an Amen on the quote no longer counts. The days you already have still count": "ধারা বাড়ে পড়ার পরিকল্পনার সঙ্গে, উদ্ধৃতিতে আমেন বলা আর গোনা হয় না। আপনার আগের দিনগুলো এখনও গোনা হয়",
   "streak %d · tier %d": "ধারা %d · স্তর %d", "streak %d · ♀": "ধারা %d · ♀", "Strike days: %d of %d": "ধর্মঘটের দিন: %d / %d",
   "⬇️ Download page: the APK with built-in updates comes first": "⬇️ ডাউনলোড পেজ: বিল্ট-ইন আপডেট সহ APK সবার আগে",
   "The new version is signed with another key, so Android won't put it over this one. Our mistake, not your internet. This app keeps working.": "নতুন সংস্করণটি অন্য একটি কী দিয়ে স্বাক্ষরিত, তাই Android এটিকে এর ওপর ইনস্টল করে না। ভুলটা আমাদের, আপনার ইন্টারনেটের নয়। এই অ্যাপ চলতে থাকবে।",
@@ -177,6 +186,7 @@
  },
  "ur": {
   "Say Amen": "آمین کہیں",
+  "The streak grows with the reading plan, an Amen on the quote no longer counts. The days you already have still count": "سلسلہ پڑھنے کے منصوبے کے ساتھ بڑھتا ہے، اقتباس پر آمین اب شمار نہیں ہوتی۔ آپ کے پہلے کے دن اب بھی شمار ہوتے ہیں",
   "streak %d · tier %d": "سلسلہ %d · درجہ %d", "streak %d · ♀": "سلسلہ %d · ♀", "Strike days: %d of %d": "ہڑتال کے دن: %d / %d",
   "The new version is signed with another key, so Android won't put it over this one. Our mistake, not your internet. This app keeps working.": "نیا ورژن کسی اور کلید سے دستخط شدہ ہے، اس لیے Android اسے اس کے اوپر انسٹال نہیں کرتا۔ غلطی ہماری ہے، آپ کے انٹرنیٹ کی نہیں۔ یہ ایپ چلتی رہے گی۔",
   "To switch anyway: save your notes first (uninstalling deletes them), then uninstall and install from the web page.": "پھر بھی بدلنا ہو تو: پہلے اپنے نوٹس محفوظ کریں (اَن انسٹال کرنے سے وہ مٹ جاتے ہیں)، پھر اَن انسٹال کر کے ویب صفحے سے انسٹال کریں۔",
@@ -196,6 +206,7 @@
  },
  "id": {
   "Say Amen": "Ucapkan amin",
+  "The streak grows with the reading plan, an Amen on the quote no longer counts. The days you already have still count": "Rangkaian tumbuh bersama rencana bacaan, amin pada kutipan tidak lagi dihitung. Hari-hari yang sudah kamu kumpulkan tetap dihitung",
   "streak %d · tier %d": "rangkaian %d · tingkat %d", "streak %d · ♀": "rangkaian %d · ♀", "Strike days: %d of %d": "Hari mogok: %d dari %d",
   "🏅 Milestone": "🏅 Tonggak",
   "The new version is signed with another key, so Android won't put it over this one. Our mistake, not your internet. This app keeps working.": "Versi baru ditandatangani dengan kunci lain, jadi Android tidak memasangnya di atas versi ini. Ini kesalahan kami, bukan internetmu. Aplikasi ini tetap berfungsi.",
