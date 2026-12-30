@@ -1,6 +1,12 @@
 # eos omm — resume log · newest on TOP
 _1 block per /eos · written by /eos § 3 · todo keeps 1 line: `▶ resume ➡ eos.md`_
 
+## 261230 ~23:30 · ✔️ #850 + #852 (M8): web audit, our page fixed + live
+- **at** · f6f2782 · CI 1821 ✅ · 1.1.0 download page re-rendered (page only, version.json same) ➡ says th chat ends w th nxt version · 13 languages · EN audiobook · link home · deploylog 23:29 · finds = `pr/web/audit_1230/omm.md`
+- **▶ NEXT** · nxt DEV build brings "New in this test build" on `/dev/` by itself · nxt stable: new `img/shots/` i th same ship (now they show th Circle tab) + tell web 2 copy them i2 th case · then th block below
+- **👤 🦠** · privacy txt 4 th app: publish `datenschutz.md`? (needs th Impressum pick) ❓ · til then th page hs no privacy link, on purpose
+- **⚠️** · returning visitors can see th old page ~1 day (no cache rule on `/oh-my-marx/` ➡ ops' row, `audit_1230/ops.md` nr 5) · old page = `priv/bak_page_1217/` (undo i th deploylog) · `$bye` line i `bin/lib.sh` is 1.1.0 only ➡ dead aftr stable, rm it then
+
 ## 261230 ~20:00 · ✔️ #840 = #831 finished (M8): DEV 1.2.6 live
 - **at** · 6b1629b · CI 1818 ✅ · update tst 18 / 18 on Android 15 + 17 (chat login · notes · 40-day streak · 2nd plan running, `bin/update_data.py`) · deploylog 19:56 · `chat-last` pushed · cali's review [review_831.md](review_831.md): A B C fixed
 - **▶ NEXT** · wh 🦠 says aftr using it · then 🔵 "VI." quote · stable = his word
