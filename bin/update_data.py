@@ -3,6 +3,7 @@
 
 y:   an update th installs but loses th notes = th worst kind o "works" (appkit/tool/update_test calls this)
 wh:  marks (colour · bookmark · note) + read log + streak i marx.db · 3 settings by value + evy oth key th app hd alr stored
+     + a chat login + circle, which must be GONE once th version wo chat runs (#831)
      app must be stopped · emulator w root only
 
 usage: update_data.py seed|check SERIAL APPID
@@ -13,6 +14,7 @@ examples:
 """
 import os
 import pathlib
+import re
 import sqlite3
 import struct
 import subprocess
@@ -22,12 +24,26 @@ import tempfile
 ADB = pathlib.Path(os.environ.get("ANDROID_HOME") or pathlib.Path.home() / "Android/Sdk") / "platform-tools/adb"
 MARKS = [("1,1", 2, 1, "Ware = Gebrauchswert + Wert ☭ „ä“", 1700000000000), ("13,5", None, 0, "Maschinerie · nochmal lesen", 1700000000001)]
 READ = [("1,1", 1700000000002), ("1,2", 1700000000003)]
-DAYS = [("2026-12-01", "kapital", 1), ("2026-12-02", "kapital", 2), ("2026-12-03", "kapital", 3)]
+DAYS = [("2026-11-30", "losung", 0), ("2026-12-01", "kapital", 1), ("2026-12-02", "kapital", 2), ("2026-12-03", "kapital", 3)]   # losung = an old Amen day (D-132)
 ROWS = {"Mark": ("verseId, highlight, bookmark, note, updatedAt", MARKS), "ReadLog": ("verseId, at", READ), "DayLog": ("date, planId, planDay", DAYS)}
 
 
 # known settings, put i as real values (🦊 #732: names alone = a reset value wd pass) · none th app changes by itself
 SETTINGS = {"read_scale": struct.pack("<Bf", 0x15, 1.25), "book_speed": struct.pack("<Bf", 0x15, 1.5), "notif_hour": b"\x18\x07"}
+
+
+def pb_str(s):
+    return b"\x2a" + bytes([len(s)]) + s.encode()
+
+
+# 🧹 #831: an old install w a chat login + a circle ➡ th 1st version wo chat must wipe it (data/ChatGone.kt), nothing else
+CHAT = {"mx_user": pb_str("@tst:example.org"), "mx_token": pb_str("tst-token"), "mx_pw": pb_str("tst-pw"), "mx_name": pb_str("Rosa"),
+        "kreise": b"\x32\x12\x0a\x10" + b"!r:x|ABC234|Rosa", "kreis_nudge_day": pb_str("2026-12-03")}
+LAST_CHAT = (1, 2, 5)            # th last version w chat · newer = clean
+
+
+def is_chat(key):
+    return key in CHAT or key.startswith(("mx_", "kseen_"))
 
 
 def varint(b, i):
@@ -105,7 +121,7 @@ def main():
             #   FIRST install's category (c148 on a c149 app) ➡ "Cannot open database" at th nxt start
             own = f"O=$(stat -c %u:%g {home}); L=$(stat -c %C {home}); chown $O"
             adb("shell", f"rm -f {db}-wal {db}-shm; {own} {db}; chmod 660 {db}; chcon $L {db}")
-            pb.write_bytes(settings() + pb_write(SETTINGS))      # appended = wins over th app's own value
+            pb.write_bytes(settings() + pb_write(SETTINGS | CHAT))      # appended = wins over th app's own value
             adb("push", str(pb), prefs)
             adb("push", str(pb), keep)
             adb("shell", f"{own} {prefs}; chmod 600 {prefs}; chcon $L {prefs}")
@@ -118,9 +134,12 @@ def main():
         adb("pull", keep, str(pb))
         # th way back (another key ➡ uninstall ➡ bring back, D-128): login + tokens r left out on purpose ➡ only th values we put i count
         names = set() if "way back" in os.environ.get("UPDATE_CASE", "") else set(pb_read(pb.read_bytes()))
-        lost = names - set(now) |{k for k, v in SETTINGS.items() if now.get(k) != v}
+        lost = {k for k in names - set(now) if not is_chat(k)} | {k for k, v in SETTINGS.items() if now.get(k) != v}
         if gone or lost:
             sys.exit(f"❌ lost aftr th update: {gone} · settings {sorted(lost)}")
+        ver = re.search(r"versionName=([\d.]+)", adb("shell", f"dumpsys package {app}"))
+        if ver and tuple(int(x) for x in ver[1].strip(".").split(".")) > LAST_CHAT and (left := sorted(filter(is_chat, now))):
+            sys.exit(f"❌ chat login / circles still on th fon in {ver[1]}: {left}")
         print("✔️ marks · notes · read log · streak · settings still there")
         return 0
 

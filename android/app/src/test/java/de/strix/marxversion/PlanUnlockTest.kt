@@ -1,25 +1,33 @@
 package de.strix.marxversion
 
+import de.strix.marxversion.data.DayLog
 import de.strix.marxversion.data.Plan
 import de.strix.marxversion.data.PlanDay
 import de.strix.marxversion.data.PlanLock
-import de.strix.marxversion.logic.LUCKY_ODDS
+import de.strix.marxversion.logic.NextUnlock
+import de.strix.marxversion.logic.OLD_AMEN
 import de.strix.marxversion.logic.UnlockStats
-import de.strix.marxversion.logic.eventOpens
 import de.strix.marxversion.logic.isOpen
+import de.strix.marxversion.logic.nextUnlock
+import de.strix.marxversion.logic.planReadDays
 import de.strix.marxversion.logic.plansDone
+import de.strix.marxversion.logic.startedPlans
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.time.LocalDate
 
-/** 🔢 plan versioning (D-042) + 🔒 progressive unlock (D-043): logic/PlanUnlock.kt · data/Content.kt Plan.daysFor */
+/** 🔢 plan versioning (D-042) + 🔒 1 plan ➡ 3 more ➡ all (D-133): logic/PlanUnlock.kt · data/Content.kt Plan.daysFor */
 class PlanUnlockTest {
     private fun day(vararg ids: String) = PlanDay(ids.toList())
     private fun plan(id: String, lock: PlanLock? = null, ver: Int = 1, days: List<PlanDay> = listOf(day("1,1")),
                      old: Map<String, List<PlanDay>> = emptyMap()) = Plan(id, "📕", id, id, "", "", days, ver, old, lock)
+    private val next = PlanLock(days = 7)
+    private val rest = PlanLock(days = 21, plans = 1)
+    private val all = listOf(plan("start")) + listOf("a", "b", "c").map { plan(it, next) } + listOf("x", "y").map { plan(it, rest) }
+    private fun open(s: UnlockStats, mine: Set<String> = emptySet()) = all.filter { isOpen(it, s, mine, false) }.map { it.id }.toSet()
 
     @Test fun daysFor_pinsTheCutUStartedOn() {
         val v1 = listOf(day("1,1"), day("1,2"), day("1,3"))
@@ -31,40 +39,36 @@ class PlanUnlockTest {
         assertSame(v2, p.daysFor(9))      // unknown ➡ current
     }
 
-    @Test fun noLock_alwaysOpen_locked_opensOnAnyCondition() {
-        assertTrue(isOpen(plan("a"), UnlockStats(), emptySet(), dev = false))
-        val p = plan("b", PlanLock(plans = 1, streak = 20))
-        assertFalse(isOpen(p, UnlockStats(plansDone = 0, best = 19), emptySet(), dev = false))
-        assertTrue(isOpen(p, UnlockStats(plansDone = 1), emptySet(), dev = false))
-        assertTrue(isOpen(p, UnlockStats(best = 20), emptySet(), dev = false))   // best ever ➡ a broken chain nvr re-locks
-        assertTrue(isOpen(p, UnlockStats(), setOf("b"), dev = false))            // opened by an event
-        assertTrue(isOpen(p, UnlockStats(), emptySet(), dev = true))             // DEV switch
+    @Test fun one_thenThree_thenAll() {
+        assertEquals(setOf("start"), open(UnlockStats()))
+        assertEquals(setOf("start"), open(UnlockStats(readDays = 6)))
+        assertEquals(setOf("start", "a", "b", "c"), open(UnlockStats(readDays = 7)))
+        assertEquals(6, open(UnlockStats(readDays = 21)).size)
+        assertEquals("a finished plan opens th rest, th 3 still want their 7 days", setOf("start", "x", "y"), open(UnlockStats(plansDone = 1)))
+        assertTrue("DEV switch", all.all { isOpen(it, UnlockStats(), emptySet(), dev = true) })
     }
 
-    /** 🎖️ D-050 rank-3 perk: level ≥ 3 opens a plan locked w `rank: 3` (any 1 condition, as always) */
-    @Test fun rankPerk_opensAtLevel3() {
-        val p = plan("grundkurs", PlanLock(orden = 3, rank = 3))
-        assertFalse(isOpen(p, UnlockStats(rank = 2), emptySet(), false))
-        assertTrue(isOpen(p, UnlockStats(rank = 3), emptySet(), false))
-        assertTrue("badges still open it too", isOpen(p, UnlockStats(orden = 3), emptySet(), false))
+    @Test fun aPlanUStartedStaysYours() {
+        val logs = listOf(DayLog("2026-12-01", "x", 0), DayLog("2026-12-02", OLD_AMEN, 0))
+        assertEquals(setOf("x", "b"), startedPlans(logs, "b"))
+        assertEquals(setOf("start", "x", "b"), open(UnlockStats(), startedPlans(logs, "b")))
+        assertEquals(setOf("x"), startedPlans(logs, null))
     }
 
-    @Test fun christmasGift_opensOnlyOnChristmas() {
-        val p = plan("x", PlanLock(feast = "WEIHNACHTEN"))
-        assertEquals(listOf("x"), eventOpens(listOf(p), LocalDate.of(2026, 12, 24), 0, emptySet(), amenDay = false))
-        assertEquals(emptyList<String>(), eventOpens(listOf(p), LocalDate.of(2026, 12, 20), 0, emptySet(), amenDay = false))
-        assertEquals(emptyList<String>(), eventOpens(listOf(p), LocalDate.of(2026, 12, 24), 0, setOf("x"), amenDay = false))
+    /** an old Amen counts 4 th streak (D-132), not as "really read" */
+    @Test fun oldAmenDaysDontUnlock() {
+        val logs = (1..9).map { DayLog("2026-12-0$it", if (it <= 6) OLD_AMEN else "start", it) }
+        assertEquals(3, planReadDays(logs))
+        assertEquals(9, de.strix.marxversion.logic.readingDays(logs))
     }
 
-    @Test fun luckyDraw_onlyOnAmenDays_aftrNReadingDays_sameDaySameResult() {
-        val p = plan("l", PlanLock(lucky = 10))
-        val d0 = LocalDate.of(2026, 1, 1)
-        val days = (0L until 200L).map { d0.plusDays(it) }
-        val hits = days.count { eventOpens(listOf(p), it, 10, emptySet(), amenDay = true).isNotEmpty() }
-        assertTrue("~1 in $LUCKY_ODDS: $hits / 200", hits in 20..70)
-        assertTrue(days.none { eventOpens(listOf(p), it, 9, emptySet(), amenDay = true).isNotEmpty() })     // < 10 reading days
-        assertTrue(days.none { eventOpens(listOf(p), it, 50, emptySet(), amenDay = false).isNotEmpty() })   // app open ≠ draw
-        days.forEach { assertEquals(eventOpens(listOf(p), it, 10, emptySet(), true), eventOpens(listOf(p), it, 10, emptySet(), true)) }
+    @Test fun theOneLineSaysWhatComesNext() {
+        fun line(s: UnlockStats) = nextUnlock(all, open(s), s)
+        assertEquals(NextUnlock(3, 7, false), line(UnlockStats()))
+        assertEquals(NextUnlock(3, 2, false), line(UnlockStats(readDays = 5)))
+        assertEquals(NextUnlock(2, 14, true), line(UnlockStats(readDays = 7)))
+        assertNull(line(UnlockStats(readDays = 21)))
+        assertFalse("nvr '0 more days'", line(UnlockStats(readDays = 20))!!.daysLeft < 1)
     }
 
     @Test fun plansDone_countsAnyCut() {

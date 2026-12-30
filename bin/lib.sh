@@ -174,7 +174,7 @@ EOF
 <p>Read Marx like the Bible: a daily verse from <i>Das Kapital</i>, the whole book, reading plans, streaks —
 and a Hooked mode that confesses every habit trick the app plays on you. In English, German (Marx's original), Italiano · Español · Português · 中文 · عربي.</p>
 <div class="sh"><img src="shots/today.png" alt="Today: streak and quote of the day" loading="lazy"><img src="shots/read.png" alt="The book reader" loading="lazy"><img src="shots/plans.png" alt="Reading plans" loading="lazy"><img src="shots/mine.png" alt="My Capital: level and badges" loading="lazy"><img src="shots/card.png" alt="A share card" loading="lazy"></div>
-<ul class="ft"><li>📖 Daily verse + the whole book offline, 13 languages</li><li>🗓️ Reading plans, streaks, badges</li><li>🪝 Hooked mode: confesses every habit trick</li><li>👥 Reading circles with friends (Matrix)</li><li>🎧 Audiobook in German + English (Android 10+)</li><li>Free, open source, no ads, no tracking</li></ul>
+<ul class="ft"><li>📖 Daily verse + the whole book offline, 13 languages</li><li>🗓️ A reading plan: about 10 minutes a day, streaks, badges</li><li>🪝 Hooked mode: confesses every habit trick</li><li>🎧 Audiobook in German + English (Android 10+)</li><li>Free, open source, no ads, no tracking</li></ul>
 <!-- 1 tab box 4 both ways in (strix @1106): Release (dflt) | dev (quiet, 4 testers) · each: APK (updates itself) -->
 <div class="tb big">
 <input type="radio" name="a" id="as" checked><label for="as">Release $ver</label><input type="radio" name="a" id="ad"><label for="ad">Dev</label>
@@ -252,7 +252,6 @@ EOF
 # ⬆️ appkit publish() hooks: apk + index.html + version.json + favicon = th kit · omm extras here
 #   stable only: preview card + agent txt
 publish_dir() { if [ -z "$2" ]; then rsync -t --chmod=F644 bin/og.png "$1/llms.txt" "vps:$3/" && rsync -t --mkpath --chmod=F644 img/shots/*.png "vps:$3/shots/"; fi; }
-#   👥 Kreis invite landing page (bin/kreis.html) ➡ <web>/k/ · refreshed on evy publish
 #   🔗 book-link landing page (bin/book.html + bin/book_web.py chapter json) ➡ <web>/b/ (#646 🦠 ✔️ public) · -c = only changed files
 #   review_1225: a failed book_web.py said "keeps its old files" + then uploaded its half-written dir anyway · a failed
 #   rsync (set -e i apptool) killed th ship aftr th apk was live + left th temp dir behind ➡ now: no upload o a broken
@@ -262,8 +261,7 @@ publish_done() {
     b=$(mktemp -d)
     python3 bin/book_web.py --out "$b" >/dev/null || { web=; echo "🚧 bin/book_web.py failed ➡ <web>/b/ keeps its old files" >&2; }
     for d in $DIRS; do
-        { ssh vps "mkdir -p $d/k $d/b" && rsync -t --chmod=F644 bin/kreis.html "vps:$d/k/index.html"; } || bad+=" $d/k"
-        if [ -n "$web" ]; then rsync -rc --chmod=D755,F644 "$b/" "vps:$d/b/" || bad+=" $d/b"; fi
+        if [ -n "$web" ]; then { ssh vps "mkdir -p $d/b" && rsync -rc --chmod=D755,F644 "$b/" "vps:$d/b/"; } || bad+=" $d/b"; fi
     done
     rm -rf "$b"
     [ -z "$bad" ] || echo "🚧 landing pages not uploaded:$bad ➡ app + download page r live · retry: bin/ship.sh -p" >&2

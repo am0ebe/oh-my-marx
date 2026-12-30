@@ -44,7 +44,7 @@ BOOK = "/oh-my-marx/voice/book/en/"
 CACHE = pathlib.Path.home() / ".cache/omm/crash_hunt"
 CHAPTERS = ("V3", "V4")          # 2 short neighbours (1.6 MB): chapter end ➡ nxt chapter wo waiting 40 min
 LANGS = ("ZH", "HI", "BN", "UR", "AR", "RU", "FR", "IT", "ES", "PT", "ID", "DE", "EN")   # = data/I18n.kt Lang
-TABS = ("Today", "Plans", "Read", "Circle", "My Capital")
+TABS = ("Today", "Plans", "Read", "My Capital")
 LINKS = ["ohmymarx://b/1,1", "ohmymarx://b/", "ohmymarx://b/99999,1", "ohmymarx://b/1", "ohmymarx://b/%00%ff", "ohmymarx://b/../../x", "ohmymarx://b/1,1/2/3?x=y#z",
          "ohmymarx://kreis/", "ohmymarx://kreis/K7M2Q9", "ohmymarx://kreis/%F0%9F%92%A5", "ohmymarx://kreis/" + "A" * 3000, "ohmymarx://nope/1", "ohmymarx:", "ohmymarx://b/V3,1", "ohmymarx://b/V3,4"]
 EXTRAS = ["--es pop losung", "--es pop oracle", "--es pop krise", "--es pop kreis", "--es pop update", "--es pop '???'", "--ei pop 7", "--ez losung true", "--es losung x"]

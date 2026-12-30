@@ -41,15 +41,12 @@ import de.strix.marxversion.ui.ds.ActionItem
 import de.strix.marxversion.ui.ds.Callout
 import de.strix.marxversion.ui.ds.ChoiceChip
 import de.strix.marxversion.ui.ds.CloseStar
-import de.strix.marxversion.ui.ds.CountChip
 import de.strix.marxversion.ui.ds.Ds
 import de.strix.marxversion.ui.ds.DsSwitch
 import de.strix.marxversion.ui.ds.HookPostIt
 import de.strix.marxversion.ui.ds.MarxVoice
-import de.strix.marxversion.ui.ds.MeBubble
 import de.strix.marxversion.ui.ds.MoreChip
 import de.strix.marxversion.ui.ds.OmmType
-import de.strix.marxversion.ui.ds.OtherBubble
 import de.strix.marxversion.ui.ds.Panel
 import de.strix.marxversion.ui.ds.Primary
 import de.strix.marxversion.ui.ds.Space
@@ -153,7 +150,7 @@ private fun Left() = Column(Modifier.fillMaxWidth()) {
     }
     H("singletons")
     Row(horizontalArrangement = Arrangement.spacedBy(Space.m), verticalAlignment = Alignment.CenterVertically) {
-        CloseStar({}); DsSwitch(true, {}); DsSwitch(false, {}); MoreChip("read more", {}); CountChip(3, {}, "3 notes")
+        CloseStar({}); DsSwitch(true, {}); DsSwitch(false, {}); MoreChip("read more", {})
     }
 }
 
@@ -182,9 +179,7 @@ private fun Right() = Column(Modifier.fillMaxWidth(), verticalArrangement = Arra
 
     H("voices")
     MarxVoice("The wealth of those societies in which the capitalist mode of production prevails, presents itself as “an immense accumulation of commodities”.")
-    MeBubble(lead = "✍") { Text("My boss calls this “synergy”.") }
-    OtherBubble("Rosa", "2 h") { Text("Same at the print shop!") }
-    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) { MeBubble { Text("Ha. Solidarity.") } }
+    de.strix.marxversion.ui.ds.NoteCard("You", "Note") { Text("My boss calls this “synergy”.") }
     HookPostIt { Text("🪝 Trick: the streak makes you fear losing it.") }
 
     H("stamp card")

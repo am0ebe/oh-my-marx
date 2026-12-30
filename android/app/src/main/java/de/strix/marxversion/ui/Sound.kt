@@ -10,7 +10,7 @@ import de.strix.marxversion.R
 /**
  * 🔊 D-035 · 3 tiny sounds (≤ 300 ms, `bin/sounds.py` synthesizes th .ogg) · 1 ⚙️ switch, dflt off
  * - follows th ringer: silent / vibrate ➡ nothing · SoundPool = no audio focus ➡ a podcast keeps playing
- * - map: 📄 page turn (📖 mode) = [Snd.RUSTLE] · ✔️ daily Amen stamp = [Snd.THUD] · big reward + new badge = [Snd.CHIME]
+ * - map: 📄 page turn (📖 mode) = [Snd.RUSTLE] · ☭ plan day done = [Snd.THUD] · new badge = [Snd.CHIME]
  * - haptics stay th main feel (D-034) · sound only adds on top
  */
 enum class Snd(@RawRes val res: Int) { RUSTLE(R.raw.snd_rustle), THUD(R.raw.snd_thud), CHIME(R.raw.snd_chime) }

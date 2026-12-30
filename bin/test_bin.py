@@ -484,7 +484,7 @@ class PlanVersions(unittest.TestCase):
         arch = json.loads((BIN.parent / "data/plan_versions.json").read_text(encoding="utf-8"))
         for p in json.loads((BIN.parent / "data/plans.json").read_text(encoding="utf-8")):
             self.assertEqual(p.get("ver"), len(arch[p["id"]]), p["id"])
-            self.assertEqual([d["v"] for d in p["days"]], [d["v"] for d in arch[p["id"]][-1]["days"]], p["id"])
+            self.assertEqual([d.get("core", d["v"]) for d in p["days"]], [d["v"] for d in arch[p["id"]][-1]["days"]], p["id"])
 
 
 class PlanContent(unittest.TestCase):
@@ -719,135 +719,41 @@ class Retag(unittest.TestCase):
         self.assertTrue(all(t in self.rt.TAGS for ts in app.values() for t in ts))
 
 
-class MatrixCleanup(unittest.TestCase):
-    """matrix_e2e --cleanup: both state shapes (API run · --app runs) · own leftovers redacted · MATCH filter · no network"""
-    def setUp(self):
-        self.mx = load("matrix_e2e")
-        self.d = tempfile.TemporaryDirectory(); self.addCleanup(self.d.cleanup)
-        self.mx.STATE = pathlib.Path(self.d.name) / "matrix_e2e.json"
-        u = lambda n: {"user_id": f"@{n}:scagent.de", "pw": "pw", "token": f"tok-{n}"}
-        self.mx.STATE.write_text(json.dumps({"users": {"a": u("a"), "b": u("b")}, "rooms": {"kreis": "!k"}, "kreis_alias": "#omm-kreis-aaa:scagent.de"}))
-        self.app = self.mx.STATE.parent / "matrix_e2e_app_1121-1427.json"
-        self.app.write_text(json.dumps({"users": {"app": u("app"), "b": u("b2")}, "rooms": {"kap": "!kap8"},
-                                        "aliases": [["#omm-kreis-x:scagent.de", "app"], ["#omm-kreis-y:scagent.de", "b"]], "rows": []}))
-        self.calls = []
+class PlanParts(unittest.TestCase):
+    """🎯 D-133: start plan = ~10 min a day · 1 plan 1st, 3 more, then th rest"""
+    @classmethod
+    def setUpClass(cls):
+        root = BIN.parent
+        cls.b = load("build")
+        cls.P = json.loads((root / "data/plans.json").read_text(encoding="utf-8"))
+        cls.V = {v["id"]: v for v in json.loads((root / "android/app/src/main/assets/content/verses.json").read_text(encoding="utf-8"))}
 
-        def call(method, path, body=None, token=None, base=None):
-            self.calls.append((method, path, token))
-            if "/messages" in path:   # 1 own leftover + 1 o someone else's i evy room
-                return 200, {"chunk": [{"event_id": "$mine", "sender": {"tok-app": "@app:scagent.de"}.get(token, "?"), "type": "m.room.message", "content": {"body": "x"}},
-                                       {"event_id": "$other", "sender": "@real:scagent.de", "type": "m.room.message", "content": {"body": "y"}}]}
-            return 200, {}
-        self.mx.call = call
+    def words(self, d): return sum(len(self.V[i]["de"].split()) for i in d["v"])
 
-    def run_quiet(self, only=""):
-        with contextlib.redirect_stdout(io.StringIO()):
-            return self.mx.cleanup(only)
+    def test_start_plan_parts_take_8_to_10_minutes(self):
+        s = self.P[0]
+        self.assertEqual(s["id"], self.b.START)
+        for cut in [s["days"], *s["old"].values()]:
+            self.assertEqual([i for i, d in enumerate(cut) if not self.b.PART[0] <= self.words(d) <= self.b.PART[1]], [])
+            ids = [i for d in cut for i in d["v"]]
+            self.assertEqual(len(ids), len(set(ids)), "no ¶ on 2 days")
+            for d in cut:
+                self.assertLessEqual(set(d["core"]), set(d["v"]), "th picked ¶ r still there")
 
-    def test_net_blip_keeps_the_state_file_for_a_rerun(self):
-        # #679 @1223: TLS handshake timed out mid --cleanup ➡ traceback · now: HTTP 0 rows, ❌ counted, state stays ➡ re-run resumes
-        mx = load("matrix_e2e")
-        def boom(*a, **k): raise urllib.error.URLError("handshake timed out")
-        with mock.patch.object(mx.urllib.request, "urlopen", boom):
-            self.assertEqual(mx.call("GET", "/account/whoami", None, "tok")[0], 0)
-            self.assertEqual(mx.raw("GET", "https://scagent.de/x")[0], 0)
-        self.mx.call = lambda *a, **k: (0, {"error": "net"})
-        self.assertGreater(self.run_quiet("1427"), 0)
-        self.assertTrue(self.app.exists(), "half-cleaned run keeps its handle")
+    def test_no_part_of_any_plan_over_10_minutes(self):
+        self.assertEqual([(p["id"], i) for p in self.P for i, d in enumerate(p["days"]) if self.words(d) > 10 * self.b.WORDS_MIN], [])
 
-    def test_match_filter_keeps_other_runs(self):
-        self.assertEqual(self.run_quiet("1427"), 0)
-        self.assertFalse(self.app.exists())
-        self.assertTrue(self.mx.STATE.exists(), "API run state untouched")
-        self.assertFalse(any(t in ("tok-a", "tok-b") for _, _, t in self.calls))
+    def test_one_then_three_then_the_rest(self):
+        locks = [p.get("lock") for p in self.P]
+        self.assertIsNone(locks[0])
+        self.assertEqual(locks[1:4], [{"days": 7}] * 3)
+        self.assertEqual(locks[4:], [{"days": 21, "plans": 1}] * (len(self.P) - 4))
 
-    def test_aliases_by_creator_and_only_own_msgs_redacted(self):
-        self.run_quiet()
-        drops = {(p, t) for m, p, t in self.calls if m == "DELETE"}
-        self.assertEqual(drops, {("/directory/room/%23omm-kreis-x%3Ascagent.de", "tok-app"), ("/directory/room/%23omm-kreis-y%3Ascagent.de", "tok-b2"),
-                                 ("/directory/room/%23omm-kreis-aaa%3Ascagent.de", "tok-a")})
-        redacts = [(p, t) for m, p, t in self.calls if "/redact/" in p]
-        self.assertEqual(redacts, [("/rooms/%21kap8/redact/%24mine/" + p.rsplit("/", 1)[1], "tok-app") for p, _ in redacts])
-        self.assertEqual(len(redacts), 1, "nvr redacts a real user's msg")
-        self.assertEqual(sum(p == "/account/deactivate" for _, p, _ in self.calls), 4)
-        self.assertEqual(self.mx.state_files(), [], "all green ➡ state files gone")
-
-    def test_api_runs_never_overwrite_each_other(self):
-        """2 API runs ➡ 2 stamped files (+ legacy + app) ➡ an older run keeps its --cleanup handle (#305)"""
-        self.mx.save({"stamp": "1121-1300", "users": {}, "rooms": {}})
-        self.mx.save({"stamp": "1121-1400", "users": {}, "rooms": {}})
-        names = [f.name for f in self.mx.state_files()]
-        self.assertEqual(names, ["matrix_e2e.json", "matrix_e2e_1121-1300.json", "matrix_e2e_1121-1400.json", "matrix_e2e_app_1121-1427.json"])
-
-
-class MatrixBuddy(unittest.TestCase):
-    """matrix_e2e --buddy = side 2 o 🦠's fon chat tst (#454) · fake server · + f2b signup budget (tow banned 1 h @1130)"""
-    def setUp(self):
-        self.mx = load("matrix_e2e")
-        self.d = tempfile.TemporaryDirectory(); self.addCleanup(self.d.cleanup)
-        self.mx.STATE = pathlib.Path(self.d.name) / "matrix_e2e.json"
-        self.mx.REG_LOG = pathlib.Path(self.d.name) / "reg.log"
-        self.mx.reg_token = lambda: "tok"
-        self.sent, self.syncs = [], 0
-        ev = lambda room, typ, content, sender="@am0:scagent.de": (room, {"type": typ, "sender": sender, "content": content})
-        self.batch = [ev("!kreis", "m.room.message", {"body": "Hallo Bot", "de.ohmymarx.name": "am0"}),
-                      ev("!kreis", "de.ohmymarx.amen", {"day": "2026-11-30", "de.ohmymarx.name": "am0"}),
-                      ev("!kap5", "m.room.message", {"body": "Mehrwert!", "de.ohmymarx.page": 205}),
-                      ev("!kreis", "m.room.message", {"body": "my own echo"}, "@bot:scagent.de")]
-
-        def call(method, path, body=None, token=None, base=None, wait=15):
-            if path == "/register":
-                return 200, {"user_id": "@bot:scagent.de", "access_token": "bt"}
-            if path.startswith("/join/"):
-                alias = urllib.parse.unquote(path[6:])
-                if "kreis" in alias:
-                    return 200, {"room_id": "!kreis"}
-                return (200, {"room_id": "!kap5"}) if alias.startswith("#omm-kap-5:") else (404, {})
-            if path.startswith("/sync"):
-                self.syncs += 1
-                if self.syncs == 1:
-                    return 200, {"next_batch": "s1"}
-                evs = self.batch if self.syncs == 2 else []
-                rooms = {}
-                for room, e in evs:
-                    rooms.setdefault(room, {"timeline": {"events": []}})["timeline"]["events"].append(e)
-                return 200, {"next_batch": f"s{self.syncs}", "rooms": {"join": rooms}}
-            if "/send/" in path:
-                self.sent.append(body)
-            return 200, {}
-        self.mx.call = call
-
-    def test_buddy_joins_prints_and_answers_only_others(self):
-        out = io.StringIO()
-        with contextlib.redirect_stdout(out):
-            self.assertEqual(0, self.mx.buddy("abc123", 0.01))
-        s = out.getvalue()
-        self.assertIn("watching 1 chapter rooms: 5", s)
-        self.assertIn("💬 Kreis · am0: Hallo Bot", s)
-        self.assertIn("🙏 Amen fr am0 · day 2026-11-30", s)
-        self.assertIn("📖 Kap 5 S. 205 · @am0:scagent.de: Mehrwert!", s)
-        self.assertNotIn("my own echo", s, "own msgs ignored ➡ no reply loop")
-        replies = [b["body"] for b in self.sent if "angekommen" in b.get("body", "")]
-        self.assertEqual(1, len(replies), "1 answer per Kreis msg, none 4 Amen / chapter")
-        st = json.loads(next(self.mx.STATE.parent.glob("matrix_e2e_*-buddy.json")).read_text())
-        self.assertEqual({"kreis": "!kreis", "kap5": "!kap5"}, st["rooms"], "--cleanup can leave both")
-
-    def test_signup_budget_refuses_b4_f2b_ban(self):
-        now = 10_000.0
-        self.mx.REG_LOG.write_text(f"{now - 60}\n" * 3 + f"{now - 900}\n" * 20)   # 20 old = outside th 10 min
-        self.mx.reg_budget(self.mx.RUN_REGS, now)                                  # 3 + 11 = 14 ➡ ok
-        self.mx.REG_LOG.write_text(f"{now - 60}\n" * 4)
-        with self.assertRaises(SystemExit) as e:                                    # 4 + 11 = 15 = ban
-            self.mx.reg_budget(self.mx.RUN_REGS, now)
-        self.assertIn("wait 10 min", str(e.exception))
-        self.mx.reg_budget(self.mx.BUDDY_REGS, now)                                 # buddy (3) still fits
-
-    def test_register_calls_are_logged(self):
-        mx = load("matrix_e2e")
-        mx.REG_LOG = self.mx.REG_LOG
-        with mock.patch.object(mx.urllib.request, "urlopen", side_effect=OSError("offline")):
-            self.assertEqual(0, mx.call("POST", "/register", {})[0])   # offline = HTTP 0, no traceback (#679)
-        self.assertEqual(1, len(mx.REG_LOG.read_text().split()), "logged b4 th request, even if it fails")
+    def test_fill_stays_in_the_chapter_and_off_other_days(self):
+        T = [{"id": f"{k},{i}", "kap": k, "de": "w " * 100} for k in ("1", "2") for i in range(1, 7)]
+        got = self.b.fill([{"v": ["1,5"], "ad": "x"}, {"v": ["1,2"]}], T, part=(300, 400))
+        self.assertEqual([d["v"] for d in got], [["1,4", "1,5", "1,6"], ["1,1", "1,2", "1,3"]])
+        self.assertEqual((got[0]["core"], got[0]["ad"]), (["1,5"], "x"))
 
 
 class GpuNight(unittest.TestCase):
@@ -933,13 +839,12 @@ class PublishHook(unittest.TestCase):
     def test_all_fine(self):
         r, calls, left = self.run_hook()
         self.assertEqual((r.returncode, r.stderr, left), (0, "", []))
-        self.assertIn("/k/index.html", calls); self.assertRegex(calls, r"rsync -rc .*/b/\n")
+        self.assertRegex(calls, r"rsync -rc .*/b/\n"); self.assertNotIn("/k", calls, "circle page went w th chat (#831)")
 
     def test_broken_book_build_is_not_uploaded(self):
         r, calls, left = self.run_hook(book_web_ok=False)
         self.assertIn("keeps its old files", r.stderr)
         self.assertNotIn("/b/\n", calls, "th half-written dir must stay here")
-        self.assertIn("/k/index.html", calls, "th oth page still goes up")
         self.assertEqual((r.returncode, left), (0, []), "ship goes on · temp dir gone")
 
     def test_failed_upload_is_said_and_the_ship_goes_on(self):
@@ -1409,6 +1314,10 @@ class UpdateData(unittest.TestCase):
     def test_settings_file_round_trip(self):
         self.assertEqual(self.m.pb_read(self.m.pb_write(self.m.SETTINGS)), self.m.SETTINGS)
         self.assertEqual(self.m.pb_read(b""), {})
+        self.assertEqual(self.m.pb_read(self.m.pb_write(self.m.CHAT)), self.m.CHAT)
+        self.assertEqual(len(self.m.CHAT["kreise"]), 2 + self.m.CHAT["kreise"][1])      # set entry: its own length byte fits
+        self.assertTrue(all(map(self.m.is_chat, [*self.m.CHAT, "kseen_123"])))
+        self.assertFalse(any(map(self.m.is_chat, [*self.m.SETTINGS, "orden_shown", "plans_open"])))
 
     def test_appended_value_wins(self):
         old = self.m.pb_write({"read_scale": b"\x15\x00\x00\x80\x3f", "lang": b"\x2a\x02DE"})

@@ -7,8 +7,6 @@ import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import de.strix.marxversion.MarxApp
 import de.strix.marxversion.data.Community
-import de.strix.marxversion.data.Matrix
-import de.strix.marxversion.data.Kreis
 import de.strix.marxversion.BuildConfig
 import de.strix.marxversion.data.DayLog
 import de.strix.marxversion.data.Full
@@ -40,9 +38,11 @@ import de.strix.marxversion.logic.bestStreak
 import de.strix.marxversion.logic.streakInfo
 import de.strix.marxversion.logic.UnlockStats
 import de.strix.marxversion.logic.isOpen
-import de.strix.marxversion.logic.eventOpens
+import de.strix.marxversion.logic.NextUnlock
+import de.strix.marxversion.logic.nextUnlock
+import de.strix.marxversion.logic.planReadDays
 import de.strix.marxversion.logic.plansDone
-import de.strix.marxversion.logic.readingDays
+import de.strix.marxversion.logic.startedPlans
 import de.strix.marxversion.data.Plan
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
@@ -107,255 +107,8 @@ class AppVm(app: Application) : AndroidViewModel(app) {
         got = { counts, s -> if (on) { pageReads.value = pageReads.value + counts; crowd.value = s } })
     fun pageSeen(page: Int?) { if (on && page != null) seenPages.seen(page) }
 
-    // ── 💬 comments per book page (Matrix, data/Matrix.kt) · needs Mitlesen ON + a token i th build ──
-    val commentsAvailable get() = BuildConfig.OMM_REG_TOKEN.isNotBlank()
-    val mxName: StateFlow<String?> = marx.prefs.mxName.stateIn(scope, SharingStarted.Eagerly, null)
-    /** chapter ➡ its comments (oldest 1st) */
-    val comments = MutableStateFlow<Map<String, List<Matrix.Comment>>>(emptyMap())
-    /** chapter ➡ token 4 th nxt page back (null = all loaded) · night F5: sheet's "older" btn */
-    val commentsOlder = MutableStateFlow<Map<String, String?>>(emptyMap())
-    private val paged = mutableSetOf<String>()   // chapters th user paged back i ➡ a refresh keeps th deepest token
-    private val rooms = mutableMapOf<String, String>()   // chapter ➡ room id · + [PUB] = th Stammtisch
-    private val PUB = "_stammtisch"   // nvr a chapter key (those r "1" · "V1" · "25" …)
-
-    /** newest page ➡ merged w older pages alr loaded · `gone` = just redacted */
-    private suspend fun refreshComments(s: Matrix.Session, r: String, kap: String, gone: Set<String> = emptySet()) {
-        val p = Matrix.commentPage(s, r)
-        comments.value = comments.value + (kap to Matrix.mergeComments(comments.value[kap].orEmpty(), p.list, gone))
-        // a failed load = empty page w/o a token ➡ must not rm th "older" btn (QA @1223) · a real empty room hs none 2 lose
-        if (kap !in paged && (p.list.isNotEmpty() || kap !in commentsOlder.value)) commentsOlder.value = commentsOlder.value + (kap to p.older)
-    }
-
-    /** 📜 1 page further back (300 msgs) · prepended, dupes dropped */
-    fun loadOlderComments(kap: String) = scope.launch {
-        val from = commentsOlder.value[kap] ?: return@launch
-        val s = session() ?: return@launch
-        val r = room(s, kap) ?: return@launch
-        val p = Matrix.commentPage(s, r, from)
-        val have = comments.value[kap].orEmpty()
-        val ids = have.mapTo(HashSet()) { it.id }
-        paged += kap
-        comments.value = comments.value + (kap to p.list.filter { it.id !in ids } + have)
-        commentsOlder.value = commentsOlder.value + (kap to p.older)
-    }
-
-    /** existing account · o (name given) make one now */
-    /** th rule (1 caller at a ti · dead token ➡ 1 new account, not N) lives i [Matrix.SessionGate] + its tst (MatrixTest) */
-    private val gate = Matrix.SessionGate(
-        stored = { marx.prefs.mxSession() },
-        drop = { marx.prefs.dropMxSession(); rooms.clear() },
-        storedName = { marx.prefs.mxName.first() },
-        save = { s, pw, n -> marx.prefs.saveMx(s, pw, n) },
-        regToken = BuildConfig.OMM_REG_TOKEN,
-    )
-    private suspend fun session(name: String? = null): Matrix.Session? = gate.get(name)
-    private suspend fun room(s: Matrix.Session, kap: String) = rooms[kap] ?: Matrix.join(s, Matrix.alias(kap))?.also { rooms[kap] = it }
-
-    fun loadComments(kap: String) = scope.launch {
-        if (!on || !commentsAvailable) return@launch
-        val s = session() ?: return@launch
-        loadBlocked(s)
-        val r = room(s, kap) ?: return@launch
-        refreshComments(s, r, kap)
-    }
-
-    // ── 🙈 block (D-100 ❓6 · D-105): Matrix ignore list, synced 2 th account · hides i Stammtisch + Lesesaal, not i Kreise (friends by code) ──
-    /** user ids I hid · filtered at th screens (server may still send them: continuwuity's /messages = unverified) */
-    val blocked = MutableStateFlow<Set<String>>(emptySet())
-    private var blockedLoaded = false
-    /** once per app run · offline = stays unloaded ➡ [block] refuses (else a blind write wd wipe th synced list) */
-    private suspend fun loadBlocked(s: Matrix.Session) {
-        if (blockedLoaded) return
-        Matrix.ignored(s)?.let { blocked.value = it; blockedLoaded = true }
-    }
-    /** hide all o [user]'s msgs 4 me ➡ done(ok) · no account = nothing 2 hide fr (a stranger's msg needs a read ➡ needs an account) */
-    fun block(user: String, done: (Boolean) -> Unit) = scope.launch {
-        val s = session() ?: return@launch done(false)
-        loadBlocked(s)
-        if (!blockedLoaded || user == s.userId) return@launch done(false)
-        val want = blocked.value + user
-        val ok = Matrix.setIgnored(s, want)
-        if (ok) blocked.value = want
-        done(ok)
-    }
-    /** ⚙️ "show again" = clear th whole list (1 btn, no per-person list 4 a handful o hides) */
-    fun unblockAll(done: (Boolean) -> Unit) = scope.launch {
-        val s = session() ?: return@launch done(false)
-        val ok = Matrix.setIgnored(s, emptySet())
-        if (ok) { blocked.value = emptySet(); blockedLoaded = true }
-        done(ok)
-    }
-
-    /** post ➡ done(ok) · 1st post w a name ➡ makes th account */
-    fun postComment(kap: String, page: Int?, text: String, name: String?, done: (Boolean) -> Unit) = scope.launch {
-        val s = session(name)
-        val r = s?.let { room(it, kap) }
-        val ok = s != null && r != null && Matrix.send(s, r, text.trim(), page, mxName.value ?: name ?: "")
-        if (ok) refreshComments(s, r, kap)
-        done(ok)
-    }
-
-    fun deleteComment(kap: String, id: String) = scope.launch {
-        val s = session() ?: return@launch
-        val r = room(s, kap) ?: return@launch
-        if (Matrix.redact(s, r, id)) refreshComments(s, r, kap, gone = setOf(id))
-    }
-
-    /** 🚩 D-088: report a stranger's comment ➡ server admins · done(ok) · fixed reason (no free txt = nothing new 2 moderate) */
-    fun reportComment(kap: String, id: String, done: (Boolean) -> Unit) = scope.launch {
-        val s = session()
-        val r = s?.let { room(it, kap) }
-        done(s != null && r != null && Matrix.report(s, r, id, "omm app: comment reported by a reader (chapter $kap)"))
-    }
-
-    /** 1 random comrade name per install = th prefill evywhere a name is asked (⚙️ · comments · Kreise)
-     *  🐛 #761 emulator walk: was 1 per app RUN ➡ "you write as Paul 1968" was Walter 1848 aftr a restart */
-    val suggestedName = getApplication<Application>().getSharedPreferences("name", android.content.Context.MODE_PRIVATE).let { sp ->
-        sp.getString("suggested", null) ?: comradeName().also { sp.edit().putString("suggested", it).apply() } }
-
-    fun rename(name: String) = scope.launch {
-        val n = name.trim().takeIf { it.isNotEmpty() } ?: return@launch
-        marx.prefs.setMxName(n); session()?.let { Matrix.setName(it, n) }
-    }
-    suspend fun myUserId() = marx.prefs.mxSession()?.userId
-    val mxUser: StateFlow<String?> = marx.prefs.mxUser.stateIn(scope, SharingStarted.Eagerly, null)
-
-    /** 🗑️ D-072: delete my Matrix account (comments + Kreise) ➡ done(ok) · local notes stay · no account = ok */
-    fun deleteAccount(done: (Boolean) -> Unit) = scope.launch {
-        val s = marx.prefs.mxSession() ?: return@launch done(true)
-        val pw = marx.prefs.mxPw() ?: return@launch done(false)
-        // server side = Matrix.deleteAccount (redact ➡ blank name ➡ deactivate, D-076) · false ➡ account + local session kept
-        if (!Matrix.deleteAccount(s, pw)) return@launch done(false)
-        marx.prefs.forgetMx()
-        rooms.clear(); comments.value = emptyMap(); commentsOlder.value = emptyMap(); paged.clear(); kreisMembers.value = emptyMap(); kreisTimeline.value = emptyMap()
-        pub.value = emptyList(); blocked.value = emptySet(); blockedLoaded = false
-        done(true)
-    }
-
-    // ── 👥 Kreise (Matrix rooms joined by code, data/Matrix.kt) ──
-    /** invite link opened ➡ th code waiting 4 "Beitreten" */
-    val pendingKreis = MutableStateFlow<String?>(null)
     /** 🔗 #618 book link fr outside (ohmymarx://b/<id>) ➡ MainActivity opens th reader there */
     val pendingVerse = MutableStateFlow<String?>(null)
-    /** ++ ➡ MainActivity switches 2 th Kreis tab */
-    val openKreise = MutableStateFlow(0)
-    /** opened a Kreis ➡ its newest msg counts as seen (KreisWorker won't notify it) */
-    fun kreisSeen(room: String, ts: Long) = scope.launch { marx.prefs.setKreisSeen(room, ts) }
-    val kreise: StateFlow<List<Kreis>> = marx.prefs.kreise.stateIn(scope, SharingStarted.Eagerly, emptyList())
-    /** room ➡ members (user id ➡ name) */
-    val kreisMembers = MutableStateFlow<Map<String, Map<String, String>>>(emptyMap())
-    /** room ➡ chat + Amens, oldest 1st */
-    val kreisTimeline = MutableStateFlow<Map<String, List<Matrix.Event>>>(emptyMap())
-
-    /** found a Kreis ➡ done(code) · null = failed · new code if th random one is taken */
-    fun createKreis(name: String, myName: String?, done: (String?) -> Unit) = scope.launch {
-        val s = session(myName) ?: return@launch done(null)
-        repeat(3) {
-            val code = Matrix.newCode()
-            Matrix.createKreis(s, name.trim(), code)?.let { room ->
-                marx.prefs.addKreis(Kreis(room, code, name.trim())); marx.prefs.flag("founder"); loadKreis(room); return@launch done(code)
-            }
-        }
-        done(null)
-    }
-
-    fun joinKreis(code: String, myName: String?, done: (Boolean) -> Unit) = scope.launch {
-        val c = code.trim().uppercase().replace(" ", "")
-        val s = session(myName) ?: return@launch done(false)
-        val room = Matrix.join(s, Matrix.kreisAlias(c)) ?: return@launch done(false)
-        marx.prefs.addKreis(Kreis(room, c, Matrix.roomName(s, room) ?: c))
-        loadKreis(room); done(true)
-    }
-
-    fun leaveKreis(k: Kreis) = scope.launch {
-        session()?.let { Matrix.leave(it, k.room) }
-        marx.prefs.dropKreis(k.room)
-    }
-
-    fun loadKreis(room: String) = scope.launch {
-        val s = session() ?: return@launch
-        kreisMembers.value = kreisMembers.value + (room to Matrix.members(s, room))
-        Matrix.timeline(s, room)?.let { kreisTimeline.value = kreisTimeline.value + (room to it) }   // null = net blip ➡ keep th old list
-    }
-
-    fun kreisSay(room: String, text: String, done: (Boolean) -> Unit) = scope.launch {
-        val s = session() ?: return@launch done(false)
-        val ok = Matrix.sendEvent(s, room, "m.room.message", org.json.JSONObject().put("msgtype", "m.text").put("body", text.trim())
-            .put("de.ohmymarx.name", mxName.value ?: ""))
-        if (ok) loadKreis(room)
-        done(ok)
-    }
-    /** 🖼️ #618 photo ➡ Kreis: shrink + EXIF gone (data/ChatImage.kt) ➡ upload ➡ m.image · false = too big / not an image / offline */
-    fun kreisImage(room: String, uri: android.net.Uri, done: (Boolean) -> Unit) = scope.launch {
-        val s = session() ?: return@launch done(false)
-        val cr = getApplication<Application>().contentResolver
-        val out = withContext(Dispatchers.IO) {
-            val len = runCatching { cr.openAssetFileDescriptor(uri, "r")?.use { it.length } }.getOrNull() ?: -1L
-            de.strix.marxversion.data.ChatImage.shrink({ cr.openInputStream(uri) }, len)
-        } ?: return@launch done(false)
-        val mxc = Matrix.upload(s, out.jpeg, "image/jpeg", "image.jpg") ?: return@launch done(false)
-        val ok = Matrix.sendEvent(s, room, "m.room.message", Matrix.imageContent(mxc, out.w, out.h, out.jpeg.size, mxName.value ?: ""))
-        if (ok) loadKreis(room)
-        done(ok)
-    }
-    /** 🖼️ a chat image's local file (cache/mx, downloaded once) · null = not yet / failed */
-    suspend fun chatMedia(mxc: String): java.io.File? {
-        val s = session() ?: return null
-        return Matrix.media(s, mxc, java.io.File(getApplication<Application>().cacheDir, "mx"))
-    }
-
-    // ── 🍺 Stammtisch (D-100): 1 public room, any reader ⬄ any reader · no Amen, no notif (chat_public.md ❓7) ──
-    /** chat msgs, oldest 1st · empty until loaded */
-    val pub = MutableStateFlow<List<Matrix.Event>>(emptyList())
-    /** true = join failed (room not made yet by ops · o offline) */
-    val pubClosed = MutableStateFlow(false)
-    private var pubLast = 0L
-    /** join only when th usr opens th Stammtisch (nvr on th 👥 tab alone) · squat guard ➡ Matrix.joinPub */
-    private suspend fun pubRoom(s: Matrix.Session): String? = rooms[PUB] ?: Matrix.joinPub(s)?.also { rooms[PUB] = it }
-
-    /** no account yet = nothing 2 load (an account nvr appears on a mere read) ➡ th 1st send makes it */
-    fun loadPub() = scope.launch {
-        val s = session() ?: return@launch
-        loadBlocked(s)
-        val r = pubRoom(s)
-        pubClosed.value = r == null
-        if (r != null) Matrix.timeline(s, r)?.let { tl -> pub.value = tl.filter { it.type == "m.room.message" } }
-    }
-
-    /** send ➡ done(ok) · throttled (Matrix.PUB_GAP_MS) + cut 2 PUB_MAX · 1st send w a name ➡ makes th account */
-    fun pubSay(text: String, myName: String?, done: (Boolean) -> Unit) = scope.launch {
-        val now = System.currentTimeMillis()
-        if (!Matrix.pubMayPost(now, pubLast)) return@launch done(false)
-        val s = session(myName) ?: return@launch done(false)
-        val r = pubRoom(s) ?: run { pubClosed.value = true; return@launch done(false) }
-        pubLast = now
-        val ok = Matrix.sendEvent(s, r, "m.room.message", org.json.JSONObject().put("msgtype", "m.text")
-            .put("body", text.trim().take(Matrix.PUB_MAX)).put("de.ohmymarx.name", mxName.value ?: myName ?: ""))
-        if (ok) Matrix.timeline(s, r)?.let { tl -> pub.value = tl.filter { it.type == "m.room.message" } }
-        done(ok)
-    }
-
-    /** hold ur own msg = delete (redact) */
-    fun pubDelete(id: String) = scope.launch {
-        val s = session() ?: return@launch
-        val r = pubRoom(s) ?: return@launch
-        if (Matrix.redact(s, r, id)) pub.value = pub.value.filter { it.id != id }
-    }
-
-    /** 🚩 D-088 flow, same fixed reason style ➡ admin room / Draupnir's report proxy (chat_mod.md § 👤 2) */
-    fun pubReport(id: String, done: (Boolean) -> Unit) = scope.launch {
-        val s = session()
-        val r = s?.let { pubRoom(it) }
-        done(s != null && r != null && Matrix.report(s, r, id, "omm app: Stammtisch message reported by a reader"))
-    }
-
-    /** my Amen ➡ evy Kreis gets a ☭ (th others see "Rosa ✔️ heute") */
-    private suspend fun amenToKreise() {
-        val s = marx.prefs.mxSession() ?: return
-        kreise.value.forEach { k ->
-            Matrix.sendEvent(s, k.room, Matrix.AMEN, org.json.JSONObject().put("day", today()).put("de.ohmymarx.name", mxName.value ?: ""))
-        }
-    }
 
     /** 🪝 preview a feast / time o day (null = real calendar + clock) · only counts while [previewOn] (D-095) */
     val feastPreview = MutableStateFlow<Feast?>(null)
@@ -407,6 +160,7 @@ class AppVm(app: Application) : AndroidViewModel(app) {
                 ?.let { de.strix.marxversion.data.SavedData.bringBack(getApplication(), marx.db, marx.prefs, it) }
         }.getOrNull() }
         if (back != null) marx.prefs.settings.first().let { s ->
+            if (content.loaded) seedPlans(force = true)
             loadFull(s.lang); schedule(getApplication(), s.notifOn, s.notifHour, s.notifMinute); widgets()
         }
         done(back)
@@ -458,7 +212,7 @@ class AppVm(app: Application) : AndroidViewModel(app) {
             content.load()
             content.tr(marx.prefs.settings.first().lang)   // ⚡ L6: saved lang's table b4 `loaded` ➡ 1st frame nvr parses on main
             _loaded.value = true; refreshWidgets(app)
-            planEvents(amenDay = false)                    // 🎁 feast gift plan (eg Christmas) on any app open
+            seedPlans()                                   // 🔒 D-133: plans u alr had stay urs
             content.warm()                                // footnotes, aftr th 1st screen is up
         }
         // 🔁 pipeline renamed verse ids (FÜFNZEHNTES fix @1113) ➡ marks + read log follow, once (data/IdMoves.kt)
@@ -512,11 +266,10 @@ class AppVm(app: Application) : AndroidViewModel(app) {
         marx.db.logs().day(DayLog(today(), planId, planDay))
         read(verseIds)
         widgets()
-        planEvents(amenDay = true)   // 🎲 lucky plan draw
     }
 
-    // ── 🎖️ Orden (logic/Orden.kt): recomputed whenever reading/marks/circles/counters change ──
-    val orden: StateFlow<Set<Orden>> = combine(combine(days, _loaded) { d, _ -> d }, readIds, marks, kreise, marx.prefs.orden) { d, read, m, k, o ->
+    // ── 🎖️ Orden (logic/Orden.kt): recomputed whenever reading/marks/counters change ──
+    val orden: StateFlow<Set<Orden>> = combine(combine(days, _loaded) { d, _ -> d }, readIds, marks, marx.prefs.orden) { d, read, m, o ->
         if (!content.loaded) return@combine emptySet()
         val dates = de.strix.marxversion.logic.readDates(d)
         val (st, rest) = streakInfo(d)
@@ -525,7 +278,7 @@ class AppVm(app: Application) : AndroidViewModel(app) {
         Orden.earned(Stats(
             dates = dates, streak = st, best = maxOf(st, bestStreak(dates)),
             chaptersDone = chapters, bookDone = content.verses.all { it.id in read }, plansDone = plansDone,
-            marks = m.count { it.highlight != null || it.note != null || it.bookmark }, shares = o.shares, kreise = k.size,
+            marks = m.count { it.highlight != null || it.note != null || it.bookmark }, shares = o.shares,
             flags = o.flags + if (rest.isNotEmpty()) setOf("sabbath") else emptySet(),
             readMinutes = o.readSecs / 60,
         ))
@@ -536,46 +289,47 @@ class AppVm(app: Application) : AndroidViewModel(app) {
         .stateIn(scope, SharingStarted.Eagerly, emptyList())
     fun ordenSeen(o: List<Orden>) = scope.launch { marx.prefs.ordenShown(o.map { it.name }.toSet()) }
 
-    // ── 🔒 plan unlocks (logic/PlanUnlock.kt · D-043) ──
+    // ── 🔒 plan unlocks (logic/PlanUnlock.kt · D-133) ──
     private fun planDays(d: List<DayLog>) = d.groupBy { it.planId }.mapValues { (_, l) -> l.map { it.planDay }.distinct().size }
+    private fun unlockStats(d: List<DayLog>) = UnlockStats(plansDone(content.plans, planDays(d)), planReadDays(d))
     /** ids o all plans u can open now */
-    val plansOpen: StateFlow<Set<String>> = combine(combine(days, _loaded) { d, _ -> d }, orden, settings) { d, o, s ->
+    val plansOpen: StateFlow<Set<String>> = combine(combine(days, _loaded) { d, _ -> d }, settings) { d, s ->
         if (!content.loaded) return@combine emptySet()
-        val dates = de.strix.marxversion.logic.readDates(d)
-        val stats = UnlockStats(plansDone(content.plans, planDays(d)), o.size, maxOf(streakInfo(d).first, bestStreak(dates)),
-            rank = de.strix.marxversion.logic.cardsDone(dates.size))   // 🎖️ rank 3 perk (D-050)
-        content.plans.filter { isOpen(it, stats, s.plansOpen, IS_DEV && s.devUnlock) }.map { it.id }.toSet()
+        val stats = unlockStats(d); val mine = s.plansOpen + startedPlans(d, s.activePlan)
+        content.plans.filter { isOpen(it, stats, mine, IS_DEV && s.devUnlock) }.map { it.id }.toSet()
     }.flowOn(Dispatchers.Default).stateIn(scope, SharingStarted.Eagerly, emptySet())
+    /** th 1 quiet line under th plan list · null = all open */
+    val nextUnlock: StateFlow<NextUnlock?> = combine(plansOpen, days) { open, d ->
+        if (!content.loaded || open.isEmpty()) null else nextUnlock(content.plans, open, unlockStats(d))
+    }.stateIn(scope, SharingStarted.Eagerly, null)
+    /** D-133, once per install + aftr "bring it back": plans u alr had r urs + no news · a fresh install ➡ only th mark */
+    private suspend fun seedPlans(force: Boolean = false) {
+        val s = marx.prefs.settings.first()
+        if (s.plansSeeded && !force) return
+        val d = marx.db.logs().days().first()
+        val told = marx.prefs.orden.first().shown.orEmpty().filter { it.startsWith("plan:") }.map { it.removePrefix("plan:") }   // opened by th old rules
+        val keep = startedPlans(d, s.activePlan) + told
+        marx.prefs.seedPlans(keep, content.plans.filter { isOpen(it, unlockStats(d), s.plansOpen + keep, false) }.map { it.id }.toSet())
+    }
     /** 🎁 locked plans th just opened, not announced yet (DEV switch = no fanfare, it opens all) */
     //   🐛 @1120 startup crash (DEV 1119.1944): fired b4 th lazy content load ➡ content.plans lateinit ➡ guard like plansOpen
     //   (plansOpen re-emits once _loaded flips ➡ this re-runs) · tst: UpgradeStartTest
     val newPlans: StateFlow<List<Plan>> = combine(plansOpen, marx.prefs.orden, settings) { open, o, s ->
-        if (!content.loaded || (IS_DEV && s.devUnlock)) emptyList()
-        else content.plans.filter { it.lock != null && it.id in open && "plan:${it.id}" !in o.shown.orEmpty() }
+        if (!content.loaded || !s.plansSeeded || (IS_DEV && s.devUnlock)) emptyList()
+        else content.plans.filter { it.lock != null && it.id in open && it.id != s.activePlan && "plan:${it.id}" !in o.shown.orEmpty() }
     }.stateIn(scope, SharingStarted.Eagerly, emptyList())
     fun plansSeen(ids: List<String>) = scope.launch { marx.prefs.ordenShown(ids.map { "plan:$it" }.toSet()) }
-    /** 🎁 feast gift (any app open) · 🎲 lucky draw (Amen days only) ➡ persisted */
-    fun planEvents(amenDay: Boolean) = scope.launch {
-        if (!content.loaded) return@launch
-        val s = marx.prefs.settings.first()
-        val ids = eventOpens(content.plans, de.strix.marxversion.logic.Now.date(), readingDays(days.value) + if (amenDay) 1 else 0, s.plansOpen, amenDay)
-        if (ids.isNotEmpty()) marx.prefs.openPlans(ids)
-    }
     fun flag(f: String) = scope.launch { marx.prefs.flag(f) }
     /** ⏱️ D-062: + active reading secs (ChapterScreen ticks, only while touched ≤ 90 s ago) */
     fun addReadSecs(s: Long) { if (s > 0) scope.launch { marx.prefs.addReadSecs(s) } }
     private suspend fun nightCheck() { if (de.strix.marxversion.logic.Now.time().hour < 4) marx.prefs.flag("night") }
 
-    /** "Amen ☭" on th Losung = th tiny habit: 1 verse read counts as a reading day (Fogg: ability > motivation) */
+    /** "Amen" on th quote = a nice little thing, no reading day (D-132: th streak grows by th plan's part only) */
     fun amen(verseId: String) = scope.launch {
-        nightCheck()
-        marx.db.logs().day(DayLog(today(), "losung", 0))
+        marx.prefs.setQuoteDay(today())
         read(listOf(verseId))
         popupDone()
-        widgets()
-        planEvents(amenDay = true)   // 🎲 lucky plan draw
         if (on) { Community.amen(marx.prefs.commToken(today())); refreshCrowd() }  // 👥 "Heute N × Amen"
-        amenToKreise()  // 👥 Kreise see it (explicit membership = consent, independent o Mitlesen)
     }
 
     fun startPlan(id: String) = scope.launch { marx.prefs.startPlan(id, today(), content.plan(id)?.ver ?: 1) }   // 🔢 pin th cut (D-042)

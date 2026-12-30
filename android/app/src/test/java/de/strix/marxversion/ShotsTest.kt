@@ -10,6 +10,9 @@ import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onLast
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
@@ -123,7 +126,8 @@ class ShotsTest {
         scroll(); shot("today_2")
         scroll(); shot("today_3")
         tap("Plans", true); shot("plans")
-        repeat(6) { scroll() }; shot("plans_locked")   // 🔒 D-043 mystery cards at th end
+        rule.onAllNodes(androidx.compose.ui.test.hasScrollToIndexAction()).onFirst().performScrollToNode(androidx.compose.ui.test.hasTestTag("nextUnlock"))
+        shot("plans_locked")   // 🔒 D-133: start plan + 1 quiet line
         rule.onRoot().performTouchInput { repeat(6) { swipeDown() } }
         tap("Read", true); shot("read")
         tap("p. 49"); shot("chapter")
@@ -135,7 +139,6 @@ class ShotsTest {
         rule.onAllNodes(hasSetTextAction()).onFirst().performTextInput("Ware = Zelle")
         tap("Two Factors"); shot("note_saved")
         rule.activity.onBackPressedDispatcher.let { d -> rule.runOnUiThread { d.onBackPressed() } }
-        tap("Circle", true); shot("kreis")
         tap("My Capital", true); shot("mine")
         scroll(); shot("mine_2")
         rule.onAllNodesWithContentDescription("Settings").onFirst().performClick(); shot("settings")
@@ -151,8 +154,9 @@ class ShotsTest {
         rule.runOnUiThread { vm.update.value = appkit.selfupdate.Update.Latest("9.9.9", 999_999, apk = "omm.apk"); vm.showUpdate.value = true }
         dialogShot("update")
         rule.runOnUiThread { vm.showUpdate.value = false; vm.update.value = null }
-        // L3 @1114: plan detail · kreis_detail needs a server ➡ ❌ shot
-        tap("Plans", true); tap("Luddites & AI"); shot("plan_detail")
+        // L3 @1114: plan detail (th 1st "Capital in 30 Days" = today's card, th list's one = th last)
+        tap("Plans", true); rule.onAllNodes(androidx.compose.ui.test.hasScrollToIndexAction()).onFirst().performScrollToNode(androidx.compose.ui.test.hasTestTag("nextUnlock"))
+        rule.onAllNodesWithText("Capital in 30 Days").onLast().performClick(); shot("plan_detail")
     }
 
     /** day done ➡ Home ends at Marxoskop · 📜 endless feed = th reader's 📜 mode now (qa_1116 Q4/Q7) ➡ chapter_scroll */
@@ -176,7 +180,7 @@ class ShotsTest {
     @Test fun zFeed() {
         rule.waitUntil(30_000) { rule.onAllNodesWithText("Today").fetchSemanticsNodes().isNotEmpty() }
         tap("Plans", true); rule.mainClock.advanceTimeBy(1500)   // 📚 plan day = Plans tab top since 🦠 @1205
-        tap("Day complete!")
+        rule.onAllNodesWithText("Day complete!", substring = true).onFirst().performScrollTo().performClick()   // ~10 min o txt above it
         rule.mainClock.advanceTimeBy(3000)
         rule.onAllNodesWithContentDescription("Close").onFirst().performClick()   // ★ celebrate dialog (own window: back press doesn't reach it) · ★ = drawn since @1114, no glyph
         rule.mainClock.advanceTimeBy(3000)     // 1st reading day ➡ "new badge" dialog, queued behind th CheckPop (ui/Fx.kt)

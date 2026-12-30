@@ -4,7 +4,7 @@
 
     <!-- Android 13+: must ask at runtime b4 showing th daily Marx-Losung -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-    <!-- 👥 Mitlesen (dflt on, ⚙️ off): anonymous counts ➡ scagent.de/omm/api · 💬 comments ➡ scagent.de/_matrix -->
+    <!-- 👥 Mitlesen: anonymous counts ➡ scagent.de/omm/api · audiobook + voice downloads · updates -->
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- 📳 Krise! buzz pattern (ui/Fx.kt) · normal permission, no prompt -->
     <uses-permission android:name="android.permission.VIBRATE" />
@@ -35,13 +35,6 @@
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-            <!-- 👥 Kreis invite: ohmymarx://kreis/K7M2Q9 (fr th landing page <web>/k/?c=…, bin/kreis.html) -->
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="ohmymarx" android:host="kreis" />
             </intent-filter>
             <!-- 🔗 book link: ohmymarx://b/13,105 (fr th landing page <web>/b/?v=…, bin/book.html · #618) -->
             <intent-filter>

@@ -147,8 +147,8 @@ fun TodayScreen(vm: AppVm, askNotif: () -> Unit, openChapter: (String, String) -
     val lang = LocalLang.current
     val openHooked = LocalOpenHooked.current
     val vod = remember(today(), reroll, feast) { vm.verseOfDay(reroll, feast) }
-    val rw = remember { RewardState() }   // 🎉 Amen + 🧪 chips ➡ th same dialogs as th Plans tab (ui/PlanToday.kt)
-    val doneToday = days.any { it.date == today() }
+    val rw = remember { RewardState() }   // 🧪 chips ➡ th same dialogs as th Plans tab (ui/PlanToday.kt)
+    val amenToday = s.quoteDay == today()
     // 🃏 cards: 🔮 pull down = oracle card · 📳 shake = crisis card (+ red flash) — both land i front i th carousel
     val extras by vm.extraCards.collectAsStateWithLifecycle()
     val jump by vm.homeJump.collectAsStateWithLifecycle()
@@ -166,25 +166,10 @@ fun TodayScreen(vm: AppVm, askNotif: () -> Unit, openChapter: (String, String) -
     val oracleCard: (Verse?) -> Unit = { v -> v?.let { vm.addCard(CardItem(it, CardItem.Kind.ORAKEL)); scope.launch { scroll.animateScrollTo(0) } } }
     val oracleNow: () -> Unit = { oracleCard(dailyPool(vm.content.verses).randomOrNull()) }
     ShakeDetector { roast() }
-    // Amen on today's card: 📳 thump + toast · ☭ swoosh · full Stempelkarte ➡ 🎉 confetti
     val total = readingDays(days)
-    val fills = !doneToday && cardJustFilled(total + 1)
-    val amenMsg = if (fills) tr("🏅 Stempelkarte voll! Neuer Rang: %s", "🏅 Stamp card full! New rank: %s").f(tr(rank(cardsDone(total + 1) - 1)))
-        else tr("☭ Lesetag gezählt — 🔥 %d", "☭ Reading day counted — 🔥 %d").f(streak(days) + 1)
-    // 🏆 C2: wh today's reading day would bring (computed b4 th log lands) ➡ T3 milestone · T4 Beförderung
-    val gameAfter = remember(days) { streakGame(days + DayLog(today(), "losung", 0)) }
     LaunchedEffect(total) { fx?.gold = cardsDone(total) >= 7 }   // 🎖️ level-7 perk: gold ☭ swoosh (D-063)
-    val amen: (Verse) -> Unit = { v ->
-        Toast.makeText(ctx, amenMsg, Toast.LENGTH_LONG).show()
-        buzz(ctx, longArrayOf(0, 40, 60, 90))
-        fx?.play(Fx.Check)   // D-039: quote-of-th-day = small ✓ pop only · ☭ swoosh = plan day done
-        // D-049: Amen day hits a milestone ➡ ✓ ➡ T3 directly (no pane) · full card ➡ T4 (milestone = its 2nd line)
-        if (!doneToday && fx != null) {
-            if (fills) { rw.rankUp = cardsDone(total + 1) - 1; rw.moment = gameAfter.milestoneToday; fx.reward("rank") }
-            else gameAfter.milestoneToday?.let { rw.moment = it; fx.reward("milestone") }
-        }
-        vm.amen(v.id)   // AFTER play ➡ a new badge dialog queues behind th fx
-    }
+    // Amen on th quote = its own small hop, no reading day, no stamp (D-131 · D-132: those r th plan part's)
+    val amen: (Verse) -> Unit = { v -> fx?.play(Fx.Quote); vm.amen(v.id) }   // play 1st ➡ a new badge dialog queues behind it
     // 🏠 Home tab tap ➡ scroll 2 top (th carousel jumps 2 card 1 itself)
     LaunchedEffect(jump) { if (jump > 0) scroll.animateScrollTo(0) }
     // 📖 evy1 i a plan: nothing chosen yet (once th prefs r really loaded) ➡ dflt = th flagship
@@ -217,8 +202,13 @@ fun TodayScreen(vm: AppVm, askNotif: () -> Unit, openChapter: (String, String) -
         // ── 🔥 streak widget on top (@1112): chain + week + Stempelkarte = th 1st thing u see ──
         // Column, not Box: Hero emits th widget + its 4 HookNotes as siblings ➡ i a Box they stacked ON th hero (qa_1117 r3 🐛 "top hook occludes")
         Column(Modifier.padding(horizontal = 16.dp).padding(bottom = 12.dp)) { Hero(days, feast, dt, s.testMode) }   // D-036 = A (🦠 @1116)
-        // ── 🃏 th cards (Hooked: reward right at th door) ──
-        CardCarousel(vm, extras, vod?.let { CardItem(it, CardItem.Kind.TODAY, 0, feast) }, doneToday, speaker, jump, openChapter, amen)
+        // ── 🎯 today's plan part = th core (D-132): streak + this 1st, th quote below + quiet ──
+        Column(Modifier.padding(horizontal = 16.dp).padding(bottom = 28.dp)) {
+            PlanHome(vm, openPlans)
+            HookNote(Hook.TINY, s.testMode)
+        }
+        // ── 🃏 th quote cards ──
+        CardCarousel(vm, extras, vod?.let { CardItem(it, CardItem.Kind.TODAY, 0, feast) }, amenToday, speaker, jump, openChapter, amen)
         Column(Modifier.padding(horizontal = 16.dp)) {
             // 👥 Mitlesen: today's crowd (only if switched on + server reachable)
             val crowd by vm.crowd.collectAsStateWithLifecycle()
@@ -228,8 +218,6 @@ fun TodayScreen(vm: AppVm, askNotif: () -> Unit, openChapter: (String, String) -
                     fontSize = 12.sp, color = Red, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(top = 4.dp))
                 HookNote(Hook.SOCIAL, s.testMode)
             }
-            HookNote(Hook.POPUP, s.testMode)
-            HookNote(Hook.TINY, s.testMode)
             HookNote(Hook.VARIABLE, s.testMode)
             HookNote(Hook.SHARE, s.testMode)
         }
@@ -264,10 +252,6 @@ fun TodayScreen(vm: AppVm, askNotif: () -> Unit, openChapter: (String, String) -
             }
         }
 
-        Gap(8)
-
-        // ── 📚 Leseplan ➡ Plans tab top (🦠 @1205 "declutter frontpage, mk marxoscope ⬄ quote connection clearer") · here 1 slim link ──
-        PlanLink(vm, openPlans)
         Gap(24)
 
         // ── Marxoskop: "Was nervt?" ──
@@ -283,7 +267,8 @@ fun TodayScreen(vm: AppVm, askNotif: () -> Unit, openChapter: (String, String) -
             }
         }
         // 🤖 KI chip ➡ link straight 2 th Ludditen plan (#6, QA @1112 "link directly to AI")
-        if (kiTapped && s.activePlan != LUDDITES && vm.content.plan(LUDDITES) != null) {
+        val plansOpen by vm.plansOpen.collectAsStateWithLifecycle()   // 🔒 D-133: no door 2 a plan th isn't open yet
+        if (kiTapped && s.activePlan != LUDDITES && LUDDITES in plansOpen) {
             Card(onClick = { kiAsk = true }, colors = CardDefaults.cardColors(containerColor = Blue.copy(alpha = 0.08f)),
                 modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
                 Text(tr("🤖 Mehr davon? 7 Tage „Maschinenstürmer & KI“ — Kapitel 13 + was es heute heißt ➡",
@@ -303,7 +288,7 @@ fun TodayScreen(vm: AppVm, askNotif: () -> Unit, openChapter: (String, String) -
         Gap(40)
         // (📜 endless feed = th reader's 📜 mode now, qa_1116 Q4/Q7 · Home ends at Marxoskop)
 
-        // 🎉 Stempeluhr · T3 Meilenstein · T4 Beförderung (Amen + 🧪 chips) = same dialogs as th Plans tab ➡ ui/PlanToday.kt
+        // 🎉 Stempeluhr · T3 Meilenstein · T4 Beförderung (🧪 chips) = same dialogs as th Plans tab ➡ ui/PlanToday.kt
         RewardDialogs(vm, rw)
     }
     }  // inner padded Column

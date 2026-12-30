@@ -89,7 +89,7 @@ private fun TopBar() = Row(Modifier.fillMaxWidth().height(56.dp).background(Ds.r
 @Composable
 private fun NavBar(sel: Int) = Row(Modifier.fillMaxWidth().height(72.dp).background(Ds.paperDeep).padding(top = 8.dp)) {
     listOf(R.drawable.ic_nav_today to "Today", R.drawable.ic_nav_plans to "Plans", R.drawable.ic_book to "Read",
-        R.drawable.ic_nav_group to "Circle", null to "My Capital").forEachIndexed { i, (ic, l) ->
+        null to "My Capital").forEachIndexed { i, (ic, l) ->
         Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
             Box(Modifier.width(56.dp).height(28.dp).clip(CircleShape).background(if (i == sel) Ds.blueTint else Color.Transparent), contentAlignment = Alignment.Center) {
                 if (ic != null) Icon(painterResource(ic), null, Modifier.size(22.dp), tint = Ds.ink) else Text("☭", color = Ds.ink, fontWeight = FontWeight.Bold)

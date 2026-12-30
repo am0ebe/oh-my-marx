@@ -11,7 +11,7 @@ import java.time.temporal.TemporalAdjusters
  * Pure: evythg is computed fr Stats ➡ no DB table, nothing 2 migrate · th app only remembers which ones it alr announced.
  */
 data class Stats(
-    val dates: Set<LocalDate> = emptySet(),        // reading days (plan day or Amen)
+    val dates: Set<LocalDate> = emptySet(),        // reading days (plan part · til @1230 an Amen too)
     val streak: Int = 0,                           // current, w Sabbat joker
     val best: Int = 0,                             // longest ever
     val chaptersDone: Set<String> = emptySet(),    // kap ids w evy paragraph read
@@ -19,8 +19,7 @@ data class Stats(
     val plansDone: Int = 0,
     val marks: Int = 0,                            // highlights + notes + bookmarks
     val shares: Int = 0,
-    val kreise: Int = 0,
-    val flags: Set<String> = emptySet(),           // "night" · "founder" · "invite" · "krise" · "sabbath"
+    val flags: Set<String> = emptySet(),           // "night" · "krise" · "sabbath"
     val readMinutes: Long = 0,                     // ⏱️ D-059: active reading time i th book (not app-open time)
 )
 
@@ -77,12 +76,6 @@ enum class Orden(
         OrdenGroup.SOCIAL, earned = { it.shares >= 1 }),
     SHARE10("📢", T("Druckerpresse", "Printing press"), T("10 Spruchkarten geteilt.", "Shared 10 verse cards."),
         OrdenGroup.SOCIAL, earned = { it.shares >= 10 }),
-    KREIS("👥", T("Mitleser:in", "Fellow reader"), T("In einem Lesekreis.", "In a reading circle."),
-        OrdenGroup.SOCIAL, earned = { it.kreise >= 1 }),
-    FOUNDER("🏛️", T("Kreisgründer:in", "Circle founder"), T("Einen Lesekreis gegründet.", "Founded a reading circle."),
-        OrdenGroup.SOCIAL, earned = { "founder" in it.flags }),
-    INVITE("✉️", T("Gastgeber:in", "Host"), T("Jemanden in deinen Lesekreis eingeladen.", "Invited someone to your reading circle."),
-        OrdenGroup.SOCIAL, earned = { "invite" in it.flags }),
 
     // 🥚 secret: shown as ? until earned
     MAYDAY("🌹", T("Erster Mai", "May Day"), T("Am 1. Mai gelesen.", "Read on May 1st."),

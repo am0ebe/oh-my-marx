@@ -57,8 +57,8 @@ fun SavedDataSection(vm: AppVm) {
     val back = rememberBringBack(vm) { b -> msg = { backText(b) } }
     Column(Modifier.fillMaxWidth()) {
         Text(tr("Deine Daten", "Your data"), fontWeight = FontWeight.Bold, modifier = Modifier.asHeading())
-        Text(tr("Notizen, Markierungen, Lesetage, Abzeichen und Einstellungen als eine Datei. Nicht dabei: Chat-Konto und Lesekreise.",
-            "Notes, marks, reading days, badges and settings as one file. Not in it: chat account and reading circles."),
+        Text(tr("Notizen, Markierungen, Lesetage, Abzeichen und Einstellungen als eine Datei.",
+            "Notes, marks, reading days, badges and settings as one file."),
             style = MaterialTheme.typography.bodyMedium, color = Ds.inkMuted)
         TextBtn(tr("Meine Daten sichern", "Save my data"), save)
         TextBtn(tr("Zurückholen", "Bring it back"), back)

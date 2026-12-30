@@ -37,9 +37,8 @@ class OrdenTest {
     }
 
     @Test fun socialAndFlags() {
-        val e = Orden.earned(Stats(shares = 10, kreise = 1, flags = setOf("founder", "night")))
-        assertTrue(listOf(Orden.SHARE1, Orden.SHARE10, Orden.KREIS, Orden.FOUNDER, Orden.NIGHT).all { it in e })
-        assertFalse(Orden.INVITE in e)
+        val e = Orden.earned(Stats(shares = 9, flags = setOf("founder", "night")))   // "founder" = a flag fr th chat days, means nothing now
+        assertEquals(setOf(Orden.SHARE1, Orden.NIGHT), e)
     }
 
     /** ⏱️ D-059: time i th book = active reading only (idle screen ≠ reading) */

@@ -23,9 +23,8 @@ Shared with friends outside the app stores.
 
 - 📖 **Verse of the day**: a quotable Marx sentence every day, with a short devotional and a "tomorrow?" question
 - 📚 **The whole book offline** in 13 languages (English default, German original, 11 translated by a local LLM), with footnotes
-- 🗓️ **Reading plans**, streaks, a stamp card and badges
+- 🗓️ **A reading plan**: one part a day, about 10 minutes, and the streak grows with it · more plans open as you read · stamp card, badges
 - 🪝 **Hooked mode**: labels every habit-forming trick the app plays on you
-- 👥 **Reading circles** (Kreis): read along with friends, comments, via a [Matrix](https://matrix.org) server
 - 📤 **Share cards**: a verse as a picture
 - 🎧 **Audiobook** (German + English, Android 10+): the app reads a page aloud, with lock-screen controls (download on demand)
 - 🔔 Daily notification, home-screen widget, quick-settings tile, self-updater
@@ -77,7 +76,7 @@ Every version stays downloadable under [Releases](https://github.com/am0ebe/oh-m
 ```sh
 git clone https://github.com/am0ebe/oh-my-marx && cd oh-my-marx/android
 export ANDROID_HOME=~/Android/Sdk      # where your SDK lives
-./gradlew testDebugUnitTest            # unit tests (content, streak logic, circles, voice DSP)
+./gradlew testDebugUnitTest            # unit tests (content, streak logic, plans, screens)
 ./gradlew assembleDebug                # ➡ app/build/outputs/apk/debug/app-debug.apk
 ./gradlew testDebugUnitTest --tests '*ShotsTest*' -Pshots --rerun   # headless screenshots (Robolectric) ➡ app/build/shots/
 adb install app/build/outputs/apk/debug/app-debug.apk
@@ -122,24 +121,20 @@ New Compose test? Create the rule with `effectRule` (`createAndroidComposeRule<X
 effects unconfined, so a `withContext(Dispatchers.Default)` inside the UI resumes on a worker thread and crashes the
 test at random (`EffectThreadTest` shows it).
 
-Your build is signed with your own key, so it installs as its own app next to the official one. Comments and
-reading circles need a server token that isn't in the repo; everything else works the same.
+Your build is signed with your own key, so it installs as its own app next to the official one.
 
 ## Online bits
 
 Bookmarks, notes, streak and settings stay on the phone. Three things talk to `scagent.de` (a small server in
 Germany): the update check (reads `version.json`), the anonymous *read along* counter
-([`server/omm_api.py`](server/omm_api.py), ~200 lines of Python stdlib: page keys + a daily random token, no IPs) and,
-once you use them, comments and reading circles (a [Matrix](https://matrix.org) homeserver, what it needs:
-[`server/SERVICE.md`](server/SERVICE.md)). *Read along* is always on since 0.10.0 (no switch).
+([`server/omm_api.py`](server/omm_api.py), ~200 lines of Python stdlib: page keys + a daily random token, no IPs) and
+the audiobook + voice downloads, only when you ask for them. *Read along* is always on since 0.10.0 (no switch).
+
+Versions up to 1.2.5 also had comments and reading circles (a Matrix server). They are gone; an update removes the chat
+login from the phone. The code is in the git history, tag `chat-last`.
 
 ### Known gaps
 
-- The comment server's registration token is compiled into the APK. It only keeps drive-by bots out.
-- Circle chats are not end-to-end encrypted.
-- The comment server (continuwuity) keeps one IP address per device of a comment account: the last one it saw,
-  overwritten on each use, no history. It has no time limit: the IP goes only when that device is removed on the server.
-  The web server in front logs an IP only when a comment account is registered, for at most 48 hours.
 - Releases are signed with one fixed key; `bin/lib.sh` pins its certificate, and nothing is uploaded with another one.
   Your own build uses your own key (it can't update the official app, Android would refuse it).
 - *Read along* cannot be switched off (anonymous daily token, no IPs).
@@ -150,13 +145,13 @@ once you use them, comments and reading circles (a [Matrix](https://matrix.org) 
 android/          Android Studio project (module app)
   app/src/main/java/de/strix/marxversion/
     MainActivity.kt   1 Activity · top bar + tabs · NavHost
-    ui/               Compose screens: Today (cards), Read (book), Plans, Circle, My Capital, Settings, Hooked
-    data/             Room DB · DataStore · assets JSON · i18n · counter · Matrix · update check
+    ui/               Compose screens: Today (cards), Read (book), Plans, My Capital, Settings, Hooked
+    data/             Room DB · DataStore · assets JSON · i18n · counter · update check
     logic/            pure Kotlin: verse of the day, streak, holidays, voice DSP ➡ unit-tested
     notify/           daily notification · widget · quick-settings tile · update worker
 bin/              content pipeline (Python + local LLM via ollama) · deploy.sh (dev) · ship.sh (release)
 data/             pipeline intermediates: verses, alignment, scores, translations
-server/           counter API · Matrix config · SERVICE.md (what the server side needs)
+server/           counter API · SERVICE.md (what the server side needs)
 notes.md          design notes + decisions (my own shorthand)
 ```
 
@@ -196,8 +191,7 @@ Release cycle:
 1. Code ➡ `bin/deploy.sh` ➡ phone: open the DEV app ➡ notification / Today banner ➡ **Install**
 2. QA on the phone (feature tour: `notes.md` § QA checklist) ➡ fix ➡ back to 1
 3. New or changed UI strings? `bin/translate.py --only ui` (a few short ones: write them by hand in `data/i18n/hand_ui.json`, then `bin/translate.py --export-only`) · new plan days? `--only a x` (`bin/check_langs.py` refuses the ship otherwise)
-4. Before a stable ship, two checks that no CI run does:
-   - chat against the live server: `bin/matrix_e2e.py` and `bin/matrix_e2e.py --app` (the real app UI under Robolectric; makes test accounts, so one run per 10 minutes, clean up with `--cleanup`)
+4. Before a stable ship, one check that no CI run does:
    - the shrunk release build on a device or emulator: `cd android && ./gradlew assembleRelease` ➡ `adb install -r app/build/outputs/apk/release/app-release.apk` ➡ open Today, Read, a chapter, ⚙️ (unit tests and the DEV app run the unshrunk code)
 5. Add `Release("0.9.0", …)` on top of `ui/Changelog.kt` (in-app notes, GitHub release, download page)
 6. Commit + push ➡ `bin/ship.sh minor` (features), `patch` (fixes only) or an exact `X.Y.Z`: bumps, commits, pushes, tags, publishes.
@@ -228,7 +222,6 @@ Every script answers `--help` (why · what · examples) and does nothing else wh
 | `ktstr.py` | not a command: the one decoder for Kotlin string literals that `check_langs`, `translate` and `notes` share |
 | `jsonl.py` | not a command: how the scripts read and write `data/*.jsonl` · a run that was killed mid-line costs that one line, rebuilds replace all their files at once |
 | `gpu_night.sh` | waits until the shared GPU is free, then runs one LLM job + `check_langs` (for `at` night runs) |
-| `matrix_e2e.py` | end-to-end smoke test against the live Matrix server (test accounts, comments, reading circle, photo upload + authenticated download) · `--app` = the real app UI does it · `--buddy CODE` = a bot joins your reading circle and answers live (phone test without a 2nd phone) · `--cleanup` · refuses before the server's signup rate limit |
 | `eggs.py` | the 30 holiday icons ➡ Android vectors + preview gallery |
 | `font_subset.sh` | cuts the 5 Literata styles the app uses |
 | `notes.py` | one version's release notes from `ui/Changelog.kt` |

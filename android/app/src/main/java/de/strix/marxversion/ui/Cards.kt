@@ -86,12 +86,12 @@ private const val HISTORY = 60  // swipe back 2 months o Losungen
 
 /**
  * Pager: [extras (oracle / crisis, newest 1st)] + today + yesterday … 60 days ago.
- * Under th card: 🔊 · 📋 · 📖 · big Teilen · Amen (today only, until counted).
+ * Under th card: 🔊 · 📋 · 📖 · Teilen · a small Amen (today only, once) · smaller than th plan part above it (D-132).
  * jump changes ➡ back 2 th 1st card (home btn, notif tap, new extra card).
  */
 @Composable
 fun CardCarousel(
-    vm: AppVm, extras: List<CardItem>, today: CardItem?, doneToday: Boolean, speaker: Speaker,
+    vm: AppVm, extras: List<CardItem>, today: CardItem?, amenToday: Boolean, speaker: Speaker,
     jump: Int, openChapter: (String, String) -> Unit, onAmen: (Verse) -> Unit,
 ) {
     val ctx = LocalContext.current
@@ -109,7 +109,7 @@ fun CardCarousel(
     LaunchedEffect(jump, extras.firstOrNull()?.key) { pager.animateScrollToPage(0) }
 
     HorizontalPager(
-        pager, contentPadding = PaddingValues(horizontal = 28.dp), pageSpacing = 12.dp,
+        pager, contentPadding = PaddingValues(horizontal = 64.dp), pageSpacing = 12.dp,
         modifier = Modifier.fillMaxWidth(), key = { item(it)?.key ?: "x$it" },
     ) { i ->
         val it = item(i) ?: return@HorizontalPager
@@ -131,8 +131,8 @@ fun CardCarousel(
                 color = if (it.kind == CardItem.Kind.KRISE) Red else MaterialTheme.colorScheme.secondary,
                 modifier = Modifier.padding(bottom = 6.dp))
             // 🙏 today's card itself = th Amen btn (@1106) · th pulsing "☭ Tap = Amen" pill on it rm'd @1113 (QA r4 shots: it sat
-            //   on th ref line o th shorter card · r1: "amen 2 times") ➡ th 1 visible Amen = th big red btn under th actions
-            val amenHere = it.kind == CardItem.Kind.TODAY && !doneToday
+            //   on th ref line o th shorter card · r1: "amen 2 times") ➡ th 1 visible Amen = th txt btn under th actions
+            val amenHere = it.kind == CardItem.Kind.TODAY && !amenToday
             Box(Modifier.fillMaxWidth().aspectRatio(CARD_RATIO).shadow(10.dp, Shapes.l).clip(Shapes.l)
                 .background(Brush.verticalGradient(listOf(Color(0xFF2B1B4F), Color(0xFFB3261E), Color(0xFFF29E4C))))
                 .then(if (amenHere) Modifier.clickable(role = androidx.compose.ui.semantics.Role.Button, onClickLabel = "Amen") { onAmen(it.v) }
@@ -192,12 +192,9 @@ fun CardCarousel(
     askVoice?.let { p ->
         VoiceAskDialog(p, onLoad = { askVoice = null; vm.loadVoice(p) }, onLater = { askVoice = null })   // nothing 2 play til it lands (no TTS)
     }
-    // big + red + full width = can't miss it (was a 5th small pill)
-    if (cur.kind == CardItem.Kind.TODAY && !doneToday)
-        Button(onClick = { onAmen(cur.v) }, colors = ButtonDefaults.buttonColors(containerColor = Red),
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 28.dp).padding(top = 8.dp)) {
-            Text(tr("☭ Amen — heute gelesen", "☭ Amen — read today"), fontSize = 17.sp, fontWeight = FontWeight.Bold)
-        }
+    // small on purpose (D-131 · D-132): th 1 big btn on Home = "read today's part" · was big + red + "read today"
+    if (cur.kind == CardItem.Kind.TODAY && !amenToday)
+        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { de.strix.marxversion.ui.ds.TextBtn("Amen", { onAmen(cur.v) }) }
     Text(
         tr("⬅ wischen: frühere Losungen · ⬇ ziehen: Orakel · 📳 schütteln: Krise", "⬅ swipe: earlier verses · ⬇ pull: oracle · 📳 shake: crisis"),
         fontSize = 11.sp, color = MaterialTheme.colorScheme.secondary, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth(),

@@ -38,9 +38,7 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
@@ -70,8 +68,8 @@ import kotlin.random.Random
  * - **1 celebration at a ti** = [CelebrationQueue], 1 per app, provided by MainActivity as [LocalCelebrations]:
  *   ```
  *   val fx = LocalCelebrations.current!!
- *   fx.play(amenFx(rare = cardFull || rankUp || planDone))   // BEFORE vm.amen(..) ➡ badge dialogs queue behind it
- *   fx.play(Fx.Krise)                                        // shake
+ *   fx.play(Fx.Quote)     // Amen on th quote · BEFORE vm.amen(..) ➡ badge dialogs queue behind it
+ *   fx.play(Fx.Krise)     // shake
  *   ```
  *   effects (`Fx.*`) r drawn by [CelebrationHost] (MainActivity) · nxt item starts th moment th last one ends — no fixed waits
  * - **reward dialogs** (badge · unlock · day done · plan done) join th same queue by key:
@@ -80,10 +78,9 @@ import kotlin.random.Random
  *   fx.reward("dayDone")                                                   // returns false if alr queued / showing
  *   ```
  *   leaving th screen = [RewardSlot] drops its pending entries (no stuck queue)
- * - **D-034**: daily Amen = [Fx.Check] (CheckPop ≈ 1.2 s, ok ring, 📳 Confirm) · rare (rank-up · full stamp card · plan done) =
- *   [Fx.Big] (sickle swoosh + confetti) ➡ [amenFx]
- * - direct composables ([CheckPop] · [SickleSwoosh] · [Confetti] · [KriseFlash]) still work + hold th queue while they show
- *   (TodayScreen moved 2 `fx.play` @1116 · left direct: confetti behind th "Stamp card full" dialog · NewOrdenDialog)
+ * - **D-131**: ☭ [SickleSwoosh] = ONLY th plan day done, right over th streak star (ui/PlanToday.kt "dayDone") · th quote = [Fx.Quote],
+ *   small + light · nvr th big one (🦠 "th quote is too small and just a gimmick")
+ * - direct composables ([SickleSwoosh] · [Confetti]) hold th queue while they show
  * - **reduced motion** (animator duration scale 0): no movement, end state shown still ~0.8 s, 📳 + txt kept · confetti skipped
  * - **overlays never block input**: touches + back pass thru aft [PASS_THRU_MS]
  * - **📳 map** ([Haptics], `rememberHaptics()`): Primary = `confirm()` · toggle = `toggle(on)` · page turn = `tick()` ·
@@ -92,11 +89,8 @@ import kotlin.random.Random
 
 // ── 🎟️ celebration queue ─────────────────────────────────────────────────────────────────────────────────
 
-/** th fx kinds · Big = rare (swoosh + confetti), Check = daily */
-enum class Fx { Check, Swoosh, Big, Confetti, Krise }
-
-/** daily Amen = small · rank-up / full stamp card / plan done = big (D-034: variable reward = rare on purpose) */
-fun amenFx(rare: Boolean) = if (rare) Fx.Big else Fx.Check
+/** th queued fx kinds */
+enum class Fx { Quote, Krise }
 
 /** 1 queued thing · identity matters (2 Checks = 2 items) · Reward is unique per key while queued */
 sealed class Celebration {
@@ -158,12 +152,7 @@ val LocalCelebrations = compositionLocalOf<CelebrationQueue?> { null }
 @Composable
 fun CelebrationHost(q: CelebrationQueue) {
     val c = q.current
-    val ctx = androidx.compose.ui.platform.LocalContext.current
-    if (c is Celebration.Effect) key(c) {
-        // 🔊 D-035: daily stamp = thud · rare big = chime (Sounds = no-op while th ⚙️ switch is off)
-        LaunchedEffect(Unit) { when (c.fx) { Fx.Check -> Snd.THUD; Fx.Big -> Snd.CHIME; else -> null }?.let { Sounds.play(ctx, it) } }
-        FxOverlay(c.fx, q.gold) { q.done(c) }
-    }
+    if (c is Celebration.Effect) key(c) { FxOverlay(c.fx) { q.done(c) } }
 }
 
 /** renders `content` only wh reward `key` is th queue's current · `done` = nxt i line */
@@ -176,11 +165,8 @@ fun RewardSlot(key: String, content: @Composable (done: () -> Unit) -> Unit) {
 }
 
 @Composable
-private fun FxOverlay(fx: Fx, gold: Boolean, onDone: () -> Unit) = when (fx) {
-    Fx.Check -> CheckPop(onDone)
-    Fx.Swoosh -> SickleSwoosh(onDone, gold)
-    Fx.Big -> { Confetti {}; SickleSwoosh(onDone, gold) }
-    Fx.Confetti -> Confetti(onDone)
+private fun FxOverlay(fx: Fx, onDone: () -> Unit) = when (fx) {
+    Fx.Quote -> QuoteHop(onDone)
     Fx.Krise -> KriseFlash(onDone)
 }
 
@@ -315,11 +301,14 @@ fun KriseFlash(onDone: () -> Unit) {
 }
 
 /**
- * ☭ sickle swoosh (strix @1106) = th RARE one (D-034: rank-up · full stamp card · plan done): hammer (fr th left) + sickle
+ * ☭ sickle swoosh (strix @1106) = th day's plan part is read, nothing else (D-131): hammer (fr th left) + sickle
  * (fr th right) float in, breathe ➡ wind-up ➡ SMASH = crossed ☭ ➡ impact (flash + sparks + burst + ring + buzz) ➡ fade. ~2.3 s
  * reduced motion ➡ crossed ☭ still, buzz kept
  */
 private const val HIT = 0.62f   // impact moment (0..1)
+private const val SWOOSH_MS = 2300
+/** ms fr th start 2 th BAM ➡ th streak star counts up right then (Moments.kt) */
+const val SWOOSH_HIT_MS = (SWOOSH_MS * HIT).toLong()
 private class Spark(val angle: Float, val speed: Float, val gold: Boolean)
 
 /** pose o 1 tool at time u: x offset (fraction o width, side = -1 hammer / +1 sickle) · y bob · rotation · scale */
@@ -346,11 +335,11 @@ fun SickleSwoosh(onDone: () -> Unit, allGold: Boolean = false) {
     val still = rememberReducedMotion()
     val t = remember { Animatable(0f) }
     LaunchedEffect(Unit) {
-        if (still) { t.snapTo(1f); buzz(ctx, CELEBRATE); delay(STILL_MS) }
+        if (still) { t.snapTo(1f); buzz(ctx, CELEBRATE); Sounds.play(ctx, Snd.THUD); delay(STILL_MS) }
         else {
-            t.animateTo(HIT, tween((2300 * HIT).toInt(), easing = LinearEasing))
-            buzz(ctx, CELEBRATE)                                                       // the BAM, i th hand
-            t.animateTo(1f, tween((2300 * (1 - HIT)).toInt(), easing = LinearEasing))
+            t.animateTo(HIT, tween(SWOOSH_HIT_MS.toInt(), easing = LinearEasing))
+            buzz(ctx, CELEBRATE); Sounds.play(ctx, Snd.THUD)                           // the BAM, i th hand · 🔊 only if ⚙️ sounds r on (D-035)
+            t.animateTo(1f, tween((SWOOSH_MS * (1 - HIT)).toInt(), easing = LinearEasing))
         }
         done()
     }
@@ -410,43 +399,34 @@ private fun DrawScope.sickle(s: Float, col: Color, a: Float) {
 private fun lerpF(a: Float, b: Float, t: Float) = a + (b - a) * t
 
 /**
- * ✓ CheckPop = th DAILY fx (D-034 · QA @1112: ≠ ☭): green disc w a drawn ✓ pops in (overshoot) + ok ring ripples out +
- * 📳 Confirm ➡ fade. ~1.2 s · reduced motion ➡ still ✓, haptic kept
+ * ❝ QuoteHop = Amen on th quote (D-131, 🦠 "its own small, light + fun one"): th 2 quote marks hop up 1 aftr th oth, lean 2 each
+ * oth like a nod + float off · 0.8 s, 1 light 📳 tick · reduced motion ➡ both marks still, tick kept
  */
 @Composable
-fun CheckPop(onDone: () -> Unit) {
+fun QuoteHop(onDone: () -> Unit) {
     val done by rememberUpdatedState(onDone)
     val haptics = rememberHaptics()      // th caller's view (attached) · th overlay's own window may not be yet
     val still = rememberReducedMotion()
+    val marks = LocalLang.current.quote("")
     val t = remember { Animatable(0f) }
     LaunchedEffect(Unit) {
-        haptics.confirm()
-        if (still) { t.snapTo(0.5f); delay(STILL_MS) } else t.animateTo(1f, tween(Motion.fxMin, easing = LinearEasing))
+        haptics.tick()
+        if (still) { t.snapTo(0.5f); delay(STILL_MS) } else t.animateTo(1f, tween(800, easing = LinearEasing))
         done()
     }
     Overlay {
-        Canvas(Modifier.fillMaxSize()) {
-            val v = t.value
-            val pop = when {
-                still -> 1f
-                v < 0.25f -> v / 0.25f * 1.25f
-                else -> 1.25f - (v - 0.25f).coerceAtMost(0.15f) / 0.15f * 0.25f
-            }
-            val fade = if (!still && v > 0.75f) (1f - v) / 0.25f else 1f
-            val c = center
-            val r = 44.dp.toPx()
-            if (!still) {
-                val ring = (v / 0.6f).coerceIn(0f, 1f)
-                drawCircle(Ds.ok.copy(alpha = (1f - ring) * 0.6f * fade), radius = r * (1f + ring * 1.6f), center = c, style = Stroke(3.dp.toPx()))
-            }
-            withTransform({ scale(pop, pop, c) }) {
-                drawCircle(Ds.ok.copy(alpha = fade), radius = r, center = c)
-                val tick = Path().apply {
-                    moveTo(c.x - 0.45f * r, c.y + 0.02f * r)
-                    lineTo(c.x - 0.12f * r, c.y + 0.35f * r)
-                    lineTo(c.x + 0.48f * r, c.y - 0.30f * r)
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            androidx.compose.foundation.layout.Row {
+                listOf(marks.take(1), marks.takeLast(1)).forEachIndexed { i, m ->
+                    Text(m, fontSize = 64.sp, color = Ds.goldDeep, fontFamily = androidx.compose.ui.text.font.FontFamily.Serif,
+                        modifier = Modifier.graphicsLayer {
+                            if (still) return@graphicsLayer
+                            val v = ((t.value - i * 0.15f) / 0.85f).coerceIn(0f, 1f)        // th 2nd mark starts a beat later
+                            translationY = -sin(v * PI).toFloat() * 36.dp.toPx() - v * 24.dp.toPx()
+                            rotationZ = (if (i == 0) 1 else -1) * sin(v * PI).toFloat() * 14f
+                            alpha = if (v < 0.15f) v / 0.15f else if (v > 0.7f) (1f - v) / 0.3f else 1f
+                        })
                 }
-                drawPath(tick, Color.White.copy(alpha = fade), style = Stroke(0.16f * r, cap = StrokeCap.Round, join = StrokeJoin.Round))
             }
         }
     }

@@ -22,6 +22,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -52,7 +53,9 @@ private fun PlanHead(p: Plan, accent: androidx.compose.ui.graphics.Color, active
 fun PlansScreen(vm: AppVm, openPlan: (String) -> Unit) {
     val s by vm.settings.collectAsStateWithLifecycle()
     val open by vm.plansOpen.collectAsStateWithLifecycle()
+    val nxt by vm.nextUnlock.collectAsStateWithLifecycle()
     val rw = androidx.compose.runtime.remember { RewardState() }
+    val shown = vm.content.plans.filter { !it.lockedFor(open) }
     LazyColumn(Modifier.fillMaxWidth().padding(horizontal = Space.gutter), verticalArrangement = Arrangement.spacedBy(Space.betwPanels)) {
         // 📚 today's plan day on top (🦠 @1205, was on Today) · th list below = pick / switch
         item { Box(Modifier.padding(top = Space.l)) { PlanToday(vm, rw) } }
@@ -66,21 +69,17 @@ fun PlansScreen(vm: AppVm, openPlan: (String) -> Unit) {
             }
         }
         // 🎨 @1106 "make colors nicer": evy plan its own accent (stripe + emoji disc + day tag) · active = gold ring
-        itemsIndexed(vm.content.plans) { i, p ->
+        itemsIndexed(shown) { _, p ->
+            val i = vm.content.plans.indexOf(p)   // colour stays th plan's own
             val active = s.activePlan == p.id
-            val lock = p.lock
-            if (lock != null && p.lockedFor(open)) {   // rule + y ➡ Plan.lockedFor (was `p.lock!!` = NPE on a cold Plans tab)
-                // 🔒 progressive disclosure (D-043): no title, no content ➡ only HOW it opens · a bonus level, not a paywall
-                AccentPanel(Ds.inkMuted, "🔒", head = {
-                    Text(tr("Geheimer Leseplan", "Secret reading plan"), style = MaterialTheme.typography.titleMedium, color = Ds.inkMuted)
-                }) { Text(lockHint(lock), style = MaterialTheme.typography.bodyMedium, color = Ds.inkMuted) }
-                return@itemsIndexed
-            }
             AccentPanel(planAccent(i), p.emoji, active = active, onClick = { openPlan(p.id) },
                 head = { PlanHead(p, planAccent(i), active) }) {
                 Text(planDesc(p), style = MaterialTheme.typography.bodyMedium, color = Ds.ink)
             }
         }
+        // 🔒 D-133: 1 quiet line, no wall o padlocks
+        nxt?.let { n -> item { Text(unlockLine(n), style = MaterialTheme.typography.bodyMedium, color = Ds.inkMuted,
+            modifier = Modifier.padding(vertical = Space.s).testTag("nextUnlock")) } }
         item { Box(Modifier.padding(bottom = Space.l)) }
     }
     RewardDialogs(vm, rw)
@@ -142,17 +141,11 @@ fun PlanDetail(vm: AppVm, id: String, started: () -> Unit) {
     }
 }
 
-/** 🔒 HOW a locked plan opens (any 1 o th conditions) · tone = bonus level, not a paywall */
+/** 🔒 th 1 line about wh comes nxt */
 @Composable
-fun lockHint(l: de.strix.marxversion.data.PlanLock): String = listOfNotNull(
-    if (l.plans > 0) (if (l.plans == 1) tr("wenn du einen Leseplan beendest", "when you finish a reading plan")
-        else tr("wenn du %d Lesepläne beendest", "when you finish %d reading plans").f(l.plans)) else null,
-    if (l.orden > 0) tr("bei %d Abzeichen", "at %d badges").f(l.orden) else null,
-    if (l.streak > 0) tr("bei einer Serie von %d Tagen", "at a %d-day streak").f(l.streak) else null,
-    if (l.rank > 0) tr("ab Level %d", "at level %d").f(shownLevel(l.rank)) else null,   // l.rank = full cards · shown level = +1 (D-084)
-    if (l.feast == "WEIHNACHTEN") tr("🎁 als Geschenk zu Weihnachten", "🎁 as a Christmas present") else null,
-    if (l.lucky > 0) tr("🎲 irgendwann, als Überraschung an einem Lesetag", "🎲 some day, as a surprise on a reading day") else null,
-).joinToString(tr(" — oder ", " — or "), prefix = tr("Öffnet sich ", "Opens ")) + "."
+fun unlockLine(n: de.strix.marxversion.logic.NextUnlock): String =
+    if (n.orAPlan) tr("Noch %d Pläne: nach deinem ersten fertigen Plan oder %d weiteren Lesetagen.", "%d more plans: after your first finished plan or %d more reading days.").f(n.plans, n.daysLeft)
+    else tr("Noch %d Pläne: nach %d weiteren Lesetagen.", "%d more plans: after %d more reading days.").f(n.plans, n.daysLeft)
 
 /** 🎁 "new reading plan unlocked" = own moment (queued like a badge, MainActivity R_PLAN) */
 @Composable

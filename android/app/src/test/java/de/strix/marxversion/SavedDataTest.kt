@@ -7,7 +7,6 @@ import de.strix.marxversion.data.DayLog
 import de.strix.marxversion.data.Lang
 import de.strix.marxversion.data.Mark
 import de.strix.marxversion.data.MarxDb
-import de.strix.marxversion.data.Matrix
 import de.strix.marxversion.data.Prefs
 import de.strix.marxversion.data.ReadLog
 import de.strix.marxversion.data.SavedData
@@ -47,7 +46,6 @@ class SavedDataTest {
         db.logs().day(DayLog("2026-12-01", "kapital", 1)); db.logs().day(DayLog("2026-12-02", "kapital", 2))
         prefs.setLang(Lang.FR); prefs.setNotif(true, 7, 5); prefs.startPlan("kapital", "2026-12-01", 1); prefs.setReadScale(1.25f)
         prefs.flag("night"); prefs.shared(); prefs.addReadSecs(90); prefs.openPlans(listOf("krise"))
-        prefs.saveMx(Matrix.Session("@rosa:example.org", "geheimtoken"), "geheimpasswort", "Rosa")
     }
     private suspend fun file() = SavedData.write(SavedData.collect(db, prefs, "tst 1", 42))
     private suspend fun uninstall() { db.close(); db = newDb(); ctx.store.edit { it.clear() } }
@@ -59,15 +57,9 @@ class SavedDataTest {
         uninstall()
         assertEquals(SavedData.Back(2, 2), SavedData.bringBack(ctx, db, prefs, SavedData.read(f)!!))
         assertEquals(marks, db.marks().every()); assertEquals(read, db.logs().everyRead()); assertEquals(days.toSet(), db.logs().everyDay().toSet())
-        assertEquals(set, prefs.settings.first()); assertEquals(orden, prefs.orden.first()); assertEquals("Rosa", prefs.mxName.first())
+        assertEquals(set, prefs.settings.first()); assertEquals(orden, prefs.orden.first())
         SavedData.bringBack(ctx, db, prefs, SavedData.read(f)!!)                      // 2nd ti changes nothing
         assertEquals(marks, db.marks().every()); assertEquals(orden, prefs.orden.first())
-    }
-
-    @Test fun noLoginInTheFile() = runBlocking {
-        fill()
-        val t = file().decodeToString()
-        for (secret in listOf("geheimtoken", "geheimpasswort", "@rosa")) assertFalse(secret, secret in t)
     }
 
     /** a note written b4 th file is brought back stays, + th file's comes 2 it */
@@ -86,13 +78,13 @@ class SavedDataTest {
         assertNotNull(d); assertEquals(listOf("1,1"), d!!.marks.map { it.id }); assertEquals(0, d.days.size)
     }
 
-    /** a value o th wrong type, stored, crashes evy start (DataStore casts) · a login smuggled i must not land either */
+    /** a value o th wrong type, stored, crashes evy start (DataStore casts) · a chat name / login fr an old file must not land either */
     @Test fun brokenSettingsAreSkipped() = runBlocking {
         prefs.bringBack(mapOf("notif_hour" to "s:abc", "notif_minute" to "i:99", "lang" to "i:3", "read_scale" to "f:NaN", "plans_open" to "S:kaputt",
-            "sounds" to "b:maybe", "book_speed" to "", "plan_start" to "s:gestern", "active_plan" to "s:kapital", "mx_pw" to "s:x", "zzz" to "b:true"))
+            "sounds" to "b:maybe", "book_speed" to "", "plan_start" to "s:gestern", "active_plan" to "s:kapital", "mx_pw" to "s:x", "mx_name" to "s:Rosa", "zzz" to "b:true"))
         val s = prefs.settings.first()
         assertEquals(8, s.notifHour); assertEquals(59, s.notifMinute); assertEquals(1f, s.readScale); assertFalse(s.sounds)
-        assertNull(s.planStart); assertNull(s.activePlan); assertNull(prefs.mxPw()); prefs.keep(); prefs.orden.first(); Unit
+        assertNull(s.planStart); assertNull(s.activePlan); assertTrue(ctx.store.data.first().asMap().keys.none { it.name.startsWith("mx_") }); prefs.keep(); prefs.orden.first(); Unit
     }
 
     /** an older file: verse ids renamed since then follow */

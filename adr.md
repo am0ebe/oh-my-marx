@@ -20,6 +20,34 @@ _SDD: code says **wh** · th file says **y** · drift = a bug · fmt ➡ `pr/vib
 ## 🧾 decisions (newest on top)
 _Template v2.1 since 20 Nov (converted via `pr/vibe++/adr_convert.md`). Field names: Y = why · Ctx = what forced it · Scope = what it covers · Ck = how to check._
 
+### D-133 @1230 · 🔒 1 reading plan at th start, 3 more aftr 7 read days, th rest aftr 1 finished plan o 21 read days · a part = ~10 min · Accepted (🦠 via M8 #831 "maybe just 1 at first … cuz THEN we K user is committed" · numbers = crew dflt ❓)
+- **ctx**: 9 plans open + 7 padlocks on day 1 · measured (200 words / min, th app's own number): `30tage` = 217 words a day = **1-2 min**, longest part o any plan = 1,652 ➡ nothing 2 cut, th start plan was far too short
+- **dc**: start = `30tage` · each part = its 2 picked ¶ + th ¶ th follow i th book ➡ 1,605-1,899 words = **8-9.5 min** · nxt 3 = Montagmorgen · Vampir · Maschinenstürmer & KI · rest = 12
+  - "read day" = a day w a plan part read (`planReadDays`) · an old quote Amen isn't 1
+  - a plan u started, picked o got opened b4 = stays open (`seedPlans`, once) · no "new plan!" popup 4 those
+  - locked = 1 quiet line under th list, no padlocks · old rules (badges · streak · level · luck · Christmas) = removed
+  - same 30 days, same picks per day ➡ who is mid-plan keeps th day, th parts just get longer (no new cut, D-042)
+- **y**: core = "read 10 min a day" · more choice only once sb really reads · **alt**: `jahr` (whole book) as start = 312 days, day 1 = prefaces · cut anew at 10 min = a new plan 2 write
+- **open**: th oth plans' parts r still 1-8 min, shown honestly ("~2 min") ❓ 🦠 fill them th same way ⬄ keep as light ones
+- **ck**: `PlanUnlockTest` 6 · `test_bin PlanParts` 4 · `bin/build.py` `LOCKS` · `PART`
+
+### D-132 @1230 · 🔥 Th streak grows only by reading th plan's part · old days all still count · Accepted (🦠 via M8 #831)
+- **dc**: an Amen on th quote writes no reading day any more · th old ones (`losung` rows) stay i th log + count as b4 ➡ nobody loses a day, no switch date needed · Home: streak ➡ today's part w 1 big btn ➡ th quote below, smaller, a small "Amen"
+- **y**: th streak shd say "I read", not "I tapped" · supersedes: 1 verse = a reading day (Fogg) · **alt**: a cut-off date per install (more state, same result)
+- **limit**: who only tapped Amen til now: th streak breaks unless they read (that's th point)
+- **ck**: `CoreDayTest` (real app: 2 old Amen days ➡ Amen = still 2 ➡ part read = 3) · update tst: a `losung` day must survive
+
+### D-131 @1230 · ☭ Hammer + sickle only wh th day's part is read, right over th streak star · th quote gets its own small hop · Accepted (🦠 via M8 #831 "not th quote … just a gimmick") · supersedes D-034 + D-039
+- **dc**: "Day complete" opens th time clock, ☭ swings over it, th BAM = th moment th star counts up (`SWOOSH_HIT_MS`) + 🔊 thud · quote Amen = 2 quote marks hop + nod, 0.8 s, 1 light tick, no sound (`QuoteHop`)
+- **ck**: `FxQueueTest.sickleSwooshHasOneDoor` (exactly 1 call i th app) · `SoundHostTest`
+
+### D-130 @1230 · 💬❌ Th chat is gone: comments, reading circles, common room, photos, name · Accepted (🦠 via M8 #831 "not necessary 4 th app. nice 2 see it works")
+- **dc**: removed wholly, no hidden switch · code = git tag `chat-last` · supersedes D-020 (name) · D-072 · D-073 · D-076 · D-077 · D-080 · D-081 (login i th backup) · D-088 · D-100 · D-105 · also gone: 3 chat badges, th hourly check, invite links, `bin/matrix_e2e.py`
+- **on th fon**: evy start removes login + password · circles · name · chat pictures · notification channel (`data/ChatGone.kt`) · notes · plans · streak · settings untouched
+- **server**: not touched ➡ ops #834 decides wh nobody needs it · stable users still chat til 🦠 ships
+- **limit**: old accounts + msgs stay on th server til then, th app can't delete them any more ➡ privacy txt says so (mail us) · stays: th anonymous reader count (no chat, no account)
+- **ck**: `ChatGoneTest` 2 · update tst: an old install w a chat login must come out wo it (`bin/update_data.py` CHAT)
+
 ### D-129 @1230 · ⏰ Th daily verse is planned by th wall clock · 🎬 th start shows th launcher icon · Accepted (M8 #826, review_1225 leftovers)
 - **ctx, verse**: listed as "1 h off aftr a clock change" · WorkManager's own rule read (2.10.5 bytecode) ➡ 2 more: th first delay counts fr th day th work was made (app opened again b4 th 1st verse ➡ verse too early) · aftr th 1st verse only "last run + 24 h" counts (**a new time i ⚙️ did nothing**, a late run stayed late)
 - **dc, verse**: `schedule()` sets th exact nxt slot (`setNextScheduleTimeOverride`), zone-aware · th worker sets tomorrow's slot itself aftr each run · **y**: 1 rule 4 all 3 · **alt**: a `TIMEZONE_CHANGED` receiver (nvr fires on a clock change) · exact alarms (extra permission, a daily nudge needs no minute)

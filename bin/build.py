@@ -220,16 +220,53 @@ def plans(V):
 
 def extra_plans(ids):
     """data/plans_extra.json = hand-curated plans (🤖 Ludditen & KI · 6 🔒 @1118): verses by id (Kapital txt untouched) ·
-    optional "lock" {plans · orden · streak · feast · lucky} = progressive unlock (D-043, app: logic/PlanUnlock.kt) · per day a NEW
-    bridge txt xd/xe ('💡 Und heute?') · missing id ➡ fail loud (a split.py change must not silently empty a day)"""
+    per day a NEW bridge txt xd/xe ('💡 Und heute?') · missing id ➡ fail loud (a split.py change must not silently empty a day)"""
     p = DATA / "plans_extra.json"
     out = []
     for e in (json.loads(p.read_text(encoding="utf-8")) if p.exists() else []):
         bad = [i for d in e["days"] for i in d["v"] if i not in ids]
         if bad:
             raise SystemExit(f"plans_extra {e['id']}: unknown verse ids {bad}")
-        out.append({k: e[k] for k in ("id", "emoji", "tde", "ten", "dde", "den")} | ({"lock": e["lock"]} if e.get("lock") else {})
+        out.append({k: e[k] for k in ("id", "emoji", "tde", "ten", "dde", "den")}
                    | {"days": [d["v"] for d in e["days"]], "x": [{k: d[k] for k in ("xd", "xe") if d.get(k)} for d in e["days"]]})
+    return out
+
+# 🔒 D-133: 1 plan 1st · 3 more aftr 7 days w a part read · th rest aftr 1 finished plan o 21 such days (app: logic/PlanUnlock.kt)
+START, NEXT = "30tage", ("ludditen", "montag", "vampir")
+LOCKS = {"next": {"days": 7}, "rest": {"days": 21, "plans": 1}}
+
+def locked(P):
+    """order = th way they open: start plan · th nxt 3 · th rest (as b4) · evy one but th 1st gets its lock"""
+    tier = lambda p: 0 if p["id"] == START else 1 if p["id"] in NEXT else 2
+    if missing := {START, *NEXT} - {p["id"] for p in P}:
+        raise SystemExit(f"unlock rule: no such plan {missing}")
+    for p in P:
+        if tier(p): p["lock"] = LOCKS["next" if tier(p) == 1 else "rest"]
+    return sorted(P, key=tier)
+
+WORDS_MIN = 200                    # = th app's own reading speed (ui/VerseView.kt readMinutes)
+PART = (8 * WORDS_MIN, 10 * WORDS_MIN)   # a start-plan part: fill til ≥ 8 min, nvr > 10
+
+def fill(days, T, part=PART):
+    """🎯 core = ~10 min a day (D-133): th start plan's 2 picked ¶ = 1-2 min ➡ each day reads on fr them, th ¶ th follow i th book
+    (then th ones b4 th 1st), til th part is full · same number o days + same picks at th same index ➡ nobody's day shifts, so no new
+    cut (D-042) · nvr a ¶ anoth day hs · `core` = th picks (andacht.py · tease.py key by them)"""
+    pos = {v["id"]: i for i, v in enumerate(T)}
+    words = lambda i: len(T[i]["de"].split())
+    taken = {i for d in days for i in d["v"]}
+    out = []
+    for d in days:
+        got = {pos[i] for i in d["v"]}
+        n = sum(map(words, got))
+        kap = T[pos[d["v"][0]]]["kap"]
+        for start, step in [(pos[i], 1) for i in d["v"]] + [(pos[d["v"][0]], -1)]:
+            i = start + step
+            while n < part[0] and 0 <= i < len(T) and T[i]["kap"] == kap:
+                if i not in got:
+                    if T[i]["id"] in taken or n + words(i) > part[1]: break
+                    got.add(i); taken.add(T[i]["id"]); n += words(i)
+                i += step
+        out.append(d | {"core": d["v"], "v": [T[i]["id"] for i in sorted(got)]})
     return out
 
 def versions(P, f=None):
@@ -281,8 +318,7 @@ def main():
 
     P = plans(out)
     X = extra_plans({o["id"] for o in out if o["kind"] == "text"})
-    P[1:1] = [p for p in X if not p.get("lock")]   # curated (🤖 Ludditen) right aft th flagship
-    P += [p for p in X if p.get("lock")]            # 🔒 D-043: locked = at th end (mystery cards below th open ones)
+    P = locked(P + X)
     # Andacht = by th day's verse ids, not its index (D-056: a re-ordered cut keeps its Andachten)
     # + andachten_hand.jsonl = hand-written (re-cut bibel/montag days) · wins over andacht.py's LLM cache (--redo can't eat it)
     andachten = {(a["plan"], tuple(a["v"])): a for a in jl("andachten.jsonl") + jl("andachten_hand.jsonl")}
@@ -297,6 +333,9 @@ def main():
                      for i, ids in enumerate(p["days"]) if ids]
         p.pop("x", None)
     versions(P)
+    T = [o for o in out if o["kind"] == "text"]
+    P[0]["days"] = fill(P[0]["days"], T)      # aftr versions(): th archive keeps th picks · old cuts grow too (whoever runs 1)
+    P[0]["old"] = {k: fill(d, T) for k, d in P[0].get("old", {}).items()}
     (DATA / "plans.json").write_text(json.dumps(P, ensure_ascii=False, indent=1), encoding="utf-8")
 
     first_page = {}

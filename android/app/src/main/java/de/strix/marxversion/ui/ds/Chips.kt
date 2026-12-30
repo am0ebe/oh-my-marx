@@ -25,7 +25,7 @@ import androidx.compose.ui.unit.dp
 
 /**
  * 🏷️ chips = pill h 32 · label-m · 48 target (design_system.md § 5 kind 5)
- * Choice = toggle (persona · "also post 2 reading room") · Suggest = tap = go (Marxoscope topics · Hooked bench)
+ * Choice = toggle (on / off) · Suggest = tap = go (Marxoscope topics · Hooked bench)
  * state nvr by colour alone ➡ selected Choice shows a ✓
  */
 @Composable

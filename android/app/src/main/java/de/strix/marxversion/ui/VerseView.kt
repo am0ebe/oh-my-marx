@@ -82,7 +82,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.strix.marxversion.R
 import de.strix.marxversion.ui.ds.ActStyle
 import de.strix.marxversion.ui.ds.ActionItem
-import de.strix.marxversion.ui.ds.ChoiceChip
 import de.strix.marxversion.ui.ds.Ds
 import de.strix.marxversion.ui.ds.NoteCard
 import de.strix.marxversion.ui.ds.MoreChip
@@ -227,16 +226,15 @@ fun chapterTitle(c: Chapter) = when (LocalLang.current) {
  * ✍️ open note editor ⬄ th root (MainActivity) tap watcher · Compose doesn't blur a text field on a tap elsewhere.
  * QA r5: a tap ANYWHERE while th note is open (outside = "tap away", on th field = "tap it again") does exactly 1 thing:
  * close th editor (save if changed) · th tap is eaten ➡ it can't also toggle th action btns below o open sth else.
- * `keep` = th 👥 chip: taps there pass thru (it's part o th editor) · long-press on th field = cursor/paste, passes thru.
+ * long-press on th field = cursor/paste, passes thru.
  */
-object NoteFocus { var bounds: Rect? = null; var keep: Rect? = null }
+object NoteFocus { var bounds: Rect? = null }
 
 /** root modifier: short tap (not a drag, not a hold) while a note is open ➡ clear focus (= commit) + consume th tap */
 fun Modifier.tapOutsideNote(focus: FocusManager, slop: Float): Modifier = pointerInput(Unit) {
     awaitEachGesture {
         val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
         if (NoteFocus.bounds == null) return@awaitEachGesture
-        if (NoteFocus.keep?.contains(down.position) == true) return@awaitEachGesture
         var moved = 0f
         var ev: androidx.compose.ui.input.pointer.PointerEvent
         do {
@@ -327,7 +325,7 @@ private fun DropCapText(t: AnnotatedString, style: TextStyle, lines: Int = 3) {
 
 /**
  * 1 Vers. Tap it ➡ action bar (like th bible app): listen · bookmark · note · copy (QA r4: 🔊 left like evywhere, no share i th reader).
- * ✍️ Notiz = th 1 way 2 write on a passage: private by dflt · 👥 chip = also post it 2 th page's Lesesaal (Mitlesen on)
+ * ✍️ Notiz = th 1 way 2 write on a passage: private, stays on th fon
  * Footnote refs [52] r clickable ➡ dialog w th note (Marx' footnotes = where th roasts live).
  * flash = "Im Buch" landed here ➡ scroll into view + pulse 2× so th eye finds it (QA r4)
  * showRef = "Capital 1,1 · MEW p. 49" over th passage · reader = off (qa_1117 r3: "metadata, usr no need" ➡ page head hs th MEW
@@ -455,23 +453,20 @@ fun VerseView(
         // QA r4: no Save/Cancel words · QA r5: no ★ either · any tap (away o on th field) = close · changed ➡ saved · blank ➡ note gone
         if (editNote) {
             var draft by remember { mutableStateOf(mark?.note ?: "") }
-            var public by remember { mutableStateOf(false) }
             var hadFocus by remember { mutableStateOf(false) }
             var closed by remember { mutableStateOf(false) }
             val focus = remember { FocusRequester() }
             LaunchedEffect(Unit) { focus.requestFocus() }
-            // ⌨️ qa_1116 r2.5: keyboard up ➡ scroll th whole editor (+ Lesesaal chip) above it, not just th caret line
+            // ⌨️ qa_1116 r2.5: keyboard up ➡ scroll th whole editor above it, not just th caret line
             val noteInto = remember { BringIntoViewRequester() }
             val ime = WindowInsets.ime.getBottom(LocalDensity.current)
             LaunchedEffect(ime) { if (ime > 0) { delay(80); noteInto.bringIntoView() } }
-            DisposableEffect(Unit) { onDispose { NoteFocus.bounds = null; NoteFocus.keep = null } }
-            val pubName = vm.mxName.collectAsStateWithLifecycle().value ?: vm.suggestedName
+            DisposableEffect(Unit) { onDispose { NoteFocus.bounds = null } }
             val commit = {
                 if (!closed) {
                     closed = true
                     val t = draft.trim()
                     if (t != (mark?.note ?: "")) vm.note(v.id, t)   // blank ➡ vm drops th note
-                    if (public && t.isNotBlank()) vm.postComment(v.kap, v.page, "¶ ${v.id} — $t", pubName) {}
                     editNote = false
                 }
             }
@@ -489,10 +484,6 @@ fun VerseView(
                             inner()
                         })
                 }
-                // 👥 same note, also public on this page (Mitlesen) = th old "Mitreden" btn, now at th passage (QA r4: 1 pattern) · ds Chip Choice
-                if (settings.community && vm.commentsAvailable) ChoiceChip(
-                    tr("auch im Lesesaal posten — als %s", "also post to the reading room — as %s").f(pubName), public, { public = it },
-                    Modifier.padding(start = Space.m, top = Space.xs).onGloballyPositioned { NoteFocus.keep = it.boundsInRoot() })
             }
         } else mark?.note?.let {
             NoteBubble(if (showActions) Modifier.clickable { editNote = true } else Modifier, at = mark?.updatedAt,

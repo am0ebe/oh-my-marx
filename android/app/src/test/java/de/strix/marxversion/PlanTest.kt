@@ -35,7 +35,7 @@ class PlanTest {
     @Test fun planWithoutALockIsNeverLocked() {
         fun plan(id: String, lock: de.strix.marxversion.data.PlanLock?) =
             de.strix.marxversion.data.Plan(id, "📖", "t", "t", "d", "d", emptyList(), lock = lock)
-        val free = plan("frei", null); val secret = plan("geheim", de.strix.marxversion.data.PlanLock(streak = 7))
+        val free = plan("frei", null); val secret = plan("geheim", de.strix.marxversion.data.PlanLock(days = 7))
         assertEquals(false, free.lockedFor(emptySet()))
         assertEquals(true, secret.lockedFor(emptySet()))
         assertEquals(false, secret.lockedFor(setOf("geheim")))

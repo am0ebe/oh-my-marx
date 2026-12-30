@@ -22,6 +22,7 @@ import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.ViewModelProvider
@@ -48,7 +49,6 @@ import de.strix.marxversion.ui.NewOrdenDialog
 import de.strix.marxversion.ui.PromotionScreen
 import de.strix.marxversion.ui.RELEASES
 import de.strix.marxversion.ui.ShareAppPanel
-import de.strix.marxversion.ui.StammtischChat
 import de.strix.marxversion.ui.StempeluhrPane
 import de.strix.marxversion.ui.TimeWheelDialog
 import de.strix.marxversion.ui.VoiceAskDialog
@@ -167,9 +167,10 @@ class LangWalkTest(private val param: Lang) {
         rule.waitUntil(60_000) { pump(); has(today) && has(t("Pläne", "Plans")) }
         repeat(5) { Thread.sleep(100); pump() }                 // th quote card is painted on a worker ➡ else its shot = th last language's
         look("today"); scroll(); look("today_2"); scroll(); look("today_3")
-        tab(t("Pläne", "Plans")); look("plans"); scroll(); look("plans_2"); scroll(); look("plans_3")
+        tab(t("Pläne", "Plans")); look("plans"); scroll(); look("plans_2")
+        rule.onAllNodes(androidx.compose.ui.test.hasScrollToIndexAction()).onFirst()
+            .performScrollToNode(androidx.compose.ui.test.hasTestTag("nextUnlock")); pump(); look("plans_3")      // ~10 min o txt above th list
         tab(t("Lesen", "Read")); look("read"); scroll(); look("read_2"); scroll(); look("read_3")
-        tab(t("Kreis", "Circle")); look("kreis"); scroll(); look("kreis_2")
         tab(t("Mein Kapital", "My Capital")); look("mine"); scroll(); look("mine_2"); scroll(); look("mine_3")
         rule.onAllNodesWithContentDescription(t("Einstellungen", "Settings")).onFirst().performClick(); pump()
         look("settings"); repeat(6) { scroll(); look("settings_${it + 2}") }
@@ -193,8 +194,6 @@ class LangWalkTest(private val param: Lang) {
             BookBar("b:1,3", true, AppVm.BookUi(), null, {}, {}, 1.25f, {}, 15, {}, {}, {}, {}) } }
         show("book_bar_failed") { Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
             BookBar(null, false, AppVm.BookUi(failed = true), null, {}, {}, onStop = {}) } }
-        show("stammtisch") { StammtischChat(emptyList(), me = "@me", writer = "Rosa", draft = "", onDraft = {}, canSend = true, busy = false,
-            failed = true, closed = false, onSend = {}, onDelete = {}, onReport = { _, d -> d(true) }, onRefresh = {}) }
         show("dlg_whats_new") { WhatsNewDialog(RELEASES.first()) {} }
         Orden.entries.chunked(2).forEachIndexed { i, o -> show("dlg_badge_$i") { NewOrdenDialog(o) {} } }
         show("dlg_hooked_unlock") { HookedUnlockDialog({}) {} }

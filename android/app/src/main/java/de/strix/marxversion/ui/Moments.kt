@@ -95,19 +95,16 @@ private val RANK_ART = listOf(R.drawable.rank_1, R.drawable.rank_2, R.drawable.r
     R.drawable.rank_5, R.drawable.rank_6, R.drawable.rank_7)
 fun rankArt(i: Int) = RANK_ART[i.coerceIn(0, RANK_ART.lastIndex)]
 
-/** perks (cosmetic, honest · D-050) · 1 line on th Beförderung screen */
+/** perks (cosmetic, honest · D-050) · 1 line on th Beförderung screen · null = none (3 = th plan, 4 = th circles: gone, D-130 · D-133) */
 private val PERKS = listOf(
     T("Neu: dein Held bekommt einen Goldrand", "New: your hero gets a gold border"),
     T("Neu: deine Stempelkarte wird blaues Leinen", "New: your stamp card turns blue cloth"),
-    T("Neu: der Leseplan „Marx-Grundkurs“ ist frei 🔓", "New: the “Marx Basics” reading plan is unlocked 🔓"),
-    T("Neu: in Kreisen steht dein Rang neben „du“", "New: in Circles your rank shows next to “you”"),
+    null,
+    null,
     T("Neu: dein Stern bekommt einen Zahnkranz", "New: your star gets a gear rim"),
-    T("Neu: dein Name steht im Kolophon des Buchs", "New: your name is in the book's colophon"),
+    T("Neu: auf der letzten Buchseite steht dein Klassiker-Status", "New: the book's last page shows your classic status"),
     T("Neu: der rote Stern wird für immer gold", "New: the red star turns gold for good"),
 )
-
-/** rank idx whose perk is built · @1120 #206: all 7 (rim · cloth · plan · Circles title · gear · colophon · gold ★) */
-private val PERKS_LIVE = (0..6).toSet()
 
 /** 🗣️ Stempeluhr line pool (~12, rotate by day = variable reward · nvr a Kapital quote here) */
 private val SHIFT_LINES = listOf(
@@ -151,7 +148,7 @@ private fun rememberStill(): Boolean { val ctx = LocalContext.current; return re
 @Composable
 fun StempeluhrPane(
     card: StampCard, cardNo: Int, streak: Int, tier: Int, line: String, teaser: String?, more: Boolean,
-    hooked: Boolean, level: Int = 0, onClose: () -> Unit,
+    hooked: Boolean, level: Int = 0, hitAt: Long = 400, onClose: () -> Unit,   // hitAt = stamp + star go off w th ☭ BAM over them (D-131)
 ) {
     val still = rememberStill()
     val h = rememberHaptics()
@@ -162,7 +159,7 @@ fun StempeluhrPane(
     val glow = remember { Animatable(0f) }
     LaunchedEffect(Unit) {
         if (still) { h.confirm(); return@LaunchedEffect }
-        delay(400)
+        delay(hitAt)
         h.longPress()
         launch { thump.animateTo(1f, spring(dampingRatio = Spring.DampingRatioMediumBouncy)) }
         launch { tilt.animateTo(-3f, tween(260)) }
@@ -334,9 +331,9 @@ fun PromotionScreen(rankIdx: Int, totalDays: Int, milestone: Int?, hooked: Boole
                     // (RANG N / 7 line rm'd: th LEVEL pill says it, D-060)
                     Text(tr(rank(rankIdx)).substringAfter(' '), style = MaterialTheme.typography.titleLarge, fontFamily = FontFamily.Serif,
                         color = Ds.white, textAlign = TextAlign.Center, modifier = Modifier.asHeading())
-                    // perk line only once th perk is real (D-004 honest) · PERKS_LIVE grows as each perk ships (🔵 todo)
-                    if (rankIdx in PERKS_LIVE) Text(tr(PERKS[rankIdx]), style = MaterialTheme.typography.bodyMedium, color = Ds.white,
-                        textAlign = TextAlign.Center, modifier = Modifier.padding(top = 6.dp))
+                    // perk line only if there's a real perk (D-004 honest)
+                    PERKS.getOrNull(rankIdx)?.let { Text(tr(it), style = MaterialTheme.typography.bodyMedium, color = Ds.white,
+                        textAlign = TextAlign.Center, modifier = Modifier.padding(top = 6.dp)) }
                     Text(tr("%d Lesetage · Karte %d voll", "%d reading days · card %d full").f(totalDays, rankIdx + 1),
                         style = MaterialTheme.typography.labelMedium, color = Ds.white.copy(alpha = .7f), modifier = Modifier.padding(top = 4.dp))
                     // T3 + T4 same day ➡ th milestone = a 2nd line here, not a 2nd screen (D-049)

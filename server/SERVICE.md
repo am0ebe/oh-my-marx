@@ -24,6 +24,7 @@
 | updates | rebuild when the base image moves · no migrations |
 
 ## 2 · Matrix homeserver — comments (any client-server v3 homeserver · ours = continuwuity `matrix` since @1113, ops-owned ➡ `pr/ops/matrix.md` · old Synapse template `server/matrix/` removed @1122, in git history)
+⚠️ **only app versions ≤ 1.2.5 need this** (D-130): newer ones have no chat and never call it · can go once stable without chat is out and the old versions are no longer used
 | | |
 |--|--|
 | image | any client-server v3 homeserver · ours = continuwuity (config + compose = ops) |

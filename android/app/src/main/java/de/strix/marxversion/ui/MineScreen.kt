@@ -20,7 +20,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.graphics.Color
@@ -36,11 +35,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.ui.draw.alpha
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.material3.IconButton
@@ -225,59 +219,6 @@ fun SettingsScreen(vm: AppVm, askNotifPermission: () -> Unit) {
             }
             HorizontalDivider()
         }
-
-        // ── 👤 name ── QA r5: Mitlesen toggle + its txt gone = always on (D-020) · 1 field, label just "Name", only here (#8)
-        // 💬 name = what others see i comments + Kreise (account is made w ur 1st post, lives only on this fon)
-        Gap(8)
-        run {
-            val mx by vm.mxName.collectAsStateWithLifecycle()
-            // QA r3: always editable · prefilled w a random comrade name · saves on blur / Done only if changed (no Save btn)
-            val start = mx ?: vm.suggestedName
-            var draft by remember(start) { mutableStateOf(start) }
-            var focused by remember { mutableStateOf(false) }
-            val focus = androidx.compose.ui.platform.LocalFocusManager.current
-            fun commit() { val n = draft.trim(); if (n.isNotEmpty() && n != mx && (mx != null || n != vm.suggestedName)) vm.rename(n) else if (n.isEmpty()) draft = start }
-            OutlinedTextField(draft, { draft = it }, singleLine = true, modifier = Modifier.fillMaxWidth()
-                .onFocusChanged { f -> if (focused && !f.isFocused) commit(); focused = f.isFocused },
-                label = { Text(nameLabel()) },
-                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Done),
-                keyboardActions = KeyboardActions(onDone = { focus.clearFocus() }))
-        }
-        // 🙈 D-105: only while someone is hidden · 1 btn = show all again (a handful o hides ➡ no per-person list)
-        run {
-            val blocked by vm.blocked.collectAsStateWithLifecycle()
-            var msg by remember { mutableStateOf<String?>(null) }
-            val failed = tr("⚠️ Ging nicht — Internet? Nochmal versuchen.", "⚠️ Didn't work — internet? Try again.")
-            if (blocked.isNotEmpty()) {
-                Text(tr("🙈 Ausgeblendet: %d", "🙈 Hidden: %d").f(blocked.size), style = MaterialTheme.typography.bodyMedium, color = Ds.ink)
-                TextBtn(tr("Wieder zeigen", "Show again"), { vm.unblockAll { ok -> msg = if (ok) null else failed } })
-            }
-            msg?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = Ds.redDeep) }
-        }
-        // 🗑️ D-072 (GDPR): only once an account exists (made w th 1st comment / Kreis) · danger TextBtn ➡ confirm, like "Leave circle"
-        run {
-            val user by vm.mxUser.collectAsStateWithLifecycle()
-            var ask by remember { mutableStateOf(false) }
-            var busy by remember { mutableStateOf(false) }
-            var msg by remember { mutableStateOf<String?>(null) }
-            val gone = tr("✔️ Konto gelöscht. Dein nächster Kommentar legt ein neues an.", "✔️ Account deleted. Your next comment makes a new one.")
-            val failed = tr("⚠️ Ging nicht — Internet? Nochmal versuchen.", "⚠️ Didn't work — internet? Try again.")
-            if (user != null) TextBtn(tr("Konto löschen", "Delete account"), { ask = true }, danger = true, enabled = !busy)
-            msg?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = if (it.startsWith("✔️")) Ds.ink else Ds.redDeep) }
-            if (ask) MarxDialog(onDismiss = { ask = false }, title = tr("Konto löschen?", "Delete account?"),
-                primary = DialogAction(tr("Löschen", "Delete")) {
-                    ask = false; busy = true; msg = null
-                    vm.deleteAccount { ok -> busy = false; msg = if (ok) gone else failed }
-                },
-                defer = DialogAction(tr("Behalten", "Keep")) { ask = false }) {
-                // D-076: say only wh th app itself does (redact + deactivate) · copies + left Kreise = honest limits
-                Text(tr("Löscht deine Kommentare und Kreis-Nachrichten, dann dein Konto auf scagent.de, und du verlässt alle Lesekreise. Wer sie schon geladen hat, kann eine Kopie haben; in Kreisen, die du früher verlassen hast, bleiben sie. Deine Notizen, Lesezeichen und Stempel auf diesem Handy bleiben.",
-                    "Deletes your comments and circle messages, then your account on scagent.de, and you leave all reading circles. Anyone who already loaded them may have a copy; in circles you left earlier they stay. Your notes, bookmarks and stamps on this phone stay."),
-                    style = MaterialTheme.typography.bodyMedium, color = Ds.ink)
-            }
-        }
-        HookNote(Hook.SOCIAL, s.testMode)
-        HorizontalDivider()
 
         // ── 🪝 Hooked mode (= explainer + 🪝 notes everywhere + test buttons) ──
         val openHooked = LocalOpenHooked.current

@@ -20,7 +20,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -55,10 +54,9 @@ import de.strix.marxversion.logic.streakGame
 import de.strix.marxversion.logic.today
 import de.strix.marxversion.ui.ds.PlanAccents
 import de.strix.marxversion.ui.ds.Shapes
-import java.time.temporal.ChronoUnit
 
-// 📚 th active plan's day (🦠 @1205 "mv cur leseplan snippet 2 th 2nd tab, top o plans" ➡ Today = cards + Marxoskop only)
-//   Plans tab top = this card · Today = 1 slim link ([PlanLink]) · rewards (☭ ➡ Stempeluhr ➡ T3 ➡ T4) = [RewardDialogs], same on both tabs
+// 📚 th active plan's day · Plans tab top = this card, th full txt · Today = streak + [PlanHome] on top (D-132)
+//   rewards (☭ + Stempeluhr ➡ T3 ➡ T4) = [RewardDialogs], same on both tabs
 
 private val PlanAccent = PlanAccents[1]  // plan card accent (aubergine = Plans-tab 2nd colour)
 
@@ -71,7 +69,7 @@ private fun teaseOf(d: de.strix.marxversion.data.PlanDay?, lang: Lang): String? 
     return Regex("[^.!?]*\\?").find(a)?.value?.trim()?.takeIf { it.length in 8..140 }
 }
 
-/** 🎉 th reward dialogs' state, 1 per tab (Today: Amen + 🧪 chips · Plans: "Tag geschafft") */
+/** 🎉 th reward dialogs' state, 1 per tab (Today: 🧪 chips · Plans: "Tag geschafft") */
 class RewardState {
     var celebrate by mutableStateOf(false)
     var rankUp by mutableStateOf<Int?>(null)
@@ -90,7 +88,11 @@ fun RewardDialogs(vm: AppVm, st: RewardState) {
         val g = remember(days) { streakGame(days) }
         val tot = readingDays(days)
         StempeluhrPane(stampCard(tot), cardsDone(tot) + 1 - (if (stampCard(tot).filled == 0) 1 else 0), g.streak, g.tier,
-            tr(shiftLine()), st.nextTeaser, more = fx?.queued?.isNotEmpty() == true, hooked = s.testMode, onClose = close, level = cardsDone(tot))
+            tr(shiftLine()), st.nextTeaser, more = fx?.queued?.isNotEmpty() == true, hooked = s.testMode, onClose = close, level = cardsDone(tot),
+            hitAt = SWOOSH_HIT_MS)
+        // ☭ D-131: over th streak star, both at once ➡ th BAM = th star counts up · th only place it plays
+        var swoosh by remember { mutableStateOf(true) }
+        if (swoosh) SickleSwoosh({ swoosh = false }, fx?.gold == true)
     }
     RewardSlot("dayDone") { done -> dayDoneDialog(done) }
     if (st.celebrate) dayDoneDialog { st.celebrate = false }
@@ -107,22 +109,35 @@ fun RewardDialogs(vm: AppVm, st: RewardState) {
     }
 }
 
-/** Today's leftover: 1 slim line ➡ th Plans tab (no plan ➡ "pick 1") */
+/** minutes a plan part takes i th shown lang */
 @Composable
-fun PlanLink(vm: AppVm, openPlans: () -> Unit) {
+private fun partMinutes(vm: AppVm, d: de.strix.marxversion.data.PlanDay) =
+    readMinutes(d.verseIds.mapNotNull { vm.content.verse(it) }.map { verseText(it) }.joinToString(" "))
+
+/** 🎯 Home's main thing, right under th streak (D-132): today's part + 1 big btn · done ➡ quiet ✔️ + tomorrow's Q · reading = Plans tab */
+@Composable
+fun PlanHome(vm: AppVm, openPlans: () -> Unit) {
     val s by vm.settings.collectAsStateWithLifecycle()
     val days by vm.days.collectAsStateWithLifecycle()
+    val lang = LocalLang.current
     val plan = s.activePlan?.let { vm.content.plan(it) }
-    val label = if (plan == null) tr("📚 Leseplan wählen — Kapital in kleinen Hostien", "📚 Pick a reading plan — Capital in communion-wafer portions")
-    else {
-        val done = days.filter { it.planId == plan.id }
-        val n = plan.daysFor(s.planVer).size
-        when (val idx = planIndex(done, n)) {
-            null -> "🏁 " + planTitle(plan)
-            else -> (if (done.any { it.date == today() }) "✔️ " else "📚 ") + tr("Leseplan · Tag %d von %d", "Reading plan · day %d of %d").f(idx + 1, n) + " ➡"
+    val cut = plan?.daysFor(s.planVer).orEmpty()
+    val done = days.filter { it.planId == plan?.id }
+    val idx = plan?.let { planIndex(done, cut.size) }
+    val read = done.any { it.date == today() }
+    de.strix.marxversion.ui.ds.Panel(Modifier.fillMaxWidth().testTag("planHome")) {
+        Text(if (plan == null) tr("📚 Noch kein Leseplan", "📚 No reading plan yet") else plan.emoji + "  " + planTitle(plan),
+            style = MaterialTheme.typography.titleMedium, color = de.strix.marxversion.ui.ds.Ds.ink)
+        if (idx != null) Text(tr("Tag %d von %d", "Day %d of %d").f(idx + 1, cut.size) + " · " + tr("~%d Min.", "~%d min").f(partMinutes(vm, cut[idx])),
+            style = MaterialTheme.typography.bodyMedium, color = de.strix.marxversion.ui.ds.Ds.inkMuted)
+        Gap(10)
+        when {
+            plan == null || idx == null -> de.strix.marxversion.ui.ds.Primary(tr("Leseplan wählen", "Pick a reading plan"), openPlans)
+            read -> Text("✔️ " + tr("Für heute gelesen", "Read for today") + (teaseOf(cut.getOrNull(idx + 1), lang)?.let { "\n" + tr("Morgen: %s", "Tomorrow: %s").f(it) } ?: ""),
+                style = MaterialTheme.typography.bodyMedium, color = de.strix.marxversion.ui.ds.Ds.ink)
+            else -> de.strix.marxversion.ui.ds.Primary(tr("Heute lesen", "Read today's part"), openPlans)
         }
     }
-    de.strix.marxversion.ui.ds.TextBtn(label, openPlans, Modifier.fillMaxWidth().testTag("planLink"))
 }
 
 /** 🎧 th ¶ o THIS plan day th 1 player reads now (tint + header 🔊 = Stop) · book elsewhere / title clip / idle = null (#618) */
@@ -142,7 +157,7 @@ fun PlanToday(vm: AppVm, st: RewardState) {
         return
     }
     val doneToday = days.any { it.date == today() }
-    val gameAfter = remember(days) { streakGame(days + DayLog(today(), "losung", 0)) }
+    val gameAfter = remember(days) { streakGame(days + DayLog(today(), plan.id, 0)) }
     val done = days.filter { it.planId == plan.id }
     val planToday = done.firstOrNull { it.date == today() }
     // 🔢 D-042: th cut u started on (a re-cut plan nvr shifts ur days) · pinned = old cut ➡ idx-keyed translations skipped
@@ -196,7 +211,8 @@ fun PlanToday(vm: AppVm, st: RewardState) {
             }
             Column(Modifier.padding(start = 12.dp).weight(1f)) {
                 Text(planTitle(plan), fontWeight = FontWeight.Bold, fontSize = 18.sp, fontFamily = FontFamily.Serif, color = accent)
-                Text(tr("Tag %d von %d", "Day %d of %d").f(idx + 1, planDays.size), fontSize = 12.sp, color = Color(0xFF6B6275))
+                Text(tr("Tag %d von %d", "Day %d of %d").f(idx + 1, planDays.size) + " · " + tr("~%d Min.", "~%d min").f(partMinutes(vm, day)),
+                    fontSize = 12.sp, color = Color(0xFF6B6275))
                 Text(tr("noch %d Lesetage bis „%s“", "%d more reading days to “%s”").f(stampCard(readingDays(days)).left, tr(rank(cardsDone(readingDays(days))))),
                     fontSize = 12.sp, color = Color(0xFF6B6275))
             }
@@ -213,17 +229,6 @@ fun PlanToday(vm: AppVm, st: RewardState) {
             color = accent, trackColor = accent.copy(alpha = 0.15f),
             modifier = Modifier.fillMaxWidth().padding(top = 10.dp).height(4.dp).clip(Shapes.pill))
         Gap(8)
-        // Hooked ch7: day-1 missed ➡ suggest a less challenging plan
-        val started = de.strix.marxversion.logic.dateOrNull(s.planStart)
-        if (done.isEmpty() && started != null && ChronoUnit.DAYS.between(started, de.strix.marxversion.logic.Now.date()) >= 2 && plan.id != "erschoepft") {
-            Card(Modifier.padding(vertical = 8.dp)) {
-                Column(Modifier.padding(12.dp)) {
-                    Text(tr("Zu viel Mehrarbeit? Versuch doch erst „Marx für Erschöpfte“ 😴",
-                        "Too much surplus labour? Try “Marx for the Exhausted” first 😴"))
-                    TextButton(onClick = { vm.startPlan("erschoepft") }) { Text(tr("Wechseln", "Switch")) }
-                }
-            }
-        }
         // 🕯️ Andacht = th plan day's own words · 🦠 @1205 "doesn't need voice at all" ➡ txt only
         val ad = andacht(plan.id, idx, day, pinned)
         if (ad.isNotBlank()) {
@@ -257,9 +262,7 @@ fun PlanToday(vm: AppVm, st: RewardState) {
                 val total = readingDays(days)
                 if (!doneToday && cardJustFilled(total + 1)) st.rankUp = cardsDone(total + 1) - 1
                 st.moment = if (!doneToday) gameAfter.milestoneToday else null
-                // 🐛 @1116: ☭ got lost i 4708ab7 (✓ pop only) ➡ back (D-039) · C2: confetti moved 2 th Beförderung screen
-                fx?.play(Fx.Swoosh)
-                // D-049 queue: ☭ ➡ Stempeluhr ➡ T3 Meilenstein ➡ T4 Beförderung ➡ badges · T3 + T4 same day ➡ T4 only (2nd line)
+                // D-049 queue: ☭ + Stempeluhr (1 moment, D-131) ➡ T3 Meilenstein ➡ T4 Beförderung ➡ badges · T3 + T4 same day ➡ T4 only (2nd line)
                 if (fx == null) st.celebrate = true else {
                     fx.reward("dayDone")
                     if (st.rankUp != null) fx.reward("rank") else if (st.moment != null) fx.reward("milestone")

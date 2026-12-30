@@ -60,10 +60,6 @@ enum class Hook(val txt: Pair<String, String>) {
         "🪝 Nächsten Trigger laden (Hooked Kap. 5) — der Teaser für morgen ist schon gesetzt. Cliffhanger, aber mit Mehrwert.",
         "🪝 Loading the next trigger (Hooked ch. 5) — tomorrow's teaser is already set. A cliffhanger, but with surplus value.",
     )),
-    POPUP(T(
-        "🪝 Belohnung beim Öffnen (Hooked Kap. 4) — erst das Geschenk, dann die Arbeit. So macht's auch die Bibel-App.",
-        "🪝 Reward on open (Hooked ch. 4) — first the gift, then the work. That's what the Bible App does too.",
-    )),
     STAMPS(T(
         "🪝 Endowed Progress (Hooked Kap. 3) — 2 Stempel geschenkt. Autowaschkarten-Studie: 10 Felder mit 2 Gratis-Stempeln ➡ 82 % mehr volle Karten als 8 leere Felder. Gleiche Arbeit, anderes Gefühl.",
         "🪝 Endowed progress (Hooked ch. 3) — 2 stamps for free. Car-wash study: 10 fields with 2 free stamps ➡ 82 % more full cards than 8 blank fields. Same work, different feeling.",
@@ -81,8 +77,8 @@ enum class Hook(val txt: Pair<String, String>) {
         "🪝 Calendar reward (Hooked ch. 7) — a special motif on holidays. YouVersion feared its “Merry Christmas” push. Instead people screenshotted and shared it.",
     )),
     TINY(T(
-        "🪝 Fähigkeit vor Motivation (Hooked Kap. 3, B = MAT) — ein einziger Vers zählt schon als Lesetag. Je kleiner die Handlung, desto öfter passiert sie.",
-        "🪝 Ability before motivation (Hooked ch. 3, B = MAT) — a single verse already counts as a reading day. The smaller the action, the more often it happens.",
+        "🪝 Fähigkeit vor Motivation (Hooked Kap. 3, B = MAT) — ein Teil am Tag, schon ausgesucht, mit einem Knopf. Je kleiner die Handlung, desto öfter passiert sie.",
+        "🪝 Ability before motivation (Hooked ch. 3, B = MAT) — one part a day, already picked, one button. The smaller the action, the more often it happens.",
     )),
     SHIFT_CLOCK(T(
         "🪝 Endowed Progress (Hooked Kap. 3) — der Stempel knallt sichtbar auf die Karte. Fortschritt, den du siehst, willst du fertig machen.",

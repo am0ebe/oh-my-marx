@@ -28,7 +28,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
 
-/** ✍️ C5 · D-054 b: note = comment card (mine: ruler + hairline + tail · others: paperDeep) ➡ build/shots/note_card.png */
+/** ✍️ C5 · D-054 b: margin note = card (ruler + hairline + tail) ➡ build/shots/note_card.png */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [35], qualifiers = "w411dp-h891dp-xxhdpi", application = android.app.Application::class)
@@ -40,11 +40,9 @@ class NoteCardShotTest {
         rule.setContent { MarxTheme(Lang.EN, null) {
             Column(Modifier.fillMaxSize().background(Ds.page).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 MarxVoice("The wealth of those societies in which the capitalist mode of production prevails, presents itself as …")
-                NoteCard("You", "Note · 19 Nov", tail = true, posted = "also in the reading room", onEdit = { edits++ }) {
+                NoteCard("You", "Note · 19 Nov", tail = true, onEdit = { edits++ }) {
                     Text("Commodity = anything that gets sold?") }
-                Text("comments sheet:", color = Ds.inkMuted)
-                NoteCard("Rosa", "2 h ago", mine = false) { Text("Not just sold — made to be sold.") }
-                NoteCard("You", "1 h ago") { Text("Fair. So my labour power too?") }
+                NoteCard("You", "Note") { Text("So my labour power too?") }
             }
         } }
         rule.onNodeWithText("✎").performClick()

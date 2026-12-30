@@ -13,7 +13,7 @@ _entry page = click-thru start · details live i th linked files · design + dec
 - **2 channels on th VPS** (`/srv/www/oh-my-marx`):
   - `scagent.de/oh-my-marx/` = download page + apk + `version.json` · short link `scagent.de/omm`
   - `…/dev/` = small DEV page (1 apk link + version.json)
-- **online bits**: update banner (reads `version.json`) · omm_api counter · Matrix (comments + 👥 Kreise) ➡ server side = ops ([🔗 server/SERVICE.md](server/SERVICE.md))
+- **online bits**: update banner (reads `version.json`) · omm_api counter · audio downloads · (chat gone aftr 1.2.5, [D-130](adr.md)) ➡ server side = ops ([🔗 server/SERVICE.md](server/SERVICE.md))
 
 ## 🔢 versions — how th number works
 - **1 number**: `val appVersion = "x.y.z"` i `android/app/build.gradle.kts` = th **last shipped** release
@@ -39,7 +39,7 @@ _entry page = click-thru start · details live i th linked files · design + dec
 - 🃏 link preview = `bin/og.png` (1200×630, OG + Twitter tags) ➡ th card Signal / Telegram / Mastodon show = th real viral lever
 - 🤖 agents: `llms.txt` + JSON-LD `MobileApplication` + `version.json` · static, no JS needed 4 content
 - `/dev/` = small page 4 th DEV app (1 apk link)
-- `/k/?c=CODE` = Kreis invite (`bin/kreis.html`) · `/b/?v=13,105` = shared ¶, readable wo th app (`bin/book.html` + `bin/book_web.py` chapter json, #646) · both re-uploaded by `lib.sh publish_done` on evy publish (ship · `ship.sh -p` · deploy)
+- `/b/?v=13,105` = shared ¶, readable wo th app (`bin/book.html` + `bin/book_web.py` chapter json, #646) · re-uploaded by `lib.sh publish_done` on evy publish (ship · `ship.sh -p` · deploy)
 - 😇 page emoji = `EMO` i `bin/lib.sh` (was ☭, D-093 💬 🦠 pick) · favicon = app icon PNG · ⚠️ `ship.sh -p` = LIVE · preview = local `page()` (recipe i lib.sh)
 - 🕰️ **history (Obtainium dropped @1205, kit D-007; `oblink` + deploy guard removed, stamp stays, harmless)** · **Obtainium trap — solved @1107**: pasting th bare URL ➡ HTML source w/o version regex ➡ "version" = hash o th APK's **1st 1024 bytes** (Obtainium src `checkPartialDownloadHash`) = AGP's app-metadata entry + library dex ➡ was identical evy build ➡ nvr an update
   - fix 1 (any entry, even defaults): `ommStamp` i `app/build.gradle.kts` writes version into that 1st zip entry ➡ CRC i th zip header changes per build · `deploy.sh` fails if th 1st KiB = live (guard)
@@ -56,7 +56,7 @@ _entry page = click-thru start · details live i th linked files · design + dec
 
 ## 🔑 passwords · tokens
 - 🔐 **hu-held**: keystore ➡ symlink ➡ `~/dotfiles/secrets/android/omm.keystore` (ST, git-ignored) + key-mg copy · `gh` auth (GitHub releases)
-- 🤖 **box-minted**: Matrix registration token ➡ `android/omm.properties` (git-ignored) ➡ BuildConfig · missing = comments off
+- 🗑️ `android/omm.properties` (chat registration token, git-ignored) = unused since D-130 ➡ 🦠 can delete it
 
 ## ⌨️ most important cmds
 ```sh

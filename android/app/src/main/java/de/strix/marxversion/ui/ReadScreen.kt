@@ -80,7 +80,6 @@ import de.strix.marxversion.data.T
 import de.strix.marxversion.data.Verse
 import de.strix.marxversion.data.f
 import de.strix.marxversion.logic.chapterDone
-import de.strix.marxversion.ui.ds.CountChip
 import androidx.lifecycle.repeatOnLifecycle
 import de.strix.marxversion.ui.ds.GiltEdge
 import de.strix.marxversion.ui.ds.Headpiece
@@ -234,7 +233,7 @@ private val FLAP_DARK = lerp(Ds.page, Ds.goldDeep, .16f)
  *  🤏 pinch = font size (saved) · long page ➡ scroll down inside it
  *  tap o hold anywhere = turn (left half back · right fwd) · double-tap a passage = its menu (D-057) · 📐 dog-ear = turn
  * Own pager (not HorizontalPager): th turning page must be drawn ABOVE th next one, pinned at th spine.
- * D-031 b: slim paper head on top (back · chapter · 💬 N) · app bars hidden by MainActivity (L5)
+ * D-031 b: slim paper head on top (back · chapter) · app bars hidden by MainActivity (L5)
  */
 @Composable
 fun ChapterScreen(vm: AppVm, kap: String, focus: String?, @Suppress("UNUSED_PARAMETER") goChapter: (String) -> Unit = {}) {
@@ -278,11 +277,6 @@ fun ChapterScreen(vm: AppVm, kap: String, focus: String?, @Suppress("UNUSED_PARA
             }
         }
     }
-    // 💬 comments: load th chapter's room when entering a chapter · sheet = th page whose 💬 was tapped
-    LaunchedEffect(pages[index].kap, s.community) { vm.loadComments(pages[index].kap) }
-    var talk by remember { mutableStateOf<BookPage?>(null) }
-    talk?.let { p -> CommentsSheet(vm, p.kap, p.page) { talk = null } }
-
     // 🎧 audiobook (D-097 plain player): chip ➡ loaded = play fr this page's 1st ¶ · not loaded = ask 1× ➡ load all (this chapter 1st)
     //   ➡ plays by itself once its chapter lands · non-DE = wish dialog · page follows th voice (📖 = page turn · 📜 = ScrollBook `follow`)
     //   ask / wish / wait-4-th-load = LocalBookListen (BookUi.kt, 1 door 4 chip + ¶ "Vorlesen") · bar = app-wide (MainActivity)
@@ -364,7 +358,7 @@ fun ChapterScreen(vm: AppVm, kap: String, focus: String?, @Suppress("UNUSED_PARA
           // ⏱️ D-062: any touch on th reader = "still reading" (Initial pass, consumes nothing)
           .pointerInput(Unit) { awaitPointerEventScope { while (true) { awaitPointerEvent(PointerEventPass.Initial); lastInput = System.currentTimeMillis() } } }) {
         SlimHead(vm, pages[index], scrollMode, { (!scrollMode).let { modeTap = it; vm.setReadScroll(it) }; hintKey++ },
-            onBook = playBook.takeIf { bk.manifest != null }) { talk = pages[index] }
+            onBook = playBook.takeIf { bk.manifest != null })
         if (scrollMode) {
             // 📜 = whole book, lazy, both ways (qa_1120 🐛 stuck + no way back) · top passage ➡ index = th 📖 page u land on
             var listAt by remember { mutableStateOf(Offset.Zero) }
@@ -470,23 +464,18 @@ private fun ModeHint(scrollMode: Boolean, modifier: Modifier) {
 }
 
 /**
- * D-031 b: slim paper head = back · chapter title (serif) · CountChip "💬 N" (oth ppl's notes on this page ➡ sheet)
+ * D-031 b: slim paper head = back · chapter title (serif) · 🎧 · 📖 ⬄ 📜
  * page colour, 1dp line under it · th app's top bar + bottom nav r hidden on this route (MainActivity, L5)
  */
 @Composable
-private fun SlimHead(vm: AppVm, p: BookPage, scrollMode: Boolean, onMode: () -> Unit, onBook: (() -> Unit)? = null, onTalk: () -> Unit) {
+private fun SlimHead(vm: AppVm, p: BookPage, scrollMode: Boolean, onMode: () -> Unit, onBook: (() -> Unit)? = null) {
     val chapter = vm.content.chapters.firstOrNull { it.kap == p.kap }
-    val s by vm.settings.collectAsStateWithLifecycle()
-    val all by vm.comments.collectAsStateWithLifecycle()
-    val talkCount = all[p.kap]?.count { it.page == p.page } ?: 0
-    val talkOn = s.community && vm.commentsAvailable
     val back = LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
     Column(Modifier.fillMaxWidth().background(Ds.page)) {
         Row(Modifier.fillMaxWidth().height(Space.tap).padding(end = Space.s), verticalAlignment = Alignment.CenterVertically) {
             BackArrow(tr("Zurück", "Back")) { back?.onBackPressed() }
             Text(chapter?.let { chapterTitle(it) } ?: p.kap, style = OmmType.bookHead, color = Ds.ink,
                 maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).padding(end = Space.s).asHeading())
-            if (talkOn && talkCount > 0) CountChip(talkCount, onTalk, tr("%d Kommentare zu dieser Seite", "%d comments on this page").f(talkCount))
             onBook?.let { BookChip(it, Modifier.padding(start = Space.xs)) }
             // 📖 ⬄ 📜: chip shows th mode u switch TO · + 1 word (qa_1117 r3: emoji alone = "wh does it do?")
             de.strix.marxversion.ui.ds.HeadChip(if (scrollMode) "📖 " + tr("Seiten", "Pages") else "📜 " + tr("Scrollen", "Scroll"), onMode,
@@ -595,8 +584,7 @@ private fun Page(vm: AppVm, p: BookPage, i: Int, n: Int, modifier: Modifier, fla
                     sectionCap = v.secTitle.isNotBlank() && v.sec != prev?.sec, voiced = v.id == voiced)
                 Gap(4)
             }
-            // QA r4: no share pills (r3) + no "Mitreden" btn down here = pure Marx page · writing = tap a passage ➡ ✍️ Notiz
-            //   (👥 chip there posts it 2 th Lesesaal) · reading oth's = 💬 N i th slim head (D-031 b)
+            // QA r4: no share pills down here = pure Marx page · writing = tap a passage ➡ ✍️ Notiz
             // (6) tailpiece at chapter end · ☭ seal = chapter read (≥ 90 %, T2b)
             if (lastOfChapter && next != null) Tailpiece(sealed)
             // (11) explicit + colophon at th book's end
@@ -606,11 +594,10 @@ private fun Page(vm: AppVm, p: BookPage, i: Int, n: Int, modifier: Modifier, fla
                     textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
                 Text(tr("Gesetzt in Literata · gedruckt auf der Pseudopod", "Set in Literata · printed aboard the Pseudopod"),
                     style = OmmType.bookMeta, color = Ds.inkMuted, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(top = Space.xs))
-                // 🎖️ level-6 perk (D-050): ur name i th colophon
+                // 🎖️ level-6 perk (D-050): said i th colophon
                 val logDays by vm.days.collectAsStateWithLifecycle()
-                val myName by vm.mxName.collectAsStateWithLifecycle()
                 if (de.strix.marxversion.logic.cardsDone(de.strix.marxversion.logic.readingDays(logDays)) >= 6)
-                    Text(tr("Gelesen von %s — Klassiker-Status", "Read by %s — classic status").f(myName ?: vm.suggestedName),
+                    Text(tr("Gelesen von dir — Klassiker-Status", "Read by you — classic status"),
                         style = OmmType.bookMeta, color = Ds.goldDeep, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(top = Space.xs))
             }
             // (8) catchword rm'd (🦠 qa_1120 "Y? confusing" · looked like a stray artifact)

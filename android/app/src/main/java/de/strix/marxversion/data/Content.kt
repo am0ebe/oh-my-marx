@@ -78,15 +78,11 @@ data class Plan(
     fun lockedFor(open: Set<String>) = lock != null && id !in open
 }
 
-/** 🔒 wh opens a plan (any 1 o them) · feast = gift on that feast (stays open aftr) · lucky = 🎁 random draw on an Amen day */
+/** 🔒 wh opens a plan (either 1) · bin/build.py LOCKS */
 @Serializable
 data class PlanLock(
+    val days: Int = 0,           // ≥ N days w a plan part read
     val plans: Int = 0,          // ≥ N plans finished
-    val orden: Int = 0,          // ≥ N badges
-    val streak: Int = 0,         // streak ≥ N
-    val feast: String? = null,   // logic/Feast name, eg WEIHNACHTEN
-    val lucky: Int = 0,          // aftr ≥ N reading days: 1-in-5 chance per Amen day
-    val rank: Int = 0,           // 🎖️ D-050 perk: rank (= level) ≥ N · rank 3 opens grundkurs
 )
 
 /** th whole book i 1 o th LLM langs (bin/translate_full.py --export ➡ full_xx.json, ~2-3 MB each)

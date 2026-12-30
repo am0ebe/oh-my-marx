@@ -15,6 +15,10 @@ import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onLast
+import androidx.compose.ui.test.hasScrollToIndexAction
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
@@ -39,7 +43,6 @@ import androidx.compose.ui.test.onNodeWithText
 import de.strix.marxversion.data.BookChapter
 import de.strix.marxversion.data.BookManifest
 import de.strix.marxversion.data.Lang
-import de.strix.marxversion.data.Matrix
 import de.strix.marxversion.data.PackInfo
 import de.strix.marxversion.data.Plan
 import de.strix.marxversion.logic.Cell
@@ -50,7 +53,6 @@ import de.strix.marxversion.ui.BookAskDialog
 import de.strix.marxversion.ui.BookBar
 import de.strix.marxversion.ui.BookMobileDialog
 import de.strix.marxversion.ui.BookWishDialog
-import de.strix.marxversion.ui.CommentsPanel
 import de.strix.marxversion.ui.HookedUnlockDialog
 import de.strix.marxversion.ui.MarxTheme
 import de.strix.marxversion.ui.MilestoneScreen
@@ -59,7 +61,6 @@ import de.strix.marxversion.ui.PlanUnlockedDialog
 import de.strix.marxversion.ui.PromotionScreen
 import de.strix.marxversion.ui.RELEASES
 import de.strix.marxversion.ui.ShareAppPanel
-import de.strix.marxversion.ui.StammtischChat
 import de.strix.marxversion.ui.StempeluhrPane
 import de.strix.marxversion.ui.TimeWheelDialog
 import de.strix.marxversion.ui.VoiceAskDialog
@@ -88,8 +89,7 @@ import kotlin.math.pow
  *   heading   evy screen hs ≥ 1 heading (TalkBack jumps by headings)
  * ratchet: findings not i src/test/resources/a11y_baseline.txt ➡ ❌ · a fixed one still listed = printed 🧹 (no fail: th
  *   screens depend on app state) · report + 200 % PNGs ➡ app/build/a11y/ (eyeball: parent-clipped txt is only visible there)
- * not covered here: TalkBack's real speech + focus order (needs a fon) · dialogs th need a server (Kreis detail · comments)
- */
+ * not covered here: TalkBack's real speech + focus order (needs a fon) */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [35], qualifiers = "w411dp-h891dp-xxhdpi", application = ShotsApp::class)
@@ -291,7 +291,8 @@ class A11yAuditTest {
         if (!big) spoken()
         audit("today"); scroll(); audit("today_2"); scroll(); audit("today_3")
         tap("Plans", true); audit("plans"); scroll(); audit("plans_2")
-        tap("Luddites & AI"); audit("plan_detail"); back()
+        rule.onAllNodes(hasScrollToIndexAction()).onFirst().performScrollToNode(hasTestTag("nextUnlock")); pump(); audit("plans_list")
+        rule.onAllNodesWithText("Capital in 30 Days").onLast().performClick(); pump(); audit("plan_detail"); back()
         tap("Read", true); audit("read")
         searchStates()
         tap("p. 49"); audit("chapter")
@@ -301,7 +302,6 @@ class A11yAuditTest {
         tapDesc("Endless scroll"); audit("chapter_scroll"); tapDesc("Read as a book")
         turnPage(); audit("chapter_p2")
         back()
-        tap("Circle", true); audit("kreis")
         tap("My Capital", true); audit("mine"); scroll(); audit("mine_2"); scroll(); audit("mine_3")
         tapDesc("Settings"); audit("settings"); scroll(); audit("settings_2"); scroll(); audit("settings_3"); scroll(); audit("settings_4")
         back()
@@ -317,18 +317,7 @@ class A11yAuditTest {
         lateinit var vm: de.strix.marxversion.ui.AppVm
         sc.onActivity { vm = androidx.lifecycle.ViewModelProvider(it)[de.strix.marxversion.ui.AppVm::class.java] }
         val app = androidx.test.core.app.ApplicationProvider.getApplicationContext<MarxApp>()
-        val room = "!a11y:tst"; val now = System.currentTimeMillis()
         try {
-            // 👥 a circle w a chat (no account ➡ loadKreis = no-op, th lists below stay)
-            kotlinx.coroutines.runBlocking { app.prefs.addKreis(de.strix.marxversion.data.Kreis(room, "K7M2Q9", "Reading circle Rosa")) }
-            vm.kreisMembers.value = mapOf(room to mapOf("@clara-ab12:scagent.de" to "Clara", "@rosa-cd34:scagent.de" to "Rosa"))
-            vm.kreisTimeline.value = mapOf(room to listOf(
-                Matrix.Event("\$1", "m.room.message", "@clara-ab12:scagent.de", "Clara", "Who reads chapter one with me tonight?", now - 120_000, null),
-                Matrix.Event("\$2", "m.room.message", "@rosa-cd34:scagent.de", "Rosa", "Me. The fetish part is the best bit of the whole book, bring coffee.", now - 60_000, null),
-                Matrix.Event("\$3", Matrix.AMEN, "@clara-ab12:scagent.de", "Clara", "", now - 30_000, de.strix.marxversion.logic.today())))
-            tap("Circle", true); tap("Reading circle Rosa"); audit("kreis_chat")
-            tap("Leave circle"); audit("kreis_leave"); tap("Stay", true)
-            back()
             // 🎧 bar while a chapter loads (th playing bar = parts(), it needs a player)
             tap("Today", true)
             vm.bookWant.value = "1" to null; pump(); audit("book_bar_wait"); vm.bookWant.value = null
@@ -339,8 +328,8 @@ class A11yAuditTest {
             tapDesc("Hooked mode"); audit("hooked"); scroll(); audit("hooked_2"); scroll(); audit("hooked_3")
             back()
         } finally {
-            kotlinx.coroutines.runBlocking { app.prefs.dropKreis(room); app.prefs.setTestMode(false) }
-            vm.kreisMembers.value = emptyMap(); vm.kreisTimeline.value = emptyMap(); vm.bookWant.value = null; vm.showUpdate.value = false
+            kotlinx.coroutines.runBlocking { app.prefs.setTestMode(false) }
+            vm.bookWant.value = null; vm.showUpdate.value = false
             pump()
         }
     }
@@ -355,31 +344,12 @@ class A11yAuditTest {
                 pump(); audit(name, heading); then()
             }
         }
-        val now = System.currentTimeMillis()
-        val chat = listOf(
-            Matrix.Event("e1", "m.room.message", "@clara-ab12:scagent.de", "Clara", "Anyone else stuck on the value form?", now - 60_000, null),
-            Matrix.Event("e2", "m.room.message", "@me", "Rosa", "Read it twice, then it clicks.", now - 30_000, null))
         // 🎧 th bar while it plays (speed + sleep timer set) · tap 🌙 ➡ th float above it
         show("book_bar", heading = false, then = { rule.onNodeWithTag("bookSleep").performClick(); rule.mainClock.advanceTimeBy(300); rule.waitForIdle(); audit("book_bar_float", false) }) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
                 BookBar("b:1,3", true, AppVm.BookUi(), null, {}, {}, 1.25f, {}, 15, {}, {}, {}, {}) } }
         show("book_bar_failed", heading = false) { Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
             BookBar(null, false, AppVm.BookUi(failed = true), null, {}, {}, onStop = {}) } }
-        // 🍺 Stammtisch + hold a stranger's msg ➡ report / hide dialog
-        show("stammtisch", heading = false, then = {
-            rule.onNodeWithText("Anyone else stuck on the value form?").performTouchInput { longClick() }; pump(); audit("stammtisch_report") }) {
-            StammtischChat(chat, me = "@me", writer = "Rosa", draft = "", onDraft = {}, canSend = true, busy = false, failed = true,
-                closed = false, onSend = {}, onDelete = {}, onReport = { _, d -> d(true) }, onRefresh = {}, onBlock = { _, d -> d(true) }) }
-        show("stammtisch_closed", heading = false) {
-            StammtischChat(emptyList(), me = null, writer = "Rosa", draft = "", onDraft = {}, canSend = false, busy = false, failed = false,
-                closed = true, onSend = {}, onDelete = {}, onReport = { _, d -> d(false) }, onRefresh = {}) }
-        // 💬 Lesesaal (comments on a book page)
-        val notes = listOf(Matrix.Comment("c1", "@clara-ab12:scagent.de", "Clara", "So the coat is worth two shirts. Why not three?", now - 60_000, 49),
-            Matrix.Comment("c2", "@me", "Rosa", "Because of the labour time in it, see the next page.", now - 30_000, 49))
-        show("comments", then = {
-            rule.onNodeWithText("So the coat is worth two shirts. Why not three?").performTouchInput { longClick() }; pump(); audit("comments_report") }) {
-            CommentsPanel(49, notes, me = "@me", writer = "Rosa", draft = "", onDraft = {}, canSend = true, busy = false, failed = true,
-                onSend = {}, onDelete = {}, onClose = {}, onOlder = {}, onReport = { _, d -> d(true) }, onBlock = { _, d -> d(true) }) }
         // dialogs
         show("dlg_whats_new") { WhatsNewDialog(RELEASES.first()) {} }
         show("dlg_new_badge") { NewOrdenDialog(Orden.entries.take(2)) {} }

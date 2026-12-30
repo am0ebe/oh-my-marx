@@ -20,7 +20,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.time.LocalDate
 
-/** 📚 🦠 @1205: th active plan's day lives on th Plans tab top (Today = 1 slim link) · 🕯️ Andacht = txt only, no 🔊 ("doesn't need voice") */
+/** 📚 🦠 @1205: th active plan's day lives on th Plans tab top (Today = PlanHome: which part + 1 btn, D-132) · 🕯️ Andacht = txt only, no 🔊 ("doesn't need voice") */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [35], qualifiers = "w411dp-h891dp-xxhdpi", application = ShotsApp::class)
@@ -35,8 +35,8 @@ class AndachtVoiceTest {
         runBlocking { app.prefs.startPlan("30tage", de.strix.marxversion.logic.Now.date().toString(), 2) }
         ActivityScenario.launch(MainActivity::class.java).use {
             repeat(10) { shadowOf(Looper.getMainLooper()).idle(); Thread.sleep(50) }
-            rule.waitUntil(30_000) { tag("planLink") }
-            assertTrue("Today = link only, no plan card", !tag("planToday") && !has("Day complete!") && !has("Devotional"))
+            rule.waitUntil(30_000) { tag("planHome") }
+            assertTrue("Today = today's part + 1 btn, not th txt", !tag("planToday") && !has("Day complete!") && !has("Devotional"))
             rule.onAllNodesWithText("Plans").onFirst().performClick()
             rule.waitUntil(30_000) { tag("planToday") }
             rule.waitUntil(30_000) { has("Devotional") }

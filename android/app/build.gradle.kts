@@ -16,17 +16,12 @@ extra["appVersion"] = appVersion
 extra["appStampKey"] = "ommBuild"
 apply(from = rootProject.file("../appkit/tool/app-version.gradle.kts"))
 
-// 💬 Matrix registration token (git-ignored file, see .gitignore) ➡ BuildConfig · missing ➡ comments off
-val ommRegToken: String = rootProject.file("omm.properties").takeIf { it.exists() }
-    ?.readLines()?.firstOrNull { it.startsWith("omm.regToken=") }?.substringAfter("=")?.trim() ?: ""
-
 android {
     namespace = "de.strix.marxversion"
     compileSdk = 36
 
     defaultConfig {
         applicationId = "de.strix.marxversion"
-        buildConfigField("String", "OMM_REG_TOKEN", "\"$ommRegToken\"")
         minSdk = 26
         targetSdk = 36
         versionCode = project.extra["appVersionCode"] as Int        // appkit: minutes since 2026-01-01, only goes up
@@ -106,9 +101,6 @@ android {
             t.testLogging { exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL }
             t.systemProperty("shots", if (project.hasProperty("shots")) "1" else "")
             t.systemProperty("shotsDir", layout.buildDirectory.dir("shots").get().asFile.path)
-            // 💬 MatrixLiveTest = th real UI vs LIVE Synapse (real accounts) ➡ only via `bin/matrix_e2e.py --app` (-Plive)
-            t.systemProperty("live", if (project.hasProperty("live")) "1" else "")
-            t.systemProperty("liveDir", rootProject.file("../priv").path)   // state per run: matrix_e2e_app_<MMDD-hhmm>.json
         }
     }
 }

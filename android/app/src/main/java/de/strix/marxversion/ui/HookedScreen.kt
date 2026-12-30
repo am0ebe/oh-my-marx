@@ -56,9 +56,9 @@ private val PHASES = listOf(
             "The simplest action in anticipation of a reward. Fogg: B = MAT — behaviour only happens when motivation, ability and trigger meet. Always raise ability first (make it easier), not motivation."),
         T("Bibel-App: Lesepläne in „Hostien-Portionen“, Audio mit einem Tipp, die spannenden Stellen zuerst.",
             "Bible App: reading plans in “communion-wafer portions”, audio with one tap, the exciting passages first."),
-        T("Hier: Popup beim Öffnen, der Vers ist schon da (0 Tipps) · ein einziger Vers zählt als Lesetag · Pläne in Häppchen · Tag 1 verpasst? ➡ „Marx für Erschöpfte“ · 🔊 Vorlesen.",
-            "Here: popup on open, the verse is already there (0 taps) · a single verse counts as a reading day · plans in bites · missed day 1? ➡ “Marx for the Exhausted” · 🔊 read aloud."),
-        "popup", Color(0xFFC8E6C9),
+        T("Hier: ein Leseplan statt 800 Seiten · jeden Tag ein Teil, etwa 10 Minuten, schon ausgesucht · ein Knopf auf „Heute“ · 🔊 Vorlesen.",
+            "Here: one reading plan instead of 800 pages · one part a day, about 10 minutes, already picked · one button on “Today” · 🔊 read aloud."),
+        "today", Color(0xFFC8E6C9),
     ),
     Phase(
         T("🎁 3 · Variable Belohnung", "🎁 3 · Variable reward"),

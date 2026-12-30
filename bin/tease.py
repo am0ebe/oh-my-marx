@@ -62,6 +62,8 @@ def main():
     a = ap.parse_args()
     verses = {json.loads(l)["id"]: json.loads(l) for l in open(ROOT / "data" / "verses.jsonl", encoding="utf-8")}
     plans = json.load(open(ROOT / "data" / "plans.json", encoding="utf-8"))
+    for d in (d for p in plans for d in p["days"]):
+        d["v"] = d.get("core", d["v"])      # start plan: th picked ¶, not th fill (bin/build.py fill)
     done = set()
     for x in jsonl.rows(OUT):
         if not (a.redo and (not a.plans or x["plan"] in a.plans)):

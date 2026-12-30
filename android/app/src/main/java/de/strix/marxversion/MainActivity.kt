@@ -77,9 +77,6 @@ import de.strix.marxversion.ui.DevBlue
 import de.strix.marxversion.ui.HookedScreen
 import de.strix.marxversion.ui.HookedUnlockDialog
 import de.strix.marxversion.ui.IS_DEV
-import de.strix.marxversion.ui.KreisDetail
-import de.strix.marxversion.ui.KreiseScreen
-import de.strix.marxversion.ui.StammtischScreen
 import de.strix.marxversion.ui.LocalCelebrations
 import de.strix.marxversion.ui.LocalOpenHooked
 import de.strix.marxversion.ui.MarxTheme
@@ -133,15 +130,9 @@ class MainActivity : ComponentActivity() {
         when (val p = i?.getStringExtra(EXTRA_POP)) {
             "losung" -> vm.forcePopup.value = true
             "oracle", "krise" -> vm.popRequest.value = p
-            "kreis" -> vm.openKreise.value++          // 👥 Kreis notification tap
             "update" -> vm.openUpdate()               // 🆕 update notification tap (notify/UpdateWorker.kt)
         }
         i?.removeExtra(EXTRA_POP)
-        // 👥 invite link: ohmymarx://kreis/K7M2Q9 ➡ Kreis tab w th code ready
-        i?.data?.takeIf { it.scheme == "ohmymarx" && it.host == "kreis" }?.let { link ->
-            inviteCode(link.lastPathSegment)?.let { vm.pendingKreis.value = it; vm.openKreise.value++ }
-            i.data = null
-        }
         // 🔗 #618 book link: ohmymarx://b/13,105 ➡ reader at that ¶ (unknown id = nothing)
         i?.data?.takeIf { it.scheme == "ohmymarx" && it.host == "b" }?.let { link ->
             de.strix.marxversion.ui.bookId(link.lastPathSegment)?.let { vm.pendingVerse.value = it }
@@ -152,17 +143,11 @@ class MainActivity : ComponentActivity() {
     companion object { const val EXTRA_LOSUNG = "losung"; const val EXTRA_POP = "pop" }
 }
 
-/** 👥 th code out o an invite link (any app can fire one) · A-Z 0-9 only, ≤ 8 · junk / empty = null = no invitation card
- *  (review_1225: `isLetterOrDigit` let any script through + an empty code still showed th card w a Join btn) */
-internal fun inviteCode(raw: String?): String? =
-    raw?.uppercase(java.util.Locale.ROOT)?.filter { it in 'A'..'Z' || it in '0'..'9' }?.take(8)?.takeIf { it.length >= 4 }
-
 // QA r5 (sweep #2): monochrome icons (were colour emoji next 2 a grey ☭ = mixed look) · ☭ stays ours, tinted like th rest · null = ☭
 private val TABS = listOf(
     Triple("today", R.drawable.ic_nav_today, T("Heute", "Today")),
     Triple("plans", R.drawable.ic_nav_plans, T("Pläne", "Plans")),
     Triple("read", R.drawable.ic_book, T("Lesen", "Read")),
-    Triple("kreis", R.drawable.ic_nav_group, T("Kreis", "Circle")),
     Triple("mine", null, T("Mein Kapital", "My Capital")),
 )
 
@@ -214,13 +199,7 @@ private fun App(vm: AppVm) {
     // 🚀 shortcut card (Orakel / Krise) lives on Today ➡ go there 1st
     val popReq by vm.popRequest.collectAsStateWithLifecycle()
     LaunchedEffect(popReq) { if (popReq != null && route != "today") nav.go("today") }
-    // 👥 invite link / Kreis notification ➡ th Kreis tab
-    val openKreise by vm.openKreise.collectAsStateWithLifecycle()
-    // consumed (review_1225): th counter only went up ➡ aftr 1 invite link / Kreis notification evy rotate · dark-mode
-    //   flip · font change re-ran this w a value > 0 = thrown back 2 th Kreis tab fr wherever u were
-    LaunchedEffect(openKreise) { if (openKreise > 0) { nav.go("kreis"); vm.openKreise.value = 0 } }
-    // 🔗 #618 book link (chat bubble tap · ohmymarx://b/<id> fr th landing page) ➡ reader at that ¶
-    val verseLinks = remember(vm) { de.strix.marxversion.ui.VerseLinks(vm.content::verse) { v -> openChapter(v.kap, v.id) } }
+    // 🔗 #618 book link (ohmymarx://b/<id> fr th landing page) ➡ reader at that ¶
     val pendingVerse by vm.pendingVerse.collectAsStateWithLifecycle()
     val contentIn by vm.loaded.collectAsStateWithLifecycle()   // cold start via link: wait 4 th book 2 load
     LaunchedEffect(pendingVerse, contentIn) {
@@ -234,7 +213,6 @@ private fun App(vm: AppVm) {
     val focusMgr = androidx.compose.ui.platform.LocalFocusManager.current
     val slop = androidx.compose.ui.platform.LocalViewConfiguration.current.touchSlop
     CompositionLocalProvider(LocalOpenHooked provides openHooked, LocalCelebrations provides fx,
-        de.strix.marxversion.ui.LocalVerseLinks provides verseLinks,
         de.strix.marxversion.ui.LocalBookListen provides de.strix.marxversion.ui.rememberBookListen(vm)) {
     Scaffold(
         // ✍️ tap outside an open margin note = save it (ui/VerseView.kt NoteFocus)
@@ -329,15 +307,10 @@ private fun App(vm: AppVm) {
                 }
             }
             composable("mine") { MineScreen(vm, openChapter) }
-            // 👥 Lesekreise (ui/KreisScreen.kt) · {i} = index i th sorted list
-            composable("kreis") { KreiseScreen(vm, { nav.navigate("stammtisch") }) { i -> nav.navigate("kreis/$i") } }
-            composable("stammtisch") { StammtischScreen(vm) }   // 🍺 D-100 public room (ui/Stammtisch.kt)
-            composable("kreis/{i}") { e -> KreisDetail(vm, e.arguments?.getString("i")?.toIntOrNull() ?: 0) { nav.popBackStack() } }
             composable("settings") { SettingsScreen(vm, askNotif) }
             composable("hooked") {
                 HookedScreen { dest ->
-                    if (dest == "popup") { nav.go("today"); vm.forcePopup.value = true }
-                    else if (dest == "settings") nav.open("settings")
+                    if (dest == "settings") nav.open("settings")
                     else nav.go(dest)
                 }
             }
@@ -406,8 +379,6 @@ private fun App(vm: AppVm) {
 private fun subTitle(route: String?): String = when {
     route == null -> APP_NAME
     route.startsWith("plan/") -> tr("Leseplan", "Reading plan")
-    route.startsWith("kreis/") -> tr("Lesekreis", "Reading circle")
-    route == "stammtisch" -> tr("Stammtisch", "Common room")
     route == "settings" -> tr("Einstellungen", "Settings")
     route == "hooked" -> "Hooked"
     else -> APP_NAME

@@ -1,39 +1,34 @@
 package de.strix.marxversion.logic
 
+import de.strix.marxversion.data.DayLog
 import de.strix.marxversion.data.Plan
-import java.time.LocalDate
-import kotlin.random.Random
 
 /**
- * 🔒 progressive disclosure 4 reading plans (qa_1117 Q12 · D-043): new plans r hidden behind a milestone, like a bonus level
- *  - plans / orden / streak = earned (best streak ever ➡ a broken chain nvr re-locks)
- *  - feast = 🎁 holiday gift (eg Christmas) · lucky = 🎲 random draw on an Amen day (variable reward, Hooked ch. 4)
- *    both = one-off events ➡ persisted (Prefs.plansOpen) so they stay open
- *  - DEV switch = all open (qa_1116 Q6 a)
- * plan.lock == null = open from day 1 (all plans b4 @1118)
+ * 🔒 1 plan 1st (D-133, 🦠 "maybe just 1 at first, then unlock 3 more, then more, cuz THEN we know th user is committed")
+ *  start = 1 plan · 3 more aftr 7 days o real reading · th rest aftr 1 finished plan o 21 days (numbers: bin/build.py `LOCKS`)
+ *  a plan u once started stays urs · DEV switch = all open · plan.lock == null = open fr day 1
  */
-data class UnlockStats(val plansDone: Int = 0, val orden: Int = 0, val best: Int = 0, val rank: Int = 0)
-
-/** 1-in-N per Amen day, once ≥ lock.lucky reading days */
-const val LUCKY_ODDS = 5
+data class UnlockStats(val plansDone: Int = 0, val readDays: Int = 0)
 
 fun isOpen(p: Plan, s: UnlockStats, opened: Set<String>, dev: Boolean): Boolean {
     val l = p.lock ?: return true
-    if (dev || p.id in opened) return true
-    return (l.plans > 0 && s.plansDone >= l.plans) || (l.orden > 0 && s.orden >= l.orden) || (l.streak > 0 && s.best >= l.streak) ||
-        (l.rank > 0 && s.rank >= l.rank)
+    return dev || p.id in opened || (l.plans > 0 && s.plansDone >= l.plans) || (l.days > 0 && s.readDays >= l.days)
 }
 
-/**
- * one-off events today ➡ plan ids 2 open for good · feast = that feast's gift · lucky = only on an Amen day (`amenDay`),
- * seeded by th date ➡ 2 calls th same day = same result (no re-rolling by reopening th app) · max 1 lucky plan per draw
- */
-fun eventOpens(plans: List<Plan>, date: LocalDate, readingDays: Int, opened: Set<String>, amenDay: Boolean): List<String> {
-    val feast = Feast.on(date)?.name
-    val gifts = plans.filter { p -> p.id !in opened && p.lock?.feast != null && p.lock.feast == feast }.map { it.id }
-    val lucky = plans.filter { p -> p.id !in opened && (p.lock?.lucky ?: 0) > 0 && readingDays >= p.lock!!.lucky }
-    val draw = amenDay && lucky.isNotEmpty() && Random(date.toEpochDay()).nextInt(LUCKY_ODDS) == 0
-    return gifts + if (draw) listOf(lucky.first().id) else emptyList()
+/** til @1230 an Amen on th quote was logged as a reading day under this name · old rows stay + count 4 th streak (D-132), new ones r nvr written */
+const val OLD_AMEN = "losung"
+
+/** days w a plan part read = "real reading" (th unlock rule · an old Amen isn't one) */
+fun planReadDays(days: List<DayLog>) = days.filter { it.planId != OLD_AMEN }.map { it.date }.distinct().size
+
+/** plans u hv read i o picked ➡ alw open 4 u */
+fun startedPlans(days: List<DayLog>, active: String?): Set<String> = days.mapTo(mutableSetOf()) { it.planId }.also { s -> active?.let { s += it } } - OLD_AMEN
+
+/** th 1 quiet line under th list: th nxt lock 2 open + how many plans it holds · null = all open */
+data class NextUnlock(val plans: Int, val daysLeft: Int, val orAPlan: Boolean)
+fun nextUnlock(plans: List<Plan>, open: Set<String>, s: UnlockStats): NextUnlock? {
+    val l = plans.filter { it.lockedFor(open) }.mapNotNull { it.lock }.minByOrNull { it.days } ?: return null
+    return NextUnlock(plans.count { it.lockedFor(open) && it.lock == l }, (l.days - s.readDays).coerceAtLeast(1), l.plans > 0)
 }
 
 /** finished = evy day o ANY cut logged (a re-cut plan doesn't un-finish ppl) */

@@ -37,17 +37,16 @@ data class Settings(
     val activePlan: String? = null,
     val planStart: String? = null,      // "2026-10-28"
     val planVer: Int? = null,           // 🔢 cut o th active plan at start (Plan.ver · D-042) · null = started b4 versioning = v1
-    val plansOpen: Set<String> = emptySet(),   // 🔒 plans opened by a one-off event (🎁 feast gift · lucky draw) ➡ stay open
+    val plansOpen: Set<String> = emptySet(),   // 🔒 plans th stay open whatever th rule says (old gifts · wh u had started b4 D-133)
+    val plansSeeded: Boolean = false,   // D-133: wh was open b4 th "1 plan 1st" version is noted ➡ no fanfare 4 it
+    val quoteDay: String? = null,       // ❝ day o th last Amen on th quote (D-132: th streak doesn't know it any more)
     val readScale: Float = 1f,          // 🤏 pinch i th reader ➡ font size × this
     val readScroll: Boolean = false,    // 📜 reader mode: false = 📖 book pages · true = endless scroll (qa_1116 Q4/Q7, remembers last)
     // 📍 readPos = NOT here (review_1225): it changes on evy page turn ➡ a new Settings ➡ evy screen reading `settings`
     //   (21 spots, th root 1st) recomposed + th plan-unlock flow ran again, per page · own flow ➡ [Prefs.readPos]
-    val community: Boolean = true,      // 👥 Mitlesen: anonymous daily-token counts + comments · always on since QA r5 (D-020, no ⚙️ toggle)
+    val community: Boolean = true,      // 👥 Mitlesen: anonymous daily-token counts · always on since QA r5 (D-020, no ⚙️ toggle)
     val autoUpdate: Boolean = appkit.selfupdate.Update.AUTO_DEFAULT,   // 🆕 browser installs: install updates wo asking (Android 12+) · dflt OFF (D-083 @1126, was ON D-078) · set ON = stays ON
 )
-
-/** 👥 a Lesekreis = 1 Matrix room, found by its code */
-data class Kreis(val room: String, val code: String, val name: String)
 
 class Prefs(private val context: Context) {
     private object K {
@@ -65,6 +64,8 @@ class Prefs(private val context: Context) {
         val planStart = stringPreferencesKey("plan_start")
         val planVer = intPreferencesKey("plan_ver")
         val plansOpen = stringSetPreferencesKey("plans_open")
+        val plansSeeded = booleanPreferencesKey("plans_seeded")
+        val quoteDay = stringPreferencesKey("quote_day")
         val readScale = floatPreferencesKey("read_scale")
         val bookSpeed = floatPreferencesKey("book_speed")
         val readScroll = booleanPreferencesKey("read_scroll")
@@ -84,48 +85,6 @@ class Prefs(private val context: Context) {
         return t
     }
 
-    // 💬 Matrix account (made on 1st comment, data/Matrix.kt) · on this fon + its Google bup (allowBackup, D-081 keep)
-    private object M {
-        val user = stringPreferencesKey("mx_user"); val token = stringPreferencesKey("mx_token")
-        val pw = stringPreferencesKey("mx_pw"); val name = stringPreferencesKey("mx_name")
-    }
-    val mxName: Flow<String?> = context.store.data.map { it[M.name] }
-    /** my Matrix user id · null = no account (yet / deleted) */
-    val mxUser: Flow<String?> = context.store.data.map { it[M.user] }
-    suspend fun mxSession(): Matrix.Session? = context.store.data.first().let { p ->
-        val u = p[M.user]; val t = p[M.token]
-        if (u != null && t != null) Matrix.Session(u, t) else null
-    }
-    suspend fun saveMx(s: Matrix.Session, pw: String, name: String) = context.store.edit {
-        it[M.user] = s.userId; it[M.token] = s.token; it[M.pw] = pw; it[M.name] = name
-    }
-    suspend fun setMxName(name: String) = context.store.edit { it[M.name] = name }
-    /** th random account pw (only kept here) · MatrixLiveTest hands it 2 `bin/matrix_e2e.py --cleanup` (deactivate needs it) */
-    suspend fun mxPw(): String? = context.store.data.first()[M.pw]
-    /** account deleted ➡ forget it + my Kreise · th name stays (prefill 4 a new account) */
-    /** server forgot me (homeserver replaced @1113 · wiped) ➡ drop th dead session, keep th name 4 a silent re-register (D-075) */
-    suspend fun dropMxSession() = context.store.edit { it.remove(M.user); it.remove(M.token); it.remove(M.pw) }
-    suspend fun forgetMx() =context.store.edit { it.remove(M.user); it.remove(M.token); it.remove(M.pw); it.remove(kreiseKey) }
-
-    // 👥 my Kreise: "roomId|code|name" (room ids never contain '|')
-    private val kreiseKey = stringSetPreferencesKey("kreise")
-    val kreise: Flow<List<Kreis>> = context.store.data.map { p ->
-        p[kreiseKey].orEmpty().mapNotNull { e -> e.split("|", limit = 3).takeIf { it.size == 3 }?.let { Kreis(it[0], it[1], it[2]) } }.sortedBy { it.name }
-    }
-    suspend fun addKreis(k: Kreis) = context.store.edit {
-        it[kreiseKey] = it[kreiseKey].orEmpty().filterNot { e -> e.startsWith(k.room + "|") }.toSet() + "${k.room}|${k.code}|${k.name}"
-        // seen = now (QA @1223): KreisWorker's 1st run on a room wo a mark = "no backlog flood" ➡ it swallowed th 1st msg
-        //   a friend wrote i2 a fresh, still empty Kreis · founded / joined now ➡ evything aftr this counts as new
-        if (it[seenKey(k.room)] == null) it[seenKey(k.room)] = System.currentTimeMillis()
-    }
-    // 🔔 KreisWorker bookkeeping: newest msg ts seen per room · day o th last "du fehlst noch" nudge
-    private fun seenKey(room: String) = longPreferencesKey("kseen_" + room.hashCode())
-    private val nudgeKey = stringPreferencesKey("kreis_nudge_day")
-    suspend fun kreisSeen(room: String): Long? = context.store.data.first()[seenKey(room)]
-    suspend fun setKreisSeen(room: String, ts: Long) = context.store.edit { p -> if ((p[seenKey(room)] ?: 0) < ts) p[seenKey(room)] = ts }
-    suspend fun nudgeDay(): String? = context.store.data.first()[nudgeKey]
-    suspend fun setNudgeDay(day: String) = context.store.edit { it[nudgeKey] = day }
-
     // 📜 #616 "What's new" aftr an update: stamp o th notes this install alr saw (ui/Changelog.kt notesStamp)
     private val notesKey = stringPreferencesKey("notes_seen")
     suspend fun notesSeen(): String? = context.store.data.first()[notesKey]
@@ -135,8 +94,6 @@ class Prefs(private val context: Context) {
     private val movesKey = intPreferencesKey("id_moves_done")
     suspend fun idMovesDone(): Int = context.store.data.first()[movesKey] ?: 0
     suspend fun setIdMovesDone(n: Int) = context.store.edit { it[movesKey] = n }
-
-    suspend fun dropKreis(room: String) = context.store.edit { it[kreiseKey] = it[kreiseKey].orEmpty().filterNot { e -> e.startsWith("$room|") }.toSet() }
 
     val settings: Flow<Settings> = context.store.data.map { p: Preferences ->
         Settings(
@@ -154,6 +111,8 @@ class Prefs(private val context: Context) {
             planStart = p[K.planStart],
             planVer = p[K.planVer],
             plansOpen = p[K.plansOpen] ?: emptySet(),
+            plansSeeded = p[K.plansSeeded] ?: false,
+            quoteDay = p[K.quoteDay],
             readScale = p[K.readScale] ?: 1f,
             bookSpeed = de.strix.marxversion.playback.BookPlayer.known(p[K.bookSpeed] ?: 1f),   // 3× stored (#618 out) ➡ 1×
             readScroll = p[K.readScroll] ?: false,
@@ -184,12 +143,19 @@ class Prefs(private val context: Context) {
     suspend fun startPlan(id: String, date: String, ver: Int) = context.store.edit {
         it[K.activePlan] = id; it[K.planStart] = date; it[K.planVer] = ver
     }
-    /** 🔒 ➡ 🔓 for good (feast gift · lucky draw) */
+    /** 🔒 ➡ 🔓 for good */
     suspend fun openPlans(ids: Collection<String>) = context.store.edit { it[K.plansOpen] = (it[K.plansOpen] ?: emptySet()) + ids }
+    /** D-133, 1 write: `keep` stay open · `known` = open now, so not announced as new */
+    suspend fun seedPlans(keep: Set<String>, known: Set<String>) = context.store.edit {
+        it[K.plansOpen] = (it[K.plansOpen] ?: emptySet()) + keep
+        it[O.shown] = it[O.shown].orEmpty() + known.map { id -> "plan:$id" }
+        it[K.plansSeeded] = true
+    }
+    suspend fun setQuoteDay(day: String) = context.store.edit { it[K.quoteDay] = day }
 
     // 🎖️ Orden (logic/Orden.kt): th few things th DB doesn't alr know + which medals were alr announced
     private object O {
-        val flags = stringSetPreferencesKey("orden_flags")   // "night" · "founder" · "invite" · "krise" · "sabbath"
+        val flags = stringSetPreferencesKey("orden_flags")   // "night" · "krise" · "sabbath"
         val shares = intPreferencesKey("orden_shares")
         val shown = stringSetPreferencesKey("orden_shown")   // announced (so "new medal!" pops once)
         val readSecs = longPreferencesKey("read_secs")       // ⏱️ D-059: active reading time i th 📖 book (page ≥ 10 s, ≤ 5 min per page)
@@ -238,9 +204,9 @@ class Prefs(private val context: Context) {
         val KEEP = mapOf("lang" to 's', "notif_on" to 'b', "notif_hour" to 'i', "notif_minute" to 'i', "book_mobile" to 'b', "sounds" to 'b',
             "active_plan" to 's', "plan_start" to 's', "plan_ver" to 'i', "plans_open" to 'S', "read_scale" to 'f', "book_speed" to 'f',
             "read_scroll" to 'b', "read_pos" to 's', "auto_update" to 'b', "orden_flags" to 'S', "orden_shares" to 'i', "orden_shown" to 'S',
-            "read_secs" to 'l', "mx_name" to 's')
-        /** nvr i it: chat login (a password) + circles, they hang on it · today's tokens + "seen" marks · tst switches · id_moves_done = this install's own */
-        val SKIP = setOf("mx_user", "mx_token", "mx_pw", "kreise", "kseen_", "kreis_nudge_day", "comm_day", "comm_token", "popup_seen", "notes_seen",
+            "read_secs" to 'l')
+        /** nvr i it: today's tokens + "seen" marks · tst switches · id_moves_done + plans_seeded = this install's own */
+        val SKIP = setOf("comm_day", "comm_token", "popup_seen", "notes_seen", "quote_day", "plans_seeded",
             "id_moves_done", "test_mode", "dev_unlock", "dev_preview")
     }
 }

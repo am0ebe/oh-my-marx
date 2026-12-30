@@ -6,6 +6,7 @@ import de.strix.marxversion.ui.CelebrationHost
 import de.strix.marxversion.ui.CelebrationQueue
 import de.strix.marxversion.ui.Fx
 import de.strix.marxversion.ui.NewOrdenDialog
+import de.strix.marxversion.ui.SickleSwoosh
 import de.strix.marxversion.ui.Snd
 import de.strix.marxversion.ui.Sounds
 import org.junit.After
@@ -21,7 +22,7 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
-/** 🔊 D-035 · 🦊 #444: th map itself, not only Sounds.play · Amen check = thud · big = chime · new badge = chime · krise = quiet */
+/** 🔊 D-035 · 🦊 #444: th map itself, not only Sounds.play · day done ☭ = thud · new badge = chime · quote + krise = quiet */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [35], qualifiers = "w411dp-h891dp-xxhdpi", application = android.app.Application::class)
@@ -39,11 +40,15 @@ class SoundHostTest {
         rule.setContent { CelebrationHost(q) }
         rule.runOnUiThread { q.play(Fx.Krise) }; step(3000)
         assertEquals("krise = no sound", 0, Snd.entries.count(::played))
-        rule.runOnUiThread { q.play(Fx.Check) }; step(100)
-        assertTrue("Amen check = thud", played(Snd.THUD)); assertFalse(played(Snd.CHIME))
-        step(3000)
-        rule.runOnUiThread { q.play(Fx.Big) }; step(100)
-        assertTrue("big = chime", played(Snd.CHIME))
+        rule.runOnUiThread { q.play(Fx.Quote) }; step(3000)
+        assertEquals("quote hop = no sound", 0, Snd.entries.count(::played))
+    }
+
+    @Test fun dayDoneThudsOnTheHit() {
+        rule.setContent { SickleSwoosh({}) }
+        step(200); assertFalse("still swinging", played(Snd.THUD))
+        step(de.strix.marxversion.ui.SWOOSH_HIT_MS + 100)
+        assertTrue("☭ BAM = thud", played(Snd.THUD)); assertFalse(played(Snd.CHIME))
     }
 
     @Test fun newBadgeChimes() {

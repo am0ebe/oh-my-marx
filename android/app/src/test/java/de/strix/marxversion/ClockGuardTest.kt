@@ -53,20 +53,6 @@ class ClockGuardTest {
         assertEquals(de.strix.marxversion.logic.DayTime.DAY, de.strix.marxversion.logic.DayTime.at(Now.time().hour))
     }
 
-    /** th 🎄 gift = wh popped th dialog on 1224: only on th feast, once (opened ➡ not again) */
-    @Test fun xmasGiftOpensOnlyOnTheFeast() {
-        val lock = de.strix.marxversion.data.PlanLock(feast = "WEIHNACHTEN")
-        val gift = de.strix.marxversion.data.Plan("weihnachten", "🎄", "", "", "", "", emptyList(), lock = lock)
-        fun opens(c: Clock, opened: Set<String> = emptySet()): List<String> {
-            Now.clock = c
-            return de.strix.marxversion.logic.eventOpens(listOf(gift), Now.date(), 0, opened, amenDay = false)
-        }
-        assertEquals(listOf("weihnachten"), opens(at(2026, 12, 24)))
-        assertEquals(listOf("weihnachten"), opens(at(2026, 12, 26)))
-        assertEquals(emptyList<String>(), opens(at(2026, 12, 24), setOf("weihnachten")))
-        assertEquals(emptyList<String>(), opens(PLAIN_DAY))
-    }
-
     @Test fun noClockMeansSystemClock() {
         Now.clock = null
         val before = LocalDateTime.now().minusSeconds(2)

@@ -5,6 +5,7 @@ import de.strix.marxversion.data.ContentRepo
 import de.strix.marxversion.data.MarxDb
 import de.strix.marxversion.data.Prefs
 import de.strix.marxversion.notify.ensureChannel
+import kotlinx.coroutines.launch
 
 /** 💥 QA @1223: a bg write th fails (disk full: DataStore · Room · png) threw out o a bare `launch` = process dead mid page turn
  *  ➡ evy app-owned scope carries this: log + go on (that 1 write is lost, th app + th audiobook stay up) */
@@ -38,7 +39,7 @@ open class MarxApp : Application(), androidx.work.Configuration.Provider {  // o
     override fun onCreate() {
         super.onCreate()
         ensureChannel(this)
-        de.strix.marxversion.notify.scheduleKreis(this)  // 🔔 Lesekreis msgs + evening nudge (no-op wo circles)
+        scope.launch { de.strix.marxversion.data.ChatGone.clean(this@MarxApp) }   // 🧹 #831 wh th old chat left on th fon
         appkit.selfupdate.Update.init(de.strix.marxversion.notify.ommUpdate())   // 🆕 appkit updater config (b4 anything checks)
         appkit.selfupdate.Update.noteVersion(this)   // ✔️ th nxt version can say where it came fr (kit D-015)
         appkit.selfupdate.scheduleUpdate(this) // 🆕 ~daily "new version" check (no-op 4 store installs)

@@ -9,303 +9,803 @@
   "days": [
    {
     "v": [
+     "8,1",
+     "8,2",
+     "8,6",
+     "8,7",
      "8,8",
-     "8,9"
+     "8,9",
+     "8,10",
+     "8,11",
+     "8,12",
+     "8,13",
+     "8,14"
     ],
     "ad": "Heute lädt uns Marx ein, den Arbeitstag als Grenzland zwischen Überleben und Ausbeutung zu betrachten. Ob du nun auf dem Fahrrad für einen Lieferdienst durch die Nacht jagst, deinen Streamer-Abend aufschiebst oder im Homeoffice nach dem Feierabend noch 'einen kleinen Job' machst: der Kapitalist im Kopf hat kein Pardon. Dein Zeitbudget ist nicht deins — es wird von der Maschine geschluckt. Und wenn du nicht mehr arbeitest, arbeitet dein Handy für dich. Was genau ist in deinem Alltag der 'notwendige Teil'?",
     "ae": "Today Marx invites us to see the workday as a borderland between survival and exploitation. Whether you're biking through the night for a delivery app, postponing your streamer night, or doing 'one more task' after work: the capitalist in your head has no mercy. Your time budget isn’t yours — it’s devoured by the machine. And when you’re not working, your phone works for you. What in your daily life is the 'necessary part'?",
     "qd": "Wie viel Zeit stiehlt das Kapital täglich?",
-    "qe": "How much time does capital steal daily?"
+    "qe": "How much time does capital steal daily?",
+    "core": [
+     "8,8",
+     "8,9"
+    ]
    },
    {
     "v": [
      "8,15",
+     "8,16",
+     "8,17",
+     "8,18",
+     "8,19",
+     "8,20",
+     "8,21",
+     "8,22",
+     "8,23",
+     "8,26",
+     "8,27",
+     "8,28",
+     "8,29",
+     "8,30",
+     "8,31",
+     "8,32",
+     "8,33",
      "8,35"
     ],
     "ad": "Heute lädt uns Marx ein, die Arbeitszeit zu zählen – nicht in Stunden, sondern in Freiheit. Der Arbeiter, der sechs Stunden für sich und sechs für den Chef arbeitet, weiß nicht, dass er drei Tage im Monat umsonst lebt. Heute ist das nicht anders: Wenn du bei der App 15 Minuten länger auf dem Handy bist, oder beim Lieferdienst die letzte Strecke nochmal fährst – das ist die alte Mehrarbeit, nur jetzt mit App-Notification. Ist dein Handy ein Werkzeug oder ein Knecht? Wie viel Zeit schenkst du dem, was dich nicht bezahlt?\n\nWas kostet deine Freiheit heute?",
     "ae": "Today Marx invites us to count work time—not in hours, but in freedom. The worker who labors six hours for himself and six for the boss doesn’t realize he’s working three days a month for free. Today it’s no different: when you scroll for 15 minutes past your limit, or make one more delivery run, that’s the old surplus labor—just with a push notification. Is your phone a tool, or a slave? How much of your time do you give to what doesn’t pay you?\n\nWhat is your freedom costing today?",
     "qd": "Wer verdient an deiner Überstunden-Maschine?",
-    "qe": "Who profits from your overtime machine?"
+    "qe": "Who profits from your overtime machine?",
+    "core": [
+     "8,15",
+     "8,35"
+    ]
    },
    {
     "v": [
      "8,41",
-     "8,43"
+     "8,42",
+     "8,43",
+     "8,44",
+     "8,45",
+     "8,46",
+     "8,47",
+     "8,48",
+     "8,49",
+     "8,50",
+     "8,51",
+     "8,52",
+     "8,53",
+     "8,54",
+     "8,55",
+     "8,56",
+     "8,57",
+     "8,58",
+     "8,59",
+     "8,60",
+     "8,61",
+     "8,62",
+     "8,63"
     ],
     "ad": "Marx zeigt, wie Kinder im 19. Jahrhundert wie Maschinen arbeiteten – heute sind wir alle, die wir zu viel für zu wenig tun, nur noch ein bisschen weniger Kinder. Heute lädt uns Marx ein, mal die Uhr zu prüfen: Warum arbeitest du, wenn dein Smartphone schon 200 Stunden im Jahr für dich „arbeitet“? Dein Lieblings-Streaming-Abonnement kostet weniger als ein Tag Arbeit – doch du zahlst mit deiner Zeit. Was würdest du tun, wenn dein Job plötzlich keine Rente mehr bekäme?",
     "ae": "Marx reveals how children were treated like machines in the 19th century – today, we’re all just slightly less children, working longer for less. Today, Marx invites us to check the clock: Why do you work when your smartphone already works 200 hours a year for you? Your favorite streaming subscription costs less than a day’s labor – yet you pay with your time. What would you do if your job suddenly stopped offering retirement?",
     "qd": "Wer zahlt für die 15 Stunden eines Kindes?",
-    "qe": "Who pays for a child's 15-hour day?"
+    "qe": "Who pays for a child's 15-hour day?",
+    "core": [
+     "8,41",
+     "8,43"
+    ]
    },
    {
     "v": [
      "8,128",
+     "8,129",
+     "8,130",
+     "8,131",
+     "8,132",
+     "8,133",
+     "8,134",
+     "8,135",
+     "8,136",
+     "8,137",
+     "8,138",
+     "8,139",
+     "8,140",
+     "8,141",
+     "8,142",
+     "8,143",
+     "8,144",
+     "8,145",
      "8,148"
     ],
     "ad": "Heute lädt uns Marx ein, die Grenzen des Arbeitstags zu betrachten — nicht als moralische Frage, sondern als Kampf um die Zeit. Seit der Industrialisierung wird die Nacht zur Arbeitszeit, der Smartphone zum Wecker, und der Gig-Arbeiter zur ständigen Verfügbarkeit. Selbst die Freizeit wird kapitalisiert: Streamen, schalten, scrollen, schuften. Dein Job hat dich längst in den Feierabend hineingezogen. Was würde dein Handy sagen, wenn es über deine Arbeitszeit reden könnte?",
     "ae": "Today Marx invites us to consider the limits of the workday — not as a moral issue, but as a battle over time. Since industrialization, night has become work time, the smartphone a wake-up call, and the gig worker a permanent availability. Even leisure gets capitalized: streaming, switching, scrolling, grinding. Your job has already invaded your evening. What would your phone say if it could speak about your working hours?",
     "qd": "Wer hat die Nacht zum Arbeitstag gemacht?",
-    "qe": "Who turned night into work time?"
+    "qe": "Who turned night into work time?",
+    "core": [
+     "8,128",
+     "8,148"
+    ]
    },
    {
     "v": [
      "24,5",
-     "24,12"
+     "24,6",
+     "24,7",
+     "24,8",
+     "24,9",
+     "24,10",
+     "24,11",
+     "24,12",
+     "24,13",
+     "24,14",
+     "24,15",
+     "24,16",
+     "24,17",
+     "24,18",
+     "24,19",
+     "24,20",
+     "24,21"
     ],
     "ad": "Heute lädt uns Marx ein, die Freiheit des Lohnarbeiters zu betrachten — nicht als Sieg der Freiheit, sondern als Verkauf der eigenen Existenz. Du bist frei, weil du nichts mehr besitzt, was du nicht verkaufen müsstest. Dein Smartphone, deine Daten, deine Zeit — alles wird zum Produkt, das du an den Markt bringst, selbst wenn du nur schläfst. Der Gig-Work-App-Vertrag ist der neue Leibeigenenvertrag, nur mit mehr Benachrichtigungen. Was verkaufst du heute, das du eigentlich nicht verkaufen solltest?",
     "ae": "Today Marx invites us to look at the freedom of the wage worker — not as liberation, but as the sale of one’s own existence. You’re free because you own nothing left to sell. Your smartphone, your data, your time — all become products, traded on the market, even when you’re asleep. The gig app contract is the new serfdom, just with more notifications. What are you selling today that you shouldn’t have to?",
     "qd": "Wer hat die Freiheit zum Arbeiten gestohlen?",
-    "qe": "Who stole the freedom to work?"
+    "qe": "Who stole the freedom to work?",
+    "core": [
+     "24,5",
+     "24,12"
+    ]
    },
    {
     "v": [
      "24,50",
-     "24,53"
+     "24,51",
+     "24,52",
+     "24,53",
+     "24,54",
+     "24,55",
+     "24,56",
+     "24,57",
+     "24,58",
+     "24,59",
+     "24,60",
+     "24,61",
+     "24,62",
+     "24,63"
     ],
     "ad": "At 6:30 Uhr morgens wird dein Smartphone wach – nicht, weil du willst, sondern weil der Algorithmus es will. Marx zeigt uns, wie der Staat einst die Armut mit Peitschen und Brandmalen regulierte, heute mit Überstunden, Streaming-Abos und Gig-App-Quoten. Heute lädt uns Marx ein, die Arbeit als Ware zu betrachten – und uns zu fragen, ob wir wirklich frei sind, oder nur ein bisschen weniger gepeitscht als 1530. Was macht dein Job mit dir, wenn niemand mehr nachfragt?",
     "ae": "At 6:30 a.m., your phone wakes up—not because you do, but because the algorithm demands it. Marx shows us how the state once disciplined poverty with whips and branding; today, it’s with overtime, subscription traps, and gig app quotas. Today, Marx invites us to see work as a commodity—and ask: are we truly free, or just less whipped than in 1530? What does your job do to you, when no one even asks anymore?",
     "qd": "Wer zwingt die Armen, sich selbst zu verkaufen?",
-    "qe": "Who forces the poor to sell themselves?"
+    "qe": "Who forces the poor to sell themselves?",
+    "core": [
+     "24,50",
+     "24,53"
+    ]
    },
    {
     "v": [
      "24,82",
-     "24,86"
+     "24,83",
+     "24,84",
+     "24,85",
+     "24,86",
+     "24,87",
+     "24,88",
+     "24,89",
+     "24,90",
+     "24,91",
+     "24,92",
+     "24,93",
+     "24,94",
+     "24,95",
+     "24,96"
     ],
     "ad": "Heute lädt uns Marx ein, die Geschichte des Kapitals als ein Drama aus Gewalt und Bürokratie zu betrachten — nicht mit frommen Gefühlen, sondern mit kühlem Blick. Die Kolonien waren kein Märchen, sondern ein Geschäftsmodell mit Verödung im Lieferumfang. Heute schickt uns Amazon unsere Bestellung, während andere auf der anderen Seite der Welt ihre Dörfer verlieren. Der 'sanfte Handel' hat sich nur in die App verschoben. Was macht dein Smartphone mit deiner Zeit, wenn es nicht gerade aufgeladen wird?",
     "ae": "Today Marx invites us to view the history of capital not as a fairy tale, but as a well-organized campaign of violence and bureaucracy — with cold eyes, not warm hearts. Colonies weren’t magic; they were business models with depopulation included. Today, Amazon delivers your order while people on the other side of the world lose their villages. The 'gentle trade' has just moved to your phone. What does your smartphone do with your time, when it’s not charging?",
     "qd": "Wer zahlt mit Blut für den 'sanften Handel'?",
-    "qe": "Who pays for 'doux commerce' with blood?"
+    "qe": "Who pays for 'doux commerce' with blood?",
+    "core": [
+     "24,82",
+     "24,86"
+    ]
    },
    {
     "v": [
      "1,124",
+     "1,125",
+     "1,126",
+     "1,127",
+     "1,128",
+     "1,129",
+     "1,130",
+     "1,131",
+     "1,132",
+     "1,133",
      "1,134"
     ],
     "ad": "So, heute schaut Marx mal genauer auf die Ware – und entdeckt, dass sie plötzlich nicht mehr nur ein Tisch ist, sondern etwas, das sich selbst in den Kopf stellt. Das Gleiche passiert heute: Dein Smartphone, dein Job, dein Streaming-Abo – alles wird zum seltsamen Wesen, das sich selbst vermarktet. Der Tisch aus Holz wird zum Geist, der sich auf dem Kopf steht. Dein Gig-Arbeitsplatz? Ein bisschen mehr Zauber als ein echter Arbeitsplatz. Was würde dein digitales Leben erzählen, wenn es mal reden könnte?",
     "ae": "So today, Marx takes a closer look at the commodity – and discovers it suddenly isn’t just a table anymore, but something that stands on its head. The same happens now: your smartphone, your job, your streaming subscription – all become strange entities that market themselves. The wooden table turns into a spirit, balancing on its head. Your gig work? A little more magic than a real job. What would your digital life say if it could speak?",
     "qd": "Warum tanzt der Tisch auf dem Kopf?",
-    "qe": "Why does the table dance on its head?"
+    "qe": "Why does the table dance on its head?",
+    "core": [
+     "1,124",
+     "1,134"
+    ]
    },
    {
     "v": [
+     "10,7",
+     "10,8",
+     "10,9",
+     "10,10",
+     "10,11",
+     "10,12",
      "10,13",
      "10,14"
     ],
     "ad": "Heute lädt uns Marx ein, die Produktivkraft der Arbeit nicht als Wunder, sondern als Maschine zur Verlängerung der Arbeitszeit zu betrachten. Dein Smartphone macht dich schneller — und doch arbeitest du länger, weil die App dich immer weiter schubst. Dein Gig-Work ist nicht Freiheit, sondern ein stetiger Leistungsdruck, der sich selbst frisst. Die Maschine läuft, du auch. Was kostet deine Effizienz wirklich?",
     "ae": "Today Marx invites us to see productivity not as a miracle, but as a machine for extending work time. Your smartphone makes you faster — and yet you work longer, because the app keeps pushing. Your gig work isn’t freedom, but a constant performance pressure that feeds on itself. The machine runs, and so do you. What does your efficiency really cost?",
     "qd": "Warum arbeitet der Arbeiter länger, wenn die Maschine schneller wird?",
-    "qe": "Why does the worker work longer when the machine gets faster?"
+    "qe": "Why does the worker work longer when the machine gets faster?",
+    "core": [
+     "10,13",
+     "10,14"
+    ]
    },
    {
     "v": [
+     "11,16",
+     "11,17",
+     "11,18",
      "11,19",
-     "11,25"
+     "11,20",
+     "11,21",
+     "11,22",
+     "11,23",
+     "11,24",
+     "11,25",
+     "11,26",
+     "11,27",
+     "11,28",
+     "11,29"
     ],
     "ad": "Heute lädt uns Marx ein, die Musik hinter der Arbeit zu hören — nicht nur die einzelnen Instrumente, sondern den Dirigenten, der nie im Blick ist. In deinem Job, beim Lieferdienst, im Streamen, bei der App, die dir sagt, wann du arbeiten sollst: wer steuert eigentlich den Orchesterleiter? Der Kapitalist, der nicht mehr König, sondern Algorithmus ist. Und wenn du nachts noch eine Stunde auf dem Handy hängst — wer dirigiert da wirklich? Warum kauft man sich nicht einfach ein eigenes Orchester?",
     "ae": "Today Marx invites us to listen to the music behind the work — not just the individual instruments, but the conductor who’s never in sight. In your job, on the delivery app, while streaming, or when an app tells you when to work: who’s really conducting? The capitalist, no longer king but algorithm. And when you’re glued to your phone late at night — who’s really in charge? Why don’t you just buy your own orchestra?",
     "qd": "Wer dirigiert, wenn das Kapital regiert?",
-    "qe": "Who’s really in charge when capital takes the baton?"
+    "qe": "Who’s really in charge when capital takes the baton?",
+    "core": [
+     "11,19",
+     "11,25"
+    ]
    },
    {
     "v": [
      "12,3",
+     "12,4",
+     "12,5",
+     "12,6",
+     "12,7",
+     "12,8",
+     "12,9",
+     "12,10",
+     "12,11",
+     "12,12",
      "12,45"
     ],
     "ad": "Heute lädt uns Marx ein, die Arbeit zu betrachten, die uns nicht nur ausfüllt, sondern auch verformt. Stell dir vor, du bist ein Teil einer Kutsche, der nur noch das Vergolden lernt – und nie mehr die ganze Kutsche sieht. Heute passiert dasselbe: in Apps, im Gig, beim Streamen, beim Schreiben für KI – wir werden zu Spezialisten für kleine Teile, während der große Sinn verschwindet. Dein Smartphone weiß mehr über dich als du selbst. Was ist dein Job für dich? (Du willst es nicht wissen.)",
     "ae": "Today Marx invites us to look at work that doesn’t just occupy us, but reshapes us. Imagine being a part of a carriage, learning only to gild – never seeing the whole thing. Today it’s the same: in apps, gig work, streaming, AI content – we become specialists in tiny fragments, while meaning vanishes. Your smartphone knows more about you than you do. What is your job for you? (You don’t want to know.)",
     "qd": "Warum verlernt der Arbeiter, was er einmal konnte?",
-    "qe": "Why does the worker forget his old craft?"
+    "qe": "Why does the worker forget his old craft?",
+    "core": [
+     "12,3",
+     "12,45"
+    ]
    },
    {
     "v": [
      "13,4",
+     "13,5",
+     "13,6",
+     "13,7",
+     "13,8",
+     "13,9",
      "13,55"
     ],
     "ad": "At heute lädt uns Marx ein, zwischen Werkzeug und Maschine zu differenzieren – nicht nach technischem Aufbau, sondern nach der Verwertung menschlicher Arbeit. Ein Smartphone ist ein Werkzeug, wenn du es selbst bedienst; eine Maschine, wenn es dich im Hintergrund ausbeutet: durch Algorithmen, Daten, Ablenkung. Du arbeitest, während es läuft. Was macht dein Handy, wenn du schläfst? \n\nWas verlangt dein Job von dir, wenn du nicht mehr da bist?",
     "ae": "Today Marx invites us to distinguish between tool and machine—not by mechanics, but by the exploitation of human labor. Your smartphone is a tool when you use it; a machine when it exploits you: through algorithms, data harvesting, endless distraction. You work while it runs. What does your phone do while you sleep?\n\nWhat does your job demand of you when you’re not even there?",
     "qd": "Warum spinnt der Esel statt der Frau?",
-    "qe": "Why does the donkey spin instead of the woman?"
+    "qe": "Why does the donkey spin instead of the woman?",
+    "core": [
+     "13,4",
+     "13,55"
+    ]
    },
    {
     "v": [
      "13,117",
-     "13,128"
+     "13,118",
+     "13,119",
+     "13,120",
+     "13,121",
+     "13,122",
+     "13,123",
+     "13,124",
+     "13,125",
+     "13,126",
+     "13,127",
+     "13,128",
+     "13,129"
     ],
     "ad": "Heute lädt uns Marx ein, die Monotonie der Arbeit als moderne Strafe zu sehen — nicht als Berufung, sondern als Räderwerk, das uns immer wieder zurückwirft. Dein Job, der sich wie ein endloser Loop anfühlt, dein Lieblings-Streaming-Abonnement, das dich doch nicht glücklich macht, dein Smartphone, das dich ständig erinnert, dass du noch mehr tun musst: das sind nicht Werkzeuge, sondern kapitalistische Knochen. Was würdest du tun, wenn du plötzlich keine Last mehr tragen müsstest? \n\nWas trägt dich heute — und was hält dich fest?",
     "ae": "Today Marx invites us to see monotony at work not as calling, but as a loop that keeps grinding you down. Your job that feels endless, your streaming subscription that doesn’t bring joy, your smartphone that reminds you you’re still not doing enough — these aren’t tools, but capitalist bones. What would you do if suddenly you didn’t have to carry any load at all? \n\nWhat’s carrying you today — and what’s holding you in place?",
     "qd": "Wer denkt, dass Maschinen die Arbeit erleichtern? ?",
-    "qe": "Who thinks machines make work easier?"
+    "qe": "Who thinks machines make work easier?",
+    "core": [
+     "13,117",
+     "13,128"
+    ]
    },
    {
     "v": [
      "13,199",
+     "13,200",
+     "13,201",
+     "13,202",
+     "13,203",
+     "13,204",
+     "13,205",
+     "13,206",
      "13,314"
     ],
     "ad": "Heute lädt uns Marx ein, die Schlichte in der Warenproduktion zu betrachten — jenen zusätzlichen Stoff, der nicht zum Gewebe gehört, aber dennoch in die Rechnung geht. Wie viele Stunden im Monat schlichten wir in unserer Freizeit für unser Gehalt? Wie viele Apps zahlen uns nicht für die Daten, die wir schlichten? Und wenn das Smartphone mit seinem Kostenaufwand im App Store günstiger ist als das Garn, das es kostet – wer wird dann eigentlich reich? Was macht deine Arbeit, wenn sie nicht mehr nur arbeitet, sondern auch schlichtet?",
     "ae": "Today Marx invites us to examine the sizing in commodity production — that extra material not part of the fabric, yet still counted in the price. How many hours a month do you 'size' your free time for your salary? How many apps pay you nothing for the data you 'size'? And if your smartphone sells for less than the yarn it cost — who’s really getting rich? What does your work do when it’s not just working, but also sizing?",
     "qd": "Wer verdient an Schlichte mehr als an Baumwolle?",
-    "qe": "Who profits more from sizing than from cotton?"
+    "qe": "Who profits more from sizing than from cotton?",
+    "core": [
+     "13,199",
+     "13,314"
+    ]
    },
    {
     "v": [
      "22,2",
-     "22,14"
+     "22,3",
+     "22,4",
+     "22,5",
+     "22,6",
+     "22,7",
+     "22,8",
+     "22,9",
+     "22,10",
+     "22,11",
+     "22,12",
+     "22,13",
+     "22,14",
+     "22,15",
+     "22,16"
     ],
     "ad": "Heute lädt uns Marx ein, die Logik der Akkumulation zu betrachten: Mehrwert ist nicht sichtbar, nur der Effekt. Dein letzter Überstunden-Tag? Das war ein kapitalistisches Opfer, das niemand sieht. Dein Smartphone? Ein Dauer-Beispiel dafür, dass die Arbeit, die du nie bezahlt bekommst, nun in einem Gerät sitzt, das dich weiter ausbeutet. Und der Gig-App-Algorithmus? Er kennt nur eine Regel: je mehr du arbeitest, desto mehr wirst du ausgebeutet — und das ist der einzige Weg, um mehr zu bekommen. Warum arbeitest du eigentlich?",
     "ae": "Today Marx invites us to examine the logic of accumulation: surplus value isn’t visible, only its effect. Your last overtime shift? That was a capitalist sacrifice no one sees. Your smartphone? A permanent reminder that unpaid labor now lives in a device that keeps exploiting you. And the gig app’s algorithm? It knows only one rule: the more you work, the more you’re exploited — and that’s the only way to earn more. Why are you working, anyway?",
     "qd": "Warum wächst das Kapital wie ein Vampire?",
-    "qe": "Why does capital grow like a vampire?"
+    "qe": "Why does capital grow like a vampire?",
+    "core": [
+     "22,2",
+     "22,14"
+    ]
    },
    {
     "v": [
      "23,6",
+     "23,7",
+     "23,8",
+     "23,9",
+     "23,10",
+     "23,11",
+     "23,12",
+     "23,13",
+     "23,14",
      "23,26"
     ],
     "ad": "Heute lädt uns Marx ein, mal genau hinzusehen: Wer wirklich reich ist, sind nicht die Kapitale, sondern die, die sie arbeiten lassen. Dein Smartphone, dein Streaming-Abo, deine Lieferung – alles wird erst wert, wenn du dafür schuftest. Und je mehr du arbeitest, desto mehr profitiert jemand anderes. Die Maschinerie läuft, ohne dass du es merkst. Was würde dein Arbeitsvertrag über dich erzählen, wenn er reden könnte?",
     "ae": "Today Marx invites us to take a closer look: the real wealth isn’t in capital, but in those who work it. Your smartphone, your streaming subscription, your food delivery—none of it has value until you’ve laboured for it. And the more you work, the more someone else profits. The machine runs, unnoticed. What would your employment contract say about you, if it could speak?",
     "qd": "Warum zahlt der Boss nicht für die Maschinen?",
-    "qe": "Why doesn't the boss pay for the machines?"
+    "qe": "Why doesn't the boss pay for the machines?",
+    "core": [
+     "23,6",
+     "23,26"
+    ]
    },
    {
     "v": [
      "23,76",
-     "23,95"
+     "23,77",
+     "23,78",
+     "23,79",
+     "23,81",
+     "23,83",
+     "23,84",
+     "23,85",
+     "23,87",
+     "23,89",
+     "23,90",
+     "23,91",
+     "23,92",
+     "23,93",
+     "23,94",
+     "23,95",
+     "23,96",
+     "23,97",
+     "23,98",
+     "23,99",
+     "23,100"
     ],
     "ad": "After all, Marx isn’t just criticizing wealth — he’s exposing how modern life still runs on the old logic of survival: work harder, earn less, feel empty. Today, that means your gig app tracks your hours like a monk counts beads, your smartphone charges your soul while draining your time, and your streaming subscription pays for your next 48-hour shift. Heute lädt uns Marx ein, mal die Existenzkampf-App zu schließen und zu fragen: Was ist, wenn das Leben nicht mehr nur ein Job ist, sondern eine ständige, digitale Verkaufsaktion? Was verkaufst du gerade?",
     "ae": "Marx isn’t just talking about poverty — he’s revealing how today’s daily grind still operates on the same old survival math: work more, earn less, feel nothing. Today, that means your delivery app tracks your sweat like a monk counts prayers, your smartphone charges your soul while draining your hours, and your streaming subscription pays for your next 48-hour shift. Today, Marx invites us to close the survival app and ask: what if life isn’t just a job, but a constant, digital sales pitch? What are you selling right now?",
     "qd": "Warum ist der Lohn ein Vampir?",
-    "qe": "Why is the wage a vampire?"
+    "qe": "Why is the wage a vampire?",
+    "core": [
+     "23,76",
+     "23,95"
+    ]
    },
    {
     "v": [
      "25,5",
-     "25,13"
+     "25,6",
+     "25,7",
+     "25,8",
+     "25,9",
+     "25,10",
+     "25,11",
+     "25,12",
+     "25,13",
+     "25,14",
+     "25,15",
+     "25,16",
+     "25,17",
+     "25,18",
+     "25,19",
+     "25,20",
+     "25,21",
+     "25,22",
+     "25,23",
+     "25,24",
+     "25,25",
+     "25,26"
     ],
     "ad": "Heute lädt uns Marx ein, das Kapital nicht als Ding, sondern als Verhältnis zu sehen – wie ein Smartphone, das erst wertvoll wird, wenn jemand dafür arbeitet. Ohne Lohnarbeiter ist das beste Gerät nur ein teures Blech. Und heute? Die App, die dir das Essen bringt, ist nur so schnell, weil jemand die ganze Nacht fährt. Dein Gig-Work-Tag ist kein Freiheitsakt – sondern ein Vertrag, der dich nicht bezahlt, aber deinen Wert erhöht. Was würdest du tun, wenn dein Handy plötzlich aufhörte, dich zu lieben?",
     "ae": "Today Marx invites us to see capital not as a thing, but as a relationship – like a smartphone that only becomes valuable when someone works for it. Without wage laborers, the flashiest gadget is just expensive plastic. And today? The app that delivers your dinner is only fast because someone drives all night. Your gig-work day isn’t freedom – it’s a contract that pays you nothing but increases your value. What would you do if your phone suddenly stopped loving you?",
     "qd": "Warum fehlt dem Kapital der Lohnarbeiter?",
-    "qe": "Why does capital lack its worker?"
+    "qe": "Why does capital lack its worker?",
+    "core": [
+     "25,5",
+     "25,13"
+    ]
    },
    {
     "v": [
      "4,3",
-     "4,15"
+     "4,4",
+     "4,5",
+     "4,6",
+     "4,7",
+     "4,8",
+     "4,9",
+     "4,10",
+     "4,11",
+     "4,12",
+     "4,13",
+     "4,14",
+     "4,15",
+     "4,16",
+     "4,17",
+     "4,18"
     ],
     "ad": "Hier zeigt Marx, dass jedes neue Kapital anfängt als Geld – und bleibt es lange, bevor es sich in Arbeit, Produkte oder Algorithmen verwandelt. Heute ist das klar: dein Stundenlohn ist nur noch ein G - W - G, der sich im Gig-App-Loop dreht, während dein Smartphone auf dem Ladetisch schläft, als wäre es ein kapitalistischer Engel. Dein Gehalt? Ein Tauschwert, der nie aufhört, sich selbst zu vermehren. Was macht dein Geld, wenn du nicht schaust?",
     "ae": "Marx explains that every new capital starts as money – and stays that way for a while before turning into labor, goods, or algorithms. Today it's obvious: your hourly wage is just a G - W - G loop, spinning endlessly on gig apps, while your smartphone charges like a capitalist angel. Your salary? A value that never stops multiplying itself. What does your money do when you’re not looking?",
     "qd": "Warum verwandelt sich Geld in einen Vampir?",
-    "qe": "Why does money turn into a vampire?"
+    "qe": "Why does money turn into a vampire?",
+    "core": [
+     "4,3",
+     "4,15"
+    ]
    },
    {
     "v": [
      "4,63",
+     "4,64",
+     "4,65",
+     "4,66",
+     "4,67",
+     "4,68",
+     "4,69",
+     "4,70",
+     "4,71",
+     "4,72",
+     "4,73",
+     "4,74",
+     "4,75",
+     "4,76",
      "4,79"
     ],
     "ad": "Heute lädt uns Marx ein, die Freiheit des Arbeitsmarkts mal ohne Romantik zu betrachten. Der Arbeiter, der sich selbst vermarktet, ist nicht frei — er ist der Ware, die sich selbst verkaufen muss. Dein Smartphone, dein Gig-Work, dein Stream-Abonnement: alles nur Verpackung für eine Beziehung, die nicht auf Gleichheit, sondern auf Ausbeutung basiert. Auch wenn du es als Wahl bezeichnest, ist es nur die Wahl zwischen zwei Arten, ausgebeutet zu werden. Warum arbeitest du heute eigentlich?",
     "ae": "Today Marx invites us to look at labor freedom without the usual haze. The worker who markets themselves isn’t free — they’re a commodity selling their own labor. Your smartphone, your gig job, your streaming subscription: all just packaging for a relationship built not on equality, but exploitation. Even if you call it choice, it’s just choosing between two ways to be exploited. Why are you working today?",
     "qd": "Warum zahlt der Kapitalist nicht für die Haut?",
-    "qe": "Why doesn't the capitalist pay for the skin?"
+    "qe": "Why doesn't the capitalist pay for the skin?",
+    "core": [
+     "4,63",
+     "4,79"
+    ]
    },
    {
     "v": [
      "5,1",
+     "5,2",
+     "5,3",
+     "5,4",
+     "5,5",
+     "5,6",
+     "5,7",
+     "5,8",
+     "5,9",
+     "5,10",
+     "5,11",
+     "5,12",
+     "5,13",
      "5,17"
     ],
     "ad": "Heute lädt uns Marx ein, die Arbeit als lebendigen Prozess zu betrachten — nicht als Opfer, sondern als Kraft, die Dinge erst zum Leben erweckt. Dein Smartphone, das du jeden Tag neu auflädst, ist nur ein totes Stück Elektronik, bis deine Arbeit es zum Funktionieren bringt. Und wenn du nachts über den Lieferapp klickst, während dein Gehalt für die Miete reicht, fragst du dich: Wer schafft hier wirklich etwas? Was macht dein Alltag eigentlich wirklich produktiv?",
     "ae": "Today Marx invites us to see work as a living process — not as sacrifice, but as force that brings things to life. Your smartphone is just dead electronics until your labor activates it. And when you tap through delivery apps at night, while your salary barely covers rent, ask yourself: Who’s really producing anything here? What does your daily grind actually create?",
     "qd": "Warum frisst die Maschine den Arbeiter?",
-    "qe": "Why does the machine eat the worker?"
+    "qe": "Why does the machine eat the worker?",
+    "core": [
+     "5,1",
+     "5,17"
+    ]
    },
    {
     "v": [
+     "6,14",
+     "6,15",
+     "6,16",
      "6,17",
-     "6,18"
+     "6,18",
+     "6,19",
+     "6,20",
+     "6,21",
+     "6,22",
+     "6,23",
+     "6,24",
+     "6,25",
+     "6,26"
     ],
     "ad": "Heute lädt uns Marx ein, die stillschweigende Magie des Wert-Transfers zu betrachten: Dein Smartphone wird nicht nur gebraucht, es verbraucht sich – und doch bleibt sein Wert, als wär’s ein Geist, im neuen Produkt. Du arbeitest, die Maschine frisst sich selbst auf, und doch wächst der Wert des Produkts, ohne dass du etwas dafür bekommst. Dein Gig-Shift, dein Stream, dein „Klick“ – alles nur ein Übersetzen von Wert, nicht Schaffen. Und du? Du bist der Konto-Übertrager. Was würde dein Arbeitsprozess sagen, wenn er reden könnte?",
     "ae": "Today Marx invites us to notice the silent magic of value transfer: your smartphone isn’t just used—it’s consumed—and yet its value remains, like a ghost, in the new product. You work, the machine eats itself, and still the value of the product grows, without you getting paid. Your gig shift, your stream, your 'click'—all just shifting value, not creating it. And you? You’re the account transfer agent. What would your work process say if it could speak?",
     "qd": "Wer verdient, ohne zu arbeiten?",
-    "qe": "Who earns without working?"
+    "qe": "Who earns without working?",
+    "core": [
+     "6,17",
+     "6,18"
+    ]
    },
    {
     "v": [
      "7,11",
-     "7,14"
+     "7,12",
+     "7,13",
+     "7,14",
+     "7,15",
+     "7,16",
+     "7,17",
+     "7,18",
+     "7,21",
+     "7,22",
+     "7,23",
+     "7,24",
+     "7,25",
+     "7,26",
+     "7,27",
+     "7,28",
+     "7,29",
+     "7,30",
+     "7,31",
+     "7,32",
+     "7,33",
+     "7,34",
+     "7,35"
     ],
     "ad": "Heute lädt uns Marx ein, die Uhrzeit zu zählen, die wir für andere arbeiten — ohne dass sie uns je gehören. Dein Lieblings-Streaming-Abonnement, deine Nacht-Shift im Lieferdienst, die App, die dein Handy in eine Werkzeugkiste verwandelt: all das ist Mehrarbeit, die du ohne Lohn produzierst. Die Rate des Mehrwerts? 100 %. Du arbeitest die Hälfte des Tages für dich, die andere Hälfte für das System. Was wäre, wenn du das Rechnen mal selbst übernähmst?",
     "ae": "Today Marx invites us to count the hours we work for others — without ever owning them. Your favourite streaming subscription, your night shift for a delivery app, the app that turns your phone into a tool: all are forms of surplus labour, produced for free. The rate of surplus value? 100%. You work half the day for yourself, half for the system. What if you started doing the math yourself?",
     "qd": "Wie viel Zeit stiehlt der Boss aus deinem Tag?",
-    "qe": "How much of your day does the boss steal?"
+    "qe": "How much of your day does the boss steal?",
+    "core": [
+     "7,11",
+     "7,14"
+    ]
    },
    {
     "v": [
      "9,2",
+     "9,3",
+     "9,4",
+     "9,5",
+     "9,7",
+     "9,8",
+     "9,9",
+     "9,10",
+     "9,11",
+     "9,12",
      "9,17"
     ],
     "ad": "Heute lädt uns Marx ein, die Lohnarbeit als Maschine zur Mehrwertproduktion zu betrachten – nicht als Beruf, sondern als Kapitalmasse, die sich selbst verzehrt. Dein Homeoffice-Tag mit 12 Stunden, deinem Smartphone als Zwangsarbeiter und dem App-Druck, immer mehr zu liefern: das ist nicht Ehrgeiz, sondern die Routine der Ausbeutung. Der Algorithmus ist der neue Herrscher, der dir sagt, wann du arbeitest – und wie viel du wert bist. Warum schaffst du dich selbst immer wieder neu?",
     "ae": "Today Marx invites us to see wage labor as a machine for producing surplus value – not as a vocation, but as capital mass devouring itself. Your 12-hour home office day, your smartphone as a forced worker, the app pressure to deliver more: this isn’t dedication, it’s the routine of exploitation. The algorithm is the new master, telling you when to work – and how much you’re worth. Why do you keep recreating yourself, again and again?",
     "qd": "Wer zahlt für die 6 Stunden Extra? ?",
-    "qe": "Who pays for the extra 6 hours?"
+    "qe": "Who pays for the extra 6 hours?",
+    "core": [
+     "9,2",
+     "9,17"
+    ]
    },
    {
     "v": [
      "14,3",
+     "14,4",
+     "14,5",
+     "14,6",
+     "14,7",
+     "14,8",
+     "14,9",
+     "14,10",
+     "14,11",
+     "14,12",
+     "14,13",
+     "14,14",
+     "14,15",
      "14,23"
     ],
     "ad": "Marx zeigt, dass produktive Arbeit heute nicht mehr nur von Nutzen oder Handwerk abhängt, sondern davon, ob sie dem Kapital Mehrwert schafft — selbst wenn das nur durch stundenlanges Scrollen oder Lieferfahrten geschieht. Heute ist jeder, der sich im System abarbeitet, ein 'produktiver Arbeiter' — egal ob in der Keksfabrik oder beim Streamen von Werbung. Heute lädt uns Marx ein, mal zu fragen: Wenn dein Smartphone dich nicht nur nutzt, sondern auch ausbeutet, wer ist dann wirklich der Arbeiter? Was schafft dein Alltag eigentlich für das Kapital?",
     "ae": "Marx shows that productive work today isn’t about usefulness or craftsmanship, but whether it generates surplus value for capital — even if that means hours of scrolling or delivery runs. Today, everyone who grinds away in the system is a 'productive worker' — whether in a cookie factory or streaming ads. Today, Marx invites us to ask: If your smartphone doesn’t just use you, but exploits you, who’s really the worker? What does your daily grind actually produce for capital?",
     "qd": "Ist Lehrerarbeit nur Mehrwert-Abnutzung?",
-    "qe": "Is teaching just value-exhaustion?"
+    "qe": "Is teaching just value-exhaustion?",
+    "core": [
+     "14,3",
+     "14,23"
+    ]
    },
    {
     "v": [
      "17,1",
-     "17,4"
+     "17,2",
+     "17,3",
+     "17,4",
+     "17,5",
+     "17,6",
+     "17,7",
+     "17,8",
+     "17,9",
+     "17,10",
+     "17,11",
+     "17,12",
+     "17,13",
+     "17,14",
+     "17,15"
     ],
     "ad": "Heute lädt uns Marx ein, den Lohn als Illusion zu betrachten. Denn was wir als Lohn für unsere Arbeit erhalten, ist selten der wahre Wert unserer Arbeit – oft nur ein Bruchteil, der sich in der Praxis als gigantischer Unterschied zwischen Leistung und Entlohnung entpuppt. Dein Liefer-App-Tag kostet dich 12 Stunden, bringt dir aber 6,50 Euro. Dein Smartphone, das du mit Überstunden bezahlst, hat keinen Preis – nur einen Wert, den der Markt dir vorgibt. Was würde dein Arbeitsleben aussagen, wenn es selbst sprechen könnte?",
     "ae": "Today Marx invites us to look at wages as illusion. For what we receive as pay for our labour is rarely the true value of our work – often just a fraction, revealing itself in the stark gap between effort and pay. Your delivery app shift costs you 12 hours, brings you 6.50 euros. Your smartphone, paid for with overtime, has no price – only a value dictated by the market. What would your working life say if it could speak?",
     "qd": "Warum zahlt der Boss weniger als die Arbeit wert ist?",
-    "qe": "Why does the boss pay less than work is worth?"
+    "qe": "Why does the boss pay less than work is worth?",
+    "core": [
+     "17,1",
+     "17,4"
+    ]
    },
    {
     "v": [
+     "18,5",
+     "18,6",
+     "18,7",
      "18,8",
-     "18,18"
+     "18,9",
+     "18,10",
+     "18,11",
+     "18,12",
+     "18,14",
+     "18,15",
+     "18,16",
+     "18,17",
+     "18,18",
+     "18,19"
     ],
     "ad": "Heute lädt uns Marx ein, den Stundenlohn als versteckte Waffe der Ausbeutung zu betrachten. Wenn dein Handy dich um 23 Uhr noch auf dem Job hält, dein Lohn aber nur für 8 Stunden zahlt, dann zahlt er nicht für deine Überstunden – sondern für die Zeit, die du freiwillig opferst. Dein Smartphone ist kein Werkzeug, sondern ein Arbeitsgerät, das dich 24/7 schüttelt. Und die Gig-App? Sie zahlt dir nicht für die Stunden, sondern für die Illusion, dass du frei bist. Was zahlt dein Arbeitstag wirklich?",
     "ae": "Today Marx invites us to see the hourly wage as a hidden weapon of exploitation. When your phone keeps you on the job at 11 p.m., your pay still only covers eight hours, you’re not paid for overtime—but for the time you surrender freely. Your smartphone isn’t a tool, but a work device that shakes you 24/7. And the gig app? It pays you not for hours, but for the illusion of freedom. What does your workday actually cost?",
     "qd": "Wer zahlt für die unbezahlte Stunde?",
-    "qe": "Who pays for the unpaid hour?"
+    "qe": "Who pays for the unpaid hour?",
+    "core": [
+     "18,8",
+     "18,18"
+    ]
    },
    {
     "v": [
+     "19,6",
+     "19,7",
+     "19,8",
      "19,9",
+     "19,10",
+     "19,11",
+     "19,12",
+     "19,13",
+     "19,14",
+     "19,15",
+     "19,16",
+     "19,17",
+     "19,18",
+     "19,19",
+     "19,20",
+     "19,21",
+     "19,22",
      "19,23"
     ],
     "ad": "Well, Marx zeigt hier, dass der Wert einer Arbeit nicht in ihrer Qualität liegt, sondern in der gesellschaftlichen Notwendigkeit, sie zu verrichten — und dass der Lohn oft nur ein Schatten des wahren Wertes ist. Heute zahlt dein Lieferdienst-App-Shift nicht für die Qualität deines Zeit- und Körperverbrauchs, sondern für die Illusion, etwas zu verdienen. Dein Smartphone, das du für 600 Euro kaufst, kostet 30 Euro in der Fabrik — der Rest ist Werbung, Profit, und ein paar Stunden zu viel im Büro. Ist dein Job ein Werkzeug für dich — oder für den Profit des anderen? Was ist der wahre Preis deiner Arbeit?",
     "ae": "Well, Marx is pointing out here that the value of labor isn’t in its quality, but in its social necessity — and that wages often only reflect a shadow of that value. Today, your delivery app shift doesn’t pay for the quality of your time or body, but for the illusion of earning. Your smartphone, bought for €600, costs €30 to make — the rest is ads, profit, and a few extra hours in the office. Is your job a tool for you — or for someone else’s profit? What is the real cost of your labor?",
     "qd": "Warum zahlt der Boss nicht für die Arbeit? ?",
-    "qe": "Why doesn’t the boss pay for the work? ?"
+    "qe": "Why doesn’t the boss pay for the work? ?",
+    "core": [
+     "19,9",
+     "19,23"
+    ]
    },
    {
     "v": [
      "21,3",
+     "21,4",
+     "21,5",
+     "21,6",
+     "21,7",
+     "21,8",
+     "21,9",
+     "21,10",
+     "21,11",
      "21,16"
     ],
     "ad": "Heute lädt uns Marx ein, die Reproduktion kapitalistischer Arbeit zu betrachten: Der Lohnarbeiter ist nicht nur im Betrieb, sondern auch beim Essen, Schlafen und Streamen Teil eines Prozesses, der ständig neu anfängt. Dein Handy lädt sich auf, dein Job lädt dich auf — und beide sind nur Mittel, um Kapital zu vermehren. Selbst dein Freizeit-Streaming ist ein Reproduktionsmoment, das dich zurück ins System zieht. Was macht dein Alltag, wenn du mal nicht produzierst? (Und warum hast du eigentlich 720 Stunden Netflix auf deinem Handy?)",
     "ae": "Today Marx invites us to look at the reproduction of capitalist labor: the wage worker isn’t just at work, but even when eating, sleeping, or streaming, they’re part of a process that never stops. Your phone recharges, your job recharges you — both just means to grow capital. Even your Netflix binge is a reproduction moment, pulling you back into the system. What does your daily routine do when it’s not producing? (And why do you have 720 hours of Netflix on your device?)",
     "qd": "Warum zahlt der Lohnarbeiter für seine Freiheit?",
-    "qe": "Why does the worker pay for his own freedom?"
+    "qe": "Why does the worker pay for his own freedom?",
+    "core": [
+     "21,3",
+     "21,16"
+    ]
    },
    {
     "v": [
      "1,1",
+     "1,2",
+     "1,3",
+     "1,4",
+     "1,5",
+     "1,6",
+     "1,7",
+     "1,8",
+     "1,9",
+     "1,10",
+     "1,11",
+     "1,12",
+     "1,13",
+     "1,14",
+     "1,15",
+     "1,16",
+     "1,17",
+     "1,18",
      "1,27"
     ],
     "ad": "Heute lädt uns Marx ein, die Ware als heiliges Ding zu betrachten — nicht weil sie göttlich ist, sondern weil sie aus Erde und Arbeit geboren wurde, wie jedes gute Produkt. Dein Smartphone? Nur ein Haufen Rohstoffe, die jemand in der Nacht vor dem Bildschirm formte. Deine Streaming-Abonnement-Flatrate? Ein Gebrauchswert, der sich in den Wolken versteckt. Und der Gig-Arbeiter, der dir die Pizza bringt? Sein Körper ist die letzte Produktionsstätte, die kein App-Update retten kann. Was ist in deinem Warenkorb, das nicht von dir stammt?",
     "ae": "Today Marx invites us to contemplate the commodity — not as sacred, but as born of earth and labor, like any good product. Your smartphone? Just a pile of raw materials shaped by someone’s midnight grind. Your streaming subscription? A use-value hiding in the cloud. And the gig worker delivering your pizza? Their body is the last factory that no app update can fix. What in your shopping cart was never yours?",
     "qd": "Wer zahlt die Mutter der Arbeit?",
-    "qe": "Who pays the mother of labor?"
+    "qe": "Who pays the mother of labor?",
+    "core": [
+     "1,1",
+     "1,27"
+    ]
    }
   ],
   "ver": 2,
@@ -313,396 +813,746 @@
    "1": [
     {
      "v": [
+      "8,1",
+      "8,2",
+      "8,6",
+      "8,7",
       "8,8",
-      "8,9"
+      "8,9",
+      "8,10",
+      "8,11",
+      "8,12",
+      "8,13",
+      "8,14"
      ],
      "ad": "Heute lädt uns Marx ein, den Arbeitstag als Grenzland zwischen Überleben und Ausbeutung zu betrachten. Ob du nun auf dem Fahrrad für einen Lieferdienst durch die Nacht jagst, deinen Streamer-Abend aufschiebst oder im Homeoffice nach dem Feierabend noch 'einen kleinen Job' machst: der Kapitalist im Kopf hat kein Pardon. Dein Zeitbudget ist nicht deins — es wird von der Maschine geschluckt. Und wenn du nicht mehr arbeitest, arbeitet dein Handy für dich. Was genau ist in deinem Alltag der 'notwendige Teil'?",
-     "ae": "Today Marx invites us to see the workday as a borderland between survival and exploitation. Whether you're biking through the night for a delivery app, postponing your streamer night, or doing 'one more task' after work: the capitalist in your head has no mercy. Your time budget isn’t yours — it’s devoured by the machine. And when you’re not working, your phone works for you. What in your daily life is the 'necessary part'?"
+     "ae": "Today Marx invites us to see the workday as a borderland between survival and exploitation. Whether you're biking through the night for a delivery app, postponing your streamer night, or doing 'one more task' after work: the capitalist in your head has no mercy. Your time budget isn’t yours — it’s devoured by the machine. And when you’re not working, your phone works for you. What in your daily life is the 'necessary part'?",
+     "core": [
+      "8,8",
+      "8,9"
+     ]
     },
     {
      "v": [
       "8,15",
+      "8,16",
+      "8,17",
+      "8,18",
+      "8,19",
+      "8,20",
+      "8,21",
+      "8,22",
+      "8,23",
+      "8,26",
+      "8,27",
+      "8,28",
+      "8,29",
+      "8,30",
+      "8,31",
+      "8,32",
+      "8,33",
       "8,35"
      ],
      "ad": "Heute lädt uns Marx ein, die Arbeitszeit zu zählen – nicht in Stunden, sondern in Freiheit. Der Arbeiter, der sechs Stunden für sich und sechs für den Chef arbeitet, weiß nicht, dass er drei Tage im Monat umsonst lebt. Heute ist das nicht anders: Wenn du bei der App 15 Minuten länger auf dem Handy bist, oder beim Lieferdienst die letzte Strecke nochmal fährst – das ist die alte Mehrarbeit, nur jetzt mit App-Notification. Ist dein Handy ein Werkzeug oder ein Knecht? Wie viel Zeit schenkst du dem, was dich nicht bezahlt?\n\nWas kostet deine Freiheit heute?",
-     "ae": "Today Marx invites us to count work time—not in hours, but in freedom. The worker who labors six hours for himself and six for the boss doesn’t realize he’s working three days a month for free. Today it’s no different: when you scroll for 15 minutes past your limit, or make one more delivery run, that’s the old surplus labor—just with a push notification. Is your phone a tool, or a slave? How much of your time do you give to what doesn’t pay you?\n\nWhat is your freedom costing today?"
+     "ae": "Today Marx invites us to count work time—not in hours, but in freedom. The worker who labors six hours for himself and six for the boss doesn’t realize he’s working three days a month for free. Today it’s no different: when you scroll for 15 minutes past your limit, or make one more delivery run, that’s the old surplus labor—just with a push notification. Is your phone a tool, or a slave? How much of your time do you give to what doesn’t pay you?\n\nWhat is your freedom costing today?",
+     "core": [
+      "8,15",
+      "8,35"
+     ]
     },
     {
      "v": [
       "8,41",
-      "8,43"
+      "8,42",
+      "8,43",
+      "8,44",
+      "8,45",
+      "8,46",
+      "8,47",
+      "8,48",
+      "8,49",
+      "8,50",
+      "8,51",
+      "8,52",
+      "8,53",
+      "8,54",
+      "8,55",
+      "8,56",
+      "8,57",
+      "8,58",
+      "8,59",
+      "8,60",
+      "8,61",
+      "8,62",
+      "8,63"
      ],
      "ad": "Marx zeigt, wie Kinder im 19. Jahrhundert wie Maschinen arbeiteten – heute sind wir alle, die wir zu viel für zu wenig tun, nur noch ein bisschen weniger Kinder. Heute lädt uns Marx ein, mal die Uhr zu prüfen: Warum arbeitest du, wenn dein Smartphone schon 200 Stunden im Jahr für dich „arbeitet“? Dein Lieblings-Streaming-Abonnement kostet weniger als ein Tag Arbeit – doch du zahlst mit deiner Zeit. Was würdest du tun, wenn dein Job plötzlich keine Rente mehr bekäme? Was würdest du tun, wenn dein Job plötzlich keine Rente mehr bekäme?",
-     "ae": "Marx reveals how children were treated like machines in the 19th century – today, we’re all just slightly less children, working longer for less. Today, Marx invites us to check the clock: Why do you work when your smartphone already works 200 hours a year for you? Your favorite streaming subscription costs less than a day’s labor – yet you pay with your time. What would you do if your job suddenly stopped offering retirement? What would you do if your job suddenly stopped offering retirement?"
+     "ae": "Marx reveals how children were treated like machines in the 19th century – today, we’re all just slightly less children, working longer for less. Today, Marx invites us to check the clock: Why do you work when your smartphone already works 200 hours a year for you? Your favorite streaming subscription costs less than a day’s labor – yet you pay with your time. What would you do if your job suddenly stopped offering retirement? What would you do if your job suddenly stopped offering retirement?",
+     "core": [
+      "8,41",
+      "8,43"
+     ]
     },
     {
      "v": [
       "8,128",
+      "8,129",
+      "8,130",
+      "8,131",
+      "8,132",
+      "8,133",
+      "8,134",
+      "8,135",
+      "8,136",
+      "8,137",
+      "8,138",
+      "8,139",
+      "8,140",
+      "8,141",
+      "8,142",
+      "8,143",
+      "8,144",
+      "8,145",
       "8,148"
      ],
      "ad": "Heute lädt uns Marx ein, die Grenzen des Arbeitstags zu betrachten — nicht als moralische Frage, sondern als Kampf um die Zeit. Seit der Industrialisierung wird die Nacht zur Arbeitszeit, der Smartphone zum Wecker, und der Gig-Arbeiter zur ständigen Verfügbarkeit. Selbst die Freizeit wird kapitalisiert: Streamen, schalten, scrollen, schuften. Dein Job hat dich längst in den Feierabend hineingezogen. Was würde dein Handy sagen, wenn es über deine Arbeitszeit reden könnte?",
-     "ae": "Today Marx invites us to consider the limits of the workday — not as a moral issue, but as a battle over time. Since industrialization, night has become work time, the smartphone a wake-up call, and the gig worker a permanent availability. Even leisure gets capitalized: streaming, switching, scrolling, grinding. Your job has already invaded your evening. What would your phone say if it could speak about your working hours?"
+     "ae": "Today Marx invites us to consider the limits of the workday — not as a moral issue, but as a battle over time. Since industrialization, night has become work time, the smartphone a wake-up call, and the gig worker a permanent availability. Even leisure gets capitalized: streaming, switching, scrolling, grinding. Your job has already invaded your evening. What would your phone say if it could speak about your working hours?",
+     "core": [
+      "8,128",
+      "8,148"
+     ]
     },
     {
      "v": [
       "24,5",
-      "24,12"
+      "24,6",
+      "24,7",
+      "24,8",
+      "24,9",
+      "24,10",
+      "24,11",
+      "24,12",
+      "24,13",
+      "24,14",
+      "24,15",
+      "24,16",
+      "24,17",
+      "24,18",
+      "24,19",
+      "24,20",
+      "24,21"
      ],
      "ad": "Heute lädt uns Marx ein, die Freiheit des Lohnarbeiters zu betrachten — nicht als Sieg der Freiheit, sondern als Verkauf der eigenen Existenz. Du bist frei, weil du nichts mehr besitzt, was du nicht verkaufen müsstest. Dein Smartphone, deine Daten, deine Zeit — alles wird zum Produkt, das du an den Markt bringst, selbst wenn du nur schläfst. Der Gig-Work-App-Vertrag ist der neue Leibeigenenvertrag, nur mit mehr Benachrichtigungen. Was verkaufst du heute, das du eigentlich nicht verkaufen solltest?",
-     "ae": "Today Marx invites us to look at the freedom of the wage worker — not as liberation, but as the sale of one’s own existence. You’re free because you own nothing left to sell. Your smartphone, your data, your time — all become products, traded on the market, even when you’re asleep. The gig app contract is the new serfdom, just with more notifications. What are you selling today that you shouldn’t have to?"
+     "ae": "Today Marx invites us to look at the freedom of the wage worker — not as liberation, but as the sale of one’s own existence. You’re free because you own nothing left to sell. Your smartphone, your data, your time — all become products, traded on the market, even when you’re asleep. The gig app contract is the new serfdom, just with more notifications. What are you selling today that you shouldn’t have to?",
+     "core": [
+      "24,5",
+      "24,12"
+     ]
     },
     {
      "v": [
       "24,50",
-      "24,53"
+      "24,51",
+      "24,52",
+      "24,53",
+      "24,54",
+      "24,55",
+      "24,56",
+      "24,57",
+      "24,58",
+      "24,59",
+      "24,60",
+      "24,61",
+      "24,62",
+      "24,63"
      ],
      "ad": "At 6:30 Uhr morgens wird dein Smartphone wach – nicht, weil du willst, sondern weil der Algorithmus es will. Marx zeigt uns, wie der Staat einst die Armut mit Peitschen und Brandmalen regulierte, heute mit Überstunden, Streaming-Abos und Gig-App-Quoten. Heute lädt uns Marx ein, die Arbeit als Ware zu betrachten – und uns zu fragen, ob wir wirklich frei sind, oder nur ein bisschen weniger gepeitscht als 1530. Was macht dein Job mit dir, wenn niemand mehr nachfragt?",
-     "ae": "At 6:30 a.m., your phone wakes up—not because you do, but because the algorithm demands it. Marx shows us how the state once disciplined poverty with whips and branding; today, it’s with overtime, subscription traps, and gig app quotas. Today, Marx invites us to see work as a commodity—and ask: are we truly free, or just less whipped than in 1530? What does your job do to you, when no one even asks anymore?"
+     "ae": "At 6:30 a.m., your phone wakes up—not because you do, but because the algorithm demands it. Marx shows us how the state once disciplined poverty with whips and branding; today, it’s with overtime, subscription traps, and gig app quotas. Today, Marx invites us to see work as a commodity—and ask: are we truly free, or just less whipped than in 1530? What does your job do to you, when no one even asks anymore?",
+     "core": [
+      "24,50",
+      "24,53"
+     ]
     },
     {
      "v": [
       "24,82",
-      "24,86"
+      "24,83",
+      "24,84",
+      "24,85",
+      "24,86",
+      "24,87",
+      "24,88",
+      "24,89",
+      "24,90",
+      "24,91",
+      "24,92",
+      "24,93",
+      "24,94",
+      "24,95",
+      "24,96"
      ],
      "ad": "Heute lädt uns Marx ein, die Geschichte des Kapitals als ein Drama aus Gewalt und Bürokratie zu betrachten — nicht mit frommen Gefühlen, sondern mit kühlem Blick. Die Kolonien waren kein Märchen, sondern ein Geschäftsmodell mit Verödung im Lieferumfang. Heute schickt uns Amazon unsere Bestellung, während andere auf der anderen Seite der Welt ihre Dörfer verlieren. Der 'sanfte Handel' hat sich nur in die App verschoben. Was macht dein Smartphone mit deiner Zeit, wenn es nicht gerade aufgeladen wird?",
-     "ae": "Today Marx invites us to view the history of capital not as a fairy tale, but as a well-organized campaign of violence and bureaucracy — with cold eyes, not warm hearts. Colonies weren’t magic; they were business models with depopulation included. Today, Amazon delivers your order while people on the other side of the world lose their villages. The 'gentle trade' has just moved to your phone. What does your smartphone do with your time, when it’s not charging?"
+     "ae": "Today Marx invites us to view the history of capital not as a fairy tale, but as a well-organized campaign of violence and bureaucracy — with cold eyes, not warm hearts. Colonies weren’t magic; they were business models with depopulation included. Today, Amazon delivers your order while people on the other side of the world lose their villages. The 'gentle trade' has just moved to your phone. What does your smartphone do with your time, when it’s not charging?",
+     "core": [
+      "24,82",
+      "24,86"
+     ]
     },
     {
      "v": [
       "1,124",
+      "1,125",
+      "1,126",
+      "1,127",
+      "1,128",
+      "1,129",
+      "1,130",
+      "1,131",
+      "1,132",
+      "1,133",
       "1,134"
      ],
      "ad": "So, heute schaut Marx mal genauer auf die Ware – und entdeckt, dass sie plötzlich nicht mehr nur ein Tisch ist, sondern etwas, das sich selbst in den Kopf stellt. Das Gleiche passiert heute: Dein Smartphone, dein Job, dein Streaming-Abo – alles wird zum seltsamen Wesen, das sich selbst vermarktet. Der Tisch aus Holz wird zum Geist, der sich auf dem Kopf steht. Dein Gig-Arbeitsplatz? Ein bisschen mehr Zauber als ein echter Arbeitsplatz. Was würde dein digitales Leben erzählen, wenn es mal reden könnte?",
-     "ae": "So today, Marx takes a closer look at the commodity – and discovers it suddenly isn’t just a table anymore, but something that stands on its head. The same happens now: your smartphone, your job, your streaming subscription – all become strange entities that market themselves. The wooden table turns into a spirit, balancing on its head. Your gig work? A little more magic than a real job. What would your digital life say if it could speak?"
+     "ae": "So today, Marx takes a closer look at the commodity – and discovers it suddenly isn’t just a table anymore, but something that stands on its head. The same happens now: your smartphone, your job, your streaming subscription – all become strange entities that market themselves. The wooden table turns into a spirit, balancing on its head. Your gig work? A little more magic than a real job. What would your digital life say if it could speak?",
+     "core": [
+      "1,124",
+      "1,134"
+     ]
     },
     {
      "v": [
       "13,4",
+      "13,5",
+      "13,6",
+      "13,7",
+      "13,8",
+      "13,9",
       "13,55"
      ],
      "ad": "At heute lädt uns Marx ein, zwischen Werkzeug und Maschine zu differenzieren – nicht nach technischem Aufbau, sondern nach der Verwertung menschlicher Arbeit. Ein Smartphone ist ein Werkzeug, wenn du es selbst bedienst; eine Maschine, wenn es dich im Hintergrund ausbeutet: durch Algorithmen, Daten, Ablenkung. Du arbeitest, während es läuft. Was macht dein Handy, wenn du schläfst? \n\nWas verlangt dein Job von dir, wenn du nicht mehr da bist?",
-     "ae": "Today Marx invites us to distinguish between tool and machine—not by mechanics, but by the exploitation of human labor. Your smartphone is a tool when you use it; a machine when it exploits you: through algorithms, data harvesting, endless distraction. You work while it runs. What does your phone do while you sleep?\n\nWhat does your job demand of you when you’re not even there?"
+     "ae": "Today Marx invites us to distinguish between tool and machine—not by mechanics, but by the exploitation of human labor. Your smartphone is a tool when you use it; a machine when it exploits you: through algorithms, data harvesting, endless distraction. You work while it runs. What does your phone do while you sleep?\n\nWhat does your job demand of you when you’re not even there?",
+     "core": [
+      "13,4",
+      "13,55"
+     ]
     },
     {
      "v": [
       "13,117",
-      "13,128"
+      "13,118",
+      "13,119",
+      "13,120",
+      "13,121",
+      "13,122",
+      "13,123",
+      "13,124",
+      "13,125",
+      "13,126",
+      "13,127",
+      "13,128",
+      "13,129"
      ],
      "ad": "Heute lädt uns Marx ein, die Monotonie der Arbeit als moderne Strafe zu sehen — nicht als Berufung, sondern als Räderwerk, das uns immer wieder zurückwirft. Dein Job, der sich wie ein endloser Loop anfühlt, dein Lieblings-Streaming-Abonnement, das dich doch nicht glücklich macht, dein Smartphone, das dich ständig erinnert, dass du noch mehr tun musst: das sind nicht Werkzeuge, sondern kapitalistische Knochen. Was würdest du tun, wenn du plötzlich keine Last mehr tragen müsstest? \n\nWas trägt dich heute — und was hält dich fest?",
-     "ae": "Today Marx invites us to see monotony at work not as calling, but as a loop that keeps grinding you down. Your job that feels endless, your streaming subscription that doesn’t bring joy, your smartphone that reminds you you’re still not doing enough — these aren’t tools, but capitalist bones. What would you do if suddenly you didn’t have to carry any load at all? \n\nWhat’s carrying you today — and what’s holding you in place?"
+     "ae": "Today Marx invites us to see monotony at work not as calling, but as a loop that keeps grinding you down. Your job that feels endless, your streaming subscription that doesn’t bring joy, your smartphone that reminds you you’re still not doing enough — these aren’t tools, but capitalist bones. What would you do if suddenly you didn’t have to carry any load at all? \n\nWhat’s carrying you today — and what’s holding you in place?",
+     "core": [
+      "13,117",
+      "13,128"
+     ]
     },
     {
      "v": [
       "13,199",
+      "13,200",
+      "13,201",
+      "13,202",
+      "13,203",
+      "13,204",
+      "13,205",
+      "13,206",
       "13,314"
      ],
      "ad": "Heute lädt uns Marx ein, die Schlichte in der Warenproduktion zu betrachten — jenen zusätzlichen Stoff, der nicht zum Gewebe gehört, aber dennoch in die Rechnung geht. Wie viele Stunden im Monat schlichten wir in unserer Freizeit für unser Gehalt? Wie viele Apps zahlen uns nicht für die Daten, die wir schlichten? Und wenn das Smartphone mit seinem Kostenaufwand im App Store günstiger ist als das Garn, das es kostet – wer wird dann eigentlich reich? Was macht deine Arbeit, wenn sie nicht mehr nur arbeitet, sondern auch schlichtet?",
-     "ae": "Today Marx invites us to examine the sizing in commodity production — that extra material not part of the fabric, yet still counted in the price. How many hours a month do you 'size' your free time for your salary? How many apps pay you nothing for the data you 'size'? And if your smartphone sells for less than the yarn it cost — who’s really getting rich? What does your work do when it’s not just working, but also sizing?"
+     "ae": "Today Marx invites us to examine the sizing in commodity production — that extra material not part of the fabric, yet still counted in the price. How many hours a month do you 'size' your free time for your salary? How many apps pay you nothing for the data you 'size'? And if your smartphone sells for less than the yarn it cost — who’s really getting rich? What does your work do when it’s not just working, but also sizing?",
+     "core": [
+      "13,199",
+      "13,314"
+     ]
     },
     {
      "v": [
+      "10,7",
+      "10,8",
+      "10,9",
+      "10,10",
+      "10,11",
+      "10,12",
       "10,13",
       "10,14"
      ],
      "ad": "Heute lädt uns Marx ein, die Produktivkraft der Arbeit nicht als Wunder, sondern als Maschine zur Verlängerung der Arbeitszeit zu betrachten. Dein Smartphone macht dich schneller — und doch arbeitest du länger, weil die App dich immer weiter schubst. Dein Gig-Work ist nicht Freiheit, sondern ein stetiger Leistungsdruck, der sich selbst frisst. Die Maschine läuft, du auch. Was kostet deine Effizienz wirklich?",
-     "ae": "Today Marx invites us to see productivity not as a miracle, but as a machine for extending work time. Your smartphone makes you faster — and yet you work longer, because the app keeps pushing. Your gig work isn’t freedom, but a constant performance pressure that feeds on itself. The machine runs, and so do you. What does your efficiency really cost?"
+     "ae": "Today Marx invites us to see productivity not as a miracle, but as a machine for extending work time. Your smartphone makes you faster — and yet you work longer, because the app keeps pushing. Your gig work isn’t freedom, but a constant performance pressure that feeds on itself. The machine runs, and so do you. What does your efficiency really cost?",
+     "core": [
+      "10,13",
+      "10,14"
+     ]
     },
     {
      "v": [
+      "11,16",
+      "11,17",
+      "11,18",
       "11,19",
-      "11,25"
+      "11,20",
+      "11,21",
+      "11,22",
+      "11,23",
+      "11,24",
+      "11,25",
+      "11,26",
+      "11,27",
+      "11,28",
+      "11,29"
      ],
      "ad": "Heute lädt uns Marx ein, die Musik hinter der Arbeit zu hören — nicht nur die einzelnen Instrumente, sondern den Dirigenten, der nie im Blick ist. In deinem Job, beim Lieferdienst, im Streamen, bei der App, die dir sagt, wann du arbeiten sollst: wer steuert eigentlich den Orchesterleiter? Der Kapitalist, der nicht mehr König, sondern Algorithmus ist. Und wenn du nachts noch eine Stunde auf dem Handy hängst — wer dirigiert da wirklich? Warum kauft man sich nicht einfach ein eigenes Orchester?",
-     "ae": "Today Marx invites us to listen to the music behind the work — not just the individual instruments, but the conductor who’s never in sight. In your job, on the delivery app, while streaming, or when an app tells you when to work: who’s really conducting? The capitalist, no longer king but algorithm. And when you’re glued to your phone late at night — who’s really in charge? Why don’t you just buy your own orchestra?"
+     "ae": "Today Marx invites us to listen to the music behind the work — not just the individual instruments, but the conductor who’s never in sight. In your job, on the delivery app, while streaming, or when an app tells you when to work: who’s really conducting? The capitalist, no longer king but algorithm. And when you’re glued to your phone late at night — who’s really in charge? Why don’t you just buy your own orchestra?",
+     "core": [
+      "11,19",
+      "11,25"
+     ]
     },
     {
      "v": [
       "12,3",
+      "12,4",
+      "12,5",
+      "12,6",
+      "12,7",
+      "12,8",
+      "12,9",
+      "12,10",
+      "12,11",
+      "12,12",
       "12,45"
      ],
      "ad": "Heute lädt uns Marx ein, die Arbeit zu betrachten, die uns nicht nur ausfüllt, sondern auch verformt. Stell dir vor, du bist ein Teil einer Kutsche, der nur noch das Vergolden lernt – und nie mehr die ganze Kutsche sieht. Heute passiert dasselbe: in Apps, im Gig, beim Streamen, beim Schreiben für KI – wir werden zu Spezialisten für kleine Teile, während der große Sinn verschwindet. Dein Smartphone weiß mehr über dich als du selbst. Was ist dein Job für dich? (Du willst es nicht wissen.)",
-     "ae": "Today Marx invites us to look at work that doesn’t just occupy us, but reshapes us. Imagine being a part of a carriage, learning only to gild – never seeing the whole thing. Today it’s the same: in apps, gig work, streaming, AI content – we become specialists in tiny fragments, while meaning vanishes. Your smartphone knows more about you than you do. What is your job for you? (You don’t want to know.)"
+     "ae": "Today Marx invites us to look at work that doesn’t just occupy us, but reshapes us. Imagine being a part of a carriage, learning only to gild – never seeing the whole thing. Today it’s the same: in apps, gig work, streaming, AI content – we become specialists in tiny fragments, while meaning vanishes. Your smartphone knows more about you than you do. What is your job for you? (You don’t want to know.)",
+     "core": [
+      "12,3",
+      "12,45"
+     ]
     },
     {
      "v": [
       "23,6",
+      "23,7",
+      "23,8",
+      "23,9",
+      "23,10",
+      "23,11",
+      "23,12",
+      "23,13",
+      "23,14",
       "23,26"
      ],
      "ad": "Heute lädt uns Marx ein, mal genau hinzusehen: Wer wirklich reich ist, sind nicht die Kapitale, sondern die, die sie arbeiten lassen. Dein Smartphone, dein Streaming-Abo, deine Lieferung – alles wird erst wert, wenn du dafür schuftest. Und je mehr du arbeitest, desto mehr profitiert jemand anderes. Die Maschinerie läuft, ohne dass du es merkst. Was würde dein Arbeitsvertrag über dich erzählen, wenn er reden könnte?",
-     "ae": "Today Marx invites us to take a closer look: the real wealth isn’t in capital, but in those who work it. Your smartphone, your streaming subscription, your food delivery—none of it has value until you’ve laboured for it. And the more you work, the more someone else profits. The machine runs, unnoticed. What would your employment contract say about you, if it could speak?"
+     "ae": "Today Marx invites us to take a closer look: the real wealth isn’t in capital, but in those who work it. Your smartphone, your streaming subscription, your food delivery—none of it has value until you’ve laboured for it. And the more you work, the more someone else profits. The machine runs, unnoticed. What would your employment contract say about you, if it could speak?",
+     "core": [
+      "23,6",
+      "23,26"
+     ]
     },
     {
      "v": [
       "23,76",
-      "23,95"
+      "23,77",
+      "23,78",
+      "23,79",
+      "23,81",
+      "23,83",
+      "23,84",
+      "23,85",
+      "23,87",
+      "23,89",
+      "23,90",
+      "23,91",
+      "23,92",
+      "23,93",
+      "23,94",
+      "23,95",
+      "23,96",
+      "23,97",
+      "23,98",
+      "23,99",
+      "23,100"
      ],
      "ad": "After all, Marx isn’t just criticizing wealth — he’s exposing how modern life still runs on the old logic of survival: work harder, earn less, feel empty. Today, that means your gig app tracks your hours like a monk counts beads, your smartphone charges your soul while draining your time, and your streaming subscription pays for your next 48-hour shift. Heute lädt uns Marx ein, mal die Existenzkampf-App zu schließen und zu fragen: Was ist, wenn das Leben nicht mehr nur ein Job ist, sondern eine ständige, digitale Verkaufsaktion? Was verkaufst du gerade?",
-     "ae": "Marx isn’t just talking about poverty — he’s revealing how today’s daily grind still operates on the same old survival math: work more, earn less, feel nothing. Today, that means your delivery app tracks your sweat like a monk counts prayers, your smartphone charges your soul while draining your hours, and your streaming subscription pays for your next 48-hour shift. Today, Marx invites us to close the survival app and ask: what if life isn’t just a job, but a constant, digital sales pitch? What are you selling right now?"
+     "ae": "Marx isn’t just talking about poverty — he’s revealing how today’s daily grind still operates on the same old survival math: work more, earn less, feel nothing. Today, that means your delivery app tracks your sweat like a monk counts prayers, your smartphone charges your soul while draining your hours, and your streaming subscription pays for your next 48-hour shift. Today, Marx invites us to close the survival app and ask: what if life isn’t just a job, but a constant, digital sales pitch? What are you selling right now?",
+     "core": [
+      "23,76",
+      "23,95"
+     ]
     },
     {
      "v": [
       "22,2",
-      "22,14"
+      "22,3",
+      "22,4",
+      "22,5",
+      "22,6",
+      "22,7",
+      "22,8",
+      "22,9",
+      "22,10",
+      "22,11",
+      "22,12",
+      "22,13",
+      "22,14",
+      "22,15",
+      "22,16"
      ],
      "ad": "Heute lädt uns Marx ein, die Logik der Akkumulation zu betrachten: Mehrwert ist nicht sichtbar, nur der Effekt. Dein letzter Überstunden-Tag? Das war ein kapitalistisches Opfer, das niemand sieht. Dein Smartphone? Ein Dauer-Beispiel dafür, dass die Arbeit, die du nie bezahlt bekommst, nun in einem Gerät sitzt, das dich weiter ausbeutet. Und der Gig-App-Algorithmus? Er kennt nur eine Regel: je mehr du arbeitest, desto mehr wirst du ausgebeutet — und das ist der einzige Weg, um mehr zu bekommen. Warum arbeitest du eigentlich?",
-     "ae": "Today Marx invites us to examine the logic of accumulation: surplus value isn’t visible, only its effect. Your last overtime shift? That was a capitalist sacrifice no one sees. Your smartphone? A permanent reminder that unpaid labor now lives in a device that keeps exploiting you. And the gig app’s algorithm? It knows only one rule: the more you work, the more you’re exploited — and that’s the only way to earn more. Why are you working, anyway?"
+     "ae": "Today Marx invites us to examine the logic of accumulation: surplus value isn’t visible, only its effect. Your last overtime shift? That was a capitalist sacrifice no one sees. Your smartphone? A permanent reminder that unpaid labor now lives in a device that keeps exploiting you. And the gig app’s algorithm? It knows only one rule: the more you work, the more you’re exploited — and that’s the only way to earn more. Why are you working, anyway?",
+     "core": [
+      "22,2",
+      "22,14"
+     ]
     },
     {
      "v": [
       "25,5",
-      "25,13"
+      "25,6",
+      "25,7",
+      "25,8",
+      "25,9",
+      "25,10",
+      "25,11",
+      "25,12",
+      "25,13",
+      "25,14",
+      "25,15",
+      "25,16",
+      "25,17",
+      "25,18",
+      "25,19",
+      "25,20",
+      "25,21",
+      "25,22",
+      "25,23",
+      "25,24",
+      "25,25",
+      "25,26"
      ],
      "ad": "Heute lädt uns Marx ein, das Kapital nicht als Ding, sondern als Verhältnis zu sehen – wie ein Smartphone, das erst wertvoll wird, wenn jemand dafür arbeitet. Ohne Lohnarbeiter ist das beste Gerät nur ein teures Blech. Und heute? Die App, die dir das Essen bringt, ist nur so schnell, weil jemand die ganze Nacht fährt. Dein Gig-Work-Tag ist kein Freiheitsakt – sondern ein Vertrag, der dich nicht bezahlt, aber deinen Wert erhöht. Was würdest du tun, wenn dein Handy plötzlich aufhörte, dich zu lieben?",
-     "ae": "Today Marx invites us to see capital not as a thing, but as a relationship – like a smartphone that only becomes valuable when someone works for it. Without wage laborers, the flashiest gadget is just expensive plastic. And today? The app that delivers your dinner is only fast because someone drives all night. Your gig-work day isn’t freedom – it’s a contract that pays you nothing but increases your value. What would you do if your phone suddenly stopped loving you?"
+     "ae": "Today Marx invites us to see capital not as a thing, but as a relationship – like a smartphone that only becomes valuable when someone works for it. Without wage laborers, the flashiest gadget is just expensive plastic. And today? The app that delivers your dinner is only fast because someone drives all night. Your gig-work day isn’t freedom – it’s a contract that pays you nothing but increases your value. What would you do if your phone suddenly stopped loving you?",
+     "core": [
+      "25,5",
+      "25,13"
+     ]
     },
     {
      "v": [
       "4,3",
-      "4,15"
+      "4,4",
+      "4,5",
+      "4,6",
+      "4,7",
+      "4,8",
+      "4,9",
+      "4,10",
+      "4,11",
+      "4,12",
+      "4,13",
+      "4,14",
+      "4,15",
+      "4,16",
+      "4,17",
+      "4,18"
      ],
      "ad": "Hier zeigt Marx, dass jedes neue Kapital anfängt als Geld – und bleibt es lange, bevor es sich in Arbeit, Produkte oder Algorithmen verwandelt. Heute ist das klar: dein Stundenlohn ist nur noch ein G - W - G, der sich im Gig-App-Loop dreht, während dein Smartphone auf dem Ladetisch schläft, als wäre es ein kapitalistischer Engel. Dein Gehalt? Ein Tauschwert, der nie aufhört, sich selbst zu vermehren. Was macht dein Geld, wenn du nicht schaust?",
-     "ae": "Marx explains that every new capital starts as money – and stays that way for a while before turning into labor, goods, or algorithms. Today it's obvious: your hourly wage is just a G - W - G loop, spinning endlessly on gig apps, while your smartphone charges like a capitalist angel. Your salary? A value that never stops multiplying itself. What does your money do when you’re not looking?"
+     "ae": "Marx explains that every new capital starts as money – and stays that way for a while before turning into labor, goods, or algorithms. Today it's obvious: your hourly wage is just a G - W - G loop, spinning endlessly on gig apps, while your smartphone charges like a capitalist angel. Your salary? A value that never stops multiplying itself. What does your money do when you’re not looking?",
+     "core": [
+      "4,3",
+      "4,15"
+     ]
     },
     {
      "v": [
       "4,63",
+      "4,64",
+      "4,65",
+      "4,66",
+      "4,67",
+      "4,68",
+      "4,69",
+      "4,70",
+      "4,71",
+      "4,72",
+      "4,73",
+      "4,74",
+      "4,75",
+      "4,76",
       "4,79"
      ],
      "ad": "Heute lädt uns Marx ein, die Freiheit des Arbeitsmarkts mal ohne Romantik zu betrachten. Der Arbeiter, der sich selbst vermarktet, ist nicht frei — er ist der Ware, die sich selbst verkaufen muss. Dein Smartphone, dein Gig-Work, dein Stream-Abonnement: alles nur Verpackung für eine Beziehung, die nicht auf Gleichheit, sondern auf Ausbeutung basiert. Auch wenn du es als Wahl bezeichnest, ist es nur die Wahl zwischen zwei Arten, ausgebeutet zu werden. Warum arbeitest du heute eigentlich?",
-     "ae": "Today Marx invites us to look at labor freedom without the usual haze. The worker who markets themselves isn’t free — they’re a commodity selling their own labor. Your smartphone, your gig job, your streaming subscription: all just packaging for a relationship built not on equality, but exploitation. Even if you call it choice, it’s just choosing between two ways to be exploited. Why are you working today?"
+     "ae": "Today Marx invites us to look at labor freedom without the usual haze. The worker who markets themselves isn’t free — they’re a commodity selling their own labor. Your smartphone, your gig job, your streaming subscription: all just packaging for a relationship built not on equality, but exploitation. Even if you call it choice, it’s just choosing between two ways to be exploited. Why are you working today?",
+     "core": [
+      "4,63",
+      "4,79"
+     ]
     },
     {
      "v": [
       "5,1",
+      "5,2",
+      "5,3",
+      "5,4",
+      "5,5",
+      "5,6",
+      "5,7",
+      "5,8",
+      "5,9",
+      "5,10",
+      "5,11",
+      "5,12",
+      "5,13",
       "5,17"
      ],
      "ad": "Heute lädt uns Marx ein, die Arbeit als lebendigen Prozess zu betrachten — nicht als Opfer, sondern als Kraft, die Dinge erst zum Leben erweckt. Dein Smartphone, das du jeden Tag neu auflädst, ist nur ein totes Stück Elektronik, bis deine Arbeit es zum Funktionieren bringt. Und wenn du nachts über den Lieferapp klickst, während dein Gehalt für die Miete reicht, fragst du dich: Wer schafft hier wirklich etwas? Was macht dein Alltag eigentlich wirklich produktiv?",
-     "ae": "Today Marx invites us to see work as a living process — not as sacrifice, but as force that brings things to life. Your smartphone is just dead electronics until your labor activates it. And when you tap through delivery apps at night, while your salary barely covers rent, ask yourself: Who’s really producing anything here? What does your daily grind actually create?"
+     "ae": "Today Marx invites us to see work as a living process — not as sacrifice, but as force that brings things to life. Your smartphone is just dead electronics until your labor activates it. And when you tap through delivery apps at night, while your salary barely covers rent, ask yourself: Who’s really producing anything here? What does your daily grind actually create?",
+     "core": [
+      "5,1",
+      "5,17"
+     ]
     },
     {
      "v": [
+      "6,14",
+      "6,15",
+      "6,16",
       "6,17",
-      "6,18"
+      "6,18",
+      "6,19",
+      "6,20",
+      "6,21",
+      "6,22",
+      "6,23",
+      "6,24",
+      "6,25",
+      "6,26"
      ],
      "ad": "Heute lädt uns Marx ein, die stillschweigende Magie des Wert-Transfers zu betrachten: Dein Smartphone wird nicht nur gebraucht, es verbraucht sich – und doch bleibt sein Wert, als wär’s ein Geist, im neuen Produkt. Du arbeitest, die Maschine frisst sich selbst auf, und doch wächst der Wert des Produkts, ohne dass du etwas dafür bekommst. Dein Gig-Shift, dein Stream, dein „Klick“ – alles nur ein Übersetzen von Wert, nicht Schaffen. Und du? Du bist der Konto-Übertrager. Was würde dein Arbeitsprozess sagen, wenn er reden könnte?",
-     "ae": "Today Marx invites us to notice the silent magic of value transfer: your smartphone isn’t just used—it’s consumed—and yet its value remains, like a ghost, in the new product. You work, the machine eats itself, and still the value of the product grows, without you getting paid. Your gig shift, your stream, your 'click'—all just shifting value, not creating it. And you? You’re the account transfer agent. What would your work process say if it could speak?"
+     "ae": "Today Marx invites us to notice the silent magic of value transfer: your smartphone isn’t just used—it’s consumed—and yet its value remains, like a ghost, in the new product. You work, the machine eats itself, and still the value of the product grows, without you getting paid. Your gig shift, your stream, your 'click'—all just shifting value, not creating it. And you? You’re the account transfer agent. What would your work process say if it could speak?",
+     "core": [
+      "6,17",
+      "6,18"
+     ]
     },
     {
      "v": [
       "7,11",
-      "7,14"
+      "7,12",
+      "7,13",
+      "7,14",
+      "7,15",
+      "7,16",
+      "7,17",
+      "7,18",
+      "7,21",
+      "7,22",
+      "7,23",
+      "7,24",
+      "7,25",
+      "7,26",
+      "7,27",
+      "7,28",
+      "7,29",
+      "7,30",
+      "7,31",
+      "7,32",
+      "7,33",
+      "7,34",
+      "7,35"
      ],
      "ad": "Heute lädt uns Marx ein, die Uhrzeit zu zählen, die wir für andere arbeiten — ohne dass sie uns je gehören. Dein Lieblings-Streaming-Abonnement, deine Nacht-Shift im Lieferdienst, die App, die dein Handy in eine Werkzeugkiste verwandelt: all das ist Mehrarbeit, die du ohne Lohn produzierst. Die Rate des Mehrwerts? 100 %. Du arbeitest die Hälfte des Tages für dich, die andere Hälfte für das System. Was wäre, wenn du das Rechnen mal selbst übernähmst?",
-     "ae": "Today Marx invites us to count the hours we work for others — without ever owning them. Your favourite streaming subscription, your night shift for a delivery app, the app that turns your phone into a tool: all are forms of surplus labour, produced for free. The rate of surplus value? 100%. You work half the day for yourself, half for the system. What if you started doing the math yourself?"
+     "ae": "Today Marx invites us to count the hours we work for others — without ever owning them. Your favourite streaming subscription, your night shift for a delivery app, the app that turns your phone into a tool: all are forms of surplus labour, produced for free. The rate of surplus value? 100%. You work half the day for yourself, half for the system. What if you started doing the math yourself?",
+     "core": [
+      "7,11",
+      "7,14"
+     ]
     },
     {
      "v": [
       "9,2",
+      "9,3",
+      "9,4",
+      "9,5",
+      "9,7",
+      "9,8",
+      "9,9",
+      "9,10",
+      "9,11",
+      "9,12",
       "9,17"
      ],
      "ad": "Heute lädt uns Marx ein, die Lohnarbeit als Maschine zur Mehrwertproduktion zu betrachten – nicht als Beruf, sondern als Kapitalmasse, die sich selbst verzehrt. Dein Homeoffice-Tag mit 12 Stunden, deinem Smartphone als Zwangsarbeiter und dem App-Druck, immer mehr zu liefern: das ist nicht Ehrgeiz, sondern die Routine der Ausbeutung. Der Algorithmus ist der neue Herrscher, der dir sagt, wann du arbeitest – und wie viel du wert bist. Warum schaffst du dich selbst immer wieder neu?",
-     "ae": "Today Marx invites us to see wage labor as a machine for producing surplus value – not as a vocation, but as capital mass devouring itself. Your 12-hour home office day, your smartphone as a forced worker, the app pressure to deliver more: this isn’t dedication, it’s the routine of exploitation. The algorithm is the new master, telling you when to work – and how much you’re worth. Why do you keep recreating yourself, again and again?"
+     "ae": "Today Marx invites us to see wage labor as a machine for producing surplus value – not as a vocation, but as capital mass devouring itself. Your 12-hour home office day, your smartphone as a forced worker, the app pressure to deliver more: this isn’t dedication, it’s the routine of exploitation. The algorithm is the new master, telling you when to work – and how much you’re worth. Why do you keep recreating yourself, again and again?",
+     "core": [
+      "9,2",
+      "9,17"
+     ]
     },
     {
      "v": [
       "14,3",
+      "14,4",
+      "14,5",
+      "14,6",
+      "14,7",
+      "14,8",
+      "14,9",
+      "14,10",
+      "14,11",
+      "14,12",
+      "14,13",
+      "14,14",
+      "14,15",
       "14,23"
      ],
      "ad": "Atschaft: Marx zeigt, dass produktive Arbeit heute nicht mehr nur von Nutzen oder Handwerk abhängt, sondern davon, ob sie dem Kapital Mehrwert schafft — selbst wenn das nur durch stundenlanges Scrollen oder Lieferfahrten geschieht. Heute ist jeder, der sich im System abarbeitet, ein 'produktiver Arbeiter' — egal ob in der Keksfabrik oder beim Streamen von Werbung. Heute lädt uns Marx ein, mal zu fragen: Wenn dein Smartphone dich nicht nur nutzt, sondern auch ausbeutet, wer ist dann wirklich der Arbeiter? Was schafft dein Alltag eigentlich für das Kapital?",
-     "ae": "Atschaft: Marx shows that productive work today isn’t about usefulness or craftsmanship, but whether it generates surplus value for capital — even if that means hours of scrolling or delivery runs. Today, everyone who grinds away in the system is a 'productive worker' — whether in a cookie factory or streaming ads. Today, Marx invites us to ask: If your smartphone doesn’t just use you, but exploits you, who’s really the worker? What does your daily grind actually produce for capital?"
+     "ae": "Atschaft: Marx shows that productive work today isn’t about usefulness or craftsmanship, but whether it generates surplus value for capital — even if that means hours of scrolling or delivery runs. Today, everyone who grinds away in the system is a 'productive worker' — whether in a cookie factory or streaming ads. Today, Marx invites us to ask: If your smartphone doesn’t just use you, but exploits you, who’s really the worker? What does your daily grind actually produce for capital?",
+     "core": [
+      "14,3",
+      "14,23"
+     ]
     },
     {
      "v": [
       "17,1",
-      "17,4"
+      "17,2",
+      "17,3",
+      "17,4",
+      "17,5",
+      "17,6",
+      "17,7",
+      "17,8",
+      "17,9",
+      "17,10",
+      "17,11",
+      "17,12",
+      "17,13",
+      "17,14",
+      "17,15"
      ],
      "ad": "Heute lädt uns Marx ein, den Lohn als Illusion zu betrachten. Denn was wir als Lohn für unsere Arbeit erhalten, ist selten der wahre Wert unserer Arbeit – oft nur ein Bruchteil, der sich in der Praxis als gigantischer Unterschied zwischen Leistung und Entlohnung entpuppt. Dein Liefer-App-Tag kostet dich 12 Stunden, bringt dir aber 6,50 Euro. Dein Smartphone, das du mit Überstunden bezahlst, hat keinen Preis – nur einen Wert, den der Markt dir vorgibt. Was würde dein Arbeitsleben aussagen, wenn es selbst sprechen könnte?",
-     "ae": "Today Marx invites us to look at wages as illusion. For what we receive as pay for our labour is rarely the true value of our work – often just a fraction, revealing itself in the stark gap between effort and pay. Your delivery app shift costs you 12 hours, brings you 6.50 euros. Your smartphone, paid for with overtime, has no price – only a value dictated by the market. What would your working life say if it could speak?"
+     "ae": "Today Marx invites us to look at wages as illusion. For what we receive as pay for our labour is rarely the true value of our work – often just a fraction, revealing itself in the stark gap between effort and pay. Your delivery app shift costs you 12 hours, brings you 6.50 euros. Your smartphone, paid for with overtime, has no price – only a value dictated by the market. What would your working life say if it could speak?",
+     "core": [
+      "17,1",
+      "17,4"
+     ]
     },
     {
      "v": [
+      "18,5",
+      "18,6",
+      "18,7",
       "18,8",
-      "18,18"
+      "18,9",
+      "18,10",
+      "18,11",
+      "18,12",
+      "18,14",
+      "18,15",
+      "18,16",
+      "18,17",
+      "18,18",
+      "18,19"
      ],
      "ad": "Heute lädt uns Marx ein, den Stundenlohn als versteckte Waffe der Ausbeutung zu betrachten. Wenn dein Handy dich um 23 Uhr noch auf dem Job hält, dein Lohn aber nur für 8 Stunden zahlt, dann zahlt er nicht für deine Überstunden – sondern für die Zeit, die du freiwillig opferst. Dein Smartphone ist kein Werkzeug, sondern ein Arbeitsgerät, das dich 24/7 schüttelt. Und die Gig-App? Sie zahlt dir nicht für die Stunden, sondern für die Illusion, dass du frei bist. Was zahlt dein Arbeitstag wirklich?",
-     "ae": "Today Marx invites us to see the hourly wage as a hidden weapon of exploitation. When your phone keeps you on the job at 11 p.m., your pay still only covers eight hours, you’re not paid for overtime—but for the time you surrender freely. Your smartphone isn’t a tool, but a work device that shakes you 24/7. And the gig app? It pays you not for hours, but for the illusion of freedom. What does your workday actually cost?"
+     "ae": "Today Marx invites us to see the hourly wage as a hidden weapon of exploitation. When your phone keeps you on the job at 11 p.m., your pay still only covers eight hours, you’re not paid for overtime—but for the time you surrender freely. Your smartphone isn’t a tool, but a work device that shakes you 24/7. And the gig app? It pays you not for hours, but for the illusion of freedom. What does your workday actually cost?",
+     "core": [
+      "18,8",
+      "18,18"
+     ]
     },
     {
      "v": [
+      "19,6",
+      "19,7",
+      "19,8",
       "19,9",
+      "19,10",
+      "19,11",
+      "19,12",
+      "19,13",
+      "19,14",
+      "19,15",
+      "19,16",
+      "19,17",
+      "19,18",
+      "19,19",
+      "19,20",
+      "19,21",
+      "19,22",
       "19,23"
      ],
      "ad": "Well, Marx zeigt hier, dass der Wert einer Arbeit nicht in ihrer Qualität liegt, sondern in der gesellschaftlichen Notwendigkeit, sie zu verrichten — und dass der Lohn oft nur ein Schatten des wahren Wertes ist. Heute zahlt dein Lieferdienst-App-Shift nicht für die Qualität deines Zeit- und Körperverbrauchs, sondern für die Illusion, etwas zu verdienen. Dein Smartphone, das du für 600 Euro kaufst, kostet 30 Euro in der Fabrik — der Rest ist Werbung, Profit, und ein paar Stunden zu viel im Büro. Ist dein Job ein Werkzeug für dich — oder für den Profit des anderen? Was ist der wahre Preis deiner Arbeit?",
-     "ae": "Well, Marx is pointing out here that the value of labor isn’t in its quality, but in its social necessity — and that wages often only reflect a shadow of that value. Today, your delivery app shift doesn’t pay for the quality of your time or body, but for the illusion of earning. Your smartphone, bought for €600, costs €30 to make — the rest is ads, profit, and a few extra hours in the office. Is your job a tool for you — or for someone else’s profit? What is the real cost of your labor?"
+     "ae": "Well, Marx is pointing out here that the value of labor isn’t in its quality, but in its social necessity — and that wages often only reflect a shadow of that value. Today, your delivery app shift doesn’t pay for the quality of your time or body, but for the illusion of earning. Your smartphone, bought for €600, costs €30 to make — the rest is ads, profit, and a few extra hours in the office. Is your job a tool for you — or for someone else’s profit? What is the real cost of your labor?",
+     "core": [
+      "19,9",
+      "19,23"
+     ]
     },
     {
      "v": [
       "21,3",
+      "21,4",
+      "21,5",
+      "21,6",
+      "21,7",
+      "21,8",
+      "21,9",
+      "21,10",
+      "21,11",
       "21,16"
      ],
      "ad": "Heute lädt uns Marx ein, die Reproduktion kapitalistischer Arbeit zu betrachten: Der Lohnarbeiter ist nicht nur im Betrieb, sondern auch beim Essen, Schlafen und Streamen Teil eines Prozesses, der ständig neu anfängt. Dein Handy lädt sich auf, dein Job lädt dich auf — und beide sind nur Mittel, um Kapital zu vermehren. Selbst dein Freizeit-Streaming ist ein Reproduktionsmoment, das dich zurück ins System zieht. Was macht dein Alltag, wenn du mal nicht produzierst? (Und warum hast du eigentlich 720 Stunden Netflix auf deinem Handy?)",
-     "ae": "Today Marx invites us to look at the reproduction of capitalist labor: the wage worker isn’t just at work, but even when eating, sleeping, or streaming, they’re part of a process that never stops. Your phone recharges, your job recharges you — both just means to grow capital. Even your Netflix binge is a reproduction moment, pulling you back into the system. What does your daily routine do when it’s not producing? (And why do you have 720 hours of Netflix on your device?)"
+     "ae": "Today Marx invites us to look at the reproduction of capitalist labor: the wage worker isn’t just at work, but even when eating, sleeping, or streaming, they’re part of a process that never stops. Your phone recharges, your job recharges you — both just means to grow capital. Even your Netflix binge is a reproduction moment, pulling you back into the system. What does your daily routine do when it’s not producing? (And why do you have 720 hours of Netflix on your device?)",
+     "core": [
+      "21,3",
+      "21,16"
+     ]
     },
     {
      "v": [
       "1,1",
+      "1,2",
+      "1,3",
+      "1,4",
+      "1,5",
+      "1,6",
+      "1,7",
+      "1,8",
+      "1,9",
+      "1,10",
+      "1,11",
+      "1,12",
+      "1,13",
+      "1,14",
+      "1,15",
+      "1,16",
+      "1,17",
+      "1,18",
       "1,27"
      ],
      "ad": "Heute lädt uns Marx ein, die Ware als heiliges Ding zu betrachten — nicht weil sie göttlich ist, sondern weil sie aus Erde und Arbeit geboren wurde, wie jedes gute Produkt. Dein Smartphone? Nur ein Haufen Rohstoffe, die jemand in der Nacht vor dem Bildschirm formte. Deine Streaming-Abonnement-Flatrate? Ein Gebrauchswert, der sich in den Wolken versteckt. Und der Gig-Arbeiter, der dir die Pizza bringt? Sein Körper ist die letzte Produktionsstätte, die kein App-Update retten kann. Was ist in deinem Warenkorb, das nicht von dir stammt?",
-     "ae": "Today Marx invites us to contemplate the commodity — not as sacred, but as born of earth and labor, like any good product. Your smartphone? Just a pile of raw materials shaped by someone’s midnight grind. Your streaming subscription? A use-value hiding in the cloud. And the gig worker delivering your pizza? Their body is the last factory that no app update can fix. What in your shopping cart was never yours?"
+     "ae": "Today Marx invites us to contemplate the commodity — not as sacred, but as born of earth and labor, like any good product. Your smartphone? Just a pile of raw materials shaped by someone’s midnight grind. Your streaming subscription? A use-value hiding in the cloud. And the gig worker delivering your pizza? Their body is the last factory that no app update can fix. What in your shopping cart was never yours?",
+     "core": [
+      "1,1",
+      "1,27"
+     ]
     }
    ]
   }
- },
- {
-  "id": "ludditen",
-  "emoji": "🤖",
-  "tde": "Maschinenstürmer & KI",
-  "ten": "Luddites & AI",
-  "dde": "7 Tage Kapitel 13: Webstühle, Maschinenstürmer und warum das Kapitel über Maschinerie sich heute wie ein KI-Kommentar liest. Marx' Text ist original von 1867 — nur die Brücke ins Heute ist neu.",
-  "den": "7 days of chapter 13: power looms, Luddites, and why the chapter on machinery reads like a comment on AI today. Marx's text is the 1867 original — only the bridge to today is new.",
-  "days": [
-   {
-    "v": [
-     "13,73"
-    ],
-    "qd": "Wer schreibt die Zukunft – Maschine oder Kapital?",
-    "qe": "Who writes the future – machine or capital?",
-    "xd": "Aristoteles träumte von Werkzeugen, die von selbst arbeiten — dann bräuchte niemand mehr Sklaven. Wir haben die Werkzeuge jetzt fast: Code, der Code schreibt. Marx' Pointe kommt gleich danach: Die Maschine hat den Arbeitstag nicht verkürzt, sondern verlängert. Der Traum war nie das Problem. Die Frage ist, wem die Dreifüße des Hephaistos gehören.",
-    "xe": "Aristotle dreamt of tools that work by themselves — then nobody would need slaves. We almost have those tools now: code that writes code. Marx's punchline comes right after: the machine did not shorten the working day, it lengthened it. The dream was never the problem. The question is who owns the tripods of Hephaestus."
-   },
-   {
-    "v": [
-     "13,62"
-    ],
-    "qd": "Kann eine Maschine den Boss überleben?",
-    "qe": "Can a machine outlive its boss?",
-    "xd": "Ein Perpetuum mobile, das nur an einer Schranke scheitert: an den Menschen, die müde werden und Widerworte geben. Klingt nach dem Pitch eines KI-Start-ups? Marx beschreibt 1867, wie Maschinen den Druck erhöhen, den Menschen an ihr Tempo anzupassen. Heute heißt das Produktivitäts-Dashboard.",
-    "xe": "A perpetual-motion machine that hits only one limit: the humans who get tired and talk back. Sounds like an AI start-up pitch? In 1867 Marx describes how machines raise the pressure to match humans to their pace. Today we call it a productivity dashboard."
-   },
-   {
-    "v": [
-     "13,110"
-    ],
-    "qd": "Ist der Automat der neue Chef?",
-    "qe": "Is the machine now the boss?",
-    "xd": "Zwei Sätze, die gleich klingen und es nicht sind: Menschen benutzen die Maschine — oder die Maschine benutzt Menschen als ihre 'bewussten Organe'. Wenn ein Algorithmus Lieferfahrern die Route, das Tempo und die Pausen vorgibt: Wer ist da Subjekt, wer Objekt? Marx' Unterscheidung ist die Frage, die man jeder KI stellen sollte.",
-    "xe": "Two sentences that sound alike and aren't: people use the machine — or the machine uses people as its 'conscious organs'. When an algorithm sets a delivery rider's route, speed and breaks: who is the subject, who the object? Marx's distinction is the question to ask of every AI."
-   },
-   {
-    "v": [
-     "13,124",
-     "13,125"
-    ],
-    "qd": "Wer versteckt sich hinter der Maschine?",
-    "qe": "Who’s really behind the machine?",
-    "xd": "Die Ludditen zerschlugen Webstühle — und gelten seitdem als Fortschrittsfeinde. Marx ist fairer und strenger zugleich: Die Arbeiter brauchten Zeit, um die Maschine von ihrer kapitalistischen Anwendung zu unterscheiden. Der Gegner war nie der Webstuhl. Wer heute KI-Modelle 'zerschlagen' will, statt über Eigentum und Arbeitszeit zu reden, kämpft dieselbe alte Schlacht am falschen Ort.",
-    "xe": "The Luddites smashed looms — and have been called enemies of progress ever since. Marx is both fairer and stricter: workers needed time to tell the machine apart from its capitalist use. The enemy was never the loom. Whoever wants to 'smash' AI models today instead of talking about ownership and working hours is fighting the same old battle in the wrong place."
-   },
-   {
-    "v": [
-     "13,127",
-     "13,130"
-    ],
-    "qd": "Kann die Maschine den Arbeiter bezahlen?",
-    "qe": "Can machines pay workers?",
-    "xd": "'Das Arbeitsmittel erschlägt den Arbeiter.' Als Maschine wird das Werkzeug zum Konkurrenten des Menschen, der es bedient. Übersetzerinnen, Illustratoren, Callcenter: Für viele ist das 2026 keine Theorie. Marx hätte gefragt: Wird die gesparte Zeit zu Freizeit für alle — oder zu Arbeitslosigkeit für die einen und Überstunden für die anderen?",
-    "xe": "'The instrument of labour strikes down the labourer.' As a machine, the tool becomes the competitor of the person who operates it. Translators, illustrators, call centres: for many in 2026 this is not theory. Marx would have asked: does the saved time become free time for everyone — or unemployment for some and overtime for others?"
-   },
-   {
-    "v": [
-     "13,165"
-    ],
-    "qd": "Kann die Maschine den Kapitalisten überlisten?",
-    "qe": "Can machines outsmart the capitalist?",
-    "xd": "Der Kernsatz des Kapitels: An sich verkürzt die Maschine die Arbeitszeit — kapitalistisch angewandt verlängert sie den Arbeitstag. An sich erleichtert sie die Arbeit — kapitalistisch angewandt steigert sie die Intensität. Ersetze 'Maschine' durch 'KI' und lies den Absatz noch einmal. Kein Wort muss geändert werden. Das ist entweder genial oder sehr traurig.",
-    "xe": "The key sentence of the chapter: in itself the machine shortens working time — applied capitalistically it lengthens the working day. In itself it lightens labour — applied capitalistically it raises its intensity. Replace 'machine' with 'AI' and read the paragraph again. Not a word needs changing. That is either brilliant or very sad."
-   },
-   {
-    "v": [
-     "13,144"
-    ],
-    "qd": "Wer zahlt die Rechnung für die Maschinenkönigin?",
-    "qe": "Who pays the bill for the machine queen?",
-    "xd": "338 Baumwollfabriken verschwinden, die Produktion wächst trotzdem — in den Händen von weniger Kapitalisten. Marx' Zahlen von 1868 sind das Muster, das wir heute bei Rechenzentren und Basismodellen sehen: riesige Maschinen, wenige Besitzer. Die Frage nach den Produktionsmitteln war nie altmodisch. Sie läuft jetzt nur auf GPUs.",
-    "xe": "338 cotton mills disappear, output grows anyway — in the hands of fewer capitalists. Marx's 1868 figures are the pattern we see today with data centres and foundation models: giant machines, few owners. The question of the means of production was never old-fashioned. It just runs on GPUs now."
-   }
-  ],
-  "ver": 1
- },
- {
-  "id": "erschoepft",
-  "emoji": "😴",
-  "tde": "Marx für Erschöpfte",
-  "ten": "Marx for the Exhausted",
-  "dde": "7 Tage, 1 kurzer Vers. Für alle, deren Arbeitskraft heute schon vollständig konsumiert wurde.",
-  "den": "7 days, 1 short verse. For everyone whose labour-power has already been fully consumed today.",
-  "days": [
-   {
-    "v": [
-     "V3,7"
-    ],
-    "ad": "Marx warnt: Wahrheit ist kein Spaziergang, sondern erfordert Mühe – und genau das ist heute in einer Welt, die alles sofort, billig und ohne Anstrengung will, selten geworden. Heute lädt uns Marx ein, die Arbeit an uns selbst nicht zu verwechseln mit der Arbeit, die uns ausbeutet. Dein Smartphone lädt sich schneller auf als dein Geist, dein Job schreit nach mehr, dein Streaming-Abonnement ist dauerhaft – und dein Gehalt? Wie ein alter, kaputter Warenkorb. Was verlangt dein Alltag wirklich von dir?",
-    "ae": "Marx warns: truth isn’t a stroll, but demands effort – something rare in a world that wants everything fast, cheap, and effortless. Today, Marx invites you to stop confusing self-improvement with the labor that exploits you. Your phone charges faster than your mind, your job demands more, your streaming plan is endless – and your salary? Like an old, broken shopping basket. What does your daily grind actually cost you?",
-    "qd": "Wer den Arbeitstag stiehlt, verdient mehr – wer?",
-    "qe": "Who steals the workday and earns more – who?"
-   },
-   {
-    "v": [
-     "3,76"
-    ],
-    "ad": "Marx zeigt hier, wie Geld zur göttlichen Kraft wird — nicht weil es magisch ist, sondern weil es Macht über Leben und Arbeit verleiht. Heute zahlt dein Job nicht nur mit Lohn, sondern mit Angst vor dem nächsten Zahltag, mit dem Druck, immer mehr zu tun, während die App dir sagt, dass du „frei“ bist. Dein Smartphone ist dein Priester, dein Streaming-Abonnement dein Heil, und deine Gig-Arbeit? Eine stille Messe für den Kapitalismus. Heute lädt uns Marx ein, mal zu fragen: Was wäre, wenn Gold nur ein ganz gewöhnlicher Stein wäre? Was würde dein Smartphone über dich erzählen, wenn es reden könnte?\n\nWas würdest du kaufen, wenn du wüsstest, dass es nichts mehr wert ist?",
-    "ae": "Marx reveals here how money becomes a kind of divine power — not because it’s magical, but because it controls life and labor. Today your job pays not just in wages, but in anxiety over the next paycheck, in the pressure to do more, while apps tell you you’re 'free'. Your smartphone is your priest, your streaming subscription your salvation, and your gig work? A silent mass for capitalism. Today Marx invites us to wonder: what if gold were just an ordinary rock? What would your smartphone say about you if it could talk?\n\nWhat would you buy if you knew it would be worth nothing?",
-    "qd": "Wer macht Gold zum neuen Gott?",
-    "qe": "Who made gold the new god?"
-   },
-   {
-    "v": [
-     "13,314"
-    ],
-    "ad": "Marx zeigt, wie der Profitdruck die Sicherheit von Arbeitern aufs Spiel setzt – selbst in der Industrialisierung, wo Überwachung fehlt, sterben Menschen. Heute schicken uns Apps zur Arbeit, während wir im Homeoffice auf dem Sofa sitzen, und die Gig-Plattformen zählen unsere Stunden, aber nicht unsere Lebenszeit. Kein Wunder, dass unsere 'Freiheit' sich anfühlt wie eine ständige Überstunden-Betriebsversammlung. Heute lädt uns Marx ein, die 'freie' Produktivität mal aus der Nähe zu betrachten: Was kostet dein Smartphone eigentlich an menschlichem Leben? Was würdest du für einen Tag ohne deinen Job tun, wenn du wirklich frei wärst?",
-    "ae": "Marx reveals how profit pressure sacrifices worker safety – even in industrialization, where oversight fails, people die. Today apps send us to work while we sit on the sofa at home, and gig platforms track our hours but not our life. No wonder our 'freedom' feels like endless overtime. Today Marx invites us to examine 'free' productivity up close: What does your smartphone actually cost in human lives? What would you do for one day without your job, if you were truly free?",
-    "qd": "Wer zahlt für die 10-Jahres-Inspektion?",
-    "qe": "Who pays for the ten-year inspection?"
-   },
-   {
-    "v": [
-     "14,23"
-    ],
-    "ad": "Marx zeigt, dass der Wert einer Ware nicht von ihrer Haltbarkeit abhängt, sondern von der darin enthaltenen Arbeit. Heute zahlen wir für Streaming-Minuten, die nur Minuten dauern, doch die Arbeit dahinter ist jahrzehntelang ausbeuterisch. Ein Smartphone, das in drei Jahren kaputtgeht, ist teurer als ein Schreibtisch, der hundert Jahre hält – doch niemand fragt nach der Arbeit, die drin steckt. Heute lädt uns Marx ein, die Dauer eines Produkts nicht mit der Dauer seiner Ausbeutung zu verwechseln. Warum kauft man eigentlich so viel, was man nicht braucht, nur weil es schnell kaputtgeht?",
-    "ae": "Marx points out that a product’s value isn’t determined by how long it lasts, but by the labor embedded in it. Today we pay for streaming minutes that vanish in seconds, while the labor behind them lasts decades. A smartphone breaks in three years, yet costs more than a desk that could last a century—no one asks about the work inside. Today, Marx invites us to stop confusing a product’s lifespan with the length of its exploitation. Why do we buy so much we don’t need, just because it breaks fast?",
-    "qd": "Warum verdienen Maschinen länger?",
-    "qe": "Why do machines earn longer?"
-   },
-   {
-    "v": [
-     "8,41"
-    ],
-    "ad": "Marx zeigt, wie Kinder wie Wilhelm Wood als Maschinen im Kapitalismus ausgebeutet werden – nicht als Menschen, sondern als Arbeitskraft. Heute lädt uns Marx ein, mal auf die Uhr zu schauen: 15 Stunden am Tag, sieben Tage die Woche, und das mit sieben Jahren. Ist das nicht genau wie dein letzter Gig-Tag, wo du zwischen Lieferdienst, Stream und Chat im Homeoffice denkst, dass du nur „ein bisschen“ arbeitest? Dein Smartphone lädt sich schneller auf als dein Körper. Was würde dein Arbeitszeit-Tracker über dich sagen, wenn er reden könnte?",
-    "ae": "Marx reveals how children like Wilhelm Wood were treated as machines in capitalism – not as people, but as labor power. Today, Marx invites us to glance at the clock: 15 hours a day, seven days a week, starting at seven. Sounds familiar? Like your last gig day, where you juggle delivery shifts, streaming, and Slack messages, telling yourself it’s just ‘a little extra work.’ Your phone charges faster than your body. What would your time-tracking app say about you, if it could talk?",
-    "qd": "Kann ein Kind 15 Stunden lang arbeiten? ?",
-    "qe": "Can a child work 15 hours a day??"
-   },
-   {
-    "v": [
-     "11,19"
-    ],
-    "ad": "Heute lädt uns Marx ein, die Orchesterleitung der Gesellschaft zu betrachten: nicht die Musik, sondern wer sie dirigiert. In der Gig-Economie ist der Musikdirektor der App, der dir den Track schreibt – und dich dafür bezahlt, dass du den Ton machst. Dein Smartphone ist der einzige Instrument, das du hast, und der Algorithmus der Dirigent. Ist deine Arbeit heute nur noch ein Notenblatt, das jemand anders liest? Was würde dein Arbeitsvertrag über dich erzählen, wenn er reden könnte?",
-    "ae": "Today Marx invites us to consider the orchestra conductor of society: not the music, but who’s conducting it. In the gig economy, the conductor is the app that writes your score — and pays you for playing the tune. Your smartphone is the only instrument you own, and the algorithm is the maestro. Is your work today just a sheet of music someone else reads? What would your employment contract say about you, if it could speak?",
-    "qd": "Wer lenkt das Orchester – und warum zahlt keiner?",
-    "qe": "Who directs the orchestra – and why does no one pay?"
-   },
-   {
-    "v": [
-     "12,45"
-    ],
-    "ad": "With Marx, we’re not just reading about work — we’re seeing how endless repetition dulls the mind, even as we’re told to ‘optimize’ ourselves. Today, the assembly line is a delivery app, the repetitive task a TikTok scroll, the ‘efficiency’ a boss in the cloud. Heute lädt uns Marx ein, uns mal zu fragen: Wenn dein Handy ein Jahr lang kein Upgrade braucht, aber dein Gehirn schon, wer hat eigentlich den Job gemacht? Was verbraucht mehr von dir: dein Tag oder dein Algorithmus?",
-    "ae": "With Marx, we’re not just reading about work — we’re seeing how endless repetition dulls the mind, even as we’re told to ‘optimize’ ourselves. Today, the assembly line is a delivery app, the repetitive task a TikTok scroll, the ‘efficiency’ a boss in the cloud. Today, Marx invites us to ask: if your phone hasn’t needed an update in a year, but your brain has, who’s really doing the work? What consumes more of you: your day or your algorithm?",
-    "qd": "Wer zehrt von der Stupidität der Maschinen?",
-    "qe": "Who feeds on machine-induced stupidity?"
-   }
-  ],
-  "ver": 1
  },
  {
   "id": "montag",
@@ -839,6 +1689,9 @@
     "qe": "Can size beat the fabric?"
    }
   ],
+  "lock": {
+   "days": 7
+  },
   "ver": 2,
   "old": {
    "1": [
@@ -1015,6 +1868,166 @@
     "qe": "Who pays the vampire's bill?"
    }
   ],
+  "lock": {
+   "days": 7
+  },
+  "ver": 1
+ },
+ {
+  "id": "ludditen",
+  "emoji": "🤖",
+  "tde": "Maschinenstürmer & KI",
+  "ten": "Luddites & AI",
+  "dde": "7 Tage Kapitel 13: Webstühle, Maschinenstürmer und warum das Kapitel über Maschinerie sich heute wie ein KI-Kommentar liest. Marx' Text ist original von 1867 — nur die Brücke ins Heute ist neu.",
+  "den": "7 days of chapter 13: power looms, Luddites, and why the chapter on machinery reads like a comment on AI today. Marx's text is the 1867 original — only the bridge to today is new.",
+  "days": [
+   {
+    "v": [
+     "13,73"
+    ],
+    "qd": "Wer schreibt die Zukunft – Maschine oder Kapital?",
+    "qe": "Who writes the future – machine or capital?",
+    "xd": "Aristoteles träumte von Werkzeugen, die von selbst arbeiten — dann bräuchte niemand mehr Sklaven. Wir haben die Werkzeuge jetzt fast: Code, der Code schreibt. Marx' Pointe kommt gleich danach: Die Maschine hat den Arbeitstag nicht verkürzt, sondern verlängert. Der Traum war nie das Problem. Die Frage ist, wem die Dreifüße des Hephaistos gehören.",
+    "xe": "Aristotle dreamt of tools that work by themselves — then nobody would need slaves. We almost have those tools now: code that writes code. Marx's punchline comes right after: the machine did not shorten the working day, it lengthened it. The dream was never the problem. The question is who owns the tripods of Hephaestus."
+   },
+   {
+    "v": [
+     "13,62"
+    ],
+    "qd": "Kann eine Maschine den Boss überleben?",
+    "qe": "Can a machine outlive its boss?",
+    "xd": "Ein Perpetuum mobile, das nur an einer Schranke scheitert: an den Menschen, die müde werden und Widerworte geben. Klingt nach dem Pitch eines KI-Start-ups? Marx beschreibt 1867, wie Maschinen den Druck erhöhen, den Menschen an ihr Tempo anzupassen. Heute heißt das Produktivitäts-Dashboard.",
+    "xe": "A perpetual-motion machine that hits only one limit: the humans who get tired and talk back. Sounds like an AI start-up pitch? In 1867 Marx describes how machines raise the pressure to match humans to their pace. Today we call it a productivity dashboard."
+   },
+   {
+    "v": [
+     "13,110"
+    ],
+    "qd": "Ist der Automat der neue Chef?",
+    "qe": "Is the machine now the boss?",
+    "xd": "Zwei Sätze, die gleich klingen und es nicht sind: Menschen benutzen die Maschine — oder die Maschine benutzt Menschen als ihre 'bewussten Organe'. Wenn ein Algorithmus Lieferfahrern die Route, das Tempo und die Pausen vorgibt: Wer ist da Subjekt, wer Objekt? Marx' Unterscheidung ist die Frage, die man jeder KI stellen sollte.",
+    "xe": "Two sentences that sound alike and aren't: people use the machine — or the machine uses people as its 'conscious organs'. When an algorithm sets a delivery rider's route, speed and breaks: who is the subject, who the object? Marx's distinction is the question to ask of every AI."
+   },
+   {
+    "v": [
+     "13,124",
+     "13,125"
+    ],
+    "qd": "Wer versteckt sich hinter der Maschine?",
+    "qe": "Who’s really behind the machine?",
+    "xd": "Die Ludditen zerschlugen Webstühle — und gelten seitdem als Fortschrittsfeinde. Marx ist fairer und strenger zugleich: Die Arbeiter brauchten Zeit, um die Maschine von ihrer kapitalistischen Anwendung zu unterscheiden. Der Gegner war nie der Webstuhl. Wer heute KI-Modelle 'zerschlagen' will, statt über Eigentum und Arbeitszeit zu reden, kämpft dieselbe alte Schlacht am falschen Ort.",
+    "xe": "The Luddites smashed looms — and have been called enemies of progress ever since. Marx is both fairer and stricter: workers needed time to tell the machine apart from its capitalist use. The enemy was never the loom. Whoever wants to 'smash' AI models today instead of talking about ownership and working hours is fighting the same old battle in the wrong place."
+   },
+   {
+    "v": [
+     "13,127",
+     "13,130"
+    ],
+    "qd": "Kann die Maschine den Arbeiter bezahlen?",
+    "qe": "Can machines pay workers?",
+    "xd": "'Das Arbeitsmittel erschlägt den Arbeiter.' Als Maschine wird das Werkzeug zum Konkurrenten des Menschen, der es bedient. Übersetzerinnen, Illustratoren, Callcenter: Für viele ist das 2026 keine Theorie. Marx hätte gefragt: Wird die gesparte Zeit zu Freizeit für alle — oder zu Arbeitslosigkeit für die einen und Überstunden für die anderen?",
+    "xe": "'The instrument of labour strikes down the labourer.' As a machine, the tool becomes the competitor of the person who operates it. Translators, illustrators, call centres: for many in 2026 this is not theory. Marx would have asked: does the saved time become free time for everyone — or unemployment for some and overtime for others?"
+   },
+   {
+    "v": [
+     "13,165"
+    ],
+    "qd": "Kann die Maschine den Kapitalisten überlisten?",
+    "qe": "Can machines outsmart the capitalist?",
+    "xd": "Der Kernsatz des Kapitels: An sich verkürzt die Maschine die Arbeitszeit — kapitalistisch angewandt verlängert sie den Arbeitstag. An sich erleichtert sie die Arbeit — kapitalistisch angewandt steigert sie die Intensität. Ersetze 'Maschine' durch 'KI' und lies den Absatz noch einmal. Kein Wort muss geändert werden. Das ist entweder genial oder sehr traurig.",
+    "xe": "The key sentence of the chapter: in itself the machine shortens working time — applied capitalistically it lengthens the working day. In itself it lightens labour — applied capitalistically it raises its intensity. Replace 'machine' with 'AI' and read the paragraph again. Not a word needs changing. That is either brilliant or very sad."
+   },
+   {
+    "v": [
+     "13,144"
+    ],
+    "qd": "Wer zahlt die Rechnung für die Maschinenkönigin?",
+    "qe": "Who pays the bill for the machine queen?",
+    "xd": "338 Baumwollfabriken verschwinden, die Produktion wächst trotzdem — in den Händen von weniger Kapitalisten. Marx' Zahlen von 1868 sind das Muster, das wir heute bei Rechenzentren und Basismodellen sehen: riesige Maschinen, wenige Besitzer. Die Frage nach den Produktionsmitteln war nie altmodisch. Sie läuft jetzt nur auf GPUs.",
+    "xe": "338 cotton mills disappear, output grows anyway — in the hands of fewer capitalists. Marx's 1868 figures are the pattern we see today with data centres and foundation models: giant machines, few owners. The question of the means of production was never old-fashioned. It just runs on GPUs now."
+   }
+  ],
+  "lock": {
+   "days": 7
+  },
+  "ver": 1
+ },
+ {
+  "id": "erschoepft",
+  "emoji": "😴",
+  "tde": "Marx für Erschöpfte",
+  "ten": "Marx for the Exhausted",
+  "dde": "7 Tage, 1 kurzer Vers. Für alle, deren Arbeitskraft heute schon vollständig konsumiert wurde.",
+  "den": "7 days, 1 short verse. For everyone whose labour-power has already been fully consumed today.",
+  "days": [
+   {
+    "v": [
+     "V3,7"
+    ],
+    "ad": "Marx warnt: Wahrheit ist kein Spaziergang, sondern erfordert Mühe – und genau das ist heute in einer Welt, die alles sofort, billig und ohne Anstrengung will, selten geworden. Heute lädt uns Marx ein, die Arbeit an uns selbst nicht zu verwechseln mit der Arbeit, die uns ausbeutet. Dein Smartphone lädt sich schneller auf als dein Geist, dein Job schreit nach mehr, dein Streaming-Abonnement ist dauerhaft – und dein Gehalt? Wie ein alter, kaputter Warenkorb. Was verlangt dein Alltag wirklich von dir?",
+    "ae": "Marx warns: truth isn’t a stroll, but demands effort – something rare in a world that wants everything fast, cheap, and effortless. Today, Marx invites you to stop confusing self-improvement with the labor that exploits you. Your phone charges faster than your mind, your job demands more, your streaming plan is endless – and your salary? Like an old, broken shopping basket. What does your daily grind actually cost you?",
+    "qd": "Wer den Arbeitstag stiehlt, verdient mehr – wer?",
+    "qe": "Who steals the workday and earns more – who?"
+   },
+   {
+    "v": [
+     "3,76"
+    ],
+    "ad": "Marx zeigt hier, wie Geld zur göttlichen Kraft wird — nicht weil es magisch ist, sondern weil es Macht über Leben und Arbeit verleiht. Heute zahlt dein Job nicht nur mit Lohn, sondern mit Angst vor dem nächsten Zahltag, mit dem Druck, immer mehr zu tun, während die App dir sagt, dass du „frei“ bist. Dein Smartphone ist dein Priester, dein Streaming-Abonnement dein Heil, und deine Gig-Arbeit? Eine stille Messe für den Kapitalismus. Heute lädt uns Marx ein, mal zu fragen: Was wäre, wenn Gold nur ein ganz gewöhnlicher Stein wäre? Was würde dein Smartphone über dich erzählen, wenn es reden könnte?\n\nWas würdest du kaufen, wenn du wüsstest, dass es nichts mehr wert ist?",
+    "ae": "Marx reveals here how money becomes a kind of divine power — not because it’s magical, but because it controls life and labor. Today your job pays not just in wages, but in anxiety over the next paycheck, in the pressure to do more, while apps tell you you’re 'free'. Your smartphone is your priest, your streaming subscription your salvation, and your gig work? A silent mass for capitalism. Today Marx invites us to wonder: what if gold were just an ordinary rock? What would your smartphone say about you if it could talk?\n\nWhat would you buy if you knew it would be worth nothing?",
+    "qd": "Wer macht Gold zum neuen Gott?",
+    "qe": "Who made gold the new god?"
+   },
+   {
+    "v": [
+     "13,314"
+    ],
+    "ad": "Marx zeigt, wie der Profitdruck die Sicherheit von Arbeitern aufs Spiel setzt – selbst in der Industrialisierung, wo Überwachung fehlt, sterben Menschen. Heute schicken uns Apps zur Arbeit, während wir im Homeoffice auf dem Sofa sitzen, und die Gig-Plattformen zählen unsere Stunden, aber nicht unsere Lebenszeit. Kein Wunder, dass unsere 'Freiheit' sich anfühlt wie eine ständige Überstunden-Betriebsversammlung. Heute lädt uns Marx ein, die 'freie' Produktivität mal aus der Nähe zu betrachten: Was kostet dein Smartphone eigentlich an menschlichem Leben? Was würdest du für einen Tag ohne deinen Job tun, wenn du wirklich frei wärst?",
+    "ae": "Marx reveals how profit pressure sacrifices worker safety – even in industrialization, where oversight fails, people die. Today apps send us to work while we sit on the sofa at home, and gig platforms track our hours but not our life. No wonder our 'freedom' feels like endless overtime. Today Marx invites us to examine 'free' productivity up close: What does your smartphone actually cost in human lives? What would you do for one day without your job, if you were truly free?",
+    "qd": "Wer zahlt für die 10-Jahres-Inspektion?",
+    "qe": "Who pays for the ten-year inspection?"
+   },
+   {
+    "v": [
+     "14,23"
+    ],
+    "ad": "Marx zeigt, dass der Wert einer Ware nicht von ihrer Haltbarkeit abhängt, sondern von der darin enthaltenen Arbeit. Heute zahlen wir für Streaming-Minuten, die nur Minuten dauern, doch die Arbeit dahinter ist jahrzehntelang ausbeuterisch. Ein Smartphone, das in drei Jahren kaputtgeht, ist teurer als ein Schreibtisch, der hundert Jahre hält – doch niemand fragt nach der Arbeit, die drin steckt. Heute lädt uns Marx ein, die Dauer eines Produkts nicht mit der Dauer seiner Ausbeutung zu verwechseln. Warum kauft man eigentlich so viel, was man nicht braucht, nur weil es schnell kaputtgeht?",
+    "ae": "Marx points out that a product’s value isn’t determined by how long it lasts, but by the labor embedded in it. Today we pay for streaming minutes that vanish in seconds, while the labor behind them lasts decades. A smartphone breaks in three years, yet costs more than a desk that could last a century—no one asks about the work inside. Today, Marx invites us to stop confusing a product’s lifespan with the length of its exploitation. Why do we buy so much we don’t need, just because it breaks fast?",
+    "qd": "Warum verdienen Maschinen länger?",
+    "qe": "Why do machines earn longer?"
+   },
+   {
+    "v": [
+     "8,41"
+    ],
+    "ad": "Marx zeigt, wie Kinder wie Wilhelm Wood als Maschinen im Kapitalismus ausgebeutet werden – nicht als Menschen, sondern als Arbeitskraft. Heute lädt uns Marx ein, mal auf die Uhr zu schauen: 15 Stunden am Tag, sieben Tage die Woche, und das mit sieben Jahren. Ist das nicht genau wie dein letzter Gig-Tag, wo du zwischen Lieferdienst, Stream und Chat im Homeoffice denkst, dass du nur „ein bisschen“ arbeitest? Dein Smartphone lädt sich schneller auf als dein Körper. Was würde dein Arbeitszeit-Tracker über dich sagen, wenn er reden könnte?",
+    "ae": "Marx reveals how children like Wilhelm Wood were treated as machines in capitalism – not as people, but as labor power. Today, Marx invites us to glance at the clock: 15 hours a day, seven days a week, starting at seven. Sounds familiar? Like your last gig day, where you juggle delivery shifts, streaming, and Slack messages, telling yourself it’s just ‘a little extra work.’ Your phone charges faster than your body. What would your time-tracking app say about you, if it could talk?",
+    "qd": "Kann ein Kind 15 Stunden lang arbeiten? ?",
+    "qe": "Can a child work 15 hours a day??"
+   },
+   {
+    "v": [
+     "11,19"
+    ],
+    "ad": "Heute lädt uns Marx ein, die Orchesterleitung der Gesellschaft zu betrachten: nicht die Musik, sondern wer sie dirigiert. In der Gig-Economie ist der Musikdirektor der App, der dir den Track schreibt – und dich dafür bezahlt, dass du den Ton machst. Dein Smartphone ist der einzige Instrument, das du hast, und der Algorithmus der Dirigent. Ist deine Arbeit heute nur noch ein Notenblatt, das jemand anders liest? Was würde dein Arbeitsvertrag über dich erzählen, wenn er reden könnte?",
+    "ae": "Today Marx invites us to consider the orchestra conductor of society: not the music, but who’s conducting it. In the gig economy, the conductor is the app that writes your score — and pays you for playing the tune. Your smartphone is the only instrument you own, and the algorithm is the maestro. Is your work today just a sheet of music someone else reads? What would your employment contract say about you, if it could speak?",
+    "qd": "Wer lenkt das Orchester – und warum zahlt keiner?",
+    "qe": "Who directs the orchestra – and why does no one pay?"
+   },
+   {
+    "v": [
+     "12,45"
+    ],
+    "ad": "With Marx, we’re not just reading about work — we’re seeing how endless repetition dulls the mind, even as we’re told to ‘optimize’ ourselves. Today, the assembly line is a delivery app, the repetitive task a TikTok scroll, the ‘efficiency’ a boss in the cloud. Heute lädt uns Marx ein, uns mal zu fragen: Wenn dein Handy ein Jahr lang kein Upgrade braucht, aber dein Gehirn schon, wer hat eigentlich den Job gemacht? Was verbraucht mehr von dir: dein Tag oder dein Algorithmus?",
+    "ae": "With Marx, we’re not just reading about work — we’re seeing how endless repetition dulls the mind, even as we’re told to ‘optimize’ ourselves. Today, the assembly line is a delivery app, the repetitive task a TikTok scroll, the ‘efficiency’ a boss in the cloud. Today, Marx invites us to ask: if your phone hasn’t needed an update in a year, but your brain has, who’s really doing the work? What consumes more of you: your day or your algorithm?",
+    "qd": "Wer zehrt von der Stupidität der Maschinen?",
+    "qe": "Who feeds on machine-induced stupidity?"
+   }
+  ],
+  "lock": {
+   "days": 21,
+   "plans": 1
+  },
   "ver": 1
  },
  {
@@ -1118,6 +2131,10 @@
     "qe": "Who pays the bill for capitalist worship?"
    }
   ],
+  "lock": {
+   "days": 21,
+   "plans": 1
+  },
   "ver": 2,
   "old": {
    "1": [
@@ -1293,6 +2310,10 @@
     "qe": "Who pays rent for the desolation?"
    }
   ],
+  "lock": {
+   "days": 21,
+   "plans": 1
+  },
   "ver": 1
  },
  {
@@ -1384,6 +2405,10 @@
     "qe": "Why is the pearl a capitalist vampire?"
    }
   ],
+  "lock": {
+   "days": 21,
+   "plans": 1
+  },
   "ver": 1
  },
  {
@@ -1543,6 +2568,10 @@
     "qe": "Why is gold the boss of commodities?"
    }
   ],
+  "lock": {
+   "days": 21,
+   "plans": 1
+  },
   "ver": 2,
   "old": {
    "1": [
@@ -4799,6 +5828,10 @@
     ]
    }
   ],
+  "lock": {
+   "days": 21,
+   "plans": 1
+  },
   "ver": 2,
   "old": {
    "1": [
@@ -7928,9 +8961,6 @@
   "ten": "The Rich Get Richer",
   "dde": "7 Tage Kapitel 23–24: das allgemeine Gesetz der Akkumulation. Warum Reichtum sich an einem Pol sammelt — und was das mit Neoliberalismus, Fusionen und deiner Miete zu tun hat.",
   "den": "7 days of chapters 23–24: the general law of accumulation. Why wealth piles up at one pole — and what that has to do with neoliberalism, mergers and your rent.",
-  "lock": {
-   "plans": 1
-  },
   "days": [
    {
     "v": [
@@ -7996,6 +9026,10 @@
     "xe": "Marx calls it the “absolute general law of capitalist accumulation” — and immediately adds: modified by circumstances. Trickle-down promised the opposite and delivered the law. What bent it historically were not market forces but unions, strikes and the welfare state."
    }
   ],
+  "lock": {
+   "days": 21,
+   "plans": 1
+  },
   "ver": 1
  },
  {
@@ -8005,10 +9039,6 @@
   "ten": "Marx Basics",
   "dde": "7 Tage, 7 Begriffe, einer baut auf dem anderen auf: Ware, Gebrauchswert, Wert, Kapital, Arbeitskraft, Mehrwert, Arbeitstag. Danach verstehst du jeden anderen Plan doppelt.",
   "den": "7 days, 7 concepts, each building on the last: commodity, use-value, value, capital, labour-power, surplus value, working day. Afterwards every other plan makes twice the sense.",
-  "lock": {
-   "orden": 3,
-   "rank": 3
-  },
   "days": [
    {
     "v": [
@@ -8076,6 +9106,10 @@
     "xe": "Concept 7: the working day. If surplus value lies in working time, every minute is contested. That's why the 4-day-week debate isn't a lifestyle question but the very one Marx described in 1867. Congratulations: you now have the toolkit for everything else."
    }
   ],
+  "lock": {
+   "days": 21,
+   "plans": 1
+  },
   "ver": 1
  },
  {
@@ -8085,9 +9119,6 @@
   "ten": "Capital & Fascism",
   "dde": "Marx starb 1883, das Wort Faschismus gab es noch nicht. Aber Kapital Band 1 beschreibt die Mechanismen, auf die Faschisten später bauten: Entwurzelung, Krise, Sündenböcke, Gewalt. 7 Tage, jede Brücke ist neuer Text.",
   "den": "Marx died in 1883; the word fascism didn't exist yet. But Capital vol. 1 describes the mechanisms fascists later built on: uprooting, crisis, scapegoats, violence. 7 days, every bridge is new text.",
-  "lock": {
-   "plans": 3
-  },
   "days": [
    {
     "v": [
@@ -8153,6 +9184,10 @@
     "xe": "Volume 1 ends not in despair but in organisation: the working class is “disciplined, united, organised”. Historically, organised workers were the first to stand against fascism. “Never again” also means: let nobody fall into the void."
    }
   ],
+  "lock": {
+   "days": 21,
+   "plans": 1
+  },
   "ver": 1
  },
  {
@@ -8162,9 +9197,6 @@
   "ten": "Piece Wages 2.0 – the Gig Economy",
   "dde": "7 Tage Kapitel 19. Marx über den Stücklohn liest sich wie ein Handbuch für Lieferdienste, Fahrdienste und Klickarbeit. Bezahlt wird pro Stück — die Wartezeit gehört dir.",
   "den": "7 days of chapter 19. Marx on piece wages reads like a manual for delivery apps, ride-hailing and click work. You're paid per piece — the waiting time is yours.",
-  "lock": {
-   "lucky": 10
-  },
   "days": [
    {
     "v": [
@@ -8232,6 +9264,10 @@
     "xe": "“Between equal rights force decides.” In 2021 Gorillas riders in Berlin went on wildcat strikes; in 2024 the EU adopted a platform work directive meant to curb bogus self-employment. As with Marx's working day: nothing was given, some things were won."
    }
   ],
+  "lock": {
+   "days": 21,
+   "plans": 1
+  },
   "ver": 1
  },
  {
@@ -8241,9 +9277,6 @@
   "ten": "Soil & Worker – Marx and the Climate Crisis",
   "dde": "5 Tage über das, was Marx den Raub am Boden nannte: Kapitalismus untergräbt die Springquellen allen Reichtums — die Erde und den Arbeiter. Ökologie, 150 Jahre vor dem Wort Klimakrise.",
   "den": "5 days on what Marx called the robbing of the soil: capitalism saps the original sources of all wealth — the earth and the worker. Ecology, 150 years before the term climate crisis.",
-  "lock": {
-   "streak": 20
-  },
   "days": [
    {
     "v": [
@@ -8291,6 +9324,10 @@
     "xe": "As soon as capital takes hold of agriculture, the rural population is made superfluous. Whoever argues about climate policy today is also arguing about who pays: corporations that cause the emissions, or workers who lose their jobs. Marx would say: both hang on the same ownership."
    }
   ],
+  "lock": {
+   "days": 21,
+   "plans": 1
+  },
   "ver": 1
  },
  {
@@ -8300,9 +9337,6 @@
   "ten": "Gifts & Commodity Fetishism",
   "dde": "Ein Geschenk von Marx: 3 Tage über das Rätsel unterm Weihnachtsbaum. Warum wir Preisschilder abschneiden, wer die Pakete wirklich bringt und warum Geld alles kann.",
   "den": "A present from Marx: 3 days on the riddle under the Christmas tree. Why we cut off price tags, who really delivers the parcels and why money can do anything.",
-  "lock": {
-   "feast": "WEIHNACHTEN"
-  },
   "days": [
    {
     "v": [
@@ -8332,6 +9366,10 @@
     "xe": "Shakespeare's gold that makes black white: money can buy anything, which is why we don't like giving it openly. The gift card is the compromise — money dressed up as a present. Merry Christmas, and happy holidays without surplus labour."
    }
   ],
+  "lock": {
+   "days": 21,
+   "plans": 1
+  },
   "ver": 1
  }
 ]

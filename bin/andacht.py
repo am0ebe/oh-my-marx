@@ -58,6 +58,8 @@ def main():
     a = ap.parse_args()
     verses = {json.loads(l)["id"]: json.loads(l) for l in open(ROOT / "data" / "verses.jsonl", encoding="utf-8")}
     plans = json.load(open(ROOT / "data" / "plans.json", encoding="utf-8"))
+    for d in (d for p in plans for d in p["days"]):
+        d["v"] = d.get("core", d["v"])      # start plan: th picked ¶, not th fill (bin/build.py fill)
     rows = kept(jsonl.rows(OUT), a.plans, a.redo)
     done = {(x["plan"], x["day"]): x for x in rows}
     todo = [(p, i, d) for p in plans if p["id"] not in SKIP and (not a.plans or p["id"] in a.plans)

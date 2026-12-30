@@ -12,7 +12,6 @@ import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
-import de.strix.marxversion.data.Kreis
 import de.strix.marxversion.data.Prefs
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -64,22 +63,6 @@ class CrashPathsTest {
         val p = ctx.packageManager.getProviderInfo(android.content.ComponentName(ctx, "androidx.startup.InitializationProvider"),
             android.content.pm.PackageManager.GET_META_DATA)
         assertNull("starts by itself again", p.metaData?.getString("androidx.work.WorkManagerInitializer"))
-    }
-
-    /** KreisWorker treats "no seen mark" as "1st run, no backlog" ➡ a fresh Kreis needs its mark at founding / joining,
-     *  else th 1st msg a friend writes is swallowed · re-adding (rename) keeps th old mark */
-    @Test fun newKreisGetsASeenMarkOnce() = runBlocking {
-        val p = Prefs(ctx)
-        assertNull(p.kreisSeen("!fresh:scagent.de"))
-        val t0 = System.currentTimeMillis()
-        p.addKreis(Kreis("!fresh:scagent.de", "ABC234", "Küche"))
-        val mark = p.kreisSeen("!fresh:scagent.de")
-        assertNotNull("founded / joined ➡ marked", mark)
-        assertTrue(mark!! >= t0)
-        val later = mark + 3_600_000   // a msg read 1 h on (th mark only goes up)
-        p.setKreisSeen("!fresh:scagent.de", later)
-        p.addKreis(Kreis("!fresh:scagent.de", "ABC234", "Kapital-Küche"))
-        assertEquals("a 2nd add must not reset wh was seen", later, p.kreisSeen("!fresh:scagent.de"))
     }
 
     /** review_1225 tst gap (D-109): a broken settings file threw on EVERY read = crash on evy start til "clear data" ➡ th
@@ -145,17 +128,6 @@ class CrashPathsTest {
         assertTrue(later.name.endsWith(".png") && later.parentFile == dir)
         dir.deleteRecursively()
     }
-
-    /** review_1225: a Kreis fr b4 that fix, still empty: th worker's 1st look marked it w `newest` = 0, which setKreisSeen
-     *  drops (it only raises) ➡ no mark ➡ "1st run" again on its 1st real msg = nvr announced */
-    @Test fun emptyOldKreisStillGetsItsMark() = runBlocking {
-        val p = Prefs(ctx)
-        p.setKreisSeen("!old:scagent.de", 0)
-        assertNull("th bug's ground: a 0 mark is no mark", p.kreisSeen("!old:scagent.de"))
-        p.setKreisSeen("!old:scagent.de", de.strix.marxversion.notify.firstSeenMark(0))
-        assertNotNull(p.kreisSeen("!old:scagent.de"))
-        assertEquals(1_700_000_000_000, de.strix.marxversion.notify.firstSeenMark(1_700_000_000_000))   // a real newest stays
-    }
 }
 
 /** 💥 review_1225 crash paths th need th real app on screen */
@@ -168,38 +140,10 @@ class CrashPathsUiTest {
     private fun pump() { repeat(3) { shadowOf(Looper.getMainLooper()).idle() }; rule.mainClock.advanceTimeBy(600); rule.waitForIdle() }
     private fun has(t: String) = rule.onAllNodesWithText(t, substring = true).fetchSemanticsNodes().isNotEmpty()
 
-    /** a Kreis notification / invite link opens th 👥 tab — once · th counter behind it only went up ➡ evy later activity
-     *  re-create (rotate · dark mode · font size) threw u back there fr wherever u were */
-    @Test fun kreisLinkOpensTheTabOnce_notAgainOnRotate() {
-        val i = Intent(ApplicationProvider.getApplicationContext<android.app.Application>(), MainActivity::class.java)
-            .putExtra(MainActivity.EXTRA_POP, "kreis")
-        ActivityScenario.launch<MainActivity>(i).use { sc ->
-            idle()
-            rule.waitUntil(30_000) { pump(); has("Solidarity, not competition") }    // th link did its job
-            rule.onAllNodesWithText("Read").onFirst().performClick()
-            rule.waitUntil(15_000) { pump(); has("Search the book") }
-            sc.recreate()
-            idle(); repeat(5) { pump() }
-            assertTrue("still on 📚 Read aftr th re-create", has("Search the book"))
-            assertTrue("not back on th Kreis tab", !has("Solidarity, not competition"))
-        }
-    }
-
     private fun view(uri: String) = Intent(Intent.ACTION_VIEW, android.net.Uri.parse(uri),
         ApplicationProvider.getApplicationContext<android.app.Application>(), MainActivity::class.java)
 
-    /** review_1225 tst gap: th 2 link doors any app on th fon can knock on (`ohmymarx://kreis/…` · `ohmymarx://b/…`) */
-    @Test fun inviteLinkShowsACleanCode_andOnlyAsks() {
-        assertEquals("K7M2Q9", inviteCode("k7m2q9")); assertEquals("K7M2Q9BX", inviteCode("k7m2-q9<b>xyz12345"))
-        listOf(null, "", "%00", "---", "abc", "кружок", "ⅯⅯⅯⅯⅯⅯ").forEach { assertNull("$it", inviteCode(it)) }
-        ActivityScenario.launch<MainActivity>(view("ohmymarx://kreis/k7m2-q9<b>xyz12345")).use {
-            idle()
-            rule.waitUntil(30_000) { pump(); has("Invitation to a reading circle") }
-            assertTrue("th cleaned code, nothing else o th link", has("K7M2Q9BX") && !has("xyz") && !has("<b>"))
-            assertTrue("it asks, it does not join", has("Join") && has("Not now"))
-        }
-    }
-
+    /** review_1225 tst gap: th link door any app on th fon can knock on (`ohmymarx://b/…`) */
     @Test fun bookLinkOpensThatPassage() {
         ActivityScenario.launch<MainActivity>(view("ohmymarx://b/1,1")).use {
             idle()
@@ -216,7 +160,7 @@ class CrashPathsUiTest {
                 val up = runCatching { rule.waitUntil(20_000) { pump(); has("Read") && has("Plans") } }.isSuccess
                 repeat(3) { pump() }
                 assertTrue("${u.take(40)} ➡ start screen", up)
-                assertTrue(u.take(40), !has("Invitation to a reading circle") && !has("wealth of those societies"))
+                assertTrue(u.take(40), !has("wealth of those societies"))
             }
         assertEquals("13,105", de.strix.marxversion.ui.bookId("13,105")); assertEquals("V1,2", de.strix.marxversion.ui.bookId("V1,2"))
         listOf(null, "", "1,1\u0000x", "1,1/../x", " 1,1", "999,1", "1,99999", "passwd").forEach { assertNull("$it", de.strix.marxversion.ui.bookId(it)) }
