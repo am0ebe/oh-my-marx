@@ -48,9 +48,10 @@ class SoundHostTest {
         // "remove animations" off, else th still picture shows + thuds at once (♿ path)
         android.provider.Settings.Global.putFloat(rule.activity.contentResolver, android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f)
         assertFalse(de.strix.marxversion.ui.reducedMotion(rule.activity))
+        rule.mainClock.autoAdvance = false        // else "idle" = th whole swing is over
         rule.setContent { SickleSwoosh({}) }
-        step(200); assertFalse("still swinging", played(Snd.THUD))
-        step(de.strix.marxversion.ui.SWOOSH_HIT_MS + 100)
+        rule.mainClock.advanceTimeBy(200); assertFalse("still swinging", played(Snd.THUD))
+        rule.mainClock.advanceTimeBy(de.strix.marxversion.ui.SWOOSH_HIT_MS + 100)
         assertTrue("☭ BAM = thud", played(Snd.THUD)); assertFalse(played(Snd.CHIME))
     }
 
