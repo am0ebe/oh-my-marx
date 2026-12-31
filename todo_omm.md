@@ -172,6 +172,10 @@ _✂️ rule (🦠 @1113): drop candidate ➡ flag `✂️` on its line, nvr rm 
 
 ## 🔵
 _maintenance @1206 (#544): 🔵 = bugs + infra only · rest moved ➡ `## 💭` (bottom)_
+- 🐛 🤖 seen on th #861 walk, not fixed ([D-134](adr.md)):
+  - book + parts: `meta` / `table` ¶ r nvr shown ➡ "we have 3 other lines:" (8,2) · tables o 8,24 · 23,80 … missing wo a word ➡ show them o say "table left out"
+  - 📚 Read, day 1: 6 prefaces ticked + "2 of 26 chapters done" though nothing o them is read ("on the house 🎁" gift, meant so) ➡ confusing? 🦠 keep ⬄ untick ❓
+  - My Capital: "export coming" = long done (⚙️ ➡ Save my data) · day 3 starts mid-list ("William Wood, 9 years old") wo saying who asks
 - 🛡️ 👤 ops #834 b4 stable: old chat accounts · aftr th update no fon K which account ws its ➡ "mail us" can't work ➡ switch-off date 4 th chat server soon aftr stable ([review_831.md](review_831.md) D)
 - 🐛 🤖 quote o th day i EN = just "VI." on some days (seen @1230): ¶ 13,305 "Streusand drauf!" hs th wrong English ¶ next 2 it (`align.py`), th only 1 o 271 quotes ➡ gv it a `qe` · 🚫 don't rm it fr th pool: its size picks th day's quote, evy day wd change
 - 🛡️ 🤖 review_1225 leftovers (#717) ➡ table = SSOT: [review_1225.md](review_1225.md) § 📋 listed (#826 @1230 closed 3: daily-verse time · 🎧 walk · cut files) · left:

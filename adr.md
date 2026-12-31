@@ -20,6 +20,17 @@ _SDD: code says **wh** · th file says **y** · drift = a bug · fmt ➡ `pr/vib
 ## 🧾 decisions (newest on top)
 _Template v2.1 since 20 Nov (converted via `pr/vibe++/adr_convert.md`). Field names: Y = why · Ctx = what forced it · Scope = what it covers · Ck = how to check._
 
+### D-134 @1231 · 🚪 A new reader's 1st 3 days: th vampire 1st · th part remembers ur place · no question b4 th 1st read day · Accepted (M8 #861 "fresh-eyes walk … fix th top 3, simplify", 🦠 can veto)
+- **ctx**: DEV 1.2.6 walked on th emulator as a new reader, day 1 ➡ 3, EN (+ day 1 DE)
+  - day 1 opened w 8,1-8,6 = Marx's A—B line sums, "we have 3 other lines:" + th lines weren't there (8,3-8,5 = kind `meta`, nvr shown) · th plan promises "exciting bits first" · cause = `fill()` grows a part backwards wh forwards is taken
+  - part read halfway ➡ oth tab o app killed ➡ top again, 9 min o scrolling lost
+  - very 1st screen = Android's notification question, behind it "Had the app before?", then "7 to go to 7"
+- **dc**: (1) `build.py` `BEGIN = {0: "8,9"}`: day 1 = 8,9 ➡ 8,14, 1st ¶ holds "Capital is dead labour, that, vampire-like …" · ~6 min i place o 9 · both cuts · same index ➡ no new version (D-042) · (2) `ui/PlanSpot.kt`: "plan|day|¶|how far into it", saved wh a scroll stops, only while today's part is open (3) notification question aftr th 1st read day, once its rewards r closed · "had th app before?" under today's part · no milestone bar on day 0
+- **y**: day 1 decides if sb comes back · 1,083 words < th 8 min rule (D-133) on purpose: 8,15 on = day 2 · ¶ + share, not px: holds aftr a font o language change
+- **alt**: show th 3 lines (still algebra as page 1) · a "Continue" btn (1 more thing on Home) · ask i ⚙️ only (nobody finds it ➡ no reminder)
+- **limits**: who nvr finishes a part is nvr asked (⚙️ still hs th switch) · th spot isn't i "Save my data"
+- **ck**: `FirstDaysTest` (2, real app) · `test_bin` `PlanParts` (`test_day_1_opens_with_the_vampire` · `test_fill_begin`)
+
 ### D-133 @1230 · 🔒 1 reading plan at th start, 3 more aftr 7 read days, th rest aftr 1 finished plan o 21 read days · a part = ~10 min · Accepted (🦠 via M8 #831 "maybe just 1 at first … cuz THEN we K user is committed" · numbers = crew dflt ❓)
 - **ctx**: 9 plans open + 7 padlocks on day 1 · measured (200 words / min, th app's own number): `30tage` = 217 words a day = **1-2 min**, longest part o any plan = 1,652 ➡ nothing 2 cut, th start plan was far too short
 - **dc**: start = `30tage` · each part = its 2 picked ¶ + th ¶ th follow i th book ➡ 1,605-1,899 words = **8-9.5 min** · nxt 3 = Montagmorgen · Vampir · Maschinenstürmer & KI · rest = 12

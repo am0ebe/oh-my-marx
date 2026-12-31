@@ -70,6 +70,7 @@ class Prefs(private val context: Context) {
         val bookSpeed = floatPreferencesKey("book_speed")
         val readScroll = booleanPreferencesKey("read_scroll")
         val readPos = stringPreferencesKey("read_pos")
+        val planPos = stringPreferencesKey("plan_pos")
         val autoUpdate = booleanPreferencesKey("auto_update")
         val commDay = stringPreferencesKey("comm_day")      // th day th token belongs 2
         val commToken = stringPreferencesKey("comm_token")  // random, new evy day
@@ -134,6 +135,9 @@ class Prefs(private val context: Context) {
     suspend fun setBookSpeed(s: Float) = context.store.edit { it[K.bookSpeed] = s }
     suspend fun setReadScroll(on: Boolean) = context.store.edit { it[K.readScroll] = on }
     suspend fun setReadPos(id: String) = context.store.edit { it[K.readPos] = id }
+    /** 📍 D-134: how far down today's plan part (ui/PlanSpot.kt) · null = th top */
+    suspend fun setPlanPos(at: String?) = context.store.edit { if (at == null) it.remove(K.planPos) else it[K.planPos] = at }
+    suspend fun planPos(): String? = context.store.data.first()[K.planPos]
     /** 📍 qa_1120: last passage on screen i th reader (📖 page's 1st o 📜 top) ➡ "Continue reading" · same key as b4, own flow */
     val readPos: Flow<String?> = context.store.data.map { it[K.readPos] }.distinctUntilChanged()
     suspend fun popupSeen(date: String?) = context.store.edit { if (date == null) it.remove(K.popupSeen) else it[K.popupSeen] = date }
@@ -209,7 +213,7 @@ class Prefs(private val context: Context) {
             "read_scroll" to 'b', "read_pos" to 's', "auto_update" to 'b', "orden_flags" to 'S', "orden_shares" to 'i', "orden_shown" to 'S',
             "read_secs" to 'l')
         /** nvr i it: today's tokens + "seen" marks · tst switches · id_moves_done + plans_seeded = this install's own */
-        val SKIP = setOf("comm_day", "comm_token", "popup_seen", "notes_seen", "quote_day", "plans_seeded",
+        val SKIP = setOf("plan_pos", "comm_day", "comm_token", "popup_seen", "notes_seen", "quote_day", "plans_seeded",
             "id_moves_done", "test_mode", "dev_unlock", "dev_preview")
     }
 }

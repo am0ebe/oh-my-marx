@@ -481,6 +481,8 @@ class AppVm(app: Application) : AndroidViewModel(app) {
     fun deleteVoice(lang: Lang) =scope.launch(Dispatchers.IO) { marx.voice.delete(lang.code); refreshVoice(lang).join() }
     fun setReadScale(s: Float) = scope.launch { marx.prefs.setReadScale(s.coerceIn(0.7f, 2f)) }
     fun setReadScroll(on: Boolean) = scope.launch { marx.prefs.setReadScroll(on) }
+    fun setPlanPos(at: String?) = scope.launch { marx.prefs.setPlanPos(at) }
+    suspend fun planPos(): String? = marx.prefs.planPos()
     fun setReadPos(id: String) = scope.launch { marx.prefs.setReadPos(id) }
     /** 📍 where th reader was last · own flow, not i `settings` (a page turn must not wake evy screen) */
     val readPos: StateFlow<String?> = marx.prefs.readPos.stateIn(scope, SharingStarted.Eagerly, null)

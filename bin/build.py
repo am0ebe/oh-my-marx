@@ -247,21 +247,27 @@ def locked(P):
 WORDS_MIN = 200                    # = th app's own reading speed (ui/VerseView.kt readMinutes)
 PART = (8 * WORDS_MIN, 10 * WORDS_MIN)   # a start-plan part: fill til ≥ 8 min, nvr > 10
 
-def fill(days, T, part=PART):
+# 🚪 D-134: a new reader's very 1st ¶ = "Capital is dead labour, that, vampire-like …" (~6 min) · was 8,1 = Marx's A—B line sums, whose
+#   3 lines aren't even shown (8,3-8,5 = kind meta)
+BEGIN = {0: "8,9"}
+
+def fill(days, T, part=PART, begin={}):
     """🎯 core = ~10 min a day (D-133): th start plan's 2 picked ¶ = 1-2 min ➡ each day reads on fr them, th ¶ th follow i th book
     (then th ones b4 th 1st), til th part is full · same number o days + same picks at th same index ➡ nobody's day shifts, so no new
-    cut (D-042) · nvr a ¶ anoth day hs · `core` = th picks (andacht.py · tease.py key by them)"""
+    cut (D-042) · nvr a ¶ anoth day hs · `core` = th picks (andacht.py · tease.py key by them)
+    `begin` {day index: ¶ id} = that day starts there, nothing b4 it (a pick b4 it is dropped fr th part, stays i `core`)"""
     pos = {v["id"]: i for i, v in enumerate(T)}
     words = lambda i: len(T[i]["de"].split())
     taken = {i for d in days for i in d["v"]}
     out = []
-    for d in days:
-        got = {pos[i] for i in d["v"]}
+    for nr, d in enumerate(days):
+        lo = pos[begin[nr]] if nr in begin else 0
+        got = {pos[i] for i in d["v"] if pos[i] >= lo} | ({lo} if nr in begin else set())
         n = sum(map(words, got))
         kap = T[pos[d["v"][0]]]["kap"]
-        for start, step in [(pos[i], 1) for i in d["v"]] + [(pos[d["v"][0]], -1)]:
+        for start, step in [(i, 1) for i in sorted(got)] + [(min(got), -1)]:
             i = start + step
-            while n < part[0] and 0 <= i < len(T) and T[i]["kap"] == kap:
+            while n < part[0] and lo <= i < len(T) and T[i]["kap"] == kap:
                 if i not in got:
                     if T[i]["id"] in taken or n + words(i) > part[1]: break
                     got.add(i); taken.add(T[i]["id"]); n += words(i)
@@ -334,8 +340,8 @@ def main():
         p.pop("x", None)
     versions(P)
     T = [o for o in out if o["kind"] == "text"]
-    P[0]["days"] = fill(P[0]["days"], T)      # aftr versions(): th archive keeps th picks · old cuts grow too (whoever runs 1)
-    P[0]["old"] = {k: fill(d, T) for k, d in P[0].get("old", {}).items()}
+    P[0]["days"] = fill(P[0]["days"], T, begin=BEGIN)      # aftr versions(): th archive keeps th picks · old cuts grow too (whoever runs 1)
+    P[0]["old"] = {k: fill(d, T, begin=BEGIN) for k, d in P[0].get("old", {}).items()}
     (DATA / "plans.json").write_text(json.dumps(P, ensure_ascii=False, indent=1), encoding="utf-8")
 
     first_page = {}

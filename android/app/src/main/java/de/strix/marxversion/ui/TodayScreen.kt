@@ -196,9 +196,8 @@ fun TodayScreen(vm: AppVm, askNotif: () -> Unit, openChapter: (String, String) -
                     fontSize = 14.sp, modifier = Modifier.padding(12.dp))
             }
         }
-        // ── ✔️ update went thru (DEV) · 💾 fresh install: saved data back? (D-128) ──
+        // ── ✔️ update went thru (DEV) ──
         UpdateWorkedCard(vm, Modifier.padding(horizontal = 16.dp).padding(bottom = 10.dp))
-        BringBackCard(vm, Modifier.padding(horizontal = 16.dp).padding(bottom = 10.dp))
         // ── 🔥 streak widget on top (@1112): chain + week + Stempelkarte = th 1st thing u see ──
         // Column, not Box: Hero emits th widget + its 4 HookNotes as siblings ➡ i a Box they stacked ON th hero (qa_1117 r3 🐛 "top hook occludes")
         Column(Modifier.padding(horizontal = 16.dp).padding(bottom = 12.dp)) { Hero(days, feast, dt, s.testMode) }   // D-036 = A (🦠 @1116)
@@ -206,6 +205,7 @@ fun TodayScreen(vm: AppVm, askNotif: () -> Unit, openChapter: (String, String) -
         Column(Modifier.padding(horizontal = 16.dp).padding(bottom = 28.dp)) {
             PlanHome(vm, openPlans)
             HookNote(Hook.TINY, s.testMode)
+            BringBackCard(vm, Modifier.padding(top = 10.dp))   // 💾 fresh install: saved data back? (D-128) · under th reading, most r new (D-134)
         }
         // ── 🃏 th quote cards ──
         CardCarousel(vm, extras, vod?.let { CardItem(it, CardItem.Kind.TODAY, 0, feast) }, amenToday, speaker, jump, openChapter, amen)
@@ -391,7 +391,7 @@ private fun Hero(days: List<DayLog>, feast: Feast?, dt: DayTime, hooked: Boolean
             color = white, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(top = 2.dp))
         Gap(12)
         // 🎯 nxt milestone bar (D-045 c · goal gradient) · stamp row + rank ➡ Stempeluhr pane + My Capital
-        MilestoneBar(st, g.next, Modifier.fillMaxWidth())
+        if (st > 0) MilestoneBar(st, g.next, Modifier.fillMaxWidth())   // day 0 said "7 to go to 7" (D-134)
     }
     HookNote(Hook.STREAK, hooked)
     HookNote(Hook.MILESTONE, hooked)

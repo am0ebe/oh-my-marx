@@ -743,11 +743,25 @@ class PlanParts(unittest.TestCase):
         s = self.P[0]
         self.assertEqual(s["id"], self.b.START)
         for cut in [s["days"], *s["old"].values()]:
-            self.assertEqual([i for i, d in enumerate(cut) if not self.b.PART[0] <= self.words(d) <= self.b.PART[1]], [])
+            self.assertEqual([i for i, d in enumerate(cut) if i and not self.b.PART[0] <= self.words(d) <= self.b.PART[1]], [])
+            self.assertTrue(5 * self.b.WORDS_MIN <= self.words(cut[0]) <= self.b.PART[1], "day 1 = a short start (D-134)")
             ids = [i for d in cut for i in d["v"]]
             self.assertEqual(len(ids), len(set(ids)), "no ¶ on 2 days")
-            for d in cut:
+            for d in cut[1:]:
                 self.assertLessEqual(set(d["core"]), set(d["v"]), "th picked ¶ r still there")
+
+    def test_day_1_opens_with_the_vampire(self):
+        """D-134: th 1st ¶ a new reader sees · was 8,1 + th A—B lines, whose drawing isn't shown"""
+        for cut in [self.P[0]["days"], *self.P[0]["old"].values()]:
+            self.assertEqual(cut[0]["v"], ["8,9", "8,10", "8,11", "8,12", "8,13", "8,14"])
+            self.assertIn("vampire-like", self.V[cut[0]["v"][0]]["en"])
+            self.assertTrue(cut[0]["ad"], "its Andacht is still found")
+
+    def test_fill_begin(self):
+        T = [{"id": f"1,{i}", "kap": "1", "de": "w " * 100} for i in range(1, 7)]
+        got = self.b.fill([{"v": ["1,2", "1,3"]}, {"v": ["1,6"]}], T, part=(400, 500), begin={0: "1,3"})
+        self.assertEqual([d["v"] for d in got], [["1,3", "1,4", "1,5"], ["1,6"]])
+        self.assertEqual(got[0]["core"], ["1,2", "1,3"])
 
     def test_no_part_of_any_plan_over_10_minutes(self):
         self.assertEqual([(p["id"], i) for p in self.P for i, d in enumerate(p["days"]) if self.words(d) > 10 * self.b.WORDS_MIN], [])

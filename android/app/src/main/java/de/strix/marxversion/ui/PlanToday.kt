@@ -146,7 +146,7 @@ fun planVoiced(now: String?, dayIds: List<String>): String? = now?.let { BookPla
 /** th active plan's card (was Today's "Lesepläne" block) · Plans tab top
  *  🎧 plan day = th 1 book player (🦠 #618 "same ctrls as th audio book", was an own MediaPlayer wo bar, 🦠 @1205) ➡ [AppVm.playPlan] */
 @Composable
-fun PlanToday(vm: AppVm, st: RewardState) {
+fun PlanToday(vm: AppVm, st: RewardState, spot: PlanSpot = remember { PlanSpot() }) {
     val s by vm.settings.collectAsStateWithLifecycle()
     val days by vm.days.collectAsStateWithLifecycle()
     val lang = LocalLang.current
@@ -165,6 +165,7 @@ fun PlanToday(vm: AppVm, st: RewardState) {
     val pinned = planDays !== plan.days
     val idx = planIndex(done, planDays.size)
     val accent = PlanAccent
+    androidx.compose.runtime.SideEffect { spot.part = if (idx != null && planToday == null) "${plan.id}|$idx" else null }   // 📍 D-134
     if (idx == null) {
         // 🏁 finished: nvr show th last page again
         Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = Color.White), border = BorderStroke(2.dp, Gold)) {
@@ -226,7 +227,7 @@ fun PlanToday(vm: AppVm, st: RewardState) {
             }
         }
         LinearProgressIndicator(progress = { (idx + if (planToday != null) 1 else 0).toFloat() / planDays.size },
-            color = accent, trackColor = accent.copy(alpha = 0.15f),
+            color = accent, trackColor = accent.copy(alpha = 0.15f), gapSize = 0.dp, drawStopIndicator = {},   // th dot at th end looked like a slider
             modifier = Modifier.fillMaxWidth().padding(top = 10.dp).height(4.dp).clip(Shapes.pill))
         Gap(8)
         // 🕯️ Andacht = th plan day's own words · 🦠 @1205 "doesn't need voice at all" ➡ txt only
@@ -241,7 +242,7 @@ fun PlanToday(vm: AppVm, st: RewardState) {
         Gap(8)
         // qa_1116 r2.1: full txt · ¶ menu "Vorlesen" = th plan voice (this day only, book bar #618) · ¶ being read = tint + 🎧
         CompositionLocalProvider(LocalBookListen provides listen) {
-            verses.forEach { VerseView(vm, it, voiced = it.id == voiced); Gap(4) }
+            verses.forEach { Box(spot.mark(it.id)) { VerseView(vm, it, voiced = it.id == voiced) }; Gap(4) }
         }
         // 💡 curated plans (🤖 Ludditen): NEW bridge txt Marx ➡ today, under th original passage (#6)
         val br = bridge(plan.id, idx, day, pinned)

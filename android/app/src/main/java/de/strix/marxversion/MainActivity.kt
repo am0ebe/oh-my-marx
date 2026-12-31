@@ -188,10 +188,12 @@ private fun App(vm: AppVm) {
     // Android 13+ runtime permission 4 notifications
     val notifPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
     val askNotif = { if (Build.VERSION.SDK_INT >= 33) notifPermission.launch(Manifest.permission.POST_NOTIFICATIONS) }
-    LaunchedEffect(Unit) {
-        // 1st start: ask once + plan th daily Losung w th saved time
-        if (s.notifOn) { askNotif(); schedule(vm.getApplication(), true, s.notifHour, s.notifMinute) }
-    }
+    LaunchedEffect(Unit) { if (s.notifOn) schedule(vm.getApplication(), true, s.notifHour, s.notifMinute) }   // th daily verse, saved time
+    // 🔔 D-134: th question comes once a 1st day is read + its rewards r closed (was: on th very 1st start, b4 a word o Marx) · ≤ 1× per start
+    val readDays by vm.days.collectAsStateWithLifecycle()
+    var asked by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+    val askNow = s.notifOn && !asked && readDays.isNotEmpty() && !fx.busy
+    LaunchedEffect(askNow) { if (askNow) { kotlinx.coroutines.delay(600); asked = true; askNotif() } }
     val openChapter = { kap: String, v: String -> nav.navigate("chapter/$kap?v=$v") }
     val openHooked = { nav.open("hooked") }
     // 🏠 Marx icon / title / "Heute" tab ➡ Home + back 2 th 1st card · alr home ➡ only glide 2 card 1 (no re-nav = no flicker)

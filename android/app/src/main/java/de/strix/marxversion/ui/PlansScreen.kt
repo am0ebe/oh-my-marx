@@ -58,9 +58,13 @@ fun PlansScreen(vm: AppVm, openPlan: (String) -> Unit) {
     val nxt by vm.nextUnlock.collectAsStateWithLifecycle()
     val rw = androidx.compose.runtime.remember { RewardState() }
     val shown = vm.content.plans.filter { !it.lockedFor(open) }
-    LazyColumn(Modifier.fillMaxWidth().padding(horizontal = Space.gutter), verticalArrangement = Arrangement.spacedBy(Space.betwPanels)) {
+    val list = androidx.compose.foundation.lazy.rememberLazyListState()
+    val spot = androidx.compose.runtime.remember { PlanSpot() }
+    KeepPlanSpot(vm, list, spot)
+    LazyColumn(Modifier.fillMaxWidth().padding(horizontal = Space.gutter).testTag("plansList"), state = list,
+        verticalArrangement = Arrangement.spacedBy(Space.betwPanels)) {
         // 📚 today's plan day on top (🦠 @1205, was on Today) · th list below = pick / switch
-        item { Box(Modifier.padding(top = Space.l)) { PlanToday(vm, rw) } }
+        item { Box(spot.cardMark.padding(top = Space.l)) { PlanToday(vm, rw, spot) } }
         item {
             Column {
                 Text(tr("Lesepläne", "Reading plans"), style = MaterialTheme.typography.titleLarge, color = Ds.ink,

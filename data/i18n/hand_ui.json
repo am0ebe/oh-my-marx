@@ -8,6 +8,7 @@
  },
  "it": {
   "Say Amen": "Di' amen",
+  "Stopped halfway? The reading plan opens where you left off": "Ti sei fermato a metà? Il piano di lettura si apre dove eri rimasto",
   "The streak grows with the reading plan, an Amen on the quote no longer counts. The days you already have still count": "La serie cresce con il piano di lettura, un amen alla citazione non conta più. I giorni già raccolti continuano a contare",
   "streak %d · tier %d": "serie %d · grado %d", "streak %d · ♀": "serie %d · ♀", "Strike days: %d of %d": "Giorni di sciopero: %d di %d",
   "🏅 Milestone": "🏅 Traguardo", "⚡ 1 · Trigger": "⚡ 1 · Innesco",
@@ -28,6 +29,7 @@
  },
  "es": {
   "Say Amen": "Di amén",
+  "Stopped halfway? The reading plan opens where you left off": "¿Lo dejaste a medias? El plan de lectura se abre donde lo dejaste",
   "The streak grows with the reading plan, an Amen on the quote no longer counts. The days you already have still count": "La racha crece con el plan de lectura, un amén en la cita ya no cuenta. Los días que ya llevas siguen contando",
   "Feedback": "Opinión",
   "streak %d · tier %d": "racha %d · grado %d", "streak %d · ♀": "racha %d · ♀", "Strike days: %d of %d": "Días de huelga: %d de %d",
@@ -47,6 +49,7 @@
  },
  "pt": {
   "Say Amen": "Dizer amém",
+  "Stopped halfway? The reading plan opens where you left off": "Parou no meio? O plano de leitura abre onde você parou",
   "The streak grows with the reading plan, an Amen on the quote no longer counts. The days you already have still count": "A sequência cresce com o plano de leitura, um amém na citação não conta mais. Os dias que você já tem continuam contando",
   "Share app": "Enviar app", "Share card": "Enviar cartão", "Source": "Código",
   "streak %d · tier %d": "sequência %d · grau %d", "streak %d · ♀": "sequência %d · ♀", "Strike days: %d of %d": "Dias de greve: %d de %d",
@@ -66,6 +69,7 @@
  },
  "zh": {
   "Say Amen": "说阿门",
+  "Stopped halfway? The reading plan opens where you left off": "读到一半停下了？阅读计划会从你上次停下的地方打开",
   "The streak grows with the reading plan, an Amen on the quote no longer counts. The days you already have still count": "连续天数随阅读计划增长，对语录说阿门不再计入。你已有的天数依然算数",
   "streak %d · tier %d": "连续 %d 天 · 第 %d 阶", "streak %d · ♀": "连续 %d 天 · ♀", "Strike days: %d of %d": "罢工日：%d / %d",
   "The new version is signed with another key, so Android won't put it over this one. Our mistake, not your internet. This app keeps working.": "新版本使用了不同的签名密钥，因此安卓无法将它覆盖安装到当前版本上。这是我们的失误，与你的网络无关。当前应用可以继续使用。",
@@ -85,6 +89,7 @@
  },
  "ar": {
   "Say Amen": "قل آمين",
+  "Stopped halfway? The reading plan opens where you left off": "توقفت في منتصف القراءة؟ تُفتح خطة القراءة من حيث توقفت",
   "The streak grows with the reading plan, an Amen on the quote no longer counts. The days you already have still count": "السلسلة تنمو مع خطة القراءة، وقول آمين عند الاقتباس لم يعد يُحتسب. الأيام التي جمعتها من قبل لا تزال محسوبة",
   "Read today's part": "اقرأ جزء اليوم",
   "streak %d · tier %d": "السلسلة %d · الدرجة %d", "streak %d · ♀": "السلسلة %d · ♀", "Strike days: %d of %d": "أيام الإضراب: %d من %d",
@@ -105,6 +110,7 @@
  },
  "fr": {
   "Say Amen": "Dire amen",
+  "Stopped halfway? The reading plan opens where you left off": "Arrêté en cours de route ? Le plan de lecture s'ouvre là où tu en étais",
   "The streak grows with the reading plan, an Amen on the quote no longer counts. The days you already have still count": "La série grandit avec le plan de lecture, un amen sur la citation ne compte plus. Tes jours déjà acquis comptent toujours",
   "Ask for it in %s": "Je le veux aussi : %s",
   "streak %d · tier %d": "série %d · palier %d", "streak %d · ♀": "série %d · ♀", "Strike days: %d of %d": "Jours de grève : %d sur %d",
@@ -125,6 +131,7 @@
  },
  "ru": {
   "Say Amen": "Сказать «Аминь»",
+  "Stopped halfway? The reading plan opens where you left off": "Чтение прервалось на середине? План чтения откроется на том же месте",
   "The streak grows with the reading plan, an Amen on the quote no longer counts. The days you already have still count": "Серия растёт с планом чтения, «Аминь» под цитатой больше не считается. Уже набранные дни остаются в счёте",
   "streak %d · tier %d": "серия %d · ступень %d", "streak %d · ♀": "серия %d · ♀", "Strike days: %d of %d": "Дни забастовки: %d из %d",
   "Copy": "Копия", "Share app": "Позвать друзей","Share card": "Послать цитату",
@@ -145,6 +152,7 @@
  },
  "hi": {
   "Say Amen": "आमीन कहें",
+  "Stopped halfway? The reading plan opens where you left off": "बीच में रुक गए? पढ़ने की योजना वहीं से खुलती है जहाँ आपने छोड़ा था",
   "The streak grows with the reading plan, an Amen on the quote no longer counts. The days you already have still count": "सिलसिला पढ़ने की योजना से बढ़ता है, उद्धरण पर आमीन अब नहीं गिना जाता। आपके पहले के दिन अब भी गिने जाते हैं",
   "🔊 Load the AI voice?": "🔊 एआई आवाज़ लोड करें?",
   "streak %d · tier %d": "सिलसिला %d · स्तर %d", "streak %d · ♀": "सिलसिला %d · ♀", "Strike days: %d of %d": "हड़ताल के दिन: %d / %d",
@@ -166,6 +174,7 @@
  },
  "bn": {
   "Say Amen": "আমেন বলুন",
+  "Stopped halfway? The reading plan opens where you left off": "মাঝপথে থেমেছেন? পড়ার পরিকল্পনা সেখান থেকেই খুলবে যেখানে আপনি থেমেছিলেন",
   "The streak grows with the reading plan, an Amen on the quote no longer counts. The days you already have still count": "ধারা বাড়ে পড়ার পরিকল্পনার সঙ্গে, উদ্ধৃতিতে আমেন বলা আর গোনা হয় না। আপনার আগের দিনগুলো এখনও গোনা হয়",
   "streak %d · tier %d": "ধারা %d · স্তর %d", "streak %d · ♀": "ধারা %d · ♀", "Strike days: %d of %d": "ধর্মঘটের দিন: %d / %d",
   "⬇️ Download page: the APK with built-in updates comes first": "⬇️ ডাউনলোড পেজ: বিল্ট-ইন আপডেট সহ APK সবার আগে",
@@ -186,6 +195,7 @@
  },
  "ur": {
   "Say Amen": "آمین کہیں",
+  "Stopped halfway? The reading plan opens where you left off": "بیچ میں رک گئے؟ پڑھنے کا منصوبہ وہیں سے کھلتا ہے جہاں آپ نے چھوڑا تھا",
   "The streak grows with the reading plan, an Amen on the quote no longer counts. The days you already have still count": "سلسلہ پڑھنے کے منصوبے کے ساتھ بڑھتا ہے، اقتباس پر آمین اب شمار نہیں ہوتی۔ آپ کے پہلے کے دن اب بھی شمار ہوتے ہیں",
   "streak %d · tier %d": "سلسلہ %d · درجہ %d", "streak %d · ♀": "سلسلہ %d · ♀", "Strike days: %d of %d": "ہڑتال کے دن: %d / %d",
   "The new version is signed with another key, so Android won't put it over this one. Our mistake, not your internet. This app keeps working.": "نیا ورژن کسی اور کلید سے دستخط شدہ ہے، اس لیے Android اسے اس کے اوپر انسٹال نہیں کرتا۔ غلطی ہماری ہے، آپ کے انٹرنیٹ کی نہیں۔ یہ ایپ چلتی رہے گی۔",
@@ -206,6 +216,7 @@
  },
  "id": {
   "Say Amen": "Ucapkan amin",
+  "Stopped halfway? The reading plan opens where you left off": "Berhenti di tengah? Rencana bacaan terbuka di tempat kamu berhenti",
   "The streak grows with the reading plan, an Amen on the quote no longer counts. The days you already have still count": "Rangkaian tumbuh bersama rencana bacaan, amin pada kutipan tidak lagi dihitung. Hari-hari yang sudah kamu kumpulkan tetap dihitung",
   "streak %d · tier %d": "rangkaian %d · tingkat %d", "streak %d · ♀": "rangkaian %d · ♀", "Strike days: %d of %d": "Hari mogok: %d dari %d",
   "🏅 Milestone": "🏅 Tonggak",
