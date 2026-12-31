@@ -60,6 +60,9 @@ _✂️ rule (🦠 @1113): drop candidate ➡ flag `✂️` on its line, nvr rm 
 
 ## 👀
 - _🦠 boxes below + [v1_checks](v1_checks.md) = optional, not a gate (maintenance @1206 · #544)_
+- 🚪 **#861 a new reader's 1st 3 days** (@1231 · [D-134](adr.md)) · DEV 1.2.7
+  - [x] 🤖 305 app + 123 script tsts · CI 1831 ✅ · update tst 36 / 36, live · walked on th emulator DE day 1 ➡ 3, EN day 1
+  - [ ] 🦠 1 min: DEV app ➡ Heute lesen ➡ scroll halfway ➡ close th app ➡ open ➡ Heute lesen = same line? · day 1 starts w „Der Kapitalist hat die Arbeitskraft … gekauft" (vampire ¶, ~5 min, 3 less than oth days): good opener ❓
 - 🎯 **#831 core = read a part a day** (@1230 · [D-130 .. D-133](adr.md)) · DEV 1.2.6
   - [x] 🤖 CI 1818 ✅ · update tst 18 / 18 on Android 15 + 17 · emulator: 40-day streak ➡ part read ➡ 41
   - [ ] 🦠 DEV app ➡ Install ➡ Home ➡ "Heute lesen" ➡ read ➡ "Tag geschafft" ➡ ☭ hits th star: feels right? · 7 / 21 read days til more plans open ok ❓

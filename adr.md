@@ -21,7 +21,7 @@ _SDD: code says **wh** · th file says **y** · drift = a bug · fmt ➡ `pr/vib
 _Template v2.1 since 20 Nov (converted via `pr/vibe++/adr_convert.md`). Field names: Y = why · Ctx = what forced it · Scope = what it covers · Ck = how to check._
 
 ### D-134 @1231 · 🚪 A new reader's 1st 3 days: th vampire 1st · th part remembers ur place · no question b4 th 1st read day · Accepted (M8 #861 "fresh-eyes walk … fix th top 3, simplify", 🦠 can veto)
-- **ctx**: DEV 1.2.6 walked on th emulator as a new reader, day 1 ➡ 3, EN (+ day 1 DE)
+- **ctx**: DEV 1.2.6 walked on th emulator as a new reader, day 1 ➡ 3, EN (+ day 1 DE) · th fixed build again: DE day 1 ➡ 3, EN day 1
   - day 1 opened w 8,1-8,6 = Marx's A—B line sums, "we have 3 other lines:" + th lines weren't there (8,3-8,5 = kind `meta`, nvr shown) · th plan promises "exciting bits first" · cause = `fill()` grows a part backwards wh forwards is taken
   - part read halfway ➡ oth tab o app killed ➡ top again, 9 min o scrolling lost
   - very 1st screen = Android's notification question, behind it "Had the app before?", then "7 to go to 7"

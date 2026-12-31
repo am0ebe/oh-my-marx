@@ -1,6 +1,11 @@
 # eos omm — resume log · newest on TOP
 _1 block per /eos · written by /eos § 3 · todo keeps 1 line: `▶ resume ➡ eos.md`_
 
+## 270101 ~00:45 · ✔️ #861 (M8): new reader's day 1 ➡ 3 walked + 3 fixes · DEV 1.2.7 live
+- **at** · 3b1e1ae · CI 1831 ✅ · update tst 36 / 36 (Android 15 + 17) · deploylog · why ➡ [D-134](adr.md) · 🦠 reads [blast_1231.md](blast_1231.md)
+- **▶ NEXT** · wh 🦠 says aftr using it · then todo 🔵 "seen on th #861 walk" (lines + tables left out o th book = 1st) · stable = his word
+- **⚠️** · `/tmp` quota full ➡ `TMPDIR=~/.cache/omm/tmp` 4 push / deploy / gradle, output ➡ file on disk, "failed" jobs may hv run fine · walk again: `~/.cache/omm/walk_1231/` (`boot.py omm372 walk.sh` under flock, new.apk next 2 it) · `omm372` screen = 320 × 640 ➡ `wm size` 1st
+
 ## 261230 ~23:30 · ✔️ #850 + #852 (M8): web audit, our page fixed + live
 - **at** · f6f2782 · CI 1821 ✅ · 1.1.0 download page re-rendered (page only, version.json same) ➡ says th chat ends w th nxt version · 13 languages · EN audiobook · link home · deploylog 23:29 · finds = `pr/web/audit_1230/omm.md`
 - **▶ NEXT** · nxt DEV build brings "New in this test build" on `/dev/` by itself · nxt stable: new `img/shots/` i th same ship (now they show th Circle tab) + tell web 2 copy them i2 th case · then th block below
