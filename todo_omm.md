@@ -62,7 +62,7 @@ _✂️ rule (🦠 @1113): drop candidate ➡ flag `✂️` on its line, nvr rm 
 - _🦠 boxes below + [v1_checks](v1_checks.md) = optional, not a gate (maintenance @1206 · #544)_
 - 🪞 **#867 AR + UR book turns right-to-left · hyphens at big font** (@270101 · [D-137](adr.md)) · DEV 1.2.10
   - [x] 🤖 full suite + lint · CI 1852 ✅ · looked at on th emulator: AR · UR · EN turn, DE 1.5× · #869 hung test fixed
-  - [ ] 🤖 update tst green + live
+  - [x] 🤖 update tst 36 / 36 (Android 15 + 17), live 21:15 · 1st run 1 red = test phone stood at font 1.5 fr my walk, not th app
   - [ ] 🦠 20 s, optional: DEV app, fon font big ➡ Mein Kapital ➡ badge names „Siebentage-woche" · „Überstun-den" = reads ok?
 - 🧷 **#865 half sentences back · day 3 fr th top** (@270101 · [D-136](adr.md)) · DEV 1.2.9
   - [x] 🤖 310 app (16 skipped) + 127 script tsts · lint 0 · CI 1842 ✅ · update tst 36 / 36, live
