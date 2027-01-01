@@ -249,7 +249,9 @@ PART = (8 * WORDS_MIN, 10 * WORDS_MIN)   # a start-plan part: fill til ≥ 8 min
 
 # 🚪 D-134: a new reader's very 1st ¶ = "Capital is dead labour, that, vampire-like …" (~6 min) · was 8,1 = Marx's A—B line sums, whose
 #   3 lines aren't even shown (8,3-8,5 = kind meta)
-BEGIN = {0: "8,9"}
+# 🧷 D-136: day 3 = fr th top o 8.3 ("Den Trieb nach Verlängrung …" ➡ lace ➡ potteries ➡ th children speak) · was 8,41 "Wilhelm Wood,
+#   neunjährig", nobody had said who asks him
+BEGIN = {0: "8,9", 2: "8,38"}
 
 def fill(days, T, part=PART, begin={}):
     """🎯 core = ~10 min a day (D-133): th start plan's 2 picked ¶ = 1-2 min ➡ each day reads on fr them, th ¶ th follow i th book
@@ -292,6 +294,23 @@ def versions(P, f=None):
     f.write_text(json.dumps(arch, ensure_ascii=False, indent=1), encoding="utf-8")
     return P
 
+# 🧷 D-136: half sentences split.py took 4 headings ("andrerseits als" + a quote) ➡ stand b4 th nxt ¶, as i th book
+LEADS = ("13,108", "13,134", "18,13", "23,101", "23,158")
+
+def leads(V):
+    """{¶ id: th half sentence right b4 it} · a split.py change th moves 1 ➡ fail loud"""
+    out = {n["id"]: v for v, n in zip(V, V[1:])
+           if v["id"] in LEADS and v["kind"] == "meta" and n["kind"] == "text" and n["kap"] == v["kap"]}
+    if len(out) != len(LEADS) and {"13,108", "23,158"} & {v["id"] for v in V}:
+        raise SystemExit(f"leads: only {[v['id'] for v in out.values()]} o {LEADS} stand b4 a text ¶")
+    return out
+
+def glue(v, lead):
+    """th shown txt = lead + ¶ · ld / le = how many chars th lead takes: audiobook clips r keyed by th ¶ wo it (data/Content.kt said)"""
+    for k, n in (("de", "ld"), ("en", "le")):
+        if t := lead[k].strip():
+            v[k], v[n] = f"{t} {v[k]}", len(t) + 1
+
 PART_HEAD = re.compile(r"(\w+ Buch .*)?(Erster|Zweiter|Dritter|Vierter|Fünfter|Sechster|Siebenter) Abschnitt |Erstes Buch ")
 
 def gaps(V):
@@ -302,6 +321,7 @@ def gaps(V):
     for v in V:
         if v["kind"] == "text":
             last = v
+        elif v["id"] in LEADS: continue     # shown, glued 2 th nxt ¶
         elif last and last["kap"] == v["kap"] and not v["kap"].startswith("V") and not PART_HEAD.match(v["de"]):
             g = "t" if v["kind"] == "table" and "=" not in v["de"] else "l"
             o = out.setdefault(last["id"], {"gap": "", "gape": ""})
@@ -357,6 +377,9 @@ def main():
                      for i, ids in enumerate(p["days"]) if ids]
         p.pop("x", None)
     versions(P)
+    by_lead = leads(V)                 # aftr scores, quotes + plan cuts: those key by th ¶ alone ➡ nothing shifts
+    for o in out:
+        if o["id"] in by_lead: glue(o, by_lead[o["id"]])
     T = [o for o in out if o["kind"] == "text"]
     P[0]["days"] = fill(P[0]["days"], T, begin=BEGIN)      # aftr versions(): th archive keeps th picks · old cuts grow too (whoever runs 1)
     P[0]["old"] = {k: fill(d, T, begin=BEGIN) for k, d in P[0].get("old", {}).items()}

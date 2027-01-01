@@ -394,7 +394,7 @@ class AppVm(app: Application) : AndroidViewModel(app) {
     private val bk get() = bookOf(settings.value.lang)
     /** stale guard: clip sha = sha12 o th txt it was rendered fr (DE ¶ 4 de · EN ¶ 4 en) */
     private fun bookQueue(kap: String, from: String?) = bk.let { b ->
-        b.queue(kap, from) { id -> content.verse(id)?.let { v -> if (b.lang == "en") v.en else v.de } } }
+        b.queue(kap, from) { id -> content.verse(id)?.said(b.lang == "en") } }
     /** 🔊 quote card (#616): th book's clip 4 this ¶ i th card's lang (DE · EN), w th voice name · no book i that lang / not loaded = null
      *  IO (reads th chapter index once) ➡ call off Main */
     fun bookClip(verse: String, l: Lang): Pair<java.io.File, String>? {
@@ -402,7 +402,7 @@ class AppVm(app: Application) : AndroidViewModel(app) {
         if (code !in de.strix.marxversion.data.AudioBook.LANGS) return null
         val b = marx.books[code] ?: return null
         val v = content.verse(verse) ?: return null
-        val f = b.clip(v.kap, verse, if (code == "en") v.en else v.de) ?: return null
+        val f = b.clip(v.kap, verse, v.said(code == "en")) ?: return null
         val m = b.localManifest()
         return f to de.strix.marxversion.data.VoicePacks.voiceName(m?.label.orEmpty(), m?.persona.orEmpty())
     }

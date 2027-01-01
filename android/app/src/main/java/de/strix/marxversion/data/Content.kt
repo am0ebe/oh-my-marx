@@ -31,7 +31,12 @@ data class Verse(
     val star: Boolean = false,                       // ⭐ top ~1/6 o its section ➡ Vers-des-Tages pool
     val gap: String = "",                            // ✂️ D-135: th book goes on w sth th app leaves out: "t" table · "l" short line / formula (build.py gaps)
     @SerialName("gape") val gapEn: String = "",      //   th EN ¶s sometimes hold it ➡ own mark
-)
+    @SerialName("ld") val leadDe: Int = 0,           // 🧷 D-136: 1st n chars = a half sentence glued on by build.py
+    @SerialName("le") val leadEn: Int = 0,
+) {
+    /** txt th audiobook clip is keyed by (sha) = wo th glued half sentence ➡ clips rendered b4 D-136 still play */
+    fun said(en: Boolean): String = if (en) this.en.drop(leadEn) else de.drop(leadDe)
+}
 
 @Serializable
 data class Note(val kap: String, val n: String, val de: String, val en: String = "")

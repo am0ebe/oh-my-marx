@@ -20,6 +20,15 @@ _SDD: code says **wh** · th file says **y** · drift = a bug · fmt ➡ `pr/vib
 ## 🧾 decisions (newest on top)
 _Template v2.1 since 20 Nov (converted via `pr/vibe++/adr_convert.md`). Field names: Y = why · Ctx = what forced it · Scope = what it covers · Ck = how to check._
 
+### D-136 @270101 · 🧷 5 half sentences r back i th book · plan day 3 starts at th top o its section · Accepted (M8 #865 on 🦠's word "decide urself if ux, secu, art", 🦠 can veto)
+- **ctx**: 5 o D-135's "left out" lines weren't tables: Marx's half sentence b4 a quote ("andrerseits als …"), `split.py` took it 4 a heading ¶ · day 3 opened w 8,41 "Wilhelm Wood, neunjährig": who asks him stands i 8,40
+- **dc**: (1) `build.py` `LEADS` glues each onto th ¶ right aftr it, DE + EN · `translate_full.py --export` does th same i 11 langs (both halves were translated alr, 20 seams fixed by hand, `hand.json`) · no "left out" line there (2) `BEGIN` day 3 = 8,38, top o 8.3, same ~10 min, ends 8,59 (was 8,63)
+- **y**: glued at build, aftr scores · quotes · plan cuts ➡ no ¶ nr, plan or note shifts · `ld` / `le` = length o th glued bit ➡ audiobook clip still matches its ¶ (`Verse.said`), else these 5 wd be silent
+- **alt**: fix `split.py` (all ¶ nrs aftr it move, scores + 11 langs asked again) · each half sentence = own ¶ (nobody wants 2 mark o share "andrerseits als")
+- **limits**: th 🎧 audiobook doesn't say th half sentences til these chapters r rendered again (as b4) · whoever is i day 3 right now sees 3 more ¶ on top
+- **undo**: revert th #865 commits, no data touched
+- **ck**: `ContentTest.halfSentencesAreShown` · `test_bin` `test_leads_*` · `test_day_3_opens_at_the_top_of_its_section`
+
 ### D-135 @270101 · 🔎 Honest small things: a ✔ only on wh u read · left-out places say so · a finished plan can be read again · Accepted (M8 #864 on 🦠's word "Decide [urself] if ux, secu, art, etc", 🦠 can veto)
 - **ctx**: open ❓ fr #861 + #843 · 6 prefaces ticked on day 1, nobody read them · "export coming" stood i My Capital, it's long there · 37 places where th book goes on w a table / line th app hasn't got, wo a word ("we have 3 other lines:" ➡ nothing) · finished plan = dead end
 - **dc**: (1) prefaces unticked, each ticks by itself, all 6 = 1 chapter i th count · ch. 8 stays ticked: its row says y ("already lived") (2) "export coming" out (3) `build.py gaps()` marks th ¶ b4 a left-out spot ➡ 1 quiet line there: table ⬄ short bit (line / formula) · not 4 titles, dates, signatures · EN own mark: its ¶ sometimes hold th table (4) finished plan ➡ "Read it again" ➡ part 1, old days stay i th log (streak · badges · unlocks) · mark = `plans_again` "plan|last day o th round b4" (5) D-133's numbers = confirmed: 3 plans aftr 7 read days, rest aftr 21 (o 1 finished plan)

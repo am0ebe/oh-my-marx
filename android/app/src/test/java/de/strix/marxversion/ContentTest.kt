@@ -146,4 +146,19 @@ class ContentTest {
         assertTrue("no title / date / signature", verses.none { it.kap.startsWith("V") && it.gap.isNotEmpty() })
         assertEquals("", v["3,100"]!!.gap)   // Part head aftr it ≠ a gap
     }
+
+    /** 🧷 D-136: 5 half sentences stand b4 their ¶ i all 13 langs, no "left out" line there · audiobook clips stay keyed by th ¶ alone */
+    @Test fun halfSentencesAreShown() {
+        val v = verses.associateBy { it.id }
+        val start = mapOf("13,109" to "andrerseits als \"einen", "13,135" to "In einer Manchester Feinspinnerei wurde \"vermittelst",
+            "18,14" to "Die Bestimmung des Arbeitspreises durch Tageswert", "23,102" to "Als allgemeines Resultat ergab sich, daß \"nur",
+            "23,159" to "Derselbe Zustand der Dinge dauerte ruhig fort, bis \"die Swing")
+        start.forEach { (id, s) -> assertTrue("$id: ${v[id]!!.de.take(60)}", v[id]!!.de.startsWith(s)) }
+        assertTrue(v["23,102"]!!.en.startsWith("As a general result it was found that “in only one"))
+        listOf("13,107", "13,133", "18,12", "23,100", "23,157").forEach { assertEquals(it, "" to "", v[it]!!.let { x -> x.gap to x.gapEn }) }
+        assertTrue(v["13,109"]!!.said(false).startsWith("\"einen ungeheuren"))
+        assertTrue("EN hs th words i th ¶ alr", v["13,109"]!!.let { it.said(true) == it.en && it.en.startsWith("on the other hand, as") })
+        assertTrue(v["18,14"]!!.said(true).startsWith("daily value"))
+        assertEquals("only these 5", start.keys, verses.filter { it.leadDe > 0 || it.leadEn > 0 }.map { it.id }.toSet())
+    }
 }

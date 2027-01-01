@@ -29,6 +29,7 @@ import argparse, functools, hashlib, json, pathlib, random, re, sys, time, urlli
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "bin"))
 import jsonl  # noqa: E402  (sibling module: a cut run costs ≤ 1 line)
+from build import leads  # noqa: E402
 from slips import GLOSS, gloss_key  # noqa: E402
 DATA = ROOT / "data"
 OUT = DATA / "i18n_full"
@@ -399,9 +400,11 @@ def export(langs):
     assets = ROOT / "android/app/src/main/assets/content"
     src = source()
     hidden = not_shown()
+    lead_of = leads(list(jsonl.rows(DATA / "verses.jsonl")))
     for lang in langs:
         out, stale, fixed, skip = {"v": {}, "fn": {}}, 0, 0, 0
-        for (kind, k), x in load(lang).items():
+        cache = load(lang)
+        for (kind, k), x in cache.items():
             de = src.get((kind, k), ("", ""))[0]
             if kind == "v" and k in hidden:
                 skip += 1; continue
@@ -414,6 +417,10 @@ def export(langs):
         for (kind, k), (de, _) in src.items():
             if k not in hidden and MARK.fullmatch(de.strip()):
                 out[kind][k] = de.strip()      # · th model put th whole nxt ¶ behind "[161]" i 11 langs (#769)
+        for k, v in lead_of.items():           # 🧷 D-136 half sentence b4 its ¶ (both alr translated)
+            x = cache.get(("v", v["id"]))
+            if k in out["v"] and x and x.get("src") == sha(v["de"]):
+                out["v"][k] = editor_words(lang, x["t"]).strip() + ("" if lang == "zh" else " ") + out["v"][k]
         f = assets / f"full_{lang}.json"
         f.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
         print(f"{lang}: book {len(out['v'])} · footnotes {len(out['fn'])} · 🩹 refs fixed {fixed} · stale {stale} · not shown {skip}"

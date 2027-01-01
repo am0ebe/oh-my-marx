@@ -757,6 +757,31 @@ class PlanParts(unittest.TestCase):
             self.assertIn("vampire-like", self.V[cut[0]["v"][0]]["en"])
             self.assertTrue(cut[0]["ad"], "its Andacht is still found")
 
+    def test_day_3_opens_at_the_top_of_its_section(self):
+        """D-136: was 8,41 "William Wood, 9 years old", who asks him stands i 8,40"""
+        for cut in [self.P[0]["days"], *self.P[0]["old"].values()]:
+            self.assertEqual(cut[2]["v"][:4], ["8,38", "8,39", "8,40", "8,41"])
+            self.assertTrue(cut[2]["ad"], "its Andacht is still found")
+
+    def test_leads_glued(self):
+        r = lambda i, kind, de, en: {"id": i, "kap": i.split(",")[0], "kind": kind, "de": de, "en": en}
+        V = [r("13,107", "text", "a", "a"), r("13,108", "meta", "andrerseits als", ""), r("13,109", "text", '"einen', "on th oth hand")]
+        with mock.patch.object(self.b, "LEADS", ("13,108",)):
+            got = self.b.leads(V)
+            self.b.glue(V[2], got["13,109"])
+            self.assertEqual((V[2]["de"], V[2]["ld"], V[2]["en"], V[2].get("le")), ('andrerseits als "einen', 16, "on th oth hand", None))
+            self.assertEqual(self.b.gaps(V), {})
+            V[2]["kind"] = "table"
+            with self.assertRaises(SystemExit): self.b.leads(V)
+
+    def test_leads_in_every_language(self):
+        lead = self.b.leads([json.loads(l) for l in open(BIN.parent / "data/verses.jsonl", encoding="utf-8")])
+        for lang in tf.LANGS:
+            full = json.loads((BIN.parent / f"android/app/src/main/assets/content/full_{lang}.json").read_text(encoding="utf-8"))["v"]
+            cache = tf.load(lang)
+            for k, v in lead.items():
+                self.assertTrue(full[k].startswith(cache["v", v["id"]]["t"]), (lang, k, full[k][:60]))
+
     def test_fill_begin(self):
         T = [{"id": f"1,{i}", "kap": "1", "de": "w " * 100} for i in range(1, 7)]
         got = self.b.fill([{"v": ["1,2", "1,3"]}, {"v": ["1,6"]}], T, part=(400, 500), begin={0: "1,3"})

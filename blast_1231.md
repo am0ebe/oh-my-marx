@@ -1,5 +1,13 @@
-# blast omm 270101 — #864 "decide urself"
+# blast omm 270101 — #865 "goon full speed ahead"
 _core: read a ~10 min part o Kapital a day, + keep coming back_
+
+① DEV app ➡ banner ➡ Install **1.2.9**: https://scagent.de/oh-my-marx/dev/
+② 5 half sentences r back i th book, 13 langs (b4: "left out" line) · eg ch. 23: "Als allgemeines Resultat ergab sich, daß …"
+③ plan day 3 starts at th top: werewolf hunger ➡ lace ➡ potteries ➡ then th children speak (b4: mid-list)
+④ 🎧 audiobook skips those 5 half sentences, as b4, til its nxt render
+⑤ 👤 🦠 nothing needed · y + undo ➡ [D-136](adr.md)
+
+# b4: 270101 — #864 "decide urself"
 
 ① DEV app ➡ banner ➡ Install **1.2.8**: https://scagent.de/oh-my-marx/dev/
 ② 📚 Read: prefaces start unticked, each gets its ✔ wh u read it
@@ -16,7 +24,7 @@ _core: read a ~10 min part o Kapital a day, + keep coming back_
 ⑤ 👤 🦠 1 min: try ③ on th fon · is ② a good opener ❓ · why ➡ [D-134](adr.md)
 
 ## seen, not fixed (todo 🔵)
-- day 3 starts mid-list · 5 o th "left out" lines r half sentences we cd show (#864) · th oth 3 finds = fixed, D-135
+- (all 5 finds o th walk = fixed: D-135 + D-136)
 - `/tmp` quota full on tow all evening: command output lost, repo-guard + 4 tsts red til their temp dir moved 2 `~/.cache/omm/tmp` ➡ sys' part o #861
 
 ## phase log

@@ -167,8 +167,8 @@ def head_aloud(st: str, lang: str = "de") -> str:
 
 
 # per lang: txt field i verses.json · section-title field · chapters.json title field · "Kapitel" word · read-aloud fn
-LANGS = {"de": dict(txt="de", st="st", title="de", kap="Kapitel", aloud=read_aloud),
-         "en": dict(txt="en", st="ste", title="en", kap="Chapter", aloud=read_aloud_en)}
+LANGS = {"de": dict(txt="de", lead="ld", st="st", title="de", kap="Kapitel", aloud=read_aloud),
+         "en": dict(txt="en", lead="le", st="ste", title="en", kap="Chapter", aloud=read_aloud_en)}
 
 
 def sha(s: str) -> str:
@@ -195,7 +195,8 @@ def build(hits=None, lang="de"):
                 rows.append(dict(id=f"b:{kap}:s{v['sec']}", text=head_aloud(v[L["st"]], lang), lang=lang, sha=sha(v[L["st"]]), kind="b", kap=kap))
             sec = v.get("sec")
             if t := L["aloud"](v[L["txt"]], hits):   # footnote-only ¶ ("[256]") = nothing 2 say ➡ no job (audio #473: 5 empty)
-                rows.append(dict(id=f"b:{v['id']}", text=t, lang=lang, sha=sha(v[L["txt"]]), kind="b", kap=kap))
+                # 🧷 D-136: sha = th ¶ wo its glued half sentence (app: Verse.said) ➡ old clips + a new render both stay valid
+                rows.append(dict(id=f"b:{v['id']}", text=t, lang=lang, sha=sha(v[L["txt"]][v.get(L["lead"], 0):]), kind="b", kap=kap))
         chars = sum(len(r["text"]) for r in rows)
         out.append(dict(n=i + 1, kap=kap, title=title, file=f"{i + 1:02d}_{kap}.jsonl", items=len(rows), chars=chars,
                         h=round(chars / CPS / 3600, 2), gpu_h=round(chars / CPS / 3600 * RTF, 2), rows=rows))

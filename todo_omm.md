@@ -60,6 +60,9 @@ _✂️ rule (🦠 @1113): drop candidate ➡ flag `✂️` on its line, nvr rm 
 
 ## 👀
 - _🦠 boxes below + [v1_checks](v1_checks.md) = optional, not a gate (maintenance @1206 · #544)_
+- 🧷 **#865 half sentences back · day 3 fr th top** (@270101 · [D-136](adr.md)) · DEV 1.2.9
+  - [ ] 🤖 full app suite + lint · 127 script tsts · CI · update tst · live
+  - [ ] 🦠 20 s, optional: DEV app ➡ 🔍 „Als allgemeines Resultat" ➡ ¶ 23,102 = 1 whole sentence, no „lässt … weg" above it?
 - 🔎 **#864 honest small things** (@270101 · [D-135](adr.md)) · DEV 1.2.8
   - [x] 🤖 309 app + 124 script tsts · CI 1841 ✅ · update tst 36 / 36, live · 4 screens looked at
   - [ ] 🦠 20 s, optional: DEV app ➡ Pläne ➡ Tag 2 ➡ end o ¶ 8,23 „Hier lässt die App eine Tabelle weg." = reads ok?
@@ -178,9 +181,7 @@ _✂️ rule (🦠 @1113): drop candidate ➡ flag `✂️` on its line, nvr rm 
 
 ## 🔵
 _maintenance @1206 (#544): 🔵 = bugs + infra only · rest moved ➡ `## 💭` (bottom)_
-- 🐛 🤖 rest o th #861 walk (th oth 3 = fixed, [D-135](adr.md)):
-  - day 3 starts mid-list ("William Wood, 9 years old") wo saying who asks
-  - 5 "left out" lines r half sentences, not tables (13,108 · 13,134 · 18,13 · 23,101 · 23,158: `split.py` took them 4 a heading) ➡ glue them 2 th nxt ¶ i DE + re-translate · then no "left out" there
+- 🎧 🤖 audiobook lacks th 5 half sentences ([D-136](adr.md)) ➡ comes w th nxt render o ch. 13 · 18 · 23, no own run
 - 🛡️ 👤 ops #834 b4 stable: old chat accounts · aftr th update no fon K which account ws its ➡ "mail us" can't work ➡ switch-off date 4 th chat server soon aftr stable ([review_831.md](review_831.md) D)
 - 🐛 🤖 quote o th day i EN = just "VI." on some days (seen @1230): ¶ 13,305 "Streusand drauf!" hs th wrong English ¶ next 2 it (`align.py`), th only 1 o 271 quotes ➡ gv it a `qe` · 🚫 don't rm it fr th pool: its size picks th day's quote, evy day wd change
 - 🛡️ 🤖 review_1225 leftovers (#717) ➡ table = SSOT: [review_1225.md](review_1225.md) § 📋 listed (#826 @1230 closed 3: daily-verse time · 🎧 walk · cut files) · left:
