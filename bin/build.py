@@ -292,8 +292,26 @@ def versions(P, f=None):
     f.write_text(json.dumps(arch, ensure_ascii=False, indent=1), encoding="utf-8")
     return P
 
+PART_HEAD = re.compile(r"(\w+ Buch .*)?(Erster|Zweiter|Dritter|Vierter|Fünfter|Sechster|Siebenter) Abschnitt |Erstes Buch ")
+
+def gaps(V):
+    """✂️ D-135: {¶ id: {gap, gape}} = right aftr this ¶ th book hs sth th app doesn't ship (kind table / meta) ➡ 1 honest line there
+    "t" table · "l" short line o formula (`=` i it: 1,99 · 9,6) · not a gap: titles, dates, signatures o th prefaces + Part heads
+    gape = EN: only wh th EN side holds sth 2 (empty = its txt stands i a neighbour ¶, eg 1,120 i 1,122)"""
+    out, last = {}, None
+    for v in V:
+        if v["kind"] == "text":
+            last = v
+        elif last and last["kap"] == v["kap"] and not v["kap"].startswith("V") and not PART_HEAD.match(v["de"]):
+            g = "t" if v["kind"] == "table" and "=" not in v["de"] else "l"
+            o = out.setdefault(last["id"], {"gap": "", "gape": ""})
+            for k, there in (("gap", True), ("gape", bool(v["en"].strip()))):
+                if there and o[k] != "t": o[k] = g      # caption + table = a table
+    return out
+
 def main():
     V = jl("verses.jsonl")
+    gap = gaps(V)
     old = {json.loads(l)["id"]: json.loads(l)["de"] for l in open(DATA / "verses_scored_v0.jsonl", encoding="utf-8")} \
         if (DATA / "verses_scored_v0.jsonl").exists() else {}
     by_de = {}
@@ -320,7 +338,7 @@ def main():
                   "star": v["id"] in stars and bool(q)}
             tw = tw_by.get(hashlib.sha1(v["de"].encode()).hexdigest()[:12])
             if tw: o["tw"] = tw
-        out.append(o)
+        out.append(o | gap.get(v["id"], {}))
 
     P = plans(out)
     X = extra_plans({o["id"] for o in out if o["kind"] == "text"})

@@ -184,12 +184,12 @@ fun marxoskopPool(all: List<Verse>, key: String): List<Verse> {
 
 /**
  * Endowed progress (Hooked ch3, car-wash cards: 2 free stamps ➡ +82% completion).
- * Vorworte "geschenkt" + Kap 8 Arbeitstag "gelebt — du arbeitest ja schon".
+ * Kap 8 Arbeitstag "gelebt — du arbeitest ja schon" · th prefaces were a gift 2 til D-135: a ✔ on sth nobody read
  */
-val ENDOWED = setOf("V", "8")
+val ENDOWED = setOf("8")
 
-/** chapter counts as done at ≥ 90% verses read · returns kap ➡ done */
-fun chapterDone(all: List<Verse>, readIds: Set<String>): Map<String, Boolean> =
-    all.groupBy { if (it.kap.startsWith("V")) "V" else it.kap }.mapValues { (kap, vs) ->
+/** chapter counts as done at ≥ 90% verses read · returns kap ➡ done · all prefaces = 1 chapter ("V"), `each` = evy preface by itself (V1 …) */
+fun chapterDone(all: List<Verse>, readIds: Set<String>, each: Boolean = false): Map<String, Boolean> =
+    all.groupBy { if (!each && it.kap.startsWith("V")) "V" else it.kap }.mapValues { (kap, vs) ->
         kap in ENDOWED || vs.count { it.id in readIds } >= vs.size * 0.9
     }

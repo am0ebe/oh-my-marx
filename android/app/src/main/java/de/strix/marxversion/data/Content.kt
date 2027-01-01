@@ -29,6 +29,8 @@ data class Verse(
     @SerialName("pol") val polemic: Boolean = false,  // Marx roasts a named person/group
     @SerialName("bib") val bible: Boolean = false,
     val star: Boolean = false,                       // ⭐ top ~1/6 o its section ➡ Vers-des-Tages pool
+    val gap: String = "",                            // ✂️ D-135: th book goes on w sth th app leaves out: "t" table · "l" short line / formula (build.py gaps)
+    @SerialName("gape") val gapEn: String = "",      //   th EN ¶s sometimes hold it ➡ own mark
 )
 
 @Serializable

@@ -128,8 +128,22 @@ class ContentTest {
 
     @Test fun endowedProgress() {
         val done = chapterDone(verses, emptySet())
-        assertEquals(true, done["V"])
+        assertEquals("prefaces nobody read = no ✔ (D-135)", false, done["V"])
         assertEquals(true, done["8"])  // "schon gelebt"
-        assertEquals(2, done.values.count { it })
+        assertEquals(1, done.values.count { it })
+        // 1 preface read ➡ its own row ticks, th count (all 6 = 1 chapter) doesn't yet
+        val v1 = verses.filter { it.kap == "V1" }.map { it.id }.toSet()
+        assertEquals(setOf("V1", "8"), chapterDone(verses, v1, each = true).filterValues { it }.keys)
+        assertEquals(setOf("8"), chapterDone(verses, v1).filterValues { it }.keys)
+    }
+
+    /** ✂️ D-135: where th book hs a table / line th app lacks, th ¶ b4 it says so */
+    @Test fun leftOutPlacesAreMarked() {
+        val v = verses.associateBy { it.id }
+        assertEquals("l" to "l", v["8,2"]!!.let { it.gap to it.gapEn })        // "… we have 3 other lines:"
+        assertEquals("t" to "t", v["8,23"]!!.let { it.gap to it.gapEn })
+        assertEquals("EN hs it i th nxt ¶", "l" to "", v["1,119"]!!.let { it.gap to it.gapEn })
+        assertTrue("no title / date / signature", verses.none { it.kap.startsWith("V") && it.gap.isNotEmpty() })
+        assertEquals("", v["3,100"]!!.gap)   // Part head aftr it ≠ a gap
     }
 }

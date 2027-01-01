@@ -34,6 +34,19 @@ fun nextUnlock(plans: List<Plan>, open: Set<String>, s: UnlockStats): NextUnlock
 /** nothing left 2 read i this plan (= [planIndex] has no nxt part) ➡ "Start plan" wd be a dead btn */
 fun planOver(doneDays: Set<Int>, planSize: Int): Boolean = (doneDays.maxOrNull() ?: -1) + 1 >= planSize
 
+/**
+ * 🔁 D-135 read a finished plan again: old days stay i th log (streak · badges · unlocks count them), `again` = "plan|last day o th round b4"
+ *  ➡ th plan's own place counts only days aftr it · sets only grow ("bring it back" merges) ➡ th newest date wins
+ */
+fun planLog(days: List<DayLog>, planId: String, again: Set<String>): List<DayLog> {
+    val after = again.filter { it.substringBefore('|') == planId }.mapNotNull { dateOrNull(it.substringAfter('|')) }.maxOrNull()?.toString()
+    return days.filter { it.planId == planId && (after == null || it.date > after) }
+}
+
+/** th mark 2 store · null = not yet: not finished, o finished today (1 log row per plan + day ➡ part 1 wd overwrite th last part) */
+fun againMark(log: List<DayLog>, planId: String, planSize: Int, now: String = today()): String? =
+    log.maxOfOrNull { it.date }?.takeIf { it < now && planOver(log.map { d -> d.planDay }.toSet(), planSize) }?.let { "$planId|$it" }
+
 /** finished = evy day o ANY cut logged (a re-cut plan doesn't un-finish ppl) */
 fun plansDone(plans: List<Plan>, done: Map<String, Int>): Int =
     plans.count { p -> (done[p.id] ?: 0) >= (listOf(p.days.size) + p.old.values.map { it.size }).min() }

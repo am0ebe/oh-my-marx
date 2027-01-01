@@ -37,12 +37,14 @@ data class Release(val version: String, val date: String, val items: List<Pair<S
 
 val RELEASES = listOf(
     // #831: core = read th plan's part each day (D-130 .. D-133) · + #826 reminder time · splash
-    //   + #861 a new reader's 1st 3 days (D-134)
-    Release("1.2.7", PENDING, listOf(
+    //   + #861 a new reader's 1st 3 days (D-134) · + #864 again · left-out lines · prefaces (D-135)
+    Release("1.2.8", PENDING, listOf(
         T("Heute zeigt zuerst deine Serie und deinen Leseplan: jeden Tag ein Teil, etwa 10 Minuten", "Today starts with your streak and your reading plan: one part a day, about 10 minutes"),
         T("Die Serie wächst mit dem Leseplan, ein Amen beim Zitat zählt nicht mehr. Deine bisherigen Tage zählen weiter", "The streak grows with the reading plan, an Amen on the quote no longer counts. The days you already have still count"),
         T("Mittendrin aufgehört? Der Leseplan öffnet sich da, wo du warst", "Stopped halfway? The reading plan opens where you left off"),
         T("Ein Leseplan zum Start, weitere öffnen sich beim Lesen. Angefangene Pläne bleiben offen", "One reading plan to start with, more open as you read. Plans you already started stay open"),
+        T("Einen fertigen Leseplan kannst du nochmal lesen", "You can read a finished reading plan again"),
+        T("Wo im Buch eine Tabelle oder Formel fehlt, steht das jetzt da", "Where a table or formula is missing from the book, the app now says so"),
         T("Chat, Lesekreise und Kommentare sind weg. Deine Notizen bleiben auf dem Handy", "Chat, reading circles and comments are gone. Your notes stay on your phone"),
     )),
     // 1.1.0 = ✔️ shipped stable @1217 #641 (CI 1616 = gradle NPE flake ➡ re-run via this comment) (#568 EN book · #596 🙈 · #597 update DL · #610 re-pack + Kap 1.2 · #616 2× + 🔊 fr th book + this popup · #618 composer + 🖼️ + 🔗 + D-107)

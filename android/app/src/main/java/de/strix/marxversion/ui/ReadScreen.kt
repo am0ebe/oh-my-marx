@@ -113,6 +113,7 @@ fun ReadScreen(vm: AppVm, resume: (String, String) -> Unit = { _, _ -> }, openCh
     val readPos by vm.readPos.collectAsStateWithLifecycle()
     val done = remember(readIds) { chapterDone(vm.content.verses, readIds) }
     val n = done.values.count { it }
+    val ticked = remember(readIds) { chapterDone(vm.content.verses, readIds, each = true) }   // rows: each preface its own ✔ (D-135)
     val typo = MaterialTheme.typography
     // 🔍 #710 search (ui/BookSearchUi.kt): txt i th field ➡ th hits take th chapters' place · Back = chapters again (not th app closing)
     var q by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf("") }
@@ -154,19 +155,13 @@ fun ReadScreen(vm: AppVm, resume: (String, String) -> Unit = { _, _ -> }, openCh
                         modifier = Modifier.fillMaxWidth().background(Ds.paper)
                             .padding(start = Space.gutter, end = Space.gutter, top = Space.xl, bottom = Space.s).asHeading())
                 }
-                // prefaces = 1 "on the house 🎁" under th head (was repeated on all 6 rows)
-                if (c.kap.startsWith("V")) item(key = "ab${c.abschnitt}_gift") {
-                    Text(tr("geschenkt 🎁", "on the house 🎁"), style = typo.labelMedium, color = Ds.inkMuted,
-                        modifier = Modifier.padding(horizontal = Space.gutter))
-                }
             }
             item(key = c.kap) {
-                val key = if (c.kap.startsWith("V")) "V" else c.kap
-                val label = when (key) {
+                val label = when (c.kap) {
                     "8" -> tr("schon gelebt (du arbeitest ja)", "already lived (you do work, right?)")
                     else -> ""
                 }
-                val isDone = done[key] == true
+                val isDone = ticked[c.kap] == true
                 Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable { openChapter(c.kap) }
                     .padding(horizontal = Space.gutter, vertical = Space.s), verticalAlignment = Alignment.CenterVertically) {
                     DoneMark(isDone)

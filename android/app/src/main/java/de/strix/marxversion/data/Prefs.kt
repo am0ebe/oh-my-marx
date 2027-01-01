@@ -38,6 +38,7 @@ data class Settings(
     val planStart: String? = null,      // "2026-10-28"
     val planVer: Int? = null,           // 🔢 cut o th active plan at start (Plan.ver · D-042) · null = started b4 versioning = v1
     val plansOpen: Set<String> = emptySet(),   // 🔒 plans th stay open whatever th rule says (old gifts · wh u had started b4 D-133)
+    val plansAgain: Set<String> = emptySet(),  // 🔁 D-135: "plan|last day o th round b4" (logic/PlanUnlock.kt planLog)
     val plansSeeded: Boolean = false,   // D-133: wh was open b4 th "1 plan 1st" version is noted ➡ no fanfare 4 it
     val quoteDay: String? = null,       // ❝ day o th last Amen on th quote (D-132: th streak doesn't know it any more)
     val readScale: Float = 1f,          // 🤏 pinch i th reader ➡ font size × this
@@ -64,6 +65,7 @@ class Prefs(private val context: Context) {
         val planStart = stringPreferencesKey("plan_start")
         val planVer = intPreferencesKey("plan_ver")
         val plansOpen = stringSetPreferencesKey("plans_open")
+        val plansAgain = stringSetPreferencesKey("plans_again")
         val plansSeeded = booleanPreferencesKey("plans_seeded")
         val quoteDay = stringPreferencesKey("quote_day")
         val readScale = floatPreferencesKey("read_scale")
@@ -112,6 +114,7 @@ class Prefs(private val context: Context) {
             planStart = p[K.planStart],
             planVer = p[K.planVer],
             plansOpen = p[K.plansOpen] ?: emptySet(),
+            plansAgain = p[K.plansAgain] ?: emptySet(),
             plansSeeded = p[K.plansSeeded] ?: false,
             quoteDay = p[K.quoteDay],
             readScale = p[K.readScale] ?: 1f,
@@ -144,8 +147,10 @@ class Prefs(private val context: Context) {
     suspend fun setNotif(on: Boolean, hour: Int, minute: Int) = context.store.edit {
         it[K.notifOn] = on; it[K.notifHour] = hour; it[K.notifMinute] = minute
     }
-    suspend fun startPlan(id: String, date: String, ver: Int) = context.store.edit {
+    /** `again` = 🔁 mark o a new round (D-135) · 1 write: plan + mark land together */
+    suspend fun startPlan(id: String, date: String, ver: Int, again: String? = null) = context.store.edit {
         it[K.activePlan] = id; it[K.planStart] = date; it[K.planVer] = ver
+        if (again != null) it[K.plansAgain] = it[K.plansAgain].orEmpty() + again
     }
     /** 🔒 ➡ 🔓 for good */
     suspend fun openPlans(ids: Collection<String>) = context.store.edit { it[K.plansOpen] = (it[K.plansOpen] ?: emptySet()) + ids }
@@ -209,7 +214,7 @@ class Prefs(private val context: Context) {
     companion object {
         /** i th saved file · evy key th app stores is i 1 o th 2 lists (SavedDataTest reads this file's source) */
         val KEEP = mapOf("lang" to 's', "notif_on" to 'b', "notif_hour" to 'i', "notif_minute" to 'i', "book_mobile" to 'b', "sounds" to 'b',
-            "active_plan" to 's', "plan_start" to 's', "plan_ver" to 'i', "plans_open" to 'S', "read_scale" to 'f', "book_speed" to 'f',
+            "active_plan" to 's', "plan_start" to 's', "plan_ver" to 'i', "plans_open" to 'S', "plans_again" to 'S', "read_scale" to 'f', "book_speed" to 'f',
             "read_scroll" to 'b', "read_pos" to 's', "auto_update" to 'b', "orden_flags" to 'S', "orden_shares" to 'i', "orden_shown" to 'S',
             "read_secs" to 'l')
         /** nvr i it: today's tokens + "seen" marks · tst switches · id_moves_done + plans_seeded = this install's own */

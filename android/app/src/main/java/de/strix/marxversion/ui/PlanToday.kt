@@ -44,10 +44,12 @@ import de.strix.marxversion.R
 import de.strix.marxversion.data.DayLog
 import de.strix.marxversion.data.Lang
 import de.strix.marxversion.data.f
+import de.strix.marxversion.logic.againMark
 import de.strix.marxversion.logic.cardJustFilled
 import de.strix.marxversion.logic.cardsDone
 import de.strix.marxversion.logic.chain
 import de.strix.marxversion.logic.planIndex
+import de.strix.marxversion.logic.planLog
 import de.strix.marxversion.logic.readingDays
 import de.strix.marxversion.logic.stampCard
 import de.strix.marxversion.logic.streakGame
@@ -122,7 +124,7 @@ fun PlanHome(vm: AppVm, openPlans: () -> Unit) {
     val lang = LocalLang.current
     val plan = s.activePlan?.let { vm.content.plan(it) }
     val cut = plan?.daysFor(s.planVer).orEmpty()
-    val done = days.filter { it.planId == plan?.id }
+    val done = plan?.let { planLog(days, it.id, s.plansAgain) }.orEmpty()
     val idx = plan?.let { planIndex(done, cut.size) }
     val read = done.any { it.date == today() }
     de.strix.marxversion.ui.ds.Panel(Modifier.fillMaxWidth().testTag("planHome")) {
@@ -158,7 +160,7 @@ fun PlanToday(vm: AppVm, st: RewardState, spot: PlanSpot = remember { PlanSpot()
     }
     val doneToday = days.any { it.date == today() }
     val gameAfter = remember(days) { streakGame(days + DayLog(today(), plan.id, 0)) }
-    val done = days.filter { it.planId == plan.id }
+    val done = planLog(days, plan.id, s.plansAgain)
     val planToday = done.firstOrNull { it.date == today() }
     // 🔢 D-042: th cut u started on (a re-cut plan nvr shifts ur days) · pinned = old cut ➡ idx-keyed translations skipped
     val planDays = plan.daysFor(s.planVer)
@@ -173,6 +175,10 @@ fun PlanToday(vm: AppVm, st: RewardState, spot: PlanSpot = remember { PlanSpot()
                 Text("🏁 " + tr("Plan übererfüllt!", "Plan overfulfilled!"), fontWeight = FontWeight.Bold, fontSize = 20.sp, fontFamily = FontFamily.Serif)
                 Text(planTitle(plan), fontSize = 14.sp, modifier = Modifier.padding(vertical = 4.dp))
                 Text(tr("📚 Such dir unten den nächsten Plan aus.", "📚 Pick the next plan below."), style = MaterialTheme.typography.bodyMedium)
+                againMark(done, plan.id, planDays.size)?.let { m ->   // 🔁 D-135
+                    Gap(10)
+                    de.strix.marxversion.ui.ds.Tonal(tr("Nochmal lesen", "Read it again"), { vm.startPlan(plan.id, m) })
+                }
             }
         }
         return

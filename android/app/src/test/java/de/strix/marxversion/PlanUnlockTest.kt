@@ -10,6 +10,8 @@ import de.strix.marxversion.logic.UnlockStats
 import de.strix.marxversion.logic.isOpen
 import de.strix.marxversion.logic.nextUnlock
 import de.strix.marxversion.logic.planReadDays
+import de.strix.marxversion.logic.againMark
+import de.strix.marxversion.logic.planIndex
 import de.strix.marxversion.logic.plansDone
 import de.strix.marxversion.logic.startedPlans
 import org.junit.Assert.assertEquals
@@ -78,6 +80,25 @@ class PlanUnlockTest {
             assertEquals("$n of 7 read", de.strix.marxversion.logic.planIndex(done, 7, "2026-12-30") == null,
                 de.strix.marxversion.logic.planOver(done.map { it.planDay }.toSet(), 7))
         }
+    }
+
+    /** 🔁 D-135: a new round starts at part 1, th old days stay counted · not on th day it was finished (same log row) */
+    @Test fun aFinishedPlanCanBeReadAgain() {
+        val index = ::planIndex; val mark = ::againMark
+        fun log(d: List<DayLog>, a: Set<String>) = de.strix.marxversion.logic.planLog(d, "x", a)
+        val round1 = listOf(DayLog("2026-12-01", "x", 0), DayLog("2026-12-02", "x", 1), DayLog("2026-12-02", "y", 0))
+        assertNull("half read", mark(log(round1.take(1), emptySet()), "x", 2, "2026-12-09"))
+        assertNull("finished today", mark(log(round1, emptySet()), "x", 2, "2026-12-02"))
+        val m = mark(log(round1, emptySet()), "x", 2, "2026-12-03")
+        assertEquals("x|2026-12-02", m)
+        val again = setOf(m!!, "y|2026-12-30", "x|broken", "x|2026-11-01")   // oth plan · nonsense · an older round
+        assertEquals("part 1 again, same day as th tap", 0, index(log(round1, again), 2, "2026-12-03"))
+        val round2 = round1 + DayLog("2026-12-03", "x", 0)
+        assertEquals(1, index(log(round2, again), 2, "2026-12-04"))
+        assertEquals("still a finished plan", 1, plansDone(listOf(plan("x", days = listOf(day("a"), day("b")))), mapOf("x" to round2.filter { it.planId == "x" }.map { it.planDay }.distinct().size)))
+        val end = round2 + DayLog("2026-12-04", "x", 1)
+        assertNull(index(log(end, again), 2, "2026-12-05"))
+        assertEquals("+ a 3rd round", "x|2026-12-04", mark(log(end, again), "x", 2, "2026-12-05"))
     }
 
     @Test fun plansDone_countsAnyCut() {

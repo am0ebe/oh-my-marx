@@ -449,6 +449,12 @@ fun VerseView(
         if (capped) DropCapText(annotated, body, if (dropCap) 3 else 2) else Text(annotated, style = body)
         if (cut != null) MoreChip(tr("weiterlesen · noch ~%d Min.", "read more · ~%d min left").f(readMinutes(fullTxt.drop(cut.length))),
             { expanded = true }, Modifier.padding(top = Space.xs))
+        // ✂️ D-135: th book goes on w a table / formula th app hasn't got ➡ say so, right where it was
+        else when (if (textLang == Lang.EN) v.gapEn else v.gap) {
+            "t" -> tr("Hier lässt die App eine Tabelle weg.", "The app leaves out a table here.")
+            "l" -> tr("Hier lässt die App eine kurze Stelle weg (Zeile oder Formel).", "The app leaves out a short bit here (a line or a formula).")
+            else -> null
+        }?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = Ds.inkMuted, modifier = Modifier.padding(top = Space.xs)) }
         // ✍️ margin note: shown inline as a NoteBubble · tap it (or Notiz) = edit right here, same bubble, no popup
         // QA r4: no Save/Cancel words · QA r5: no ★ either · any tap (away o on th field) = close · changed ➡ saved · blank ➡ note gone
         if (editNote) {

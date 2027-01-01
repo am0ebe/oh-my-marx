@@ -98,7 +98,8 @@ fun PlanDetail(vm: AppVm, id: String, started: () -> Unit) {
     val open by vm.plansOpen.collectAsStateWithLifecycle()
     if (p.lockedFor(open)) return   // 🔒 deep link into a locked plan = nothing 2 see yet
     val days by vm.days.collectAsStateWithLifecycle()
-    val done = days.filter { it.planId == p.id }.map { it.planDay }.toSet()
+    val log = de.strix.marxversion.logic.planLog(days, p.id, s.plansAgain)
+    val done = log.map { it.planDay }.toSet()
     val active = s.activePlan == p.id
     val planDays = if (active) p.daysFor(s.planVer) else p.days   // 🔢 running plan = th cut u started on (D-042)
     val accent = planAccent(vm.content.plans.indexOfFirst { it.id == p.id })
@@ -142,11 +143,15 @@ fun PlanDetail(vm: AppVm, id: String, started: () -> Unit) {
             }
             item { Box(Modifier.padding(bottom = Space.l)) }
         }
-        // 1 Primary-L pinned at th bottom · only th existing action ("start") — active plan = gold Tag up top, no btn
-        if (!active) Box(Modifier.fillMaxWidth().padding(horizontal = Space.gutter, vertical = Space.m)) {
-            if (de.strix.marxversion.logic.planOver(done, planDays.size))   // 🐛 cali #843: started again it hd no part 2 read
+        // 1 Primary-L pinned at th bottom: start · finished ➡ 🏁 + read it again (D-135, fr th day aftr) · running plan = gold Tag up top, no btn
+        val over = de.strix.marxversion.logic.planOver(done, planDays.size)
+        if (!active || over) Column(Modifier.fillMaxWidth().padding(horizontal = Space.gutter, vertical = Space.m), verticalArrangement = Arrangement.spacedBy(Space.s)) {
+            if (over) {
                 Text("🏁 " + tr("Plan übererfüllt!", "Plan overfulfilled!"), style = MaterialTheme.typography.titleMedium, color = Ds.ink)
-            else Primary(tr("Plan starten", "Start plan"), { vm.startPlan(p.id); started() })
+                de.strix.marxversion.logic.againMark(log, p.id, planDays.size)?.let { m ->
+                    Primary(tr("Nochmal lesen", "Read it again"), { vm.startPlan(p.id, m); started() })
+                }
+            } else Primary(tr("Plan starten", "Start plan"), { vm.startPlan(p.id); started() })
         }
     }
 }

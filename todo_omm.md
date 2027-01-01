@@ -65,7 +65,7 @@ _✂️ rule (🦠 @1113): drop candidate ➡ flag `✂️` on its line, nvr rm 
   - [ ] 🦠 1 min: DEV app ➡ Heute lesen ➡ scroll halfway ➡ close th app ➡ open ➡ Heute lesen = same line? · day 1 starts w „Der Kapitalist hat die Arbeitskraft … gekauft" (vampire ¶, ~5 min, 3 less than oth days): good opener ❓
 - 🎯 **#831 core = read a part a day** (@1230 · [D-130 .. D-133](adr.md)) · DEV 1.2.6
   - [x] 🤖 CI 1818 ✅ · update tst 18 / 18 on Android 15 + 17 · emulator: 40-day streak ➡ part read ➡ 41
-  - [ ] 🦠 DEV app ➡ Install ➡ Home ➡ "Heute lesen" ➡ read ➡ "Tag geschafft" ➡ ☭ hits th star: feels right? · 7 / 21 read days til more plans open ok ❓
+  - [ ] 🦠 DEV app ➡ Install ➡ Home ➡ "Heute lesen" ➡ read ➡ "Tag geschafft" ➡ ☭ hits th star: feels right ❓ (7 / 21 read days ✔️ #864)
 - 🌐 **#769 13 langs** (@1227 · [D-123](adr.md)) · ~900 spots i th wrong language fixed · DEV 1.2.3
   - [x] 🤖 `bin/slips.py` = 0 · `LangWalkTest` 0 findings · 324 unit + lint · CI 1771 ✅
   - [ ] 🦠 know sb who reads ar · hi · bn · ur? ➡ send them that lang's rows (~40 short lines, recipe i D-123) · nobody = leave it, labels i these langs stay "as good as th model + me" ❓
@@ -175,10 +175,9 @@ _✂️ rule (🦠 @1113): drop candidate ➡ flag `✂️` on its line, nvr rm 
 
 ## 🔵
 _maintenance @1206 (#544): 🔵 = bugs + infra only · rest moved ➡ `## 💭` (bottom)_
-- 🐛 🤖 seen on th #861 walk, not fixed ([D-134](adr.md)):
-  - book + parts: `meta` / `table` ¶ r nvr shown ➡ "we have 3 other lines:" (8,2) · tables o 8,24 · 23,80 … missing wo a word ➡ show them o say "table left out"
-  - 📚 Read, day 1: 6 prefaces ticked + "2 of 26 chapters done" though nothing o them is read ("on the house 🎁" gift, meant so) ➡ confusing? 🦠 keep ⬄ untick ❓
-  - My Capital: "export coming" = long done (⚙️ ➡ Save my data) · day 3 starts mid-list ("William Wood, 9 years old") wo saying who asks
+- 🐛 🤖 rest o th #861 walk (th oth 3 = fixed, [D-135](adr.md)):
+  - day 3 starts mid-list ("William Wood, 9 years old") wo saying who asks
+  - 5 "left out" lines r half sentences, not tables (13,108 · 13,134 · 18,13 · 23,101 · 23,158: `split.py` took them 4 a heading) ➡ glue them 2 th nxt ¶ i DE + re-translate · then no "left out" there
 - 🛡️ 👤 ops #834 b4 stable: old chat accounts · aftr th update no fon K which account ws its ➡ "mail us" can't work ➡ switch-off date 4 th chat server soon aftr stable ([review_831.md](review_831.md) D)
 - 🐛 🤖 quote o th day i EN = just "VI." on some days (seen @1230): ¶ 13,305 "Streusand drauf!" hs th wrong English ¶ next 2 it (`align.py`), th only 1 o 271 quotes ➡ gv it a `qe` · 🚫 don't rm it fr th pool: its size picks th day's quote, evy day wd change
 - 🛡️ 🤖 review_1225 leftovers (#717) ➡ table = SSOT: [review_1225.md](review_1225.md) § 📋 listed (#826 @1230 closed 3: daily-verse time · 🎧 walk · cut files) · left:

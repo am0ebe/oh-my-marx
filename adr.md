@@ -20,6 +20,15 @@ _SDD: code says **wh** · th file says **y** · drift = a bug · fmt ➡ `pr/vib
 ## 🧾 decisions (newest on top)
 _Template v2.1 since 20 Nov (converted via `pr/vibe++/adr_convert.md`). Field names: Y = why · Ctx = what forced it · Scope = what it covers · Ck = how to check._
 
+### D-135 @270101 · 🔎 Honest small things: a ✔ only on wh u read · left-out places say so · a finished plan can be read again · Accepted (M8 #864 on 🦠's word "Decide [urself] if ux, secu, art, etc", 🦠 can veto)
+- **ctx**: open ❓ fr #861 + #843 · 6 prefaces ticked on day 1, nobody read them · "export coming" stood i My Capital, it's long there · 37 places where th book goes on w a table / line th app hasn't got, wo a word ("we have 3 other lines:" ➡ nothing) · finished plan = dead end
+- **dc**: (1) prefaces unticked, each ticks by itself, all 6 = 1 chapter i th count · ch. 8 stays ticked: its row says y ("already lived") (2) "export coming" out (3) `build.py gaps()` marks th ¶ b4 a left-out spot ➡ 1 quiet line there: table ⬄ short bit (line / formula) · not 4 titles, dates, signatures · EN own mark: its ¶ sometimes hold th table (4) finished plan ➡ "Read it again" ➡ part 1, old days stay i th log (streak · badges · unlocks) · mark = `plans_again` "plan|last day o th round b4" (5) D-133's numbers = confirmed: 3 plans aftr 7 read days, rest aftr 21 (o 1 finished plan)
+- **y**: a ✔ u didn't earn + a colon wo wh follows = th app looks broken o lying · a mark i prefs, not a round nr i th db ➡ no schema change, notes safe
+- **alt**: show th tables (needs a real table layout + 11 langs, 🔵) · delete old days on a new round (streak gone)
+- **limits**: "again" shows fr th day aftr finishing (1 log row per plan + day: part 1 wd overwrite th last part) · older app + "Bring it back" ➡ ignores th mark, plan = finished there
+- **undo**: revert th #864 code commit · `plans_again` is then just ignored, no data touched
+- **ck**: `ReadAgainTest` (2, real app) · `PlanUnlockTest.aFinishedPlanCanBeReadAgain` · `ContentTest.leftOutPlacesAreMarked` + `endowedProgress` · `test_bin` `test_gaps_mark_what_the_app_leaves_out`
+
 ### D-134 @1231 · 🚪 A new reader's 1st 3 days: th vampire 1st · th part remembers ur place · no question b4 th 1st read day · Accepted (M8 #861 "fresh-eyes walk … fix th top 3, simplify", 🦠 can veto)
 - **ctx**: DEV 1.2.6 walked on th emulator as a new reader, day 1 ➡ 3, EN (+ day 1 DE) · th fixed build again: DE day 1 ➡ 3, EN day 1
   - day 1 opened w 8,1-8,6 = Marx's A—B line sums, "we have 3 other lines:" + th lines weren't there (8,3-8,5 = kind `meta`, nvr shown) · th plan promises "exciting bits first" · cause = `fill()` grows a part backwards wh forwards is taken
@@ -31,7 +40,7 @@ _Template v2.1 since 20 Nov (converted via `pr/vibe++/adr_convert.md`). Field na
 - **limits**: who nvr finishes a part is nvr asked (⚙️ still hs th switch) · th spot isn't i "Save my data"
 - **ck**: `FirstDaysTest` (2, real app) · `test_bin` `PlanParts` (`test_day_1_opens_with_the_vampire` · `test_fill_begin`)
 
-### D-133 @1230 · 🔒 1 reading plan at th start, 3 more aftr 7 read days, th rest aftr 1 finished plan o 21 read days · a part = ~10 min · Accepted (🦠 via M8 #831 "maybe just 1 at first … cuz THEN we K user is committed" · numbers = crew dflt ❓)
+### D-133 @1230 · 🔒 1 reading plan at th start, 3 more aftr 7 read days, th rest aftr 1 finished plan o 21 read days · a part = ~10 min · Accepted (🦠 via M8 #831 "maybe just 1 at first … cuz THEN we K user is committed" · numbers ✔️ D-135)
 - **ctx**: 9 plans open + 7 padlocks on day 1 · measured (200 words / min, th app's own number): `30tage` = 217 words a day = **1-2 min**, longest part o any plan = 1,652 ➡ nothing 2 cut, th start plan was far too short
 - **dc**: start = `30tage` · each part = its 2 picked ¶ + th ¶ th follow i th book ➡ 1,605-1,899 words = **8-9.5 min** · nxt 3 = Montagmorgen · Vampir · Maschinenstürmer & KI · rest = 12
   - "read day" = a day w a plan part read (`planReadDays`) · an old quote Amen isn't 1
@@ -40,7 +49,7 @@ _Template v2.1 since 20 Nov (converted via `pr/vibe++/adr_convert.md`). Field na
   - same 30 days, same picks per day ➡ who is mid-plan keeps th day, th parts just get longer (no new cut, D-042)
 - **y**: core = "read 10 min a day" · more choice only once sb really reads · **alt**: `jahr` (whole book) as start = 312 days, day 1 = prefaces · cut anew at 10 min = a new plan 2 write
 - **open**: th oth plans' parts r still 1-8 min, shown honestly ("~2 min") ❓ 🦠 fill them th same way ⬄ keep as light ones
-  - "bring it back" ➡ his old plans r no news either (`unseedPlans` ➡ days in ➡ `seedPlans`) · finished plan = 🏁 line, no "Start plan" btn (it led 2 no part) · read a plan a 2nd ti = new feature ❓ 🦠 (both: review #843)
+  - "bring it back" ➡ his old plans r no news either (`unseedPlans` ➡ days in ➡ `seedPlans`) · finished plan = 🏁 line, no "Start plan" btn (it led 2 no part) · read a plan a 2nd ti ➡ built, D-135 (both: review #843)
 - **ck**: `PlanUnlockTest` 7 · `BringBackPlansTest` 2 · `test_bin PlanParts` 4 · `bin/build.py` `LOCKS` · `PART`
 
 ### D-132 @1230 · 🔥 Th streak grows only by reading th plan's part · old days all still count · Accepted (🦠 via M8 #831)

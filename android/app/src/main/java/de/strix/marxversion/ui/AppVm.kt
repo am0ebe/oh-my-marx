@@ -335,7 +335,8 @@ class AppVm(app: Application) : AndroidViewModel(app) {
         if (on) { Community.amen(marx.prefs.commToken(today())); refreshCrowd() }  // 👥 "Heute N × Amen"
     }
 
-    fun startPlan(id: String) = scope.launch { marx.prefs.startPlan(id, today(), content.plan(id)?.ver ?: 1) }   // 🔢 pin th cut (D-042)
+    /** 🔢 pins th cut (D-042) · `again` = 🔁 a new round (D-135, [de.strix.marxversion.logic.againMark]) */
+    fun startPlan(id: String, again: String? = null) = scope.launch { marx.prefs.startPlan(id, today(), content.plan(id)?.ver ?: 1, again) }
     fun setLang(l: Lang) = scope.launch { loadFull(l); marx.prefs.setLang(l); widgets() }
     fun setTestMode(on: Boolean) = scope.launch { marx.prefs.setTestMode(on) }
     fun setDevUnlock(on: Boolean) = scope.launch { marx.prefs.setDevUnlock(on) }

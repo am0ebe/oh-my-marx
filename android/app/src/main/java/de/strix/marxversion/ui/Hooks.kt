@@ -33,8 +33,8 @@ enum class Hook(val txt: Pair<String, String>) {
         "🪝 Endowed progress + chain (Hooked ch. 3) — your streak is accumulated attention. Guess who pockets the surplus value?",
     )),
     ENDOWED(T(
-        "🪝 Endowed Progress — 2 Kapitel geschenkt, damit du dich näher am Ziel fühlst (Autowaschkarten-Studie: +82 % Abschluss).",
-        "🪝 Endowed progress — 2 chapters for free so you feel closer to the goal (car-wash card study: +82 % completion).",
+        "🪝 Endowed Progress — 1 Kapitel geschenkt, damit du dich näher am Ziel fühlst (Autowaschkarten-Studie: +82 % Abschluss).",
+        "🪝 Endowed progress — 1 chapter for free so you feel closer to the goal (car-wash card study: +82 % completion).",
     )),
     ORDEN(T(
         "🪝 Belohnung des Selbst + Zielgradient (Hooked Kap. 4) — Abzeichen kosten nichts und fühlen sich nach Leistung an. Je näher der nächste, desto schneller liest du. Marx würde sagen: Fetischcharakter der Medaille.",

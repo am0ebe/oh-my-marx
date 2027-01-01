@@ -74,8 +74,8 @@ fun MineScreen(vm: AppVm, openChapter: (String, String) -> Unit) {
             // sweep r4: highlighter is gone fr th verse menu ➡ count only wh u can still make (old highlights still tint their verse)
             Text(tr("%d Notizen · %d Lesezeichen", "%d notes · %d bookmarx")   // 🔖 EN = "Bookmarx" evywhere (🦠 qa_1117 r4 pun · a11y descs stay "Bookmark")
                 .f(marks.count { it.note != null }, marks.count { it.bookmark }), fontSize = 13.sp)
-            Text(tr("Deine vergegenständlichte Lesearbeit. Unveräußerlich — Export kommt noch.",
-                "Your objectified reading labour. Inalienable — export coming."), fontSize = 12.sp, color = MaterialTheme.colorScheme.secondary)
+            Text(tr("Deine vergegenständlichte Lesearbeit. Unveräußerlich.",
+                "Your objectified reading labour. Inalienable."), fontSize = 12.sp, color = MaterialTheme.colorScheme.secondary)
             HookNote(Hook.INVESTMENT, s.testMode)
             // 🎟️ C2 · D-045 c: career world = stamp card + rank (left th hero) · counts ALL reading days, nvr resets
             val logDays by vm.days.collectAsStateWithLifecycle()

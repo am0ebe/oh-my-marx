@@ -763,6 +763,15 @@ class PlanParts(unittest.TestCase):
         self.assertEqual([d["v"] for d in got], [["1,3", "1,4", "1,5"], ["1,6"]])
         self.assertEqual(got[0]["core"], ["1,2", "1,3"])
 
+    def test_gaps_mark_what_the_app_leaves_out(self):
+        """D-135: caption + table = 1 table · `=` = a formula · titles + Part heads = nothing left out · EN side empty = no EN mark"""
+        r = lambda i, kind, de, en="x": {"id": i, "kap": i.split(",")[0], "kind": kind, "de": de, "en": en}
+        V = [r("V1,1", "meta", "Vorwort"), r("V1,2", "text", "a"), r("V1,3", "meta", "London, 1867"),
+             r("1,1", "text", "a"), r("1,2", "meta", "Caption"), r("1,3", "table", "1 | 2"),
+             r("1,4", "text", "b"), r("1,5", "table", "M= | V", ""),
+             r("1,6", "text", "c"), r("1,7", "meta", "Dritter Abschnitt Die Produktion"), r("2,1", "table", "1 | 2")]
+        self.assertEqual(self.b.gaps(V), {"1,1": {"gap": "t", "gape": "t"}, "1,4": {"gap": "l", "gape": ""}})
+
     def test_no_part_of_any_plan_over_10_minutes(self):
         self.assertEqual([(p["id"], i) for p in self.P for i, d in enumerate(p["days"]) if self.words(d) > 10 * self.b.WORDS_MIN], [])
 
