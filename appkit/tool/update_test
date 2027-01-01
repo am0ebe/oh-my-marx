@@ -24,7 +24,7 @@ usage: update_test --apk NEW.apk --live https://host/app/ --app APPID [options]
   -m, --main CLASS      activity (dflt: th launcher one)
   -b, --save NAME       th app hs "Save my data" + "Bring it back", its file i Downloads starts w NAME ➡ + th way back tst:
                         anoth key ➡ save ➡ uninstall ➡ bring back
-  -v, --avd NAME        dflt omm35 (Android 15) · omm372 = Android 17 QPR2 · `omm35,omm372` = both, side by side
+  -v, --avd NAME        dflt omm35 (Android 15) · omm372 = Android 17 QPR2 · omm26 = Android 8 (0.8.4) · `omm35,omm372` = both, side by side
   -P, --port N          emulator port, even (dflt 5580) · th 2nd AVD gets N + 2
   -s, --serial SERIAL   use this running emulator (no lock, no boot, no stop) · nvr a real phone
   -k, --only WORD       only cases whose name contains WORD
@@ -66,7 +66,7 @@ ADB = str(SDK / "platform-tools/adb")
 PORT = 0   # set by Site
 # wh th app must say (th kit's English lines · an app w its own words keeps these key words)
 SAY = {"key": r"signing key|signed with", "cut": r"Connection lost", "sha": r"damaged", "gone": r"not on the server", "space": r"storage full"}
-ASK = r"(?i)update|update anyway"   # Android's own question
+ASK = r"(?i:update|update anyway)|INSTALL"   # Android's own question · Android 8 says INSTALL, all caps (th app's own btn = "Install")
 BROWSER = "com.android.documentsui"   # stands 4 "a browser / file manager installed it": on evy image, no store
 CLOSE = r"(?i)close|ok|got it"    # closes an app popup th covers th update dialog · nvr "later": th update dialog's own no
 T0 = time.time()
@@ -287,15 +287,19 @@ D=/data/local/tmp/ut; mkdir -p $D
 printf '127.0.0.1 localhost\\n::1 ip6-localhost\\n10.0.2.2 {site.host}\\n' > $D/hosts; chmod 644 $D/hosts; chcon u:object_r:system_file:s0 $D/hosts
 C=/apex/com.android.conscrypt/cacerts; [ -d $C ] || C=/system/etc/security/cacerts
 if [ ! -d $D/ca ]; then mkdir $D/ca; cp $C/* $D/ca/; fi
-cp /data/local/tmp/ut_ca.pem $D/ca/{h}.0; chmod 755 $D $D/ca; chmod 644 $D/ca/*; chcon -R u:object_r:system_security_cacerts_file:s0 $D/ca
+cp /data/local/tmp/ut_ca.pem $D/ca/{h}.0; chmod 755 $D $D/ca; chmod 644 $D/ca/*; chcon -R $(ls -dZ $C | grep -o 'u:object_r:[^ ]*') $D/ca    # th label it hs there: Android 8 calls it system_file, an unknown one = no app may read it
 chcon u:object_r:system_file:s0 $D
-for p in 1 $(pidof zygote64 zygote netd system_server 2>/dev/null); do
-  nsenter --mount=/proc/$p/ns/mnt -- mount --bind $D/ca $C
-  nsenter --mount=/proc/$p/ns/mnt -- mount --bind $D/hosts /system/etc/hosts
-done
+if command -v nsenter >/dev/null; then
+  for p in 1 $(pidof zygote64 zygote netd system_server 2>/dev/null); do
+    nsenter --mount=/proc/$p/ns/mnt -- mount --bind $D/ca $C
+    nsenter --mount=/proc/$p/ns/mnt -- mount --bind $D/hosts /system/etc/hosts
+  done
+else                                    # Android 8: no nsenter · adb's root sits i init's own namespace, zygote gets its mounts fr there
+  mount -o bind $D/ca $C; mount -o bind $D/hosts /system/etc/hosts
+fi
 iptables -w 30 -t nat -D OUTPUT -d 10.0.2.2 -p tcp --dport 443 -j DNAT --to-destination 10.0.2.2:{PORT} 2>/dev/null || true
 iptables -w 30 -t nat -I OUTPUT -d 10.0.2.2 -p tcp --dport 443 -j DNAT --to-destination 10.0.2.2:{PORT}
-cmd connectivity airplane-mode disable; cmd notification set_dnd off    # th AVD keeps wh an earlier run switched on
+if [ $(getprop ro.build.version.sdk) -ge 30 ]; then cmd connectivity airplane-mode disable; cmd notification set_dnd off; fi    # th AVD keeps wh an earlier run switched on · older Androids don't know these
 settings put system font_scale 1.0    # a big-font walk leaves it: btns below th fold = false red (omm #867)
 settings put global window_animation_scale 0; settings put global transition_animation_scale 0; settings put global animator_duration_scale 0
 settings put global package_verifier_enable 0; settings put global verifier_verify_adb_installs 0""")
@@ -559,11 +563,11 @@ class Run:
     def two_profiles(self, old, new):
         """an older copy also sits i a 2nd user profile (Private Space = th same thing) ➡ th update goes thru + reaches both"""
         self.fresh(old, BROWSER)
-        n = re.search(r"id (\d+)", self.ph.sh("pm create-user ut_second"))
+        n = re.search(r"id (\d+)", self.ph.sh("pm create-user ut_second", check=False))   # Android 8: "Success" + exit 1
         if not n:
             raise Red("tst bug: no 2nd profile")
         try:
-            self.ph.sh(f"am start-user -w {n[1]}; cmd package install-existing --user {n[1]} {self.a.app}")
+            self.ph.sh(f"am start-user -w {n[1]} || am start-user {n[1]}; cmd package install-existing --user {n[1]} {self.a.app}")
             if f"User {n[1]}:" not in self.ph.sh(f"dumpsys package {self.a.app}"):
                 raise Red("tst bug: not i th 2nd profile")
             self.step_in_app(new)
@@ -593,6 +597,9 @@ class Run:
                     break
         self.ph.wait([f"^{save}$"], 10, tap=True)
         self.ph.wait([re.escape(name)], 20)
+        if int(self.ph.sh("getprop ro.build.version.sdk")) < 29:      # Android 8 + 9: th system asks where ➡ SAVE
+            self.ph.wait([r"^SAVE$"], 10, tap=True, close=False)
+            time.sleep(3)
         self.ph.shot(self.a.shots, "saved says")
         file = self.ph.sh(f"ls /sdcard/Download/ | grep {name}").split()[0]
         self.site.json = {}
