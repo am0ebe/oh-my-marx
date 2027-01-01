@@ -16,19 +16,47 @@
   "fn 23:75": [["وفランكلين", "وفرانكلين"], ["من正当", "من اللائق"]],
   "fn 24:197": [["بروLETاري", "بروليتاري"]],
   "fn 24:238": [["الكатегорِي", "المقولي"]],
-  "fn 24:239": [["هودجسキン", "هودجسكين"]]
+  "fn 24:239": [["هودجسキン", "هودجسكين"]],
+  "v 13,108": [["", "ومن جهةٍ أخرى بأنها"]],
+  "v 23,101": [["", "وكانت النتيجة العامة كما يلي:"]]
+ },
+ "es": {
+  "v 13,134": [["", "En una fábrica de hilado fino de Manchester,"]],
+  "v 18,13": [["", "La determinación del precio del trabajo por"]],
+  "v 23,102": [["En solo una", "en solo una"]]
+ },
+ "pt": {
+  "v 13,109": [["um um enorme", "um enorme"]],
+  "v 23,102": [["Apenas em uma", "apenas em uma"]]
+ },
+ "fr": {
+  "v 18,13": [["", "La détermination du prix du travail par"]],
+  "v 23,102": [["Parmi les ouvriers agricoles, seule une des classes étudiées avait une apport", "parmi les ouvriers des villes, seule une des classes étudiées avait un apport"]]
+ },
+ "zh": {
+  "v 13,108": [["", "另一方面又描述为"]]
+ },
+ "bn": {
+  "v 13,108": [["", "আর অন্যদিকে এভাবে:"]],
+  "v 18,13": [["", "শ্রমের মূল্যের নির্ধারণ এই সূত্রে:"]]
  },
  "ru": {
+  "v 13,134": [["", "На одной манчестерской тонкопрядильной фабрике"]],
+  "v 23,102": [["У земледельцев были лишь в одной", "лишь в одной"]],
+  "v 23,158": [["", "Такое положение вещей спокойно продолжалось, пока"]],
   "v 13,89": [["мule", "мюле"]],
   "fn 3:51": [["кaffer оценивает", "кафр оценивает"], ["Кaffer — люди", "Кафры — люди"]],
   "fn 4:6": [["кaphlikh", "капелике"]],
   "fn 10:1": [["Оeuvres", "Oeuvres"]]
  },
  "hi": {
+  "v 18,13": [["", "श्रम-मूल्य का निर्धारण इस सूत्र से:"]],
   "v 13,17": [["मूल्य और धुरी आदि तो ऐसे थे, जब तक कि मज़दूरों का अस्तित्व नहीं था, जिनका एकमात्र व्यवसाय धुरी और मूल्य आदि बनाना था, जैसे मनुष्य ने कपड़े पहने थे, जब तक कि दर्जी नहीं आए थे।", "म्यूल, भाप-इंजन आदि तब भी थे जब ऐसे मज़दूर नहीं थे जिनका एकमात्र काम भाप-इंजन, म्यूल आदि बनाना हो, ठीक वैसे ही जैसे मनुष्य दर्ज़ियों के होने से पहले भी कपड़े पहनता था।"], ["उदाहरणार्थ। लकड़ी के", "उदाहरणार्थ लकड़ी के"]],
   "fn 8:87": [["पर ब вызвать किया गया", "पर बुला लिया गया"]]
  },
  "ur": {
+  "v 18,13": [["", "محنت کی قیمت کا تعین اس فارمولے سے:"]],
+  "v 23,158": [["", "یہی حالت خاموشی سے چلتی رہی، جب تک کہ"]],
   "v V1,4": [["ابstraction", "تجرید"]],
   "v 8,27": [["نORMAL طویلی", "معمول کی طوالت"]],
   "v 12,22": [["ہمogeneous", "یکساں"]],
@@ -41,6 +69,8 @@
   "v 22,24": [["Molti scambi successivi non hanno fatto del ultimo che il rappresentante del primo.", "Plusieurs échanges successifs n'ont fait du dernier que le représentant du premier."], ["Mehrere aufeinander folgende Tauschakte machen aus dem letzten nur den Repräsentanten des ersten.", "Diversi scambi successivi fanno dell'ultimo soltanto il rappresentante del primo."]]
  },
  "id": {
+  "v 18,13": [["", "Penentuan harga kerja melalui"]],
+  "v 23,102": [["Hanya pada satu", "hanya pada satu"]],
   "v 1,18": [["1. Auflage folgt: Wir kennen jetzt die Substanz des Werts. Es ist die Arbeit. Wir kennen sein Größenmaß. Es ist die Arbeitszeit. Seine Form, die den Wert eben zum Tausch-Wert stempelt, bleibt zu analysieren. Vorher jedoch sind die bereits gefundenen Bestimmungen etwas näher zu entwickeln.", "Edisi ke-1 melanjutkan: Kini kita mengenal substansi nilai. Substansi itu adalah kerja. Kita mengenal ukuran besarnya. Ukuran itu adalah waktu kerja. Bentuknya, yang justru mencap nilai sebagai nilai tukar, masih harus dianalisis. Namun sebelumnya, ketentuan-ketentuan yang sudah ditemukan perlu dikembangkan sedikit lebih jauh."]],
   "v 23,207": [["", "9. Kent."]],
   "fn 13:325": [["", "Lihat Liebig, \"Die Chemie in ihrer Anwendung auf Agrikultur und Physiologie\", edisi 7, 1862, terutama juga di jilid pertama \"Pengantar ke hukum-hukum alam pertanian\". Penguraian sisi negatif pertanian modern, dari sudut pandang ilmu alam, adalah salah satu jasa Liebig yang abadi. Sketsa-sketsa sejarahnya tentang pertanian pun, meski tidak bebas dari kekeliruan besar, mengandung titik-titik terang. Yang disayangkan, ia berani melontarkan pernyataan sembarangan seperti berikut: \"Dengan penghancuran tanah yang lebih halus dan pembajakan yang lebih sering, pertukaran udara di dalam bagian tanah yang berpori didorong, dan permukaan bagian tanah yang harus terkena udara diperluas dan diperbarui; tetapi mudah dipahami bahwa tambahan hasil ladang tidak dapat sebanding dengan kerja yang dicurahkan pada ladang itu, melainkan naik dalam perbandingan yang jauh lebih kecil.\" \"Hukum ini\", tambah Liebig, \"pertama kali dirumuskan oleh J. St. Mill dalam 'Princ. of Pol. Econ.', v. I, hlm. 17, sebagai berikut: 'Bahwa hasil tanah, caeteris paribus, bertambah dalam perbandingan yang menurun dibandingkan dengan bertambahnya jumlah pekerja yang dipekerjakan'\" (Tuan Mill bahkan mengulangi hukum mazhab Ricardo dalam rumusan yang keliru, sebab karena \"the decrease of the labourers employed\", berkurangnya pekerja yang dipakai, di Inggris selalu berjalan seiring dengan kemajuan pertanian, hukum yang ditemukan untuk dan di Inggris itu setidaknya di Inggris tidak akan berlaku), \"'adalah hukum umum pertanian', cukup aneh, karena dasarnya tidak ia ketahui.\" (Liebig, l.c., jilid I, hlm. 143 dan catatan.) Terlepas dari tafsir yang keliru atas kata \"kerja\", yang oleh Liebig dipahami lain daripada oleh ekonomi politik, bagaimanapun \"cukup aneh\" bahwa ia menjadikan Tuan J. St. Mill pewarta pertama sebuah teori yang pertama kali diterbitkan James Anderson pada masa A. Smith dan diulanginya dalam berbagai tulisan sampai awal abad ke-19, yang pada tahun 1815 dicaplok Malthus, seorang ahli plagiat (seluruh teori kependudukannya adalah plagiat tanpa malu), yang dikembangkan West pada waktu yang sama dan tanpa bergantung pada Anderson, yang pada tahun 1817 dikaitkan Ricardo dengan teori nilai umum dan sejak itu mengelilingi dunia dengan nama Ricardo, yang pada tahun 1820 divulgarkan oleh James Mill (ayah J. St. Mill), dan yang akhirnya diulangi antara lain juga oleh Tuan J. St. Mill sebagai dogma mazhab yang sudah menjadi basi. Tak dapat disangkal bahwa J. St. Mill memperoleh wibawanya, yang bagaimanapun \"aneh\", hampir semata-mata dari kekeliruan serupa itu."]],
