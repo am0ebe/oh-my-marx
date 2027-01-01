@@ -62,10 +62,11 @@ class HyphenTest {
         rule.setContent { MarxTheme(Lang.DE, null) { MaterialTheme.typography.run {
             all.clear()
             all += listOf(displayLarge, displayMedium, displaySmall, headlineLarge, headlineMedium, headlineSmall, titleLarge, titleMedium, titleSmall,
-                bodyLarge, bodyMedium, bodySmall, labelLarge, labelMedium, labelSmall, OmmType.bookTitle, OmmType.bookHead, OmmType.primaryL, OmmType.primaryS)
+                bodyLarge, bodyMedium, bodySmall, labelLarge, labelMedium, labelSmall, OmmType.bookTitle, OmmType.bookHead, OmmType.primaryL, OmmType.primaryS,
+                OmmType.quote, OmmType.bookMeta, OmmType.display)   // `bookBody`: hyphens since D-058, its callers set th lang
         } } }
         rule.waitForIdle()
-        assertEquals(19, all.size)
+        assertEquals(22, all.size)
         all.forEachIndexed { i, s ->
             assertEquals("style $i", Hyphens.Auto, s.hyphens)
             assertEquals("style $i", "de", s.localeList?.get(0)?.language)

@@ -27,7 +27,7 @@ _Template v2.1 since 20 Nov (converted via `pr/vibe++/adr_convert.md`). Field na
 - **alt**: smaller font steps (a big-font reader wants it big) · soft hyphens i th txts (13 langs by hand) · `LineBreak.Paragraph` evywhere (hyphenates short UI lines 2, restless)
 - **limits**: hyphen rules come w Android ➡ a lang it has none 4 breaks as b4 · 1½ shown as ½1 i AR / UR = left, needs a native reader
 - **undo**: revert th #867 commit, no data touched
-- **ck**: `PageSideTest` (13 langs: tap · swipe · fold · hints) · `HyphenTest`
+- **ck**: `PageSideTest` (evy menu lang: tap · swipe · fold · Today's arrow · side words i th 2 page hints: DE EN AR UR ES FR ZH) · `HyphenTest`
 
 ### D-136 @270101 · 🧷 5 half sentences r back i th book · plan day 3 starts at th top o its section · Accepted (M8 #865 on 🦠's word "decide urself if ux, secu, art", 🦠 can veto)
 - **ctx**: 5 o D-135's "left out" lines weren't tables: Marx's half sentence b4 a quote ("andrerseits als …"), `split.py` took it 4 a heading ¶ · day 3 opened w 8,41 "Wilhelm Wood, neunjährig": who asks him stands i 8,40

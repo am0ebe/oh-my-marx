@@ -70,12 +70,14 @@ object OmmType {
      *  ⚠️ hyphenation follows th txt's locale ➡ callers set `localeList` 2 th shown lang (VerseView · NoteBubble) */
     val bookBody = TextStyle(fontFamily = BookSerif, fontWeight = FontWeight.Normal, fontSize = 17.sp, lineHeight = 26.sp,
         textAlign = TextAlign.Justify, hyphens = Hyphens.Auto, lineBreak = LineBreak.Paragraph)
-    val quote = TextStyle(fontFamily = BookSerif, fontStyle = FontStyle.Italic, fontWeight = FontWeight.Normal, fontSize = 22.sp, lineHeight = 30.sp)
+    val quote @Composable @ReadOnlyComposable get() = QUOTE.inLang(LocalLang.current)
+    private val QUOTE = TextStyle(fontFamily = BookSerif, fontStyle = FontStyle.Italic, fontWeight = FontWeight.Normal, fontSize = 22.sp, lineHeight = 30.sp)
     /** running head · folio — th only all-caps (caller uppercases) */
-    val bookMeta = TextStyle(fontWeight = FontWeight.Medium, fontSize = 11.sp, lineHeight = 16.sp, letterSpacing = 1.2.sp)
+    val bookMeta @Composable @ReadOnlyComposable get() = META.inLang(LocalLang.current)
+    private val META = TextStyle(fontWeight = FontWeight.Medium, fontSize = 11.sp, lineHeight = 16.sp, letterSpacing = 1.2.sp)
     /** Primary-L label (16 bold, D-030 gallery @1113) */
     val primaryL @Composable @ReadOnlyComposable get() = MarxTypography.labelLarge.set(16, 20, FontWeight.Bold).inLang(LocalLang.current)
     val primaryS @Composable @ReadOnlyComposable get() = MarxTypography.labelLarge.copy(fontWeight = FontWeight.Bold).inLang(LocalLang.current)
     /** streak number on th star etc. */
-    val display = MarxTypography.displaySmall
+    val display @Composable @ReadOnlyComposable get() = MarxTypography.displaySmall.inLang(LocalLang.current)
 }

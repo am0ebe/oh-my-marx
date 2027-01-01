@@ -64,6 +64,9 @@ class PageSideTest {
                 "👆 tap: left = back · right = next · ✋ hold a passage = menu · ↔ swipe · 🤏 pinch = text size")
             val pill = table.t(l, "Buch: tippen = umblättern (links zurück, rechts weiter) · Absatz halten = Menü",
                 "Book: tap to turn (left = back, right = next) · hold a passage = menu")
+            // Today's card deck: its arrow = th way th finger goes 2 th card b4
+            val deck = table.t(l, "⬅ wischen: frühere Losungen · ⬇ ziehen: Orakel · 📳 schütteln: Krise", "⬅ swipe: earlier verses · ⬇ pull: oracle · 📳 shake: crisis")
+            assertTrue("$l card arrow: $deck", deck.startsWith(if (l.rtl) "➡" else "⬅"))
             rule.waitUntil(30_000) { settle(); rule.onAllNodesWithText(hint).fetchSemanticsNodes().isNotEmpty() }
             val next = if (l.rtl) .04f else .96f; val prev = 1f - next
             turns("$l tap next side", +1) { tapAt(next) }
