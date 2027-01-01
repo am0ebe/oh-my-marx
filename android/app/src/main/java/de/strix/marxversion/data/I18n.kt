@@ -51,6 +51,7 @@ enum class Lang(
 data class Tr(
     val ui: Map<String, String> = emptyMap(),           // EN string ➡ translation
     val q: Map<String, String> = emptyMap(),            // verse id ➡ quote
+    val p: Map<String, String> = emptyMap(),            // verse id ➡ th plain sentence under its quote (D-139)
     val a: Map<String, String> = emptyMap(),            // "plan:dayIdx" ➡ Andacht
     val x: Map<String, String> = emptyMap(),            // "plan:dayIdx" ➡ "Und heute?" bridge (PlanDay xd/xe)
     val plan: Map<String, List<String>> = emptyMap(),   // plan id ➡ [title, desc]

@@ -148,6 +148,7 @@ fun CardCarousel(
 
     // actions 4 th card i front
     val cur = item(pager.currentPage) ?: return
+    PlainWords(cur.v, Modifier.padding(horizontal = 32.dp).padding(top = 12.dp), TextAlign.Center)   // 💬 D-139
     val q = verseQuote(cur.v)
     val r = ref(cur.v)
     // 1 row o equal pills (icon + tiny label) · Teilen = 1 o them, not th loud 1 (feedback @1104) · Amen = same shape, red

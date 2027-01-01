@@ -20,6 +20,15 @@ _SDD: code says **wh** · th file says **y** · drift = a bug · fmt ➡ `pr/vib
 ## 🧾 decisions (newest on top)
 _Template v2.1 since 20 Nov (converted via `pr/vibe++/adr_convert.md`). Field names: Y = why · Ctx = what forced it · Scope = what it covers · Ck = how to check._
 
+### D-139 @270102 · 💬 Marx on screen 1 + what he means i plain words · Accepted (M8 #884 on 🦠's word "Goon nudge all", 🦠 can veto)
+- **ctx**: fresh start = 0 words o Marx b4 a scroll · quote o th day = random out o 271, many make no sense alone ("20 Ellen Leinwand = 2 Röcke") · a reader wo school Marx gets nothing fr most
+- **dc**: (1) `data/plain_hand.jsonl` = 101 quotes th stand alone, each w 1-2 plain sentences DE + EN by hand, ck'd against th ¶ around it (2) those 101 = th pool (3) shuffled deck, 1 a day, no repeat til all were shown (4) under th card, labelled "ours, not Marx's" (5) fresh install: th plan card shows today's part's 1st such quote (day 1 = vampire) + its plain words, gone aftr th 1st read day (6) 11 langs = local model fr th hand txt, missing = nothing shown
+- **y**: th core = read th part ➡ th sentence is out o th part th btn opens, not a 2nd thing · by hand: th local model gets Marx wrong (andacht day 2)
+- **alt**: LLM txt 4 all 271 (wrong sometimes, nobody cks) · quote card above th plan (D-132 says plan 1st)
+- **limits**: past days i th card deck show oth quotes than they did · holiday quotes outside th 101 = no plain words yet · lives on branch `next` til 1.2.10 is shipped o dropped (main = wh `ship.sh 1.2.10` builds)
+- **undo**: don't merge `next` · aftr a merge: revert, no data touched
+- **ck**: `ContentTest.everyQuoteOfTheDayHasItsPlainSentence` · `verseOfDayChangesWithTheDay_notWithTheCall` · `FirstDaysTest` · `check_langs`
+
 ### D-138 @270101 · 📦 nxt stable = 1 cmd, tested on th oldest Android 2 · short changelog + page · Accepted (M8 #877 on 🦠's word "full steam ahead", 🦠 can veto · th ship itself = his yes)
 - **ctx**: stable 1.1.0, DEV 1.2.10 · th page sold a chat th nxt version drops, ~520 words + all old notes · th update tst nvr ran on Android 8, th oldest we promise · "⏳ = ship stops" i maintenance.md was wrong: `notes.py` looks 4 a quoted "⏳", th file says `PENDING` ➡ it wd hv shipped w "v1.2.10 · ⏳" on screen
 - **dc**: (1) `bin/ship.sh X.Y.Z` puts today's date i2 th ⏳ entry, commits + pushes, then apptool · another number than th notes' = stop, nothing written (2) `ship.sh` runs th update tst on Android 8 · 15 · 17, DEV deploys stay on 15 + 17 (3) changelog ≤ 5 lines, wh a reader feels (4) page: 1 sentence · 5 facts · 3 install steps · only this version's notes, older = GitHub releases (5) `read_pos` is i th update tst data

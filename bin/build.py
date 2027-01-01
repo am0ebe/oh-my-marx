@@ -343,6 +343,8 @@ def main():
     roasts = {i for r in jl("rank.jsonl") for i in r["roast"]}
     # retag.py: 0-2 weighted topics per Vers (by German-text hash) ➡ `tw` = "Was nervt?" chips only · `t` stays (plans cut by it, D-042)
     tw_by = {r["de_sha"]: r["tw"] for r in jl("tags.jsonl")}
+    # 💬 D-139: 1 plain sentence under th quote, written by hand = OURS, th app says so · quotes th hv 1 = th Vers-des-Tages pool
+    plain = {r["id"]: r for r in jl("plain_hand.jsonl")}
     out, n_scored = [], 0
     ste = en_sec_titles(V)
     for i, v in enumerate(V):
@@ -358,6 +360,7 @@ def main():
                   "star": v["id"] in stars and bool(q)}
             tw = tw_by.get(hashlib.sha1(v["de"].encode()).hexdigest()[:12])
             if tw: o["tw"] = tw
+            if (h := plain.get(v["id"])) and q and qe: o |= {"pd": h["de"], "pe": h["en"]}
         out.append(o | gap.get(v["id"], {}))
 
     P = plans(out)

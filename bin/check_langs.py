@@ -83,7 +83,7 @@ def _json(f):
 
 def day_keys(root):
     """{"a": {"plan:dayIdx", …}, "x": {…}} fr plans.json (same keys as translate.py · no plans.json = none)"""
-    out = {"a": set(), "x": set()}
+    out = {"a": set(), "x": set(), "p": {v["id"] for v in _json(root / CONTENT / "verses.json") or [] if v.get("pd")}}   # p = D-139
     for p in _json(root / CONTENT / "plans.json") or []:
         for i, d in enumerate(p.get("days", [])):
             for kind, field in (("a", "ad"), ("x", "xd")):
@@ -121,7 +121,7 @@ def problems(root):
             if miss:
                 out.append(f"{lang}: {len(miss)} section headings untranslated (e.g. {', '.join(repr(m[:30]) for m in miss[:2])}) "
                            "➡ bin/translate.py --only sec")
-            for kind, name in (("a", "Andachten"), ("x", "bridges")):
+            for kind, name in (("p", "plain sentences"), ("a", "Andachten"), ("x", "bridges")):
                 miss = sorted(days[kind] - set(ui.get(kind, {})))
                 if miss:
                     out.append(f"{lang}: {len(miss)} {name} untranslated (e.g. {', '.join(miss[:3])}) "

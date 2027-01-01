@@ -72,6 +72,7 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -142,6 +143,25 @@ fun verseText(v: Verse): String = when (verseLang(v)) {
     Lang.DE -> v.de
     Lang.EN -> v.en.replace(" ¶ ", "\n\n")
     else -> LocalFull.current?.v?.get(v.id) ?: v.de
+}
+
+/** 💬 D-139: th quote i plain words · null = none written / not translated ➡ nothing shown, nvr i anoth lang */
+@Composable
+fun plainLine(v: Verse): String? = when (LocalLang.current) {
+    Lang.DE -> v.plainDe
+    Lang.EN -> v.plainEn
+    else -> if (v.plainDe.isBlank()) "" else LocalTr.current?.p?.get(v.id).orEmpty()
+}.ifBlank { null }
+
+/** th plain sentence + whose words they r (ours) · under th quote card + on th 1st start's plan card */
+@Composable
+fun PlainWords(v: Verse, modifier: Modifier = Modifier, align: TextAlign = TextAlign.Start) {
+    val t = plainLine(v) ?: return
+    Column(modifier.fillMaxWidth()) {
+        Text(t, style = MaterialTheme.typography.bodyLarge, color = Ds.ink, textAlign = align, modifier = Modifier.fillMaxWidth())
+        Text(tr("Einfach gesagt · unsere Worte, nicht die von Marx", "In plain words · ours, not Marx's"), style = MaterialTheme.typography.labelSmall,
+            color = Ds.inkMuted, textAlign = align, modifier = Modifier.fillMaxWidth().padding(top = 2.dp))
+    }
 }
 
 /** th LLM-picked line · ~1/5 o all paragraphs have none (dry tables, short bridges — eg 355 i th Jahresplan) ➡ opening sentence */

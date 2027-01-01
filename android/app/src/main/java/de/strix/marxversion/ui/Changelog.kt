@@ -40,11 +40,12 @@ val RELEASES = listOf(
     //   + #861 a new reader's 1st 3 days (D-134) · + #864 again · left-out lines · prefaces (D-135)
     //   + #865 half sentences shown · day 3 fr th top (D-136)
     //   + #867 AR + UR pages turn right-to-left · hyphens (D-137)
-    Release("1.2.10", PENDING, listOf(
+    //   + D-139 plain sentence under th quote · Marx on screen 1 (branch `next`: main stays = th tested 1.2.10)
+    Release("1.2.11", PENDING, listOf(
+        T("Unter dem Zitat des Tages steht jetzt in einfachen Worten, was Marx damit meint", "Under the quote of the day it now says in plain words what Marx means"),
         T("Heute zeigt zuerst deine Serie und deinen Leseplan: jeden Tag ein Teil, etwa 10 Minuten", "Today starts with your streak and your reading plan: one part a day, about 10 minutes"),
         T("Die Serie wächst mit dem Leseplan, ein Amen beim Zitat zählt nicht mehr. Deine bisherigen Tage zählen weiter", "The streak grows with the reading plan, an Amen on the quote no longer counts. The days you already have still count"),
         T("Ein Leseplan zum Start, weitere öffnen sich beim Lesen. Angefangene Pläne bleiben offen", "One reading plan to start with, more open as you read. Plans you already started stay open"),
-        T("Mittendrin aufgehört? Der Leseplan öffnet sich da, wo du warst", "Stopped halfway? The reading plan opens where you left off"),
         T("Chat, Lesekreise und Kommentare sind weg. Deine Notizen bleiben auf dem Handy", "Chat, reading circles and comments are gone. Your notes stay on your phone"),
     )),
     // 1.1.0 = ✔️ shipped stable @1217 #641 (CI 1616 = gradle NPE flake ➡ re-run via this comment) (#568 EN book · #596 🙈 · #597 update DL · #610 re-pack + Kap 1.2 · #616 2× + 🔊 fr th book + this popup · #618 composer + 🖼️ + 🔗 + D-107)

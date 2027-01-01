@@ -185,6 +185,8 @@ def sources(root):
         s["v", v["id"]] = v.get("de") or "", v.get("en") or ""
         if v.get("qd"):
             s["q", v["id"]] = v["qd"], v.get("qe") or ""
+        if v.get("pd"):
+            s["p", v["id"]] = v["pd"], v.get("pe") or ""
         if v.get("st"):
             s["sec", v["st"]] = v["st"], v.get("ste") or ""
     for n in _json(d / "notes.json") or []:

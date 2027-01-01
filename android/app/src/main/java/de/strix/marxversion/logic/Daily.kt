@@ -10,16 +10,21 @@ import kotlin.random.Random
 
 fun today(): String = Now.date().toString()
 
-/** ⭐ verses (best ~1/6 per section, picked by bin/rank.py) = th "Vers des Tages" pool */
-fun dailyPool(all: List<Verse>) = all.filter { it.star && it.standalone >= 3 }
+/** "Vers des Tages" pool = quotes th make sense alone, each w its plain sentence (D-139, by hand) · was all ⭐ = also "20 Ellen Leinwand = 2 Röcke" */
+fun dailyPool(all: List<Verse>) = all.filter { it.plainDe.isNotBlank() }
     .ifEmpty { all.filter { it.juice >= 4 && it.quoteDe.isNotBlank() } }
 
 /**
  * Hooked: variable reward. Same verse all day (date-seeded), new one at midnight —
  * th YouVersion usr who stayed up past 00:00 4 her nxt verse would approve.
  */
-fun verseOfDay(pool: List<Verse>, date: String = today(), reroll: Int = 0): Verse? =
-    if (pool.isEmpty()) null else pool[Random(date.hashCode() + reroll * 7919).nextInt(pool.size)]  // reroll = 🧪 test mode
+fun verseOfDay(pool: List<Verse>, date: String = today(), reroll: Int = 0): Verse? {
+    if (pool.isEmpty()) return null
+    // a shuffled deck, 1 card a day ➡ no repeat til all were shown (D-139 · was a new draw per day = th same quote again aftr days)
+    val day = LocalDate.parse(date).toEpochDay() + reroll * 7919L   // reroll = 🧪 test mode
+    val n = pool.size.toLong()
+    return pool.shuffled(Random(Math.floorDiv(day, n)))[Math.floorMod(day, n).toInt()]
+}
 
 /** ISO week key 4 th Sabbat-Joker (max 1 rest day / week) */
 private fun week(d: LocalDate) = d.get(IsoFields.WEEK_BASED_YEAR) * 100 + d.get(IsoFields.WEEK_OF_WEEK_BASED_YEAR)

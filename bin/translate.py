@@ -3,6 +3,7 @@
 
 what gets translated (fr th built assets, so run AFT build.py):
   q     quotes (Vers des Tages, Marxoskop, Mein Kapital)  · fr DE original, EN as reference
+  p     th plain sentence under a quote (data/plain_hand.jsonl, D-139)
   a     Andachten (plan days)                             · keep th wink
   x     "Und heute?" bridges (plan days w xd/xe, eg Ludditen: Marx ⬄ KI) · key = "plan:dayIdx" like a
   plan  plan title + description
@@ -54,6 +55,8 @@ STYLE = {
     "q": "These are quotations from Karl Marx, 'Das Kapital' vol. 1 (19th-century prose). Translate faithfully from the "
          "German original (English given only as reference). Keep it a dignified, quotable Marx sentence — no modernising, "
          "no explanations, no added quotation marks. Keep footnote markers (a number in square brackets) if present, never add new ones.",
+    "p": "Each item says in plain words what a quotation from Marx' Kapital means, for a reader who never read Marx and left "
+         "school early. Keep it exactly that plain: everyday words, short sentences, no jargon, no pathos, nothing added.",
     "a": "These are short tongue-in-cheek 'devotionals' from a playful app that presents Marx' Kapital like a Bible app. "
          "Keep the dry, cheeky wink and the gentle Bible-app parody tone; keep the closing question. Adapt jokes so they "
          "work for native readers; keep the length.",
@@ -80,6 +83,10 @@ def src_items(only):
         for v in load("verses.json"):
             if v.get("qd"):
                 yield "q", v["id"], v["qd"], v.get("qe", "")
+    if "p" in only:
+        for v in load("verses.json"):
+            if v.get("pd"):
+                yield "p", v["id"], v["pd"], v["pe"]
     if {"a", "x", "plan"} & set(only):
         for p in load("plans.json"):
             if "plan" in only:
@@ -213,7 +220,7 @@ def hand_fix(lang, t, fixes=None):
     return DUP_TAIL.sub(r"\1", t.rstrip()) if DUP_TAIL.search(t.rstrip()) else t
 
 def export(lang, cache):
-    out = {"q": {}, "a": {}, "x": {}, "plan": {}, "chap": {}, "sec": {}, "ui": {}}
+    out = {"q": {}, "p": {}, "a": {}, "x": {}, "plan": {}, "chap": {}, "sec": {}, "ui": {}}
     f = CACHE / "hand_fix.json"
     fixes = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
     live = {en for _, en, _, _ in ui_strings()}   # #568: ui = only strings still i th source (cache keeps old ones 4 reuse, assets don't ship them)
@@ -233,7 +240,7 @@ def export(lang, cache):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--langs", nargs="*", default=list(LANGS))
-    ap.add_argument("--only", nargs="*", default=["ui", "chap", "sec", "plan", "x", "a", "q"])
+    ap.add_argument("--only", nargs="*", default=["ui", "chap", "sec", "plan", "x", "p", "a", "q"])
     ap.add_argument("--export-only", action="store_true")
     ap.add_argument("-m", "--model", default="qwen3:30b-a3b-instruct-2507-q4_K_M")
     ap.add_argument("--url", default="http://localhost:11434/api/generate")

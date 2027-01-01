@@ -21,7 +21,9 @@ data class Verse(
     val en: String = "",
     @SerialName("qd") val quoteDe: String = "",  // best short line (LLM-picked)
     @SerialName("qe") val quoteEn: String = "",
-    @SerialName("j") val juice: Int = 0,         // 1-5 how gripping
+    @SerialName("pd") val plainDe: String = "",  // 💬 D-139: th quote i plain words · by hand (data/plain_hand.jsonl) = ours, nvr Marx's
+    @SerialName("pe") val plainEn: String = "",
+    @SerialName("j") val juice: Int = 0,        // 1-5 how gripping
     @SerialName("d") val difficulty: Int = 3,
     @SerialName("s") val standalone: Int = 3,
     @SerialName("t") val tags: List<String> = emptyList(),

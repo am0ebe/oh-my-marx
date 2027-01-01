@@ -72,6 +72,11 @@ class FirstDaysTest {
             repeat(4) { pump() }
             assertTrue("nothing asked b4 th 1st part", !askedFor(sc))
             assertTrue("no \"7 to go to 7\" on day 0", !has("to go to"))
+            // D-139: a stranger's 1st screen = 1 sentence o Marx + its plain words, wo scrolling
+            wait("Marx on screen 1") { rule.onAllNodesWithTag("firstQuote", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
+            val q = rule.onNodeWithTag("firstQuote", useUnmergedTree = true).fetchSemanticsNode()
+            assertTrue("vampire", has("vampire-like") && has("draining the people who work today"))
+            assertTrue("above th tab bar: ${q.positionInRoot.y} + ${q.size.height}", q.positionInRoot.y + q.size.height < (891 - 100) * 3)
             openPart()
             rule.onAllNodesWithText("Day complete!", substring = true).onFirst().performScrollTo().performClick()
             wait("reward") { has("in a row") }

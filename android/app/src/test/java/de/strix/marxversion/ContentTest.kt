@@ -65,18 +65,26 @@ class ContentTest {
         assertNotNull(marxoskop(verses, "ueberstunden"))
     }
 
+    /** D-139: evy quote o th day hs both langs + a short plain sentence */
+    @Test fun everyQuoteOfTheDayHasItsPlainSentence() {
+        val pool = dailyPool(verses)
+        assertTrue("pool ${pool.size}", pool.size >= 90)
+        assertEquals(emptyList<String>(), pool.filter { it.quoteDe.isBlank() || it.quoteEn.isBlank() || it.plainEn.isBlank() ||
+            maxOf(it.plainDe.length, it.plainEn.length) > 135 }.map { it.id })
+        assertTrue("day 1's vampire", pool.any { it.id == "8,9" })
+    }
+
     /** review_1225: th tst above compares a pure fn w itself · wh matters: a year o days = a year o dif quotes */
     @Test fun verseOfDayChangesWithTheDay_notWithTheCall() {
         val pool = dailyPool(verses)
         val year = (0 until 365).map { java.time.LocalDate.of(2026, 1, 1).plusDays(it.toLong()).toString() }
         val picks = year.map { verseOfDay(pool, it)!!.id }
-        // a random draw per day (w replacement): 365 draws fr a pool o ~270 = ~200 dif quotes, th rest r repeats
-        //   (measured @1225: 199 o 271 · = pool × (1 − e^(−365 / pool))) ➡ this guards "spread like a fair draw",
-        //   not "no repeats" · a no-repeat cycle = an idea i todo 💭, a product change
-        val fair = pool.size * (1 - Math.exp(-365.0 / pool.size))
-        assertTrue("365 days ➡ ${picks.toSet().size} dif quotes, a fair draw gives ~${fair.toInt()} (pool ${pool.size})",
-            picks.toSet().size > fair * 0.85)
-        assertTrue("same quote 2 days i a row = rare", picks.zipWithNext().count { (a, b) -> a == b } <= 4)
+        // D-139: a shuffled deck, 1 a day ➡ a year shows evy quote · inside 1 deck nothing comes twice (was a new draw per day)
+        assertEquals("a year shows th whole pool", pool.size, picks.toSet().size)
+        val deck = Math.floorDiv(java.time.LocalDate.of(2027, 1, 2).toEpochDay(), pool.size.toLong()) * pool.size
+        assertEquals("no repeat i 1 deck", pool.size,
+            (0 until pool.size).map { verseOfDay(pool, java.time.LocalDate.ofEpochDay(deck + it).toString())!!.id }.toSet().size)
+        assertTrue("same quote 2 days i a row = only where 2 decks meet", picks.zipWithNext().count { (a, b) -> a == b } <= 1)
         assertTrue("🧪 reroll gives anoth one", (1..5).any { verseOfDay(pool, "2026-10-28", reroll = it) != verseOfDay(pool, "2026-10-28") })
         assertEquals(null, verseOfDay(emptyList(), "2026-10-28"))
     }

@@ -3,6 +3,7 @@ package de.strix.marxversion.ui
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Card
@@ -79,8 +80,10 @@ fun BringBackCard(vm: AppVm, modifier: Modifier = Modifier) {
             Text(result?.invoke() ?: tr("Hattest du die App schon mal und deine Daten gesichert?", "Had the app before and saved your data?"),
                 style = MaterialTheme.typography.bodyMedium, color = Ds.ink)
             if (fresh && !asked) {
-                TextBtn(tr("Zurückholen", "Bring it back"), back)
-                TextBtn(tr("Nein, ich bin neu", "No, I'm new"), { vm.freshAsked(); result = null })
+                FlowRow {   // 1 row i place o 2 (D-139) ➡ th quote below comes up
+                    TextBtn(tr("Zurückholen", "Bring it back"), back)
+                    TextBtn(tr("Nein, ich bin neu", "No, I'm new"), { vm.freshAsked(); result = null })
+                }
             } else TextBtn(tr("Ok", "Ok"), { result = null })
         }
     }
