@@ -192,6 +192,9 @@ _✂️ rule (🦠 @1113): drop candidate ➡ flag `✂️` on its line, nvr rm 
 
 ## 🔵
 _maintenance @1206 (#544): 🔵 = bugs + infra only · rest moved ➡ `## 💭` (bottom)_
+- 🤖 **#884 no. 2: plan intros by hand** ([better_0102.md](better_0102.md)) · 30tage 30 days DE + EN, each ck'd against its ¶ · 🐛 day 2 "drei Tage im Monat umsonst" = wrong (3 a week, `8,15`) · done = 30 rows i `data/andachten_hand.jsonl` + 11 langs + no "Heute lädt uns Marx ein" i th start plan · 🦠 reads 3, tone ok
+- 🤖 🤏 **#884 no. 3: download page opens w th vampire sentence + plain words** (`bin/lib.sh`) · done = 1st screen o th page shows it at 390 px + `Page.test_short_text` green · live w th nxt stable (🦠)
+- 🤏 🤖 holiday quotes outside th 101 hv no plain sentence (4,22 · 13,211 · 24,111 · 1,128 …) · done = evy `Feast.kt` verse hs a row i `data/plain_hand.jsonl`
 - 🐛 🤏 🤖 update dialog: ck failed (offline · site unreachable) ➡ says "You have the newest version ✔️" ➡ shd say "couldn't check" (`ui/UpdateDialog.kt:101`, old, seen on #877's Android 8 run) · new string ➡ 11 langs
 - 🤏 👤 AR / UR show 1½ as ½1 (45 + 144 places, maybe right there ➡ needs a native reader, #866)
 - 🎧 🤖 audiobook lacks th 5 half sentences ([D-136](adr.md)) ➡ comes w th nxt render o ch. 13 · 18 · 23, no own run
