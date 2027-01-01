@@ -88,7 +88,10 @@ svg.qr{width:10em;height:10em;margin:1em auto .3em;display:block;border-radius:1
 .fb{margin-top:1.4em;font-size:.9em}
 .sh{display:flex;gap:.6em;overflow-x:auto;margin:1.2em -16px;padding:0 16px;scroll-snap-type:x proximity}
 .sh img{height:20em;width:auto;border-radius:12px;scroll-snap-align:start;flex:none}
-.ft{list-style:none;padding:0;font-size:.92em}.ft li{margin:.15em 0}'
+.ft{list-style:none;padding:0;font-size:.92em}.ft li{margin:.15em 0}
+.hm{display:inline-flex;align-items:center;gap:.45em;min-height:44px;color:#f4ead8;text-decoration:none;font-weight:700}.hm .ic{width:30px;height:30px}.hm:hover{color:#e8b931}'
+# 🦠 home mark top left = th same sign + way back as evy scagent page (web new_thing.md nr 5)
+home_mark() { echo "<header><a class=\"hm\" href=\"https://scagent.de/\" aria-label=\"scagent, front page\">$(ico am0)<span>scagent</span></a></header>"; }
 
 # download page = 1 real page (stable) + <web>/dev/ = small page 4 th DEV app
 #   1 apk link per page (version i th file name)
@@ -107,6 +110,7 @@ page() {
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex"><title>$APP DEV 🧪</title><link rel="icon" type="image/png" href="../favicon.png">
 <style>$CSS</style>
+$(home_mark)
 <h1>🧪 $APP DEV</h1>
 <p>Test build of what's coming next, for testers and contributors. It installs as a <b>separate app</b> ("Oh My Marx DEV")
 next to the normal one, with its own data. Can break. Normal install: <a href="../">$WEB/</a></p>
@@ -176,6 +180,7 @@ EOF
 "offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"author":{"@type":"Person","name":"am0ebe"},
 "sameAs":["$SRC","$FGJ"],"image":"$WEB/og.png"}</script>
 <style>$CSS</style>
+$(home_mark)
 <h1>$EMO $APP</h1>
 <p>Read Marx like the Bible: a daily verse from <i>Das Kapital</i>, the whole book, reading plans, streaks —
 and a Hooked mode that confesses every habit trick the app plays on you. In English, German (Marx's original) and 11 more: Italiano · Español · Português · Français · Русский · 中文 · عربي · हिन्दी · বাংলা · اردو · Indonesia.</p>

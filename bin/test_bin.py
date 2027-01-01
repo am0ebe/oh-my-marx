@@ -683,6 +683,14 @@ class Page(unittest.TestCase):
         self.assertIn("<svg", h)                                # QR
         self.assertIn(f"Version: {ver}", (out / "llms.txt").read_text())
 
+    def test_home_mark_is_th_first_thing(self):
+        """#867: th amoeba mark (link 2 th front page) stands b4 th title, on both pages"""
+        for chan in ("stable", "dev"):
+            h = (self.render(chan)[0] / "index.html").read_text()
+            m = re.search(r'<header><a class="hm" href="https://scagent\.de/"[^>]*><svg [^>]*>.*?</svg><span>scagent</span></a></header>', h, re.S)
+            self.assertTrue(m, chan)
+            self.assertLess(m.start(), h.index("<h1>"), chan)
+
     def test_dev_page(self):
         out, ver, apk = self.render("dev")
         h = (out / "index.html").read_text()
