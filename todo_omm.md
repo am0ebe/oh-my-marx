@@ -61,7 +61,7 @@ _✂️ rule (🦠 @1113): drop candidate ➡ flag `✂️` on its line, nvr rm 
 ## 👀
 - _🦠 boxes below + [v1_checks](v1_checks.md) = optional, not a gate (maintenance @1206 · #544)_
 - 🧷 **#865 half sentences back · day 3 fr th top** (@270101 · [D-136](adr.md)) · DEV 1.2.9
-  - [ ] 🤖 full app suite + lint · 127 script tsts · CI · update tst · live
+  - [x] 🤖 310 app (16 skipped) + 127 script tsts · lint 0 · CI 1842 ✅ · update tst 36 / 36, live · data ckd, screens not looked at
   - [ ] 🦠 20 s, optional: DEV app ➡ 🔍 „Als allgemeines Resultat" ➡ ¶ 23,102 = 1 whole sentence, no „lässt … weg" above it?
 - 🔎 **#864 honest small things** (@270101 · [D-135](adr.md)) · DEV 1.2.8
   - [x] 🤖 309 app + 124 script tsts · CI 1841 ✅ · update tst 36 / 36, live · 4 screens looked at

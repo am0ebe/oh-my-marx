@@ -1,6 +1,11 @@
 # eos omm — resume log · newest on TOP
 _1 block per /eos · written by /eos § 3 · todo keeps 1 line: `▶ resume ➡ eos.md`_
 
+## 270101 ~06:45 · ✔️ #865 (M8 on 🦠's word): 5 half sentences back i 13 langs · plan day 3 fr th top · DEV 1.2.9 live
+- **at** · 8211f3f · CI 1842 ✅ · 310 app + 127 script tsts · update tst 36 / 36 (Android 15 + 17) · deploylog · why + undo ➡ [D-136](adr.md)
+- **▶ NEXT** · wh 🦠 says aftr using it · stable = his word
+- **⚠️** · changing a ¶'s `de` / `en` = its audiobook clip goes silent (sha) ➡ glue via `LEADS` + `ld` / `le` · same key 2× i a hand json = th 1st is lost wo a word (`gloss_hand.json`, fixed) · new screens not looked at (only data + tsts)
+
 ## 270101 ~06:00 · ✔️ #864 (M8 on 🦠's word): prefaces unticked · left-out spots say so · read a plan again · DEV 1.2.8 live
 - **at** · 049a265 · CI 1841 ✅ · 309 app + 124 script tsts · update tst 36 / 36 (Android 15 + 17) · deploylog · why + undo ➡ [D-135](adr.md)
 - **▶ NEXT** · wh 🦠 says aftr using it · then todo 🔵 "rest o th #861 walk" (5 half sentences) · stable = his word
