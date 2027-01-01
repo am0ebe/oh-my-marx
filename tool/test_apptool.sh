@@ -233,6 +233,8 @@ run "ship patch is nvr lower than a DEV build out" 0 "$TOOL" ship patch -n; has 
 run "0.10.0 > 0.9.0 (not string order)" 0 bash -c '"$0" ship 0.9.0 >/dev/null 2>&1 && exec "$0" ship 0.10.0' "$TOOL"; has "shipped v0.10.0"
 
 rm -f "$T/www/index.html"
+run "page only, dry = no upload" 0 "$TOOL" ship -p -n
+has "nothing uploaded"; is "no page" '[ ! -e "$T/www/index.html" ]'
 run "page only" 0 "$TOOL" page
 has "page re-rendered 4 v0.10.0"; is "page back" 'grep -q "Download demo 0.10.0" "$T/www/index.html"'
 is "apk not touched" '[ -f "$T/www/demo-0.10.0.apk" ]'
