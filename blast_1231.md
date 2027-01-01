@@ -1,5 +1,13 @@
-# blast omm 270101 — #865 "goon full speed ahead"
+# blast omm 270101 — #867 "goon all, full steam ahead"
 _core: read a ~10 min part o Kapital a day, + keep coming back_
+
+① DEV app ➡ banner ➡ Install **1.2.10**: https://scagent.de/oh-my-marx/dev/
+② Arabic + Urdu: th book turns right-to-left now (tap left = next · swipe · corner · hint), oth languages as b4
+③ big font: long words break w a hyphen ("Siebentage-woche", b4 "Siebentage|woche")
+④ 1½ shows as ½1 i Arabic + Urdu: left, needs a native reader
+⑤ 👤 🦠 nothing needed · y + undo ➡ [D-137](adr.md)
+
+# b4: 270101 — #865 "goon full speed ahead"
 
 ① DEV app ➡ banner ➡ Install **1.2.9**: https://scagent.de/oh-my-marx/dev/
 ② 5 half sentences r back i th book, 13 langs (b4: "left out" line) · eg ch. 23: "Als allgemeines Resultat ergab sich, daß …"

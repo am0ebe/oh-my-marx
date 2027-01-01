@@ -1,6 +1,11 @@
 # eos omm — resume log · newest on TOP
 _1 block per /eos · written by /eos § 3 · todo keeps 1 line: `▶ resume ➡ eos.md`_
 
+## 270101 ~20:10 · ✔️ #867 + #869 (M8): AR + UR book turns right-to-left · long words get a hyphen · hung test fixed · DEV 1.2.10
+- **at** · d50913e · CI 1852 ✅ · full suite + lint green · looked at on th emulator: AR · UR · EN page turn (mid-turn 2), DE at 1.5× · why + undo ➡ [D-137](adr.md)
+- **▶ NEXT** · wh 🦠 says aftr using it · stable = his word
+- **⚠️** · #869: my new `PageSideTest` hung th suite 5 h inside tow's heavy lock (`runBlocking { prefs… }` i `@After`) ➡ pref writes i a UI tst = `writePrefs(app.prefs) { … }` (EffectRule.kt) · alw `flock /tmp/tow_heavy.lock timeout --kill-after=30s 30m …` · scripts: `~/.cache/omm/gate867.sh full` ~3 min · `look867.sh [walk867de.sh]` ~3 min · `omm372` is ~1920 px high: swipes start above y 1750, else they hit th tab bar · a big-font walk left `omm372` at 1.5× ➡ update tst red ("Bring it back" below th fold), app was fine ➡ `boot.py` sets it back 2 1.0 at its end now
+
 ## 270101 ~13:30 · ✔️ #866 (M8): new screens o 1.2.7-1.2.9 looked at ➡ nothing broken, no build
 - **at** · live 1.2.9 apk on th emulator (Android 17) · EN + DE + AR × normal + 1.5× font, 14 screens each + "What's new" aftr a real update fr 1.2.6 · finished plan + day 3 = days written i2 th test db
 - **▶ NEXT** · wh 🦠 says aftr using it · then todo 🔵 top: AR + UR book pages turn th German way (old) · stable = his word
