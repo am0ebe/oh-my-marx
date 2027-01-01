@@ -186,6 +186,7 @@ _✂️ rule (🦠 @1113): drop candidate ➡ flag `✂️` on its line, nvr rm 
 
 ## 🔵
 _maintenance @1206 (#544): 🔵 = bugs + infra only · rest moved ➡ `## 💭` (bottom)_
+- 🐛 🤏 🤖 update dialog: ck failed (offline · site unreachable) ➡ says "You have the newest version ✔️" ➡ shd say "couldn't check" (`ui/UpdateDialog.kt:101`, old, seen on #877's Android 8 run) · new string ➡ 11 langs
 - 🤏 👤 AR / UR show 1½ as ½1 (45 + 144 places, maybe right there ➡ needs a native reader, #866)
 - 🎧 🤖 audiobook lacks th 5 half sentences ([D-136](adr.md)) ➡ comes w th nxt render o ch. 13 · 18 · 23, no own run
 - 🛡️ 👤 ops #834 b4 stable: old chat accounts · aftr th update no fon K which account ws its ➡ "mail us" can't work ➡ switch-off date 4 th chat server soon aftr stable ([review_831.md](review_831.md) D)

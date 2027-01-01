@@ -104,6 +104,7 @@ def main():
         return r.stdout
 
     home = f"/data/data/{app}"
+    label = f"ls -dZ {home} | grep -o 'u:object_r:[^ ]*'"       # not `stat -c %C`: Android 8 says "?" ➡ th app can't read its own files
     db, keep = f"{home}/databases/marx.db", f"/data/local/tmp/ut_{app}_keys"
     day = f"/data/local/tmp/ut_{app}_day"
     prefs = f"{home}/files/datastore/settings.preferences_pb"
@@ -114,7 +115,7 @@ def main():
         def settings():
             # b4 0.10.0 th 1st start wrote no settings file (all 16 public releases r tsted, #804)
             if what == "seed" and not adb("shell", f"ls {prefs} 2>/dev/null || true").strip():
-                adb("shell", f"D={home}/files/datastore; mkdir -p $D; chown $(stat -c %u:%g {home}) {home}/files $D; chcon $(stat -c %C {home}) {home}/files $D")
+                adb("shell", f"D={home}/files/datastore; mkdir -p $D; chown $(stat -c %u:%g {home}) {home}/files $D; chcon $({label}) {home}/files $D")
                 return b""
             adb("pull", prefs, str(pb))
             return pb.read_bytes()
@@ -135,7 +136,7 @@ def main():
             adb("push", str(f), db)
             # owner + label = th app folder's own · 🚫 restorecon (🗣️ cali, #775): aftr a re-install (new uid) it gives th file th
             #   FIRST install's category (c148 on a c149 app) ➡ "Cannot open database" at th nxt start
-            own = f"O=$(stat -c %u:%g {home}); L=$(stat -c %C {home}); chown $O"
+            own = f"O=$(stat -c %u:%g {home}); L=$({label}); chown $O"
             adb("shell", f"rm -f {db}-wal {db}-shm; {own} {db}; chmod 660 {db}; chcon $L {db}")
             pb.write_bytes(settings() + pb_write(SETTINGS | CHAT))      # appended = wins over th app's own value
             adb("push", str(pb), prefs)
