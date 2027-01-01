@@ -296,6 +296,7 @@ done
 iptables -w 30 -t nat -D OUTPUT -d 10.0.2.2 -p tcp --dport 443 -j DNAT --to-destination 10.0.2.2:{PORT} 2>/dev/null || true
 iptables -w 30 -t nat -I OUTPUT -d 10.0.2.2 -p tcp --dport 443 -j DNAT --to-destination 10.0.2.2:{PORT}
 cmd connectivity airplane-mode disable; cmd notification set_dnd off    # th AVD keeps wh an earlier run switched on
+settings put system font_scale 1.0    # a big-font walk leaves it: btns below th fold = false red (omm #867)
 settings put global window_animation_scale 0; settings put global transition_animation_scale 0; settings put global animator_duration_scale 0
 settings put global package_verifier_enable 0; settings put global verifier_verify_adb_installs 0""")
         if site.host not in self.sh("cat /system/etc/hosts"):
@@ -672,9 +673,10 @@ class Run:
 
 
 def side_by_side(avds, a):
-    """1 run per AVD (= Android version) at th same ti, under 1 heavy lock · < 10 GB free memory ➡ 1 aftr anoth · exit = th worst one"""
+    """1 run per AVD (= Android version) at th same ti, under 1 heavy lock · < 5 GB free memory per emulator ➡ 1 aftr anoth · exit = th worst one"""
     lock = heavy_lock()
     free = int(re.search(r"MemAvailable:\s+(\d+)", pathlib.Path("/proc/meminfo").read_text())[1]) >> 20
+    together = free >= 5 * len(avds)
     base, skip = [], False
     for x in sys.argv[1:]:                               # same args wo --avd / --port
         if skip:
@@ -685,7 +687,7 @@ def side_by_side(avds, a):
             base.append(x)
     # th children see th lock's handle ("fd") ➡ go on under it
     fds = (lock.fileno(),) if lock else tuple(int(f) for f in os.listdir("/proc/self/fd") if os.path.realpath(f"/proc/self/fd/{f}") == os.path.realpath(LOCK))
-    say(f"{len(avds)} Android versions, {'side by side' if free >= 10 else f'1 aftr anoth ({free} GB memory free)'}")
+    say(f"{len(avds)} Android versions, {'side by side' if together else f'1 aftr anoth ({free} GB memory free)'}")
 
     def go(i, avd):
         p = subprocess.Popen([sys.executable, "-u", os.path.abspath(__file__), *base, "--avd", avd, "--port", str(int(a.port) + 2 * i)],
@@ -701,7 +703,7 @@ def side_by_side(avds, a):
         ts = [threading.Thread(target=go, args=(i, v)) for i, v in enumerate(avds)]
         for t in ts:
             t.start()
-            if free < 10:
+            if not together:
                 t.join()
         for t in ts:
             t.join()

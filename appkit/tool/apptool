@@ -5,7 +5,7 @@ set -Eeuo pipefail
 # 🐛 a cmd th fails under set -e (a page hook · a guard · a missing tool) says where, nvr a silent exit 1 (lessons § 📥)
 trap 'echo "🐛 apptool died i ${FUNCNAME[0]:-main}() line $LINENO: $BASH_COMMAND (exit $?) ➡ a hook must end 0 on evy path" >&2' ERR
 . "$(cd "$(dirname "$0")" && pwd)/apptool.sh"
-VERSION=0.8.2
+VERSION=0.8.3
 
 usage() {
     cat <<EOF
@@ -258,6 +258,7 @@ ship() {
         curl -fsSo "$out/$apk" "$WEB/$apk" || { echo "❌ $WEB/$apk not on th server"; exit 1; }
         render "$out" "$ver" "$apk"
         pin_check "$out/$apk" || exit 1    # th page wd point ppl at this apk
+        if [ "$dry" = 1 ]; then dry_list "$out" "$WEB/"; exit 0; fi   # 0.8.3: -n was ignored here = a live upload
         rm "$out/$apk"                     # page only ➡ publish skips th apk upload
         publish_checked "$out" "" "$ver" || exit 1
         echo "✔️ page re-rendered 4 v$ver ➡ $WEB/"

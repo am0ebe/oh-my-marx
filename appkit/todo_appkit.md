@@ -17,6 +17,7 @@
     - 🦠 Qs (testrig · chat · dialog · public · cali relay) ➡ [dc_1129.md](dc_1129.md) @1129
 
 ## ✔️
+- ✔️ @270101 #877 (omm crew) · 🩹 0.8.3: `update_test` sets font size back 2 1.0 itself · side by side only w 5 GB free per emulator (3 Androids now) · `apptool ship -p -n` = really dry (uploaded b4) · test_apptool green
 - ✔️ @1227 #793 (cali crew) · 📲 `update_test` 0.7.1: th app's data script finds th running case i `$UPDATE_CASE` + its last line shows i th log ([adr D-014](adr.md#d-014)) · cali: page-apk cases = update + damaged file at once · test_apptool 234 ✔️
 - ✔️ @1227 #791 (omm crew) · 💾 `core/rescue` 0.7.0: a damaged database is kept, read out, topped up ([adr D-013](adr.md#d-013)) · 31 tsts on a toy schema · omm runs on it · cali: [plug it in](core/rescue/README.md) via M8
 - ✔️ @1204 #487 · 🩹 `templates/README.md` 2 links kb's html checker flagged (`{{SRC}}/releases` · `build.gradle.kts`) ➡ bare url (GitHub/Forgejo autolink it aftr fill) + code span · 0 local md links left i th tpl
