@@ -12,7 +12,7 @@ AUTHOR=am0ebe                         # public name
 SIGN_KEY=$HOME/.android/omm.keystore
 SIGN_CERT=20b07726a11b8939aec4c56f65e5e4b1fbfcca514b96abad601b235603e23d37
 # 📲 real update on th emulator b4 evy upload: fr th live apk + these older ones (evy channel takes its own app id's)
-UPDATE_TEST="python3 appkit/tool/update_test --data bin/update_data.py --open pop=update --save oh-my-marx --avd omm35,omm372"   # Android 15 + 17 QPR2 (= th base o 🦠's GrapheneOS, #804)
+UPDATE_TEST="python3 appkit/tool/update_test --data bin/update_data.py --open pop=update --save oh-my-marx --avd ${OMM_AVDS:-omm35,omm372}"   # Android 15 + 17 QPR2 (= th base o 🦠's GrapheneOS, #804) · bin/ship.sh adds omm26 = Android 8, th oldest we promise (#877)
 UPDATE_OLDER="OhMyMarx-1.0.0.apk"; UPDATE_OLDER_DEV="OhMyMarx-1.1.0-dev.1212.1217.apk"
 NOTES=bin/notes.py                    # release notes 4 a version ⬅ ui/Changelog.kt
 SHIP_GUARD=bin/check_langs.py         # 🌐 evy Lang.menu lang needs i18n_xx.json + full_xx.json (0.9.0 claimed ur/hi/bn b4 th book existed)
@@ -98,7 +98,7 @@ home_mark() { echo "<header><a class=\"hm\" href=\"https://scagent.de/\" aria-la
 #   page OUTDIR VERSION APKNAME [dev]
 page() {
     local out=$1 ver=$2 apk=$3 chan=${4:-stable}
-    local mb sha li news="" md=""
+    local mb sha li news=""
     mb=$(command du -m "$out/$apk" | cut -f1); sha=$(sha256sum "$out/$apk" | cut -d' ' -f1)
     # 🆕 th in-app updater (appkit core/selfupdate) + th Dev tab on th stable page read this
     version_json "$out" "$ver" "$apk"
@@ -125,18 +125,9 @@ are lost, the normal app is not touched. Every other build updates as usual.</sm
 EOF
         return
     fi
-    # what's new = same as th app (⚙️): no emoji · this version open · older ones folded
-    # older = only versions BELOW this one (Changelog.kt may alr hold th nxt, unshipped release on top)
-    local v old="" past="" bye=""
-    # 👋 1.1.0 = last release w chat (D-130): say it ends, don't sell it (#850) · next stable ➡ line gone by itself
-    [ "$ver" = 1.1.0 ] && bye="<li>👥 Comments and reading circles: still in this version, gone in the next one</li>"
+    # what's new = same as th app (⚙️), no emoji · only this version · older ones = link 2 GitHub releases (#877: page text halved)
     li=$(bin/notes.py "$ver" --html --plain)
-    for v in $(bin/notes.py --versions); do
-        [ -n "$past" ] && old+="<h3>$v</h3><ul>$(bin/notes.py "$v" --html --plain)</ul>"
-        [ "$v" = "${ver%%-*}" ] && past=1
-    done
-    [ -n "$old" ] && old="<details><summary>Older versions</summary>$old</details>"
-    [ -n "$li" ] && news="<section class=\"w\"><h2>What’s new in ${ver%%-*}</h2><ul>$li</ul>$old</section>"
+    [ -n "$li" ] && news="<section class=\"w\"><h2>What’s new in ${ver%%-*}</h2><ul>$li</ul></section>"
     # 🤖 agent-friendly: same facts as plain markdown (llmstxt.org convention) + JSON-LD below
     cat > "$out/llms.txt" <<EOF
 # $APP
@@ -182,46 +173,37 @@ EOF
 <style>$CSS</style>
 $(home_mark)
 <h1>$EMO $APP</h1>
-<p>Read Marx like the Bible: a daily verse from <i>Das Kapital</i>, the whole book, reading plans, streaks —
-and a Hooked mode that confesses every habit trick the app plays on you. In English, German (Marx's original) and 11 more: Italiano · Español · Português · Français · Русский · 中文 · عربي · हिन्दी · বাংলা · اردو · Indonesia.</p>
+<p>Read Marx like the Bible: one part of <i>Das Kapital</i> a day, about 10 minutes.</p>
 <div class="sh"><img src="shots/today.png" alt="Today: streak and quote of the day" loading="lazy"><img src="shots/read.png" alt="The book reader" loading="lazy"><img src="shots/plans.png" alt="Reading plans" loading="lazy"><img src="shots/mine.png" alt="My Capital: level and badges" loading="lazy"><img src="shots/card.png" alt="A share card" loading="lazy"></div>
-<ul class="ft"><li>📖 Daily verse + the whole book offline, 13 languages</li><li>🗓️ A reading plan: about 10 minutes a day, streaks, badges</li><li>🪝 Hooked mode: confesses every habit trick</li><li>🎧 Audiobook in German + English (Android 10+)</li>$bye<li>Free, open source, no ads, no tracking</li></ul>
+<ul class="ft"><li>📖 The whole book, offline, in 13 languages</li><li>🗓️ Reading plans, streaks, badges</li><li>🎧 Audiobook in German + English (Android 10+)</li><li>🪝 Hooked mode: confesses every habit trick</li><li>Free, open source, no ads, no tracking</li></ul>
 <!-- 1 tab box 4 both ways in (strix @1106): Release (dflt) | dev (quiet, 4 testers) · each: APK (updates itself) -->
 <div class="tb big">
 <input type="radio" name="a" id="as" checked><label for="as">Release $ver</label><input type="radio" name="a" id="ad"><label for="ad">Dev</label>
 <div class="tp" id="ps">
-<h2>1. Download the APK <small>(recommended: the app updates itself)</small></h2>
 <a class="b" href="$apk">⬇️ Download $APP $ver · ${mb} MB</a>
-<ol><li>Tap the download ➡ allow installing from this source (once) ➡ <b>Install</b></li>
-<li>Play Protect may warn about an "unknown app" — normal outside the Play Store ➡ <b>Install anyway</b></li>
-<li>Updates: the app tells you when a new version is out ➡ <b>Install</b> ➡ confirm, your data stays.
-⚙️ <b>Update automatically</b> = new versions install without asking (Android 12+)</li></ol>
+<ol><li>Open the download ➡ allow this source once ➡ <b>Install</b></li>
+<li>Play Protect warns? Normal outside the Play Store ➡ <b>Install anyway</b></li>
+<li>The app tells you about new versions, your data stays</li></ol>
 </div>
 <div class="tp" id="pd">
-<p><small>Test builds of what's coming next, for testers and contributors. They install as a <b>separate app</b>
-("Oh My Marx DEV", blue icon) next to the normal one, with their own data. Can break.</small></p>
-<h2>1. Download the APK <small>(updates itself)</small></h2>
+<p>Test builds: a <b>separate app</b> with a blue icon and its own data. Can break.</p>
 <a class="b" id="dv" href="dev/">⬇️ Download latest dev build</a>
-<ol><li>Same steps as a release: allow this source (once) ➡ <b>Install</b> · new dev builds: the app tells you</li>
-<li>Bugs: <a href="$SRC/issues/new/choose">open an issue</a></li></ol>
 </div>
 </div>
 <h2>Or build it yourself</h2>
-<p>Open source (GPL-3.0): read the code and build the APK on your own machine instead of trusting ours.
-Step-by-step guide in the README, no Android experience needed.</p>
+<p>GPL-3.0, step-by-step guide in the README.</p>
 <div class="tb">
 <input type="radio" name="t" id="tf" checked><label for="tf">$(ico forgejo)Forgejo</label><input type="radio" name="t" id="tg"><label for="tg">$(ico github)GitHub</label>
 <div class="tp" id="pf"><a class="s" href="$FGJ">$(ico forgejo) Source on Forgejo</a>
 <p><code>git clone $FGJ.git</code></p>
-<p><small>Same code, on our own server in Germany (self-hosted <a href="https://forgejo.org">Forgejo</a>, no Microsoft). No sign-up there: issues go to GitHub or by mail.</small></p></div>
+<p><small>Our own server in Germany, no sign-up there.</small></p></div>
 <div class="tp" id="pg"><a class="s" href="$SRC">$(ico github) Source on GitHub</a>
 <p><code>git clone $SRC</code></p>
-<p><small>Bug or idea and a GitHub account? <a href="$SRC/issues/new/choose">Open an issue</a> · all: <a href="$SRC/issues">issues</a> · <a href="$SRC/releases">releases</a></small></p></div>
+<p><small><a href="$SRC/issues">Issues</a></small></p></div>
 </div>
 $news
-<p><small>Older versions + all release notes: <a href="$SRC/releases">GitHub releases</a> · v$ver · $(date '+%F %H:%M') · sha256 ${sha:0:16}…</small></p>
+<p><small><a href="$SRC/releases">Older versions</a> · v$ver · $(date '+%F %H:%M') · sha256 ${sha:0:16}…</small></p>
 <footer>
-<h2>Know someone who'd read Marx on the bus? $EMO</h2>
 <button class="sb" id="sh"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="fill:none"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg> Share $APP</button>
 <p class="fb" id="feedback">💬 Bug, idea, praise? <a href="mailto:$MAIL?subject=Oh%20My%20Marx%20$ver&amp;body=What%20did%20you%20do%3F%0A%0A%0AWhat%20did%20you%20expect%3F%0A%0A%0AVersion%3A%20$ver%0A(screenshot%20optional%2C%20helps)">$MAIL</a>
 · <a href="$SRC/issues/new/choose">GitHub issue</a></p>

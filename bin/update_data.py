@@ -2,7 +2,7 @@
 """update_data — a reader's stuff 4 th update tst: puts it i2 th app, looks aftr th update if it's all still there
 
 y:   an update th installs but loses th notes = th worst kind o "works" (appkit/tool/update_test calls this)
-wh:  marks (colour · bookmark · note) + read log + 40-day streak i marx.db · 2nd plan running · 3 settings by value + evy oth key th app hd alr stored
+wh:  marks (colour · bookmark · note) + read log + 40-day streak i marx.db · 2nd plan running · place i th book + 3 settings by value + evy oth key th app hd alr stored
      + a chat login + circle, which must be GONE once th version wo chat runs (#831)
      app must be stopped · emulator w root only
 
@@ -44,7 +44,8 @@ def pb_str(s):
 
 # known settings, put i as real values (🦊 #732: names alone = a reset value wd pass) · none th app changes by itself
 SETTINGS = {"read_scale": struct.pack("<Bf", 0x15, 1.25), "book_speed": struct.pack("<Bf", 0x15, 1.5), "notif_hour": b"\x18\x07",
-            "active_plan": pb_str(PLAN2), "plan_start": pb_str("2026-12-01")}
+            "active_plan": pb_str(PLAN2), "plan_start": pb_str("2026-12-01"),
+            "read_pos": pb_str("8,23")}   # 📍 th place i th book ("Continue reading", #877)
 
 
 
@@ -155,7 +156,7 @@ def main():
         ver = re.search(r"versionName=([\d.]+)", adb("shell", f"dumpsys package {app}"))
         if ver and tuple(int(x) for x in ver[1].strip(".").split(".")) > LAST_CHAT and (left := sorted(filter(is_chat, now))):
             sys.exit(f"❌ chat login / circles still on th fon in {ver[1]}: {left}")
-        print(f"✔️ marks · notes · read log · {STREAK}-day streak · 2nd plan · settings still there" + (" · chat gone" if names and not any(map(is_chat, now)) else ""))
+        print(f"✔️ marks · notes · read log · {STREAK}-day streak · 2nd plan · place i th book · settings still there" + (" · chat gone" if names and not any(map(is_chat, now)) else ""))
         return 0
 
 

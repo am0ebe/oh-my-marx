@@ -641,16 +641,62 @@ class Notes(unittest.TestCase):
             self.assertNotRegex(i, r"<(?!/?\w)", "unescaped <")
 
 
+class ShipDate(unittest.TestCase):
+    """bin/ship.sh: ⏳ entry ➡ today's date, pushed, then apptool · i a throw-away repo w a fake apptool (#877)"""
+    KT = "android/app/src/main/java/de/strix/marxversion/ui/Changelog.kt"
+
+    def setUp(self):
+        d = tempfile.TemporaryDirectory(); self.addCleanup(d.cleanup)
+        self.r = pathlib.Path(d.name) / "r"
+        for f, t in ((self.KT, 'Release("1.2.10", PENDING, listOf(\n'), ("appkit/tool/apptool", '#!/bin/sh\necho "apptool $* avds=$OMM_AVDS"\n'),
+                     ("bin/ship.sh", (BIN / "ship.sh").read_text())):
+            (self.r / f).parent.mkdir(parents=True, exist_ok=True)
+            (self.r / f).write_text(t); (self.r / f).chmod(0o755)
+        self.git("init", "-q", "-b", "main"); self.git("config", "user.name", "t"); self.git("config", "user.email", "t@example.org")
+        self.git("add", "."); self.git("commit", "-qm", "x")
+        subprocess.run(["git", "init", "-q", "--bare", "-b", "main", str(self.r.parent / "o.git")], check=True)
+        self.git("remote", "add", "origin", str(self.r.parent / "o.git")); self.git("push", "-q", "origin", "main")
+
+    def git(self, *a):
+        return subprocess.run(["git", *a], cwd=self.r, check=True, capture_output=True, text=True).stdout.strip()
+
+    def ship(self, *a):
+        r = subprocess.run(["bash", "bin/ship.sh", *a], cwd=self.r, capture_output=True, text=True)
+        return r.returncode, r.stdout, (self.r / self.KT).read_text()
+
+    def test_date_is_set_and_pushed(self):
+        rc, out, kt = self.ship("1.2.10")
+        self.assertEqual(rc, 0)
+        self.assertRegex(kt, r'Release\("1\.2\.10", "\d{4}-\d\d-\d\d", listOf')
+        self.assertEqual(self.git("rev-parse", "HEAD"), self.git("ls-remote", "origin", "refs/heads/main").split()[0])
+        self.assertIn("apptool ship 1.2.10 avds=omm26,omm35,omm372", out)
+        self.assertEqual(self.ship("1.2.10")[0], 0, "again aftr a red run = ok")
+
+    def test_nothing_written_when_not_a_real_ship(self):
+        for a in (["-n", "1.2.10"], ["-p"], ["-h"]):
+            rc, out, kt = self.ship(*a)
+            self.assertEqual((rc, "PENDING" in kt, "apptool ship" in out), (0, True, True), a)
+        for a in ([], ["minor"], ["1.3.0"]):                    # another number than th notes'
+            rc, out, kt = self.ship(*a)
+            self.assertEqual((rc, "PENDING" in kt, "apptool ship" in out), (1, True, False), a)
+        (self.r / "new.txt").write_text("x")                    # dirty tree
+        self.assertEqual((self.ship("1.2.10")[0], "PENDING" in self.ship("1.2.10")[2]), (1, True))
+
+
 @unittest.skipUnless(shutil.which("qrencode"), "page() needs qrencode")
 class Page(unittest.TestCase):
     """lib.sh page() dry-run: fake apk ➡ th 3 files th app + agents read (no build, no upload)"""
 
-    def test_chat_ends_line(self):
-        """#850: 1.1.0 = last release w chat ➡ says so · th nxt one doesn't mention it i th feature list"""
-        for ver, there in (("1.1.0", True), ("1.2.6", False)):
-            h = (self.render(ver=ver)[0] / "index.html").read_text()
-            self.assertEqual("gone in the next one" in h, there, ver)
-            self.assertIn('href="https://scagent.de/"', h)      # way home
+    def test_short_text(self):
+        """#877: ≤ 250 words b4 th footer (was ~510 + all old notes folded in) · no "still i this version" line"""
+        v = Notes.notes.versions()[0]
+        h = (self.render(ver=v)[0] / "index.html").read_text()
+        self.assertNotIn("still in this version", h)
+        self.assertEqual(h.count("<section"), 1)                # only this version's notes
+        self.assertIn('/releases">Older versions', h)
+        body = re.sub(r"<[^>]+>", " ", h[h.index("<h1>"):h.index("<footer>")])
+        self.assertLessEqual(len(body.split()), 250)
+        self.assertIn('href="https://scagent.de/"', h)          # way home
 
     def render(self, chan="stable", ver="0.10.0"):
         d = tempfile.TemporaryDirectory(); self.addCleanup(d.cleanup)
@@ -676,7 +722,7 @@ class Page(unittest.TestCase):
         self.assertNotIn("obtainium://", h)                     # no ➕ link (old release notes may still say the word)
         self.assertNotIn("Add to Obtainium", h)
         self.assertIn(f"What’s new in {ver}", h)
-        self.assertGreaterEqual(h.count("<h2>"), 4)
+        self.assertGreaterEqual(h.count("<h2>"), 3)             # build it yourself · what's new · share
         self.assertNotIn("$(", h)                               # unexpanded shell
         ld = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', h, re.S).group(1))
         self.assertEqual((ld["softwareVersion"], ld["downloadUrl"].rsplit("/", 1)[1]), (ver, apk))
