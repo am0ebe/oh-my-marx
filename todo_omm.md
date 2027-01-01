@@ -60,6 +60,9 @@ _✂️ rule (🦠 @1113): drop candidate ➡ flag `✂️` on its line, nvr rm 
 
 ## 👀
 - _🦠 boxes below + [v1_checks](v1_checks.md) = optional, not a gate (maintenance @1206 · #544)_
+- 🔎 **#864 honest small things** (@270101 · [D-135](adr.md)) · DEV 1.2.8
+  - [x] 🤖 309 app + 124 script tsts · CI 1841 ✅ · update tst 36 / 36, live · 4 screens looked at
+  - [ ] 🦠 20 s, optional: DEV app ➡ Pläne ➡ Tag 2 ➡ end o ¶ 8,23 „Hier lässt die App eine Tabelle weg." = reads ok?
 - 🚪 **#861 a new reader's 1st 3 days** (@1231 · [D-134](adr.md)) · DEV 1.2.7
   - [x] 🤖 305 app + 123 script tsts · CI 1831 ✅ · update tst 36 / 36, live · walked on th emulator DE day 1 ➡ 3, EN day 1
   - [ ] 🦠 1 min: DEV app ➡ Heute lesen ➡ scroll halfway ➡ close th app ➡ open ➡ Heute lesen = same line? · day 1 starts w „Der Kapitalist hat die Arbeitskraft … gekauft" (vampire ¶, ~5 min, 3 less than oth days): good opener ❓

@@ -1,6 +1,11 @@
 # eos omm — resume log · newest on TOP
 _1 block per /eos · written by /eos § 3 · todo keeps 1 line: `▶ resume ➡ eos.md`_
 
+## 270101 ~06:00 · ✔️ #864 (M8 on 🦠's word): prefaces unticked · left-out spots say so · read a plan again · DEV 1.2.8 live
+- **at** · 049a265 · CI 1841 ✅ · 309 app + 124 script tsts · update tst 36 / 36 (Android 15 + 17) · deploylog · why + undo ➡ [D-135](adr.md)
+- **▶ NEXT** · wh 🦠 says aftr using it · then todo 🔵 "rest o th #861 walk" (5 half sentences) · stable = his word
+- **⚠️** · big generated JSON i th diff ➡ 🦊 sees nothing else: commit th JSON 1st, then `critic -H` · bg job + `; echo rc` = alw "exit 0" ➡ `exit $rc` (`~/.cache/omm/gate864.sh` does it: new tsts ➡ full + lint)
+
 ## 270101 ~00:45 · ✔️ #861 (M8): new reader's day 1 ➡ 3 walked + 3 fixes · DEV 1.2.7 live
 - **at** · 3b1e1ae · CI 1831 ✅ · update tst 36 / 36 (Android 15 + 17) · deploylog · why ➡ [D-134](adr.md) · 🦠 reads [blast_1231.md](blast_1231.md)
 - **▶ NEXT** · wh 🦠 says aftr using it · then todo 🔵 "seen on th #861 walk" (lines + tables left out o th book = 1st) · stable = his word
