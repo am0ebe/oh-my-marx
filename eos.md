@@ -1,6 +1,11 @@
 # eos omm — resume log · newest on TOP
 _1 block per /eos · written by /eos § 3 · todo keeps 1 line: `▶ resume ➡ eos.md`_
 
+## 270101 ~13:30 · ✔️ #866 (M8): new screens o 1.2.7-1.2.9 looked at ➡ nothing broken, no build
+- **at** · live 1.2.9 apk on th emulator (Android 17) · EN + DE + AR × normal + 1.5× font, 14 screens each + "What's new" aftr a real update fr 1.2.6 · finished plan + day 3 = days written i2 th test db
+- **▶ NEXT** · wh 🦠 says aftr using it · then todo 🔵 top: AR + UR book pages turn th German way (old) · stable = his word
+- **⚠️** · walk again: `~/.cache/omm/walk_0101/` (`walk3.sh <en|de|ar> <font>` ~80 s · `news.sh` · `sheet.sh`), emulator = `walk_1231/boot.py omm372` under flock · `/tmp` quota full ➡ cmds say exit 1 but ran: write output 2 disk, read it there
+
 ## 270101 ~06:45 · ✔️ #865 (M8 on 🦠's word): 5 half sentences back i 13 langs · plan day 3 fr th top · DEV 1.2.9 live
 - **at** · 8211f3f · CI 1842 ✅ · 310 app + 127 script tsts · update tst 36 / 36 (Android 15 + 17) · deploylog · why + undo ➡ [D-136](adr.md)
 - **▶ NEXT** · wh 🦠 says aftr using it · stable = his word

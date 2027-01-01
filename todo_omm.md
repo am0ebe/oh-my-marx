@@ -61,7 +61,8 @@ _✂️ rule (🦠 @1113): drop candidate ➡ flag `✂️` on its line, nvr rm 
 ## 👀
 - _🦠 boxes below + [v1_checks](v1_checks.md) = optional, not a gate (maintenance @1206 · #544)_
 - 🧷 **#865 half sentences back · day 3 fr th top** (@270101 · [D-136](adr.md)) · DEV 1.2.9
-  - [x] 🤖 310 app (16 skipped) + 127 script tsts · lint 0 · CI 1842 ✅ · update tst 36 / 36, live · data ckd, screens not looked at
+  - [x] 🤖 310 app (16 skipped) + 127 script tsts · lint 0 · CI 1842 ✅ · update tst 36 / 36, live
+  - [x] 🤖 #866 @270101: new screens o 1.2.7-1.2.9 looked at on th emulator, live apk, EN + DE + AR, each normal + 1.5× font ➡ nothing broken, no build · old finds ➡ 🔵 top
   - [ ] 🦠 20 s, optional: DEV app ➡ 🔍 „Als allgemeines Resultat" ➡ ¶ 23,102 = 1 whole sentence, no „lässt … weg" above it?
 - 🔎 **#864 honest small things** (@270101 · [D-135](adr.md)) · DEV 1.2.8
   - [x] 🤖 309 app + 124 script tsts · CI 1841 ✅ · update tst 36 / 36, live · 4 screens looked at
@@ -181,6 +182,8 @@ _✂️ rule (🦠 @1113): drop candidate ➡ flag `✂️` on its line, nvr rm 
 
 ## 🔵
 _maintenance @1206 (#544): 🔵 = bugs + infra only · rest moved ➡ `## 💭` (bottom)_
+- 🐛 🤖 AR + UR book pages turn like a German book (seen @270101 #866, old, not fr 1.2.9): tap left half = back, but th fold corner (= next) sits bottom-left · swipe + page flip also LTR · hint txt says wh really happens ➡ readable, just odd · fix = mirror tap · drag · flip + "left / right" hint i 2 langs (`ReadScreen.kt` `at` · `detectHorizontalDragGestures` · `transformOrigin`) + a tst
+  - 🤏 same walk: big font breaks long words wo a hyphen (DE „Abonnem|ent", „Siebentage|woche") · AR / UR show 1½ as ½1 (45 + 144 places, maybe right there ➡ native reader)
 - 🎧 🤖 audiobook lacks th 5 half sentences ([D-136](adr.md)) ➡ comes w th nxt render o ch. 13 · 18 · 23, no own run
 - 🛡️ 👤 ops #834 b4 stable: old chat accounts · aftr th update no fon K which account ws its ➡ "mail us" can't work ➡ switch-off date 4 th chat server soon aftr stable ([review_831.md](review_831.md) D)
 - 🐛 🤖 quote o th day i EN = just "VI." on some days (seen @1230): ¶ 13,305 "Streusand drauf!" hs th wrong English ¶ next 2 it (`align.py`), th only 1 o 271 quotes ➡ gv it a `qe` · 🚫 don't rm it fr th pool: its size picks th day's quote, evy day wd change

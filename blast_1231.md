@@ -5,7 +5,7 @@ _core: read a ~10 min part o Kapital a day, + keep coming back_
 ② 5 half sentences r back i th book, 13 langs (b4: "left out" line) · eg ch. 23: "Als allgemeines Resultat ergab sich, daß …"
 ③ plan day 3 starts at th top: werewolf hunger ➡ lace ➡ potteries ➡ then th children speak (b4: mid-list)
 ④ 🎧 audiobook skips those 5 half sentences, as b4, til its nxt render
-⑤ 👤 🦠 nothing needed · y + undo ➡ [D-136](adr.md)
+⑤ 👤 🦠 nothing needed · y + undo ➡ [D-136](adr.md) · 👀 #866: its screens looked at (EN · DE · AR, normal + big font) ➡ nothing broken, no new build
 
 # b4: 270101 — #864 "decide urself"
 
