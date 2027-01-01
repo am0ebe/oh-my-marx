@@ -20,6 +20,15 @@ _SDD: code says **wh** · th file says **y** · drift = a bug · fmt ➡ `pr/vib
 ## 🧾 decisions (newest on top)
 _Template v2.1 since 20 Nov (converted via `pr/vibe++/adr_convert.md`). Field names: Y = why · Ctx = what forced it · Scope = what it covers · Ck = how to check._
 
+### D-138 @270101 · 📦 nxt stable = 1 cmd, tested on th oldest Android 2 · short changelog + page · Accepted (M8 #877 on 🦠's word "full steam ahead", 🦠 can veto · th ship itself = his yes)
+- **ctx**: stable 1.1.0, DEV 1.2.10 · th page sold a chat th nxt version drops, ~520 words + all old notes · th update tst nvr ran on Android 8, th oldest we promise · "⏳ = ship stops" i maintenance.md was wrong: `notes.py` looks 4 a quoted "⏳", th file says `PENDING` ➡ it wd hv shipped w "v1.2.10 · ⏳" on screen
+- **dc**: (1) `bin/ship.sh X.Y.Z` puts today's date i2 th ⏳ entry, commits + pushes, then apptool · another number than th notes' = stop, nothing written (2) `ship.sh` runs th update tst on Android 8 · 15 · 17, DEV deploys stay on 15 + 17 (3) changelog ≤ 5 lines, wh a reader feels (4) page: 1 sentence · 5 facts · 3 install steps · only this version's notes, older = GitHub releases (5) `read_pos` is i th update tst data
+- **y**: date by hand = forgotten once = wrong 4 good · 3 Androids only where real readers get it, a DEV round stays short
+- **alt**: date = day o th build, set now (wrong if his yes comes later) · keep old notes folded (1100 words nobody opens, GitHub hs them)
+- **limits**: th date commit is pushed b4 th build ➡ a red update tst leaves a dated entry i main, harmless, same cmd again goes on
+- **undo**: revert th #877 commits, no data touched
+- **ck**: `test_bin.py` `ShipDate` · `Page.test_short_text`
+
 ### D-137 @270101 · 🪞 Arabic + Urdu book pages turn right-to-left · long words get a real hyphen · Accepted (M8 #867 on 🦠's word "goon all", 🦠 can veto)
 - **ctx**: seen on th #866 walk · AR + UR: layout was mirrored (fold bottom-left), but tap · swipe · page flip ran th German way · Today's hint said "⬅ swipe" while its card deck alr ran mirrored · big font: only `bookBody` had hyphens ➡ a word wider than its line broke anywhere ("Abonnem|ent", "Siebentage|woche")
 - **dc**: (1) UI lang is rtl ➡ th whole book is mirrored: spine + hinge right · tap left half / drag ➡ = nxt · fold drawn facing left (2) th 3 hint lines say th real side i AR + UR: only their translation differs (`hand_ui.json`), no extra string (3) `inLang(lang)` puts auto hyphens + th shown lang's rules on evy text style (M3 slots + `OmmType`)

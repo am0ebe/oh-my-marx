@@ -193,7 +193,7 @@ Release cycle:
 3. New or changed UI strings? `bin/translate.py --only ui` (a few short ones: write them by hand in `data/i18n/hand_ui.json`, then `bin/translate.py --export-only`) · new plan days? `--only a x` (`bin/check_langs.py` refuses the ship otherwise)
 4. Before a stable ship, one check that no CI run does:
    - the shrunk release build on a device or emulator: `cd android && ./gradlew assembleRelease` ➡ `adb install -r app/build/outputs/apk/release/app-release.apk` ➡ open Today, Read, a chapter, ⚙️ (unit tests and the DEV app run the unshrunk code)
-5. Add `Release("0.9.0", …)` on top of `ui/Changelog.kt` (in-app notes, GitHub release, download page)
+5. Add `Release("0.9.0", PENDING, …)` on top of `ui/Changelog.kt` (in-app notes, GitHub release, download page) · `bin/ship.sh 0.9.0` replaces `PENDING` with the day it ships
 6. Commit + push ➡ `bin/ship.sh minor` (features), `patch` (fixes only) or an exact `X.Y.Z`: bumps, commits, pushes, tags, publishes.
    Refuses on a dirty tree, an unpushed HEAD, a missing changelog entry or an already-shipped version
 

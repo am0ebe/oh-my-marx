@@ -16,8 +16,8 @@ _🦠 @1206: "app = good enough = done · prototype-MVP-usable · only change on
 2. new UI string ➡ `bin/translate.py --only ui` (via `2m q`) + `bin/check_langs.py` b4 push, else CI langs red
 3. push ➡ `ciwait main <sha>` green · red ➡ `cilog <run> -f | grep " FAILED"`
 4. optional: `bin/deploy.sh` = DEV ➡ 🦠 fon ck only if th fix is fon-visible
-5. release note i `ui/Changelog.kt`: top entry, date `PENDING` (⏳) while on DEV ➡ b4 ship: version = th number 2 ship + real date ➡ `bin/notes.py X.Y.Z` prints it (11 langs; ⏳ = prints nothing ➡ ship stops)
-6. `bin/ship.sh -n` (dry) ➡ `bin/ship.sh` = th live DEV's number: bump + tag + APK + page + GitHub release · in-app updater picks it up
+5. release note i `ui/Changelog.kt`: top entry, ≤ 5 lines, date `PENDING` (⏳) while on DEV ➡ b4 ship: version = th number 2 ship · th date = ship.sh's job ([D-138](adr.md)) ➡ `bin/notes.py X.Y.Z` prints it
+6. `bin/ship.sh X.Y.Z` = date + bump + update tst (Android 8 · 15 · 17) + APK + page + tag + GitHub release · in-app updater picks it up · `-n` = dry · red half way ➡ fix, same cmd again
 7. `deploylog -c omm -w "vps omm vX.Y.Z" -r "<undo>"`
 - server-only content (voice packs · book pack) = no APK: `bin/voice_up.py -u` · `bin/book_pack.py` ➡ upload (manifest last) ➡ deploylog · apps see it ≤ 10 min
 
