@@ -60,6 +60,12 @@ _✂️ rule (🦠 @1113): drop candidate ➡ flag `✂️` on its line, nvr rm 
 
 ## 👀
 - _🦠 boxes below + [v1_checks](v1_checks.md) = optional, not a gate (maintenance @1206 · #544)_
+- 📦 **#877 stable 1.2.10 = ready, not out** (@270101 · [D-138](adr.md)) · ship = 🦠's yes
+  - [x] 🤖 update tst 1.0.0 + 1.1.0 ➡ 1.2.10 (th release apk): Android 15 + 17 = 18 / 18 each · Android 8 = 16 + last 2 re-run aftr tool fixes · data · streak · place i th book stay · changelog 5 lines · page ~520 ➡ ~240 words · 🦊 ✔️
+  - [ ] 🦠🧪 DEV 1.2.10 on ur fon, 3 taps: ① Heute ➡ **Heute lesen** = today's part opens ② Lesen ➡ **Weiterlesen** = ur place ③ **Mein Kapital** = notes + streak there ❓
+  - [ ] 🦠 4 new page pictures i th public repo ok? (emulator, no private data · repo-guard blocks media · old ones show th dropped Circle tab) ❓
+  - both yes ➡ M8: `cd ~/gopro/go/pr/omm && git cherry-pick 4e779c3 && RG_SKIP=files git push origin main && TMPDIR=~/.cache/omm/tmp bin/ship.sh 1.2.10`
+  - ship yes, pictures no ➡ `TMPDIR=~/.cache/omm/tmp bin/ship.sh 1.2.10` (page keeps th old ones)
 - 🪞 **#867 AR + UR book turns right-to-left · hyphens at big font** (@270101 · [D-137](adr.md)) · DEV 1.2.10
   - [x] 🤖 full suite + lint · CI 1852 ✅ · looked at on th emulator: AR · UR · EN turn, DE 1.5× · #869 hung test fixed
   - [x] 🤖 update tst 36 / 36 (Android 15 + 17), live 21:15 · 1st run 1 red = test phone stood at font 1.5 fr my walk, not th app

@@ -1,6 +1,12 @@
 # eos omm — resume log · newest on TOP
 _1 block per /eos · written by /eos § 3 · todo keeps 1 line: `▶ resume ➡ eos.md`_
 
+## 270101 ~23:30 · 📦 #877 (M8): stable 1.2.10 ready, NOT published · update tst runs on Android 8 2
+- **at** · `bin/ship.sh 1.2.10` = date + bump + update tst (8 · 15 · 17) + upload + tag, never run 4 real yet (tsts i a throw-away repo + candidate apk tested) · appkit 0.8.4 · why + undo ➡ [D-138](adr.md)
+- **▶ NEXT** · 🦠's yes ➡ cmd i [todo](todo_omm.md) 👀 top · aftr: deploylog + tell web: new `img/shots/` 4 th case page + ops #834 (chat switch-off date)
+- **👤 🦠** · ship yes? · 4 pictures i th public repo ok? (commit 4e779c3, branch `shots877`, local only: nvr delete it b4 his answer)
+- **⚠️** · side worktrees `~/.cache/omm/rel1210` (candidate, `app-release.apk`) + `~/.cache/omm/main877` (empty use) = left, no rm tonight ➡ `git worktree remove` later · heavy line = 4-17 min wait per run · a new Android in th update tst: probe w `~/.cache/omm/walk_877/diag26.py` 1st, 1 look instead o 4 runs
+
 ## 270101 ~20:10 · ✔️ #867 + #869 (M8): AR + UR book turns right-to-left · long words get a hyphen · hung test fixed · DEV 1.2.10
 - **at** · DEV 1.2.10 live 21:15 (update tst 36 / 36) + release page w amoeba home mark live (0a36064, still v1.1.0) · `/dev/` page gets th mark w th nxt DEV build · CI 1852 ✅ · 1854: all jobs ✅, its notify step still waited 4 a runner · deploylog ×2 · full suite + lint green · looked at on th emulator: AR · UR · EN page turn (mid-turn 2), DE at 1.5× · why + undo ➡ [D-137](adr.md)
 - **▶ NEXT** · wh 🦠 says aftr using it · stable = his word
