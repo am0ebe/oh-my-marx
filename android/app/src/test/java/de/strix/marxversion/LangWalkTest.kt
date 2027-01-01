@@ -226,7 +226,7 @@ class LangWalkTest(private val param: Lang) {
                 app(); parts()
             }
         } finally {
-            kotlinx.coroutines.runBlocking { app.prefs.setLang(Lang.EN); app.prefs.setTestMode(false) }
+            writePrefs(app.prefs) { setLang(Lang.EN); setTestMode(false) }
         }
         out.mkdirs(); File(out, "report_${param.name}.txt").writeText(found.joinToString("") { "$it\n" })
         assertTrue("🌐 ${found.size} findings (fix th translation: data/i18n/hand_ui.json · o th layout):\n" + found.joinToString("\n"), found.isEmpty())

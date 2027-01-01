@@ -328,7 +328,7 @@ class A11yAuditTest {
             tapDesc("Hooked mode"); audit("hooked"); scroll(); audit("hooked_2"); scroll(); audit("hooked_3")
             back()
         } finally {
-            kotlinx.coroutines.runBlocking { app.prefs.setTestMode(false) }
+            writePrefs(app.prefs) { setTestMode(false) }
             vm.bookWant.value = null; vm.showUpdate.value = false
             pump()
         }

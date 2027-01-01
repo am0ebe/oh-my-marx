@@ -59,7 +59,7 @@ class PinchScaleTest {
     }
 
     /** DataStore = process-wide ➡ a grown scale + 📜 mode leaked into ReaderGestureTest (4 red, #352) ➡ back 2 📖 at size 1 */
-    @After fun resetReader() { runBlocking { app.prefs.run { setReadScale(1f); setReadScroll(false) } } }
+    @After fun resetReader() = writePrefs(app.prefs) { setReadScale(1f); setReadScroll(false) }
 
     @Test fun pinchInScrollGrowsTextAndPagesKeepIt() {
         tap("Read", true); tap("p. 49"); settle()

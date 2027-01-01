@@ -18,6 +18,7 @@ import de.strix.marxversion.ui.ds.Ds
 import de.strix.marxversion.ui.ds.DsDark
 import de.strix.marxversion.ui.ds.MarxShapes
 import de.strix.marxversion.ui.ds.MarxTypography
+import de.strix.marxversion.ui.ds.inLang
 
 // colours: Parteibuch-rot · Dietz-MEW-blau · gold (Heiligenschein) · altes Papier ➡ raw values live i ui/ds/Tokens.kt (D-029)
 //   these 3 names stay 4 th ~70 call sites · new code: `Ds.red` …
@@ -98,6 +99,6 @@ fun MarxTheme(lang: Lang, table: Tr?, full: Full? = null, content: @Composable (
         // Arabic: whole layout mirrors (Rows start right) — Compose does it, we just flip th switch
         LocalLayoutDirection provides if (lang.rtl) LayoutDirection.Rtl else LayoutDirection.Ltr,
     ) {
-        MaterialTheme(colorScheme = scheme, typography = MarxTypography, shapes = MarxShapes, content = content)
+        MaterialTheme(colorScheme = scheme, typography = androidx.compose.runtime.remember(lang) { MarxTypography.inLang(lang) }, shapes = MarxShapes, content = content)
     }
 }

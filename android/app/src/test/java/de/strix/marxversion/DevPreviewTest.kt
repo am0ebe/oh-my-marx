@@ -53,6 +53,6 @@ class DevPreviewTest {
         rule.waitUntil(10_000) { !has(workbench) }   // unlock-all still on ➡ workbench gone anyway
         assertNull("preview dropped", vm.feastPreview.value)
         assertFalse(kotlinx.coroutines.runBlocking { prefs().settings.first().devPreview })
-        kotlinx.coroutines.runBlocking { prefs().setDevUnlock(false) }   // Robolectric prefs leak betw tsts
+        writePrefs(prefs()) { setDevUnlock(false) }  // Robolectric prefs leak betw tsts
     }
 }

@@ -20,6 +20,15 @@ _SDD: code says **wh** · th file says **y** · drift = a bug · fmt ➡ `pr/vib
 ## 🧾 decisions (newest on top)
 _Template v2.1 since 20 Nov (converted via `pr/vibe++/adr_convert.md`). Field names: Y = why · Ctx = what forced it · Scope = what it covers · Ck = how to check._
 
+### D-137 @270101 · 🪞 Arabic + Urdu book pages turn right-to-left · long words get a real hyphen · Accepted (M8 #867 on 🦠's word "goon all", 🦠 can veto)
+- **ctx**: seen on th #866 walk · AR + UR: layout was mirrored (fold bottom-left), but tap · swipe · page flip ran th German way · Today's hint said "⬅ swipe" while its card deck alr ran mirrored · big font: only `bookBody` had hyphens ➡ a word wider than its line broke anywhere ("Abonnem|ent", "Siebentage|woche")
+- **dc**: (1) UI lang is rtl ➡ th whole book is mirrored: spine + hinge right · tap left half / drag ➡ = nxt · fold drawn facing left (2) th 3 hint lines say th real side i AR + UR: only their translation differs (`hand_ui.json`), no extra string (3) `inLang(lang)` puts auto hyphens + th shown lang's rules on evy text style (M3 slots + `OmmType`)
+- **y**: 1 book = 1 direction, th script's · hyphens i th theme, not per screen ➡ a new label can't forget them · th lang is set by hand cuz th fon's lang can be anoth one
+- **alt**: smaller font steps (a big-font reader wants it big) · soft hyphens i th txts (13 langs by hand) · `LineBreak.Paragraph` evywhere (hyphenates short UI lines 2, restless)
+- **limits**: hyphen rules come w Android ➡ a lang it has none 4 breaks as b4 · 1½ shown as ½1 i AR / UR = left, needs a native reader
+- **undo**: revert th #867 commit, no data touched
+- **ck**: `PageSideTest` (13 langs: tap · swipe · fold · hints) · `HyphenTest`
+
 ### D-136 @270101 · 🧷 5 half sentences r back i th book · plan day 3 starts at th top o its section · Accepted (M8 #865 on 🦠's word "decide urself if ux, secu, art", 🦠 can veto)
 - **ctx**: 5 o D-135's "left out" lines weren't tables: Marx's half sentence b4 a quote ("andrerseits als …"), `split.py` took it 4 a heading ¶ · day 3 opened w 8,41 "Wilhelm Wood, neunjährig": who asks him stands i 8,40
 - **dc**: (1) `build.py` `LEADS` glues each onto th ¶ right aftr it, DE + EN · `translate_full.py --export` does th same i 11 langs (both halves were translated alr, 20 seams fixed by hand, `hand.json`) · no "left out" line there (2) `BEGIN` day 3 = 8,38, top o 8.3, same ~10 min, ends 8,59 (was 8,63)

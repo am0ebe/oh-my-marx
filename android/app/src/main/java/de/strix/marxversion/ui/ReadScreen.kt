@@ -225,6 +225,7 @@ private val FLAP_DARK = lerp(Ds.page, Ds.goldDeep, .16f)
 /**
  * 📖 th book (strix @1103: "like th actual old book, swipe ➡ th page turns"):
  *  whole Kapital as 1 stack o pages · drag ⬅ = th page lifts off th spine + turns · drag ➡ = turn back
+ *  🪞 AR + UR = an Arabic book, all mirrored (D-137): spine right · tap left / drag ➡ = nxt · fold bottom-left
  *  🤏 pinch = font size (saved) · long page ➡ scroll down inside it
  *  tap o hold anywhere = turn (left half back · right fwd) · double-tap a passage = its menu (D-057) · 📐 dog-ear = turn
  * Own pager (not HorizontalPager): th turning page must be drawn ABOVE th next one, pinned at th spine.
@@ -242,6 +243,7 @@ fun ChapterScreen(vm: AppVm, kap: String, focus: String?, @Suppress("UNUSED_PARA
     var flashId by remember(focus) { mutableStateOf(focus) }
     LaunchedEffect(index) { if (index != start) flashId = null }
     val turn = remember { Animatable(0f) }   // < 0 = current page turning away (fwd) · > 0 = previous page turning back
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val scope = rememberCoroutineScope()
     val s by vm.settings.collectAsStateWithLifecycle()
     var scale by remember(s.readScale) { mutableFloatStateOf(s.readScale) }
@@ -373,8 +375,8 @@ fun ChapterScreen(vm: AppVm, kap: String, focus: String?, @Suppress("UNUSED_PARA
             Modifier.weight(1f).fillMaxWidth().background(DESK)  // th desk under th book
                 .testTag("bookPages").then(turnA11y)
                 .then(pinch)
-                .pointerInput(pages.size) {  // 👉 drag = turn
-                    val w = size.width.toFloat()
+                .pointerInput(pages.size, rtl) {  // 👉 drag = turn
+                    val w = if (rtl) -size.width.toFloat() else size.width.toFloat()
                     detectHorizontalDragGestures(
                         onHorizontalDrag = { ch, dx ->
                             ch.consume()
@@ -401,9 +403,9 @@ fun ChapterScreen(vm: AppVm, kap: String, focus: String?, @Suppress("UNUSED_PARA
                 //   right half fwd · double-tap a passage = its menu (+ buzz) · passages hv no click o their own (🐛 1009)
                 //   (was D-044: double-tap = turn · tap = menu · edge quarters = turn)
                 .onGloballyPositioned { bookAt = it.positionInWindow() }
-                .pointerInput(index, pages.size) {
+                .pointerInput(index, pages.size, rtl) {
                     // D-065 (🦠 @1120 via M8 #218): tap = turn · hold OR double-tap a passage = its menu (+ buzz) · same i 📜
-                    val at = { o: Offset -> if (o.x < size.width / 2) back() else fwd() }
+                    val at = { o: Offset -> if ((o.x < size.width / 2) != rtl) back() else fwd() }
                     val menu = { o: Offset -> if (book.menuAt(o + bookAt)) haptic.performHapticFeedback(HapticFeedbackType.LongPress) }
                     detectTapGestures(onTap = at, onLongPress = menu, onDoubleTap = menu)
                 },
@@ -422,16 +424,16 @@ fun ChapterScreen(vm: AppVm, kap: String, focus: String?, @Suppress("UNUSED_PARA
                 drawRect(Color.Black, alpha = (0.35f * if (t < 0) 1f + t else t).coerceIn(0f, 1f))
             })
             if (over >= 0) key(over) {
-                // turning page: hinged at th left edge (spine) · fwd: 0 ➡ -90° · back: -90° ➡ 0
+                // turning page: hinged at th spine (left · rtl: right, angle flips) · fwd: 0 ➡ -90° · back: -90° ➡ 0
                 Page(vm, pages[over], over, pages.size, Modifier.fillMaxSize().graphicsLayer {
                     val t = turn.value
-                    transformOrigin = TransformOrigin(0f, 0.5f)
-                    rotationY = if (t < 0) 90f * t else -90f * (1f - t)
+                    transformOrigin = TransformOrigin(if (rtl) 1f else 0f, 0.5f)
+                    rotationY = (if (t < 0) 90f * t else -90f * (1f - t)) * if (rtl) -1 else 1
                     cameraDistance = cam
                 }, null, pages.getOrNull(over + 1))
             }
-            // 📐 dog-ear = "this is a page, it turns" · bottom-right = fwd · tap = turn
-            //   left (back) one rm'd qa_1117 r3 · going back = tap th left quarter o swipe ➡ still works
+            // 📐 dog-ear = "this is a page, it turns" · bottom-right (rtl: left) = fwd · tap = turn
+            //   back one rm'd qa_1117 r3 · going back = tap th other half o swipe ➡ still works
             if (index < pages.lastIndex && dir == 0) DogEar(Modifier.align(Alignment.BottomEnd), fwd)
         }
       }
@@ -511,12 +513,13 @@ val LocalBook = compositionLocalOf<BookTaps?> { null }
 
 /** 📐 folded page corner: desk shows thru th cut, th flap lies on th page w a soft shadow */
 @Composable
-private fun DogEar(modifier: Modifier, onClick: () -> Unit, left: Boolean = false) {
-    val desc = if (left) tr("Zurückblättern", "Previous page") else tr("Umblättern", "Turn the page")
-    // 48 target (§ 9) · th drawn corner stays 36 at th very corner · left = mirrored (back)
+private fun DogEar(modifier: Modifier, onClick: () -> Unit) {
+    val desc = tr("Umblättern", "Turn the page")
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    // 48 target (§ 9) · th drawn corner stays 36 at th very corner · rtl = mirrored (box sat bottom-left, th drawn fold still faced right)
     Box(modifier.size(Space.tap).clickable(role = Role.Button, onClick = onClick).semantics { contentDescription = desc },
-        contentAlignment = if (left) Alignment.BottomStart else Alignment.BottomEnd) {
-        Canvas(Modifier.size(36.dp).graphicsLayer { if (left) scaleX = -1f }) {
+        contentAlignment = Alignment.BottomEnd) {
+        Canvas(Modifier.size(36.dp).graphicsLayer { if (rtl) scaleX = -1f }) {
             val w = size.width; val h = size.height
             val cut = Path().apply { moveTo(w, 0f); lineTo(w, h); lineTo(0f, h); close() }
             drawPath(cut, DESK)
@@ -542,10 +545,11 @@ private fun Page(vm: AppVm, p: BookPage, i: Int, n: Int, modifier: Modifier, fla
     val voiced = if (BOOK_TINT) voiceNow?.let { de.strix.marxversion.playback.BookPlayer.verseOf(it) } else null
     val bookmarked = remember(marks, p) { p.verses.any { v -> marks.any { it.verseId == v.id && it.bookmark } } }
     val sealed = lastOfChapter && remember(readIds, p.kap) { vm.content.chapter(p.kap).let { vs -> vs.isNotEmpty() && vs.count { it.id in readIds } >= vs.size * 0.9 } }
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     Box(modifier.background(Ds.page).background(
-        // spine shadow left + page-edge darkening right = it looks bound
-        Brush.horizontalGradient(0f to Color.Black.copy(alpha = .2f), 0.06f to Color.Transparent, 0.94f to Color.Transparent,
-            1f to Color.Black.copy(alpha = .13f)))) {
+        // spine shadow left + page-edge darkening right = it looks bound (rtl: swapped)
+        Brush.horizontalGradient(0f to Color.Black.copy(alpha = if (rtl) .13f else .2f), 0.06f to Color.Transparent, 0.94f to Color.Transparent,
+            1f to Color.Black.copy(alpha = if (rtl) .2f else .13f)))) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())
             .padding(start = Space.readerStart, end = Space.readerEnd, top = Space.m, bottom = Space.l)) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -600,7 +604,7 @@ private fun Page(vm: AppVm, p: BookPage, i: Int, n: Int, modifier: Modifier, fla
             Text("— ${p.page ?: (i + 1)} —", style = OmmType.bookMeta.copy(fontFamily = FontFamily.Serif), color = Ds.inkMuted,
                 textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
             // 👆 wh u can press (qa_1117 r3, like Today's "⬅ swipe · ⬇ pull · 📳 shake" line) · tiny + muted, under th folio
-            //   D-065: tap = turn by side · hold (o double-tap) a passage = menu
+            //   D-065: tap = turn by side · hold (o double-tap) a passage = menu · AR + UR: th sides r swapped i their translation (hand_ui.json, D-137)
             Text(tr("👆 tippen: links = zurück · rechts = weiter · ✋ Absatz halten = Menü · ↔ wischen · 🤏 Schriftgröße",
                 "👆 tap: left = back · right = next · ✋ hold a passage = menu · ↔ swipe · 🤏 pinch = text size"),
                 style = OmmType.bookMeta, color = Ds.inkMuted.copy(alpha = .7f), textAlign = TextAlign.Center,
