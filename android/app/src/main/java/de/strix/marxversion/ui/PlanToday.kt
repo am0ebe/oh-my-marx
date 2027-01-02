@@ -138,7 +138,7 @@ fun PlanHome(vm: AppVm, openPlans: () -> Unit) {
             Gap(10)
             Text(lang.quote(verseQuote(v)), style = MaterialTheme.typography.titleLarge, fontFamily = FontFamily.Serif,
                 color = de.strix.marxversion.ui.ds.Ds.ink, modifier = Modifier.testTag("firstQuote"))
-            Text("— Karl Marx, " + ref(v), style = MaterialTheme.typography.labelSmall, color = de.strix.marxversion.ui.ds.Ds.inkMuted,
+            Text("— " + ref(v),style = MaterialTheme.typography.labelSmall, color = de.strix.marxversion.ui.ds.Ds.inkMuted,
                 modifier = Modifier.padding(top = 2.dp))
             Gap(8)
             PlainWords(v)
