@@ -538,6 +538,18 @@ class PlanContent(unittest.TestCase):
                 for k in ("qd", "qe"):
                     self.assertTrue(d.get(k, "").endswith("?"), f"{p['id']} day {i + 1}: {k} = {d.get(k)!r}")
 
+    def test_start_plan_questions_are_by_hand(self):
+        """D-142: "Wer zahlt die Mutter der Arbeit?" = nobody can answer ➡ evy day a hand question, short, answered by a ¶ o th same day"""
+        rows = [json.loads(x) for x in (BIN.parent / "data/teasers_30tage.jsonl").read_text(encoding="utf-8").splitlines() if x.strip()]
+        days = self.P["30tage"]["days"]
+        self.assertEqual([d["v"][0] for d in days], [a["from"] for a in rows])
+        for d, a in zip(days, rows):
+            self.assertEqual((a["de"], a["en"]), (d["qd"], d["qe"]))
+            self.assertIn(a["a"], d["v"], f"{a['de']}: th answer isn't i that day's text")
+            for q in (a["de"], a["en"]):
+                self.assertLessEqual(len(q), 75, q); self.assertEqual(q.count("?"), 1, q)
+                self.assertNotIn(q, d["ad"] + d["ae"], "same question again i th intro")
+
     def test_bibel_evy_day_hs_a_bible_ref(self):
         """v1 = 7/10 days w no Bible at all (score.py 'bib' flag)"""
         bib = re.compile(r"Moses|prophet|Bible|Lamb of God|Christian|Revelation|Gospel|Paradise|Eden|Jehovah|original sin|Holy Ghost")

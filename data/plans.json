@@ -18,8 +18,8 @@
     ],
     "ad": "Wie lang ist ein Arbeitstag? Der Käufer deiner Arbeitskraft sagt: so lang wie möglich. Dann meldet sich im Text ein Arbeiter und rechnet vor: Du bezahlst einen Tag und verbrauchst die Kraft von drei Tagen. Wer von beiden hat recht?",
     "ae": "How long is a working day? The one who buys your ability to work says: as long as possible. Then a worker speaks up in the text and does the sums: you pay for one day and use up the strength of three days. Which of them is right?",
-    "qd": "Wie viel Zeit stiehlt das Kapital täglich?",
-    "qe": "How much time does capital steal daily?",
+    "qd": "Wer bestimmt, wie lang ein Arbeitstag ist?",
+    "qe": "Who decides how long a working day is?",
     "core": [
      "8,8",
      "8,9"
@@ -48,8 +48,8 @@
     ],
     "ad": "Marx rechnet mit 12 Stunden: 6 für den eigenen Lohn, 6 für den Chef. Gearbeitet wird sechs Tage die Woche, drei davon sind also umsonst. Ein Bauer, der auf dem Feld seines Herrn arbeiten muss, sieht das genau. In der Fabrik sieht man es nicht. Achte auf den Fabrikherrn, der nur zehn Minuten mehr am Tag will. Was hat er davon?",
     "ae": "Marx takes a 12-hour day: 6 hours for your own wage, 6 for the boss. People work six days a week, so three of them are for free. A peasant who has to work his lord's field sees it clearly. In a factory nobody sees it. Watch out for the factory owner who only wants ten more minutes a day. What does he get out of it?",
-    "qd": "Wer verdient an deiner Überstunden-Maschine?",
-    "qe": "Who profits from your overtime machine?",
+    "qd": "Was bringen einem Fabrikherrn zehn Minuten mehr am Tag?",
+    "qe": "What does a factory owner get out of ten more minutes a day?",
     "core": [
      "8,15",
      "8,35"
@@ -82,8 +82,8 @@
     ],
     "ad": "Heute sprechen Kinder. Wilhelm Wood ist neun und arbeitet, seit er sieben ist: von 6 Uhr früh bis etwa 9 Uhr abends. Ein Zehnjähriger erzählt, dass ihm zum Mittagessen oft nur eine halbe Stunde bleibt. Das sind Aussagen aus amtlichen Berichten, nichts davon ist erfunden. Was hast du mit neun den ganzen Tag gemacht?",
     "ae": "Today children speak. William Wood is nine and has worked since he was seven: from 6 in the morning until about 9 at night. A ten-year-old says he often gets only half an hour for dinner. These are statements from official reports, nothing here is made up. What did you do all day when you were nine?",
-    "qd": "Wer zahlt für die 15 Stunden eines Kindes?",
-    "qe": "Who pays for a child's 15-hour day?",
+    "qd": "Wann hatte der neunjährige Wilhelm Feierabend?",
+    "qe": "When did nine-year-old William get off work?",
     "core": [
      "8,41",
      "8,43"
@@ -113,8 +113,8 @@
     ],
     "ad": "Mit den Fabriken fällt jede Grenze: Tag und Nacht, Alt und Jung. 1860 muss ein englischer Richter lange überlegen, was überhaupt Tag und was Nacht ist. Dann dreht sich etwas: Arbeiter kämpfen jahrelang und bringen ein Gesetz über zehn Stunden durchs Parlament. Welche Grenze an deinem Tag hat jemand vor dir erkämpft?",
     "ae": "With the factories every limit falls: day and night, old and young. In 1860 an English judge has to think hard about what is day and what is night. Then something turns: workers fight for years and a ten-hour law gets through parliament. Which limit in your day did somebody win before you?",
-    "qd": "Wer hat die Nacht zum Arbeitstag gemacht?",
-    "qe": "Who turned night into work time?",
+    "qd": "Wer hat den Zehnstundentag durchgesetzt?",
+    "qe": "Who won the ten-hour day?",
     "core": [
      "8,128",
      "8,148"
@@ -142,8 +142,8 @@
     ],
     "ad": "Woher kommen Menschen, die nichts haben als ihre Arbeitskraft? Marx erzählt zwei Seiten: Sie wurden frei von ihren Herren. Und man nahm ihnen alles, wovon sie gelebt hatten. Die erste Seite steht in den Schulbüchern, die zweite liest du heute.",
     "ae": "Where do people come from who own nothing but their ability to work? Marx tells two sides: they became free of their lords. And everything they had lived on was taken from them. The first side is in the school books, the second is what you read today.",
-    "qd": "Wer hat die Freiheit zum Arbeiten gestohlen?",
-    "qe": "Who stole the freedom to work?",
+    "qd": "Warum mussten Bauern für Schafe Platz machen?",
+    "qe": "Why did peasants have to make room for sheep?",
     "core": [
      "24,5",
      "24,12"
@@ -168,8 +168,8 @@
     ],
     "ad": "Erst verlieren die Menschen ihr Land, dann wird ihnen das Betteln verboten. Ein Gesetz von Heinrich VIII.: beim ersten Mal Peitsche, beim zweiten Mal dazu ein halbes Ohr ab, beim dritten Mal Tod. Der Teil ist kurz und hart. Wofür wird heute jemand bestraft, der einfach arm ist?",
     "ae": "First people lose their land, then begging is forbidden. A law of Henry VIII: the whip the first time, half an ear as well the second time, death the third time. This part is short and hard. What do people get punished for today just because they are poor?",
-    "qd": "Wer zwingt die Armen, sich selbst zu verkaufen?",
-    "qe": "Who forces the poor to sell themselves?",
+    "qd": "Welche Strafe bekam 1530, wer ohne Erlaubnis bettelte?",
+    "qe": "What was the punishment in 1530 for begging without a licence?",
     "core": [
      "24,50",
      "24,53"
@@ -195,8 +195,8 @@
     ],
     "ad": "Woher kam das erste große Geld? Aus Kolonien, Staatsschulden, Steuern und Zöllen, sagt Marx, und aus roher Gewalt. Eine Provinz auf Java hatte 1750 über 80.000 Einwohner, 1811 noch 8.000. Damals nannte man das sanften Handel. Welches schöne Wort deckt heute etwas Hässliches zu?",
     "ae": "Where did the first big money come from? From colonies, public debt, taxes and tariffs, says Marx, and from raw force. A province of Java had more than 80,000 people in 1750 and 8,000 in 1811. Back then this was called gentle trade. Which nice word covers up something ugly today?",
-    "qd": "Wer zahlt mit Blut für den 'sanften Handel'?",
-    "qe": "Who pays for 'doux commerce' with blood?",
+    "qd": "Woher hatten die ersten Fabrikherren ihr Geld?",
+    "qe": "Where did the first factory owners get their money?",
     "core": [
      "24,82",
      "24,86"
@@ -218,8 +218,8 @@
     ],
     "ad": "Ein Tisch ist Holz. Steht ein Preis dran, fängt er an zu spinnen: Er scheint von sich aus etwas wert zu sein, wie durch Zauberei. Marx nennt das Fetisch, das alte Wort für ein Ding, dem man Zauberkraft zutraut. Er zeigt auch, wo der Zauber herkommt: aus der Art, wie wir arbeiten und tauschen. Schau dir heute ein Preisschild an. Was steht nicht drauf?",
     "ae": "A table is wood. Put a price on it and it goes a little mad: it seems to be worth something all by itself, like magic. Marx calls this a fetish, the old word for a thing people think has magic in it. He also shows where the magic comes from: the way we work and trade. Look at a price tag today. What does it not say?",
-    "qd": "Warum tanzt der Tisch auf dem Kopf?",
-    "qe": "Why does the table dance on its head?",
+    "qd": "Was passiert mit einem Tisch, wenn ein Preis dransteht?",
+    "qe": "What happens to a table when you put a price on it?",
     "core": [
      "1,124",
      "1,134"
@@ -238,8 +238,8 @@
     ],
     "ad": "Du schaffst in einer Stunde zehnmal so viel wie früher. Hast du jetzt früher Feierabend? Nein, sagt Marx: Du machst 12 Stunden weiter und lieferst 1.200 Stück statt 120. Die Technik spart Arbeitszeit, aber nicht für dich. Was hast du beim letzten neuen Programm in deiner Arbeit gewonnen?",
     "ae": "You get ten times as much done in an hour as before. Do you go home earlier now? No, says Marx: you carry on for 12 hours and deliver 1,200 pieces instead of 120. Technology saves working time, but not for you. What did you gain from the last new program at your job?",
-    "qd": "Warum arbeitet der Arbeiter länger, wenn die Maschine schneller wird?",
-    "qe": "Why does the worker work longer when the machine gets faster?",
+    "qd": "Die Arbeit geht jetzt zehnmal so schnell. Hast du früher frei?",
+    "qe": "The work now goes ten times as fast. Do you get off earlier?",
     "core": [
      "10,13",
      "10,14"
@@ -264,8 +264,8 @@
     ],
     "ad": "Eine Geige allein braucht niemanden, der den Takt angibt. Ein Orchester schon. So ist es auch, wenn viele zusammen arbeiten. Marx fragt dann weiter: Warum gehört der Taktstock dem, dem das Geld gehört? Kennst du eine Gruppe, in der es anders läuft?",
     "ae": "A single violin needs nobody to keep time. An orchestra does. It is the same when many people work together. Then Marx goes one step further: why does the baton belong to the one who owns the money? Do you know a group where it works differently?",
-    "qd": "Wer dirigiert, wenn das Kapital regiert?",
-    "qe": "Who’s really in charge when capital takes the baton?",
+    "qd": "Was hat ein Fabrikchef mit einem Dirigenten gemeinsam?",
+    "qe": "What does a factory boss have in common with a conductor?",
     "core": [
      "11,19",
      "11,25"
@@ -287,8 +287,8 @@
     ],
     "ad": "Früher bauten viele Handwerker zusammen eine Kutsche, und jeder konnte sein ganzes Handwerk. Dann macht jeder nur noch einen Handgriff, den aber schneller. Nach und nach verlernt er den Rest. Am Ende sagt Adam Smith, der Vordenker des freien Markts, was das mit dem Kopf macht. Das ist härter als alles von Marx. Was konntest du mal, was dein Job nicht mehr braucht?",
     "ae": "Many craftsmen used to build a coach together, and each of them knew his whole trade. Then each one does a single step, only faster. Bit by bit he forgets the rest. At the end Adam Smith, the great thinker of the free market, says what this does to the mind. It is harsher than anything by Marx. What could you once do that your job no longer needs?",
-    "qd": "Warum verlernt der Arbeiter, was er einmal konnte?",
-    "qe": "Why does the worker forget his old craft?",
+    "qd": "Was macht immer derselbe Handgriff mit dem Kopf?",
+    "qe": "What does the same movement, over and over, do to the mind?",
     "core": [
      "12,3",
      "12,45"
@@ -306,8 +306,8 @@
     ],
     "ad": "Was ist eine Maschine, und was macht sie mit denen, die daneben stehen? Der Teil fängt trocken an und endet in einem Schulzimmer: 75 Kinder auf 14 Quadratmetern, kleiner als eine Garage. Sie bekommen eine Bescheinigung, aber keinen Unterricht. Wo zählt heute der Schein mehr als das, was drin ist?",
     "ae": "What is a machine, and what does it do to the people standing next to it? This part starts dry and ends in a schoolroom: 75 children in 15 by 10 feet, smaller than a garage. They get a certificate but no lessons. Where does the paper count more today than what is behind it?",
-    "qd": "Warum spinnt der Esel statt der Frau?",
-    "qe": "Why does the donkey spin instead of the woman?",
+    "qd": "Was lernen 75 Kinder in einem Raum, der kleiner ist als eine Garage?",
+    "qe": "What do 75 children learn in a room smaller than a garage?",
     "core": [
      "13,4",
      "13,55"
@@ -331,8 +331,8 @@
     ],
     "ad": "Immer derselbe Handgriff, und nie ist man fertig. Marx zitiert einen Vergleich mit Sisyphus, dem der Stein jedes Mal wieder herunterrollt. Und weit weg, in Indien, verhungern die Weber, weil die Maschine in England billiger ist. Zwei Seiten derselben Maschine. Wer bezahlt für das, was bei dir billig ankommt?",
     "ae": "Always the same movement, and the work is never done. Marx quotes a comparison with Sisyphus, whose rock rolls back down every time. And far away, in India, the weavers starve because the machine in England is cheaper. Two sides of the same machine. Who pays for the things that reach you cheaply?",
-    "qd": "Wer denkt, dass Maschinen die Arbeit erleichtern? ?",
-    "qe": "Who thinks machines make work easier?",
+    "qd": "Was haben Maschinen in England mit den Webern in Indien gemacht?",
+    "qe": "What did machines in England do to the weavers in India?",
     "core": [
      "13,117",
      "13,128"
@@ -352,8 +352,8 @@
     ],
     "ad": "Heute geht es ums Tricksen. Ein Stoff wiegt acht Pfund, aber nur gut fünf davon sind Baumwolle. Der Rest ist Schlichte, eine Art Kleister. Und 1865 gibt es für 3.217 Kohlengruben genau 12 Inspektoren. Ein Grubenbesitzer rechnet selbst aus, dass jede Grube einmal in zehn Jahren Besuch bekommt. Was wird da gespart, und an wem?",
     "ae": "Today is about cheating. A piece of cloth weighs eight pounds, but only a good five of them are cotton. The rest is size, a kind of paste. And in 1865 there are exactly 12 inspectors for 3,217 coal mines. A mine owner works out himself that each mine gets a visit once in ten years. What is being saved here, and on whom?",
-    "qd": "Wer verdient an Schlichte mehr als an Baumwolle?",
-    "qe": "Who profits more from sizing than from cotton?",
+    "qd": "Was steckt in einem Baumwollstoff außer Baumwolle?",
+    "qe": "What is in a cotton cloth besides cotton?",
     "core": [
      "13,199",
      "13,314"
@@ -379,8 +379,8 @@
     ],
     "ad": "Marx verfolgt Geld beim Wachsen. 10.000 Pfund bringen 2.000 Gewinn. Die werden wieder eingesetzt und bringen noch einmal 400. Dem Geld sieht man nicht an, dass unbezahlte Arbeit drinsteckt. Lass dich von den Zahlen nicht bremsen, der Satz am Ende reicht: Wer viel hat, bekommt leichter mehr. Wo hast du das schon gesehen?",
     "ae": "Marx watches money grow. 10,000 pounds bring 2,000 in profit. Those are put to work too and bring another 400. You can't tell from the money that there is unpaid work in it. Don't let the numbers slow you down, the sentence at the end is enough: those who have a lot get more, and more easily. Where have you seen that?",
-    "qd": "Warum wächst das Kapital wie ein Vampire?",
-    "qe": "Why does capital grow like a vampire?",
+    "qd": "Warum wird leichter reicher, wer schon reich ist?",
+    "qe": "Why is it easier to get richer when you are already rich?",
     "core": [
      "22,2",
      "22,14"
@@ -401,8 +401,8 @@
     ],
     "ad": "Was wäre ein reicher Mann mit viel Land und Vieh, aber ohne Arbeiter? Selbst ein Arbeiter. Das schreibt nicht Marx, er zitiert es. Danach geht es um Firmen: Wer größer ist, kann billiger verkaufen, und die Kleinen geben auf. Welcher kleine Laden in deiner Straße ist weg?",
     "ae": "What would a rich man with plenty of land and cattle be without workers? A worker himself. Marx did not write that, he quotes it. Then it is about companies: the bigger one can sell cheaper, and the small ones give up. Which small shop in your street is gone?",
-    "qd": "Warum zahlt der Boss nicht für die Maschinen?",
-    "qe": "Why doesn't the boss pay for the machines?",
+    "qd": "Was wäre ein reicher Mann ohne seine Arbeiter?",
+    "qe": "What would a rich man be without his workers?",
     "core": [
      "23,6",
      "23,26"
@@ -434,8 +434,8 @@
     ],
     "ad": "Ein Satz, der im Hals stecken bleibt: In armen Ländern geht es den Leuten gut, in reichen sind sie meistens arm. Das sagt ein Anhänger der Reichen, und er meint es nicht als Kritik. Marx sammelt heute solche Sätze. Der Reichtum eines Landes und das Leben der Leute darin sind zwei verschiedene Dinge. Von welchem hörst du in den Nachrichten?",
     "ae": "A sentence that sticks in your throat: in poor countries people are well off, in rich ones they are mostly poor. It comes from a friend of the rich, and he does not mean it as criticism. Today Marx collects sentences like that. The wealth of a country and the life of its people are two different things. Which one do you hear about on the news?",
-    "qd": "Warum ist der Lohn ein Vampir?",
-    "qe": "Why is the wage a vampire?",
+    "qd": "Wo geht es den Leuten besser: im armen oder im reichen Land?",
+    "qe": "Where are people better off: in a poor country or a rich one?",
     "core": [
      "23,76",
      "23,95"
@@ -468,8 +468,8 @@
     ],
     "ad": "Die lustigste Stelle im Buch: Herr Peel fährt mit 50.000 Pfund und 3.000 Arbeitern nach Australien. Dort angekommen hat er niemanden mehr, der ihm das Bett macht oder Wasser holt. Geld und Werkzeug hatte er dabei. Was hat er zu Hause vergessen?",
     "ae": "The funniest passage in the book: Mr Peel sails to Australia with 50,000 pounds and 3,000 workers. Once there, he has nobody left to make his bed or fetch him water. He had brought money and tools. What did he leave behind at home?",
-    "qd": "Warum fehlt dem Kapital der Lohnarbeiter?",
-    "qe": "Why does capital lack its worker?",
+    "qd": "Warum machte Herrn Peel in Australien niemand mehr das Bett?",
+    "qe": "Why did nobody make Mr Peel's bed any more in Australia?",
     "core": [
      "25,5",
      "25,13"
@@ -496,8 +496,8 @@
     ],
     "ad": "Zwei Wege, Geld zu benutzen. Der eine: Du verkaufst etwas, damit du etwas anderes kaufen kannst. Am Ende hast du Brot, und gut ist. Der andere: Du kaufst, damit du teurer verkaufen kannst. Am Ende hast du wieder Geld, und es geht von vorn los. Marx schreibt das kurz als W - G - W und G - W - G (W = Ware, G = Geld). Welcher Weg hört nie auf?",
     "ae": "Two ways to use money. One: you sell something so that you can buy something else. In the end you have bread, and that's that. The other: you buy so that you can sell for more. In the end you have money again, and it starts over. Marx writes this in short as C - M - C and M - C - M (C = commodity, a thing for sale; M = money). Which way never ends?",
-    "qd": "Warum verwandelt sich Geld in einen Vampir?",
-    "qe": "Why does money turn into a vampire?",
+    "qd": "Wann hat jemand genug, der aus Geld mehr Geld macht?",
+    "qe": "When does someone who turns money into more money have enough?",
     "core": [
      "4,3",
      "4,15"
@@ -523,8 +523,8 @@
     ],
     "ad": "Auf dem Markt sind alle gleich: Der eine hat Geld, der andere seine Arbeitskraft, sie werden sich einig. Dann gehen beide durch die Tür zur Arbeit, und Marx beschreibt ihre Gesichter. Der eine schmunzelt. Der andere hat seine eigene Haut verkauft. Wie sah deine erste Woche in einem neuen Job aus?",
     "ae": "On the market everyone is equal: one has money, the other has the ability to work, and they agree. Then both walk through the door to the workplace, and Marx describes their faces. One of them smirks. The other has sold his own hide. What did your first week in a new job look like?",
-    "qd": "Warum zahlt der Kapitalist nicht für die Haut?",
-    "qe": "Why doesn't the capitalist pay for the skin?",
+    "qd": "Was verkauft jemand, der nichts zu verkaufen hat?",
+    "qe": "What do you sell when you have nothing to sell?",
     "core": [
      "4,63",
      "4,79"
@@ -549,8 +549,8 @@
     ],
     "ad": "Was ist Arbeit eigentlich, ganz ohne Chef und Lohn? Menschen verändern Dinge so, dass sie nützlich werden. Eine Maschine, mit der niemand arbeitet, rostet. Holz verfault. Marx wird hier fast feierlich: Arbeit weckt die Dinge von den Toten auf. Was liegt bei dir zu Hause und wartet darauf?",
     "ae": "What is work, really, without any boss or wage? People change things so that they become useful. A machine nobody works with rusts. Wood rots. Marx gets almost solemn here: work wakes things from the dead. What is lying around at your place, waiting for that?",
-    "qd": "Warum frisst die Maschine den Arbeiter?",
-    "qe": "Why does the machine eat the worker?",
+    "qd": "Was kann der schlechteste Baumeister, was die beste Biene nicht kann?",
+    "qe": "What can the worst builder do that the best bee can't?",
     "core": [
      "5,1",
      "5,17"
@@ -574,8 +574,8 @@
     ],
     "ad": "Baumwolle verschwindet, Garn entsteht. Der Wert der Baumwolle ist nicht weg, er ist umgezogen, wie eine Seele in einen neuen Körper. Das erledigt der Arbeiter nebenbei und ohne Lohn dafür. Der Teil ist zäh. Wenn du nur das mitnimmst, reicht es. Was erledigst du nebenbei, ohne dass es jemand merkt?",
     "ae": "Cotton disappears, yarn appears. The value of the cotton is not gone, it has moved, like a soul into a new body. The worker does this on the side and is not paid for it. This part is tough. If that is all you take with you, it's enough. What do you do on the side without anyone noticing?",
-    "qd": "Wer verdient, ohne zu arbeiten?",
-    "qe": "Who earns without working?",
+    "qd": "Die Baumwolle ist verbraucht. Wo ist ihr Wert hin?",
+    "qe": "The cotton is used up. Where did its value go?",
     "core": [
      "6,17",
      "6,18"
@@ -609,8 +609,8 @@
     ],
     "ad": "Heute bekommt der unbezahlte Teil des Tages seinen Namen: Mehrarbeit. Im Beispiel sieht der Gewinn klein aus: 18 Prozent von allem, was der Chef ausgibt. Marx zählt nur, was er für Lohn ausgibt, und kommt auf 100. Heißt: den halben Tag für dich, den halben für den Chef. Warum gibt man wohl lieber die 18 an?",
     "ae": "Today the unpaid part of the day gets its name: surplus labour. In the example the profit looks small: 18 percent of everything the boss spends. Marx counts only what he spends on wages and gets 100. That means half the day for you, half for the boss. Why do you think people prefer to quote the 18?",
-    "qd": "Wie viel Zeit stiehlt der Boss aus deinem Tag?",
-    "qe": "How much of your day does the boss steal?",
+    "qd": "Wie werden aus 18 Prozent plötzlich 100?",
+    "qe": "How do 18 percent suddenly become 100?",
     "core": [
      "7,11",
      "7,14"
@@ -632,8 +632,8 @@
     ],
     "ad": "Ein Arbeiter liefert im Beispiel sechs unbezahlte Stunden am Tag. Und hundert Arbeiter? Mehr Leute oder längere Tage, beides bringt mehr. Marx nennt das Kapital hier einen Auspumper: Es holt mehr Arbeit heraus als alle Zwangsarbeit davor. Ganz ohne Peitsche. Womit dann?",
     "ae": "In the example one worker delivers six unpaid hours a day. And a hundred workers? More people or longer days, both bring more. Marx calls capital a pump here: it gets more work out of people than all the forced labour before it. Without a whip. With what, then?",
-    "qd": "Wer zahlt für die 6 Stunden Extra? ?",
-    "qe": "Who pays for the extra 6 hours?",
+    "qd": "Verdient ein Chef mit halb so vielen Leuten auch nur halb so viel?",
+    "qe": "Does a boss with half the people make only half as much?",
     "core": [
      "9,2",
      "9,17"
@@ -658,8 +658,8 @@
     ],
     "ad": "Wann arbeitet ein Lehrer „produktiv“? Nicht, wenn die Kinder etwas lernen, sagt Marx, sondern wenn der Besitzer der Schule daran verdient. Ob der sein Geld in eine Lehrfabrik steckt oder in eine Wurstfabrik, ist egal. Marx spottet, aber genau so wird gerechnet. Wessen Arbeit in deinem Leben zählt in dieser Rechnung nicht?",
     "ae": "When does a teacher work “productively”? Not when the children learn something, says Marx, but when the owner of the school makes money from it. Whether he puts his money into a teaching factory or a sausage factory makes no difference. Marx is mocking, but that is exactly how the sums are done. Whose work in your life does not count in them?",
-    "qd": "Ist Lehrerarbeit nur Mehrwert-Abnutzung?",
-    "qe": "Is teaching just value-exhaustion?",
+    "qd": "Was hat eine Schule mit einer Wurstfabrik gemeinsam?",
+    "qe": "What does a school have in common with a sausage factory?",
     "core": [
      "14,3",
      "14,23"
@@ -685,8 +685,8 @@
     ],
     "ad": "Auf dem Lohnzettel steht: so viele Stunden, so viel Geld. Sieht aus, als wäre jede Stunde bezahlt. Marx fragt nach: Wenn zwölf Stunden Arbeit genau so viel bringen, wie sie kosten, woher kommt dann der Gewinn? Der Lohn bezahlt nicht die Arbeit, sondern dass du arbeiten kannst. Was steht auf deinem Zettel nicht drauf?",
     "ae": "The payslip says: so many hours, so much money. It looks as if every hour were paid. Marx has a question: if twelve hours of work bring in exactly what they cost, where does the profit come from? The wage does not pay for the work, it pays for your being able to work. What does your payslip not say?",
-    "qd": "Warum zahlt der Boss weniger als die Arbeit wert ist?",
-    "qe": "Why does the boss pay less than work is worth?",
+    "qd": "Wenn jede Stunde bezahlt ist, woher kommt dann der Gewinn?",
+    "qe": "If every hour is paid, where does the profit come from?",
     "core": [
      "17,1",
      "17,4"
@@ -711,8 +711,8 @@
     ],
     "ad": "Bezahlt wird nur die Stunde, in der man dich gerade braucht. Mal viel zu viel Arbeit, mal gar keine. Das ist über 150 Jahre alt und klingt nach Lieferdienst. Danach erzählt ein Bäcker, wie man billiges Brot macht: 18 Stunden arbeiten lassen, 12 bezahlen. Wer hat bei dir zuletzt länger gemacht, ohne dass es jemand aufschreibt?",
     "ae": "You are paid only for the hour in which you happen to be needed. Sometimes far too much work, sometimes none. That is more than 150 years old and sounds like a delivery app. Then a baker tells how cheap bread is made: 18 hours of work for 12 hours of pay. Who around you last stayed longer without anyone writing it down?",
-    "qd": "Wer zahlt für die unbezahlte Stunde?",
-    "qe": "Who pays for the unpaid hour?",
+    "qd": "Wie kann ein Bäcker sein Brot billiger verkaufen als alle anderen?",
+    "qe": "How can a baker sell his bread cheaper than everyone else?",
     "core": [
      "18,8",
      "18,18"
@@ -741,8 +741,8 @@
     ],
     "ad": "Bezahlt wird pro Stück: Wer mehr schafft, verdient mehr. Klingt fair. Marx zeigt den Haken: Ist ein Stück nicht gut genug, wird etwas abgezogen. Und wer schneller wird, bekommt bald weniger pro Stück. Kennst du Sterne, Punkte oder Quoten aus deiner Arbeit?",
     "ae": "You are paid per piece: whoever gets more done earns more. Sounds fair. Marx shows the catch: if a piece is not good enough, something is taken off. And whoever gets faster soon gets less per piece. Do you know stars, points or quotas from your own work?",
-    "qd": "Warum zahlt der Boss nicht für die Arbeit? ?",
-    "qe": "Why doesn’t the boss pay for the work? ?",
+    "qd": "Du schaffst doppelt so viele Stücke. Verdienst du jetzt doppelt?",
+    "qe": "You make twice as many pieces. Do you earn twice as much?",
     "core": [
      "19,9",
      "19,23"
@@ -763,8 +763,8 @@
     ],
     "ad": "Lohn kommt, Lohn geht, am Ersten fängt es von vorn an. Marx schaut nicht auf einen Tag, sondern auf die Schleife. Der römische Sklave hing an Ketten, sagt er, der Lohnarbeiter hängt an unsichtbaren Fäden. Den Chef kann er wechseln, die Fäden bleiben. Welchen Faden spürst du?",
     "ae": "Wages come, wages go, and next month it starts again. Marx does not look at one day but at the loop. The Roman slave was held by chains, he says, the wage worker is held by invisible threads. He can change the boss, the threads stay. Which thread do you feel?",
-    "qd": "Warum zahlt der Lohnarbeiter für seine Freiheit?",
-    "qe": "Why does the worker pay for his own freedom?",
+    "qd": "Was hält den Lohnarbeiter fest, so ganz ohne Ketten?",
+    "qe": "What holds the wage worker in place, without any chains?",
     "core": [
      "21,3",
      "21,16"
@@ -794,8 +794,8 @@
     ],
     "ad": "Letzter Tag, und du liest den ersten Satz des Buchs. Viele fangen hier an und geben auf. Du kennst schon alles, worauf er hinausläuft. Marx nimmt eine einzelne Ware in die Hand und fragt, was drinsteckt: Arbeit und Natur. Die Arbeit ist der Vater, zitiert er, die Erde die Mutter. Was liest du als Nächstes?",
     "ae": "Last day, and you read the first sentence of the book. Many people start here and give up. You already know everything it leads to. Marx picks up a single thing that is for sale and asks what is in it: work and nature. Labour is the father, he quotes, and the earth is the mother. What will you read next?",
-    "qd": "Wer zahlt die Mutter der Arbeit?",
-    "qe": "Who pays the mother of labor?",
+    "qd": "Die Arbeit ist der Vater des Reichtums. Und wer ist die Mutter?",
+    "qe": "Labour is the father of wealth. And who is the mother?",
     "core": [
      "1,1",
      "1,27"
@@ -819,7 +819,9 @@
      "core": [
       "8,8",
       "8,9"
-     ]
+     ],
+     "qd": "Wer bestimmt, wie lang ein Arbeitstag ist?",
+     "qe": "Who decides how long a working day is?"
     },
     {
      "v": [
@@ -847,7 +849,9 @@
      "core": [
       "8,15",
       "8,35"
-     ]
+     ],
+     "qd": "Was bringen einem Fabrikherrn zehn Minuten mehr am Tag?",
+     "qe": "What does a factory owner get out of ten more minutes a day?"
     },
     {
      "v": [
@@ -879,7 +883,9 @@
      "core": [
       "8,41",
       "8,43"
-     ]
+     ],
+     "qd": "Wann hatte der neunjährige Wilhelm Feierabend?",
+     "qe": "When did nine-year-old William get off work?"
     },
     {
      "v": [
@@ -908,7 +914,9 @@
      "core": [
       "8,128",
       "8,148"
-     ]
+     ],
+     "qd": "Wer hat den Zehnstundentag durchgesetzt?",
+     "qe": "Who won the ten-hour day?"
     },
     {
      "v": [
@@ -935,7 +943,9 @@
      "core": [
       "24,5",
       "24,12"
-     ]
+     ],
+     "qd": "Warum mussten Bauern für Schafe Platz machen?",
+     "qe": "Why did peasants have to make room for sheep?"
     },
     {
      "v": [
@@ -959,7 +969,9 @@
      "core": [
       "24,50",
       "24,53"
-     ]
+     ],
+     "qd": "Welche Strafe bekam 1530, wer ohne Erlaubnis bettelte?",
+     "qe": "What was the punishment in 1530 for begging without a licence?"
     },
     {
      "v": [
@@ -984,7 +996,9 @@
      "core": [
       "24,82",
       "24,86"
-     ]
+     ],
+     "qd": "Woher hatten die ersten Fabrikherren ihr Geld?",
+     "qe": "Where did the first factory owners get their money?"
     },
     {
      "v": [
@@ -1005,7 +1019,9 @@
      "core": [
       "1,124",
       "1,134"
-     ]
+     ],
+     "qd": "Was passiert mit einem Tisch, wenn ein Preis dransteht?",
+     "qe": "What happens to a table when you put a price on it?"
     },
     {
      "v": [
@@ -1022,7 +1038,9 @@
      "core": [
       "13,4",
       "13,55"
-     ]
+     ],
+     "qd": "Was lernen 75 Kinder in einem Raum, der kleiner ist als eine Garage?",
+     "qe": "What do 75 children learn in a room smaller than a garage?"
     },
     {
      "v": [
@@ -1045,7 +1063,9 @@
      "core": [
       "13,117",
       "13,128"
-     ]
+     ],
+     "qd": "Was haben Maschinen in England mit den Webern in Indien gemacht?",
+     "qe": "What did machines in England do to the weavers in India?"
     },
     {
      "v": [
@@ -1064,7 +1084,9 @@
      "core": [
       "13,199",
       "13,314"
-     ]
+     ],
+     "qd": "Was steckt in einem Baumwollstoff außer Baumwolle?",
+     "qe": "What is in a cotton cloth besides cotton?"
     },
     {
      "v": [
@@ -1082,7 +1104,9 @@
      "core": [
       "10,13",
       "10,14"
-     ]
+     ],
+     "qd": "Die Arbeit geht jetzt zehnmal so schnell. Hast du früher frei?",
+     "qe": "The work now goes ten times as fast. Do you get off earlier?"
     },
     {
      "v": [
@@ -1106,7 +1130,9 @@
      "core": [
       "11,19",
       "11,25"
-     ]
+     ],
+     "qd": "Was hat ein Fabrikchef mit einem Dirigenten gemeinsam?",
+     "qe": "What does a factory boss have in common with a conductor?"
     },
     {
      "v": [
@@ -1127,7 +1153,9 @@
      "core": [
       "12,3",
       "12,45"
-     ]
+     ],
+     "qd": "Was macht immer derselbe Handgriff mit dem Kopf?",
+     "qe": "What does the same movement, over and over, do to the mind?"
     },
     {
      "v": [
@@ -1147,7 +1175,9 @@
      "core": [
       "23,6",
       "23,26"
-     ]
+     ],
+     "qd": "Was wäre ein reicher Mann ohne seine Arbeiter?",
+     "qe": "What would a rich man be without his workers?"
     },
     {
      "v": [
@@ -1178,7 +1208,9 @@
      "core": [
       "23,76",
       "23,95"
-     ]
+     ],
+     "qd": "Wo geht es den Leuten besser: im armen oder im reichen Land?",
+     "qe": "Where are people better off: in a poor country or a rich one?"
     },
     {
      "v": [
@@ -1203,7 +1235,9 @@
      "core": [
       "22,2",
       "22,14"
-     ]
+     ],
+     "qd": "Warum wird leichter reicher, wer schon reich ist?",
+     "qe": "Why is it easier to get richer when you are already rich?"
     },
     {
      "v": [
@@ -1235,7 +1269,9 @@
      "core": [
       "25,5",
       "25,13"
-     ]
+     ],
+     "qd": "Warum machte Herrn Peel in Australien niemand mehr das Bett?",
+     "qe": "Why did nobody make Mr Peel's bed any more in Australia?"
     },
     {
      "v": [
@@ -1261,7 +1297,9 @@
      "core": [
       "4,3",
       "4,15"
-     ]
+     ],
+     "qd": "Wann hat jemand genug, der aus Geld mehr Geld macht?",
+     "qe": "When does someone who turns money into more money have enough?"
     },
     {
      "v": [
@@ -1286,7 +1324,9 @@
      "core": [
       "4,63",
       "4,79"
-     ]
+     ],
+     "qd": "Was verkauft jemand, der nichts zu verkaufen hat?",
+     "qe": "What do you sell when you have nothing to sell?"
     },
     {
      "v": [
@@ -1310,7 +1350,9 @@
      "core": [
       "5,1",
       "5,17"
-     ]
+     ],
+     "qd": "Was kann der schlechteste Baumeister, was die beste Biene nicht kann?",
+     "qe": "What can the worst builder do that the best bee can't?"
     },
     {
      "v": [
@@ -1333,7 +1375,9 @@
      "core": [
       "6,17",
       "6,18"
-     ]
+     ],
+     "qd": "Die Baumwolle ist verbraucht. Wo ist ihr Wert hin?",
+     "qe": "The cotton is used up. Where did its value go?"
     },
     {
      "v": [
@@ -1366,7 +1410,9 @@
      "core": [
       "7,11",
       "7,14"
-     ]
+     ],
+     "qd": "Wie werden aus 18 Prozent plötzlich 100?",
+     "qe": "How do 18 percent suddenly become 100?"
     },
     {
      "v": [
@@ -1387,7 +1433,9 @@
      "core": [
       "9,2",
       "9,17"
-     ]
+     ],
+     "qd": "Verdient ein Chef mit halb so vielen Leuten auch nur halb so viel?",
+     "qe": "Does a boss with half the people make only half as much?"
     },
     {
      "v": [
@@ -1411,7 +1459,9 @@
      "core": [
       "14,3",
       "14,23"
-     ]
+     ],
+     "qd": "Was hat eine Schule mit einer Wurstfabrik gemeinsam?",
+     "qe": "What does a school have in common with a sausage factory?"
     },
     {
      "v": [
@@ -1436,7 +1486,9 @@
      "core": [
       "17,1",
       "17,4"
-     ]
+     ],
+     "qd": "Wenn jede Stunde bezahlt ist, woher kommt dann der Gewinn?",
+     "qe": "If every hour is paid, where does the profit come from?"
     },
     {
      "v": [
@@ -1460,7 +1512,9 @@
      "core": [
       "18,8",
       "18,18"
-     ]
+     ],
+     "qd": "Wie kann ein Bäcker sein Brot billiger verkaufen als alle anderen?",
+     "qe": "How can a baker sell his bread cheaper than everyone else?"
     },
     {
      "v": [
@@ -1488,7 +1542,9 @@
      "core": [
       "19,9",
       "19,23"
-     ]
+     ],
+     "qd": "Du schaffst doppelt so viele Stücke. Verdienst du jetzt doppelt?",
+     "qe": "You make twice as many pieces. Do you earn twice as much?"
     },
     {
      "v": [
@@ -1508,7 +1564,9 @@
      "core": [
       "21,3",
       "21,16"
-     ]
+     ],
+     "qd": "Was hält den Lohnarbeiter fest, so ganz ohne Ketten?",
+     "qe": "What holds the wage worker in place, without any chains?"
     },
     {
      "v": [
@@ -1537,7 +1595,9 @@
      "core": [
       "1,1",
       "1,27"
-     ]
+     ],
+     "qd": "Die Arbeit ist der Vater des Reichtums. Und wer ist die Mutter?",
+     "qe": "Labour is the father of wealth. And who is the mother?"
     }
    ]
   }

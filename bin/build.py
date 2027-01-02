@@ -388,8 +388,10 @@ def main():
     P[0]["old"] = {k: fill(d, T, begin=BEGIN) for k, d in P[0].get("old", {}).items()}
     # intros_30tage.jsonl = th start plan's 30 intros by hand (D-140), win over th LLM's · `from` = th day's 1st ¶ aftr fill() · old cuts too
     intros = {a["from"]: {"ad": a["de"], "ae": a["en"]} for a in jl("intros_30tage.jsonl") if a["plan"] == P[0]["id"]}
+    # teasers_30tage.jsonl = th day-b4 questions by hand (D-142), same key · `a` = th ¶ th answers it (test only, not shipped)
+    asks = {a["from"]: {"qd": a["de"], "qe": a["en"]} for a in jl("teasers_30tage.jsonl") if a["plan"] == P[0]["id"]}
     for days in (P[0]["days"], *P[0]["old"].values()):
-        for d in days: d |= intros.get(d["v"][0], {})
+        for d in days: d |= intros.get(d["v"][0], {}) | asks.get(d["v"][0], {})
     (DATA / "plans.json").write_text(json.dumps(P, ensure_ascii=False, indent=1), encoding="utf-8")
 
     first_page = {}

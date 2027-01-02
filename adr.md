@@ -20,6 +20,14 @@ _SDD: code says **wh** · th file says **y** · drift = a bug · fmt ➡ `pr/vib
 ## 🧾 decisions (newest on top)
 _Template v2.1 since 20 Nov (converted via `pr/vibe++/adr_convert.md`). Field names: Y = why · Ctx = what forced it · Scope = what it covers · Ck = how to check._
 
+### D-142 @270102 · ❓ "Tomorrow: …?" under th start plan = 30 questions by hand · Accepted (M8 #900, 🦠 can veto)
+- **ctx**: th local model wrote them: "Wer zahlt die Mutter der Arbeit?" · "Warum ist der Lohn ein Vampir?" · a few w "? ?" ➡ most had no answer i th next day's text
+- **dc**: `data/teasers_30tage.jsonl`, 1 row a day, DE + EN ≤ 75 characters, 1 question · `a` = th ¶ th answers it, test cks it is i that day · not th same question as i th intro · wins over `teasers.jsonl`
+- **y**: a teaser nobody can answer = a broken promise th next day
+- **limits**: th other plans keep th AI ones · 11 langs show th EN question, as b4 (`teaseOf`, `ui/PlanToday.kt`) · day 1's is nvr shown (no day b4 it)
+- **undo**: rm th file's use i `build.py`, rebuild
+- **ck**: `test_start_plan_questions_are_by_hand` · by eye (1 min): read `data/teasers_30tage.jsonl`
+
 ### D-141 @270102 · 🧛 Download page opens w Marx, then th app · Accepted (M8 #896 on 🦠's word "full steam ahead", draft only)
 - **ctx**: page = install steps + facts, 0 sentences o Marx ➡ a stranger met th vampire only aftr th install
 - **dc**: (1) top o th release page = th vampire sentence (8,9) + its plain words, label "ours, not Marx's", word 4 word as i th app (2) then name · 1 sentence · pictures · facts · download, as b4 (3) fact line "Reading plans, streaks, badges" out: th pictures right above show all 3 (4) source says "The Working-Day", no number: th app counts it as ch. 8, English editions as 10 (5) `/dev/` page unchanged
