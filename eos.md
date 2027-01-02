@@ -1,6 +1,12 @@
 # eos omm — resume log · newest on TOP
 _1 block per /eos · written by /eos § 3 · todo keeps 1 line: `▶ resume ➡ eos.md`_
 
+## 270102 ~12:10 · 🧛 #896 (M8): download page opens w Marx (draft) + 30 intros read as a stranger
+- **at** · branch `next` = 97a20fc, pushed (worktree `~/.cache/omm/next0102`) · page tests 6 · ContentTest 12 + FirstDaysTest 3 green, full app suite not run (only text data changed) · y ➡ D-140 + D-141 i `adr.md` on `next`
+- **▶ NEXT** · 🦠 ok's th tone ➡ merge `next` ➡ main, aftr `ship.sh 1.2.10` ran o is dropped · then todo 🔵 top: th 30 teaser Qs by hand
+- **👤 🦠** · tone o th intros ❓ (his DEV 1.2.11 shows th wording b4 #896) · ship 1.2.10 ❓ · 4 new pictures ❓ (page still shows th old ones w a chat tab) · 👤 web: copy `~/.cache/omm/draft896/omm/` i2 tow:8040
+- **⚠️** · `ship.sh 1.2.10` fr main = page wo th vampire · intros i 9 langs = `_fix` pairs on th cached model answer ➡ rewording DE / EN again = change th pair 2 (`data/i18n/hand_intro.json`), `translate.py` nvr re-asks these 30
+
 ## 270102 ~05:50 · 💬 #884 (M8): Marx on screen 1 + 30 intros by hand ➡ DEV 1.2.11
 - **at** · DEV 1.2.11 live (update tst 36 / 36), built fr branch `next` (pushed, worktree `~/.cache/omm/next0102`) · public = 1.1.0 · main = still exactly 1.2.10 + docs
 - **▶ NEXT** · 🦠 ok's th tone ➡ merge `next` ➡ main, but only aftr `ship.sh 1.2.10` ran o is dropped · then todo 🔵: no. 3 (download page), holiday quotes (19, nxt day w one = 14 Feb), teaser Qs
