@@ -135,15 +135,15 @@ fun PlanHome(vm: AppVm, openPlans: () -> Unit) {
         // 🚪 D-139: 1st start = 1 sentence o Marx on screen 1, out o th part th btn opens (was: 0 words o him til u scroll) · gone aftr th 1st read day
         val fresh by vm.fresh.collectAsStateWithLifecycle()
         if (fresh && idx != null && !read) cut[idx].verseIds.firstNotNullOfOrNull { id -> vm.content.verse(id)?.takeIf { it.plainDe.isNotBlank() } }?.let { v ->
-            Gap(10)
+            Gap(6)
             Text(lang.quote(verseQuote(v)), style = MaterialTheme.typography.titleMedium,fontFamily = FontFamily.Serif,
                 color = de.strix.marxversion.ui.ds.Ds.ink, modifier = Modifier.testTag("firstQuote"))
             Text("— " + ref(v),style = MaterialTheme.typography.labelSmall, color = de.strix.marxversion.ui.ds.Ds.inkMuted,
                 modifier = Modifier.padding(top = 2.dp))
-            Gap(8)
+            Gap(4)
             PlainWords(v)
         }
-        Gap(10)
+        Gap(if (fresh) 6 else 10)
         when {
             plan == null || idx == null -> de.strix.marxversion.ui.ds.Primary(tr("Leseplan wählen", "Pick a reading plan"), openPlans)
             read -> Text("✔️ " + tr("Für heute gelesen", "Read for today") + (teaseOf(cut.getOrNull(idx + 1), lang)?.let { "\n" + tr("Morgen: %s", "Tomorrow: %s").f(it) } ?: ""),
