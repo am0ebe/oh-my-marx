@@ -735,9 +735,19 @@ class Page(unittest.TestCase):
         self.assertNotIn("still in this version", h)
         self.assertEqual(h.count("<section"), 1)                # only this version's notes
         self.assertIn('/releases">Older versions', h)
-        body = re.sub(r"<[^>]+>", " ", h[h.index("<h1>"):h.index("<footer>")])
+        body = re.sub(r"<[^>]+>", " ", h[h.index("<h1>"):h.index("<footer>")])                # th vampire on top (D-141, ~40 words) isn't counted
         self.assertLessEqual(len(body.split()), 250)
         self.assertIn('href="https://scagent.de/"', h)          # way home
+
+    def test_opens_with_marx(self):
+        """D-141: th vampire + its plain sentence stand b4 th app's name, word 4 word as i th app · only on th release page"""
+        h = (self.render()[0] / "index.html").read_text()
+        top = re.sub(r"</?span[^>]*>", "", h[h.index("<header>"):h.index("<h1>")])
+        v = next(v for v in json.loads((ROOT / "android/app/src/main/assets/content/verses.json").read_text(encoding="utf-8")) if v["id"] == "8,9")
+        self.assertIn(f"<blockquote>{v['qe']}</blockquote>", top)
+        self.assertIn(f"</small>{v['pe']}</p>", top)
+        self.assertEqual(h.count('<ul class="ft">') * h[h.index('class="ft"'):].split("</ul>")[0].count("<li>"), 4)
+        self.assertNotIn("blockquote>", (self.render("dev")[0] / "index.html").read_text())
 
     def render(self, chan="stable", ver="0.10.0"):
         d = tempfile.TemporaryDirectory(); self.addCleanup(d.cleanup)

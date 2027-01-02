@@ -89,6 +89,8 @@ svg.qr{width:10em;height:10em;margin:1em auto .3em;display:block;border-radius:1
 .sh{display:flex;gap:.6em;overflow-x:auto;margin:1.2em -16px;padding:0 16px;scroll-snap-type:x proximity}
 .sh img{height:20em;width:auto;border-radius:12px;scroll-snap-align:start;flex:none}
 .ft{list-style:none;padding:0;font-size:.92em}.ft li{margin:.15em 0}
+.mq{margin:.8em 0 1.6em}.mq blockquote{margin:0;font:600 1.5em/1.35 Georgia,"Times New Roman",serif;text-wrap:balance}.mq figcaption{margin:.5em 0 0;font-size:.85em;opacity:.75}
+.mq p{margin:1em 0 0;padding-left:.8em;border-left:3px solid #e8b931}.mq p small{display:block}
 .hm{display:inline-flex;align-items:center;gap:.45em;min-height:44px;color:#f4ead8;text-decoration:none;font-weight:700}.hm .ic{width:30px;height:30px}.hm:hover{color:#e8b931}'
 # 🦠 home mark top left = th same sign + way back as evy scagent page (web new_thing.md nr 5)
 home_mark() { echo "<header><a class=\"hm\" href=\"https://scagent.de/\" aria-label=\"scagent, front page\">$(ico am0)<span>scagent</span></a></header>"; }
@@ -172,10 +174,14 @@ EOF
 "sameAs":["$SRC","$FGJ"],"image":"$WEB/og.png"}</script>
 <style>$CSS</style>
 $(home_mark)
+<!-- D-141: Marx 1st, then th app · quote + plain words = th app's own (verses.json 8,9 · plain_hand.jsonl), a tst compares them -->
+<figure class="mq"><blockquote>Capital is dead labour, that, <span style="white-space:nowrap">vampire-like</span>, only lives by sucking living labour, and lives the more, the more labour it sucks.</blockquote>
+<figcaption>Karl Marx, <i>Capital</i>, “The Working-Day”</figcaption>
+<p><small>In plain words · ours, not Marx's</small>Capital is yesterday's work. It only grows by draining the people who work today.</p></figure>
 <h1>$EMO $APP</h1>
 <p>Read Marx like the Bible: one part of <i>Das Kapital</i> a day, about 10 minutes.</p>
 <div class="sh"><img src="shots/today.png" alt="Today: streak and quote of the day" loading="lazy"><img src="shots/read.png" alt="The book reader" loading="lazy"><img src="shots/plans.png" alt="Reading plans" loading="lazy"><img src="shots/mine.png" alt="My Capital: level and badges" loading="lazy"><img src="shots/card.png" alt="A share card" loading="lazy"></div>
-<ul class="ft"><li>📖 The whole book, offline, in 13 languages</li><li>🗓️ Reading plans, streaks, badges</li><li>🎧 Audiobook in German + English (Android 10+)</li><li>🪝 Hooked mode: confesses every habit trick</li><li>Free, open source, no ads, no tracking</li></ul>
+<ul class="ft"><li>📖 The whole book, offline, in 13 languages</li><li>🎧 Audiobook in German + English (Android 10+)</li><li>🪝 Hooked mode: confesses every habit trick</li><li>Free, open source, no ads, no tracking</li></ul>
 <!-- 1 tab box 4 both ways in (strix @1106): Release (dflt) | dev (quiet, 4 testers) · each: APK (updates itself) -->
 <div class="tb big">
 <input type="radio" name="a" id="as" checked><label for="as">Release $ver</label><input type="radio" name="a" id="ad"><label for="ad">Dev</label>

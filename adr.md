@@ -20,13 +20,22 @@ _SDD: code says **wh** · th file says **y** · drift = a bug · fmt ➡ `pr/vib
 ## 🧾 decisions (newest on top)
 _Template v2.1 since 20 Nov (converted via `pr/vibe++/adr_convert.md`). Field names: Y = why · Ctx = what forced it · Scope = what it covers · Ck = how to check._
 
+### D-141 @270102 · 🧛 Download page opens w Marx, then th app · Accepted (M8 #896 on 🦠's word "full steam ahead", draft only)
+- **ctx**: page = install steps + facts, 0 sentences o Marx ➡ a stranger met th vampire only aftr th install
+- **dc**: (1) top o th release page = th vampire sentence (8,9) + its plain words, label "ours, not Marx's", word 4 word as i th app (2) then name · 1 sentence · pictures · facts · download, as b4 (3) fact line "Reading plans, streaks, badges" out: th pictures right above show all 3 (4) source says "The Working-Day", no number: th app counts it as ch. 8, English editions as 10 (5) `/dev/` page unchanged
+- **y**: th core is th text, so show th text b4 th install · **alt**: quote under th app's name (2nd thing u read, not th 1st)
+- **limits**: th download btn sits ~7 lines lower on a phone, still 1 scroll · EN only, like th page · goes live only w th nxt stable fr this branch = 🦠's yes
+- **undo**: revert th commit, no data touched
+- **ck**: `Page.test_opens_with_marx` · `Page.test_short_text` (≤ 250 words b4 th footer, th quote not counted) · by eye (½ min): open `~/.cache/omm/draft896/omm/index.html` (static copy, its download btn is dead) ➡ 1st screen = Marx, plain words, app name · fresh copy: `. bin/lib.sh; page <dir w an apk> 1.2.11 OhMyMarx-1.2.11.apk` + `img/shots/` ➡ `<dir>/shots/`
+
 ### D-140 @270102 · ✍️ Th start plan's 30 intros = written by hand · Accepted (M8 #884 no. 2, 🦠 can veto th tone)
 - **ctx**: th local model wrote them: day 2 "drei Tage im Monat umsonst" (8,15 says 3 a **week**) · day 3 "nur noch ein bisschen weniger Kinder" · "Heute lädt uns Marx ein" over + over
 - **dc**: `data/intros_30tage.jsonl`, 1 row a day, DE + EN, keyed by th day's 1st ¶, each from its own ¶¶ only: wh u read today · 1 number o scene · 1 question ≤ 420 characters · wins over `andachten*.jsonl`, in th older cut o th plan too · 11 langs = local model fr th hand txt, then `data/i18n/hand_intro.json` on top: ur + bn all 30 by hand, hi 8 days, it 1, single words i th rest (nobody native read them)
 - **y**: intro = th 1st thing a reader sees evy day, a wrong fact there costs trust i all th rest
+- **2nd read, as somebody who nvr read Marx** (#896): 10 days stumbled i DE + EN o 1 o them, 4 more i EN only ➡ day 1 strength o 3 **days** (read like 3 people) · 2 says 6-day week · 3 + 17 a question one can answer · 8 wh a fetish is · 11 who Adam Smith is · 12 m² i DE · 19 wh W + G / C + M stand 4 · 23 18 % o **wh** · all facts ck'd against th book again, 0 wrong · same i 11 langs by hand (`_fix`) + a few old model errors there · `translate.py` nvr re-asks these 30
 - **limits**: th oth 63 AI intros (oth plans) stay as they r · th day-b4 teaser Qs (`teasers.jsonl`) r still AI, some odd
 - **undo**: rm th file's use i `build.py`, rebuild
-- **ck**: `test_start_plan_intros_are_by_hand` · `test_start_plan_intros_arrive_whole` · `test_hand_andachten_beat_llm_cache` · by eye (tone, 1 min): DEV app ➡ Pläne ➡ Kapital in 30 Tagen ➡ intro o day 2, 3 + 18
+- **ck**: `test_start_plan_intros_are_by_hand` · `test_start_plan_intros_arrive_whole` · `test_hand_andachten_beat_llm_cache` · by eye (tone, 1 min): DEV app ➡ Pläne ➡ Kapital in 30 Tagen ➡ intro o day 2, 3 + 18 · #896's rewording isn't i DEV 1.2.11 yet ➡ read day 2, 3, 8, 19, 23 i `data/intros_30tage.jsonl`
 
 ### D-139 @270102 · 💬 Marx on screen 1 + what he means i plain words · Accepted (M8 #884 on 🦠's word "Goon nudge all", 🦠 can veto)
 - **ctx**: fresh start = 0 words o Marx b4 a scroll · quote o th day = random out o 271, many make no sense alone ("20 Ellen Leinwand = 2 Röcke") · a reader wo school Marx gets nothing fr most
