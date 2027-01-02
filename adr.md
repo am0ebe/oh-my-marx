@@ -22,11 +22,11 @@ _Template v2.1 since 20 Nov (converted via `pr/vibe++/adr_convert.md`). Field na
 
 ### D-140 @270102 · ✍️ Th start plan's 30 intros = written by hand · Accepted (M8 #884 no. 2, 🦠 can veto th tone)
 - **ctx**: th local model wrote them: day 2 "drei Tage im Monat umsonst" (8,15 says 3 a **week**) · day 3 "nur noch ein bisschen weniger Kinder" · "Heute lädt uns Marx ein" over + over
-- **dc**: `data/intros_30tage.jsonl`, 1 row a day, DE + EN, keyed by th day's 1st ¶, each from its own ¶¶ only: wh u read today · 1 number o scene · 1 question ≤ 420 characters · wins over `andachten*.jsonl`, in th older cut o th plan too · 11 langs = local model fr th hand txt
+- **dc**: `data/intros_30tage.jsonl`, 1 row a day, DE + EN, keyed by th day's 1st ¶, each from its own ¶¶ only: wh u read today · 1 number o scene · 1 question ≤ 420 characters · wins over `andachten*.jsonl`, in th older cut o th plan too · 11 langs = local model fr th hand txt, then `data/i18n/hand_intro.json` on top: ur + bn all 30 by hand, hi 8 days, it 1, single words i th rest (nobody native read them)
 - **y**: intro = th 1st thing a reader sees evy day, a wrong fact there costs trust i all th rest
 - **limits**: th oth 63 AI intros (oth plans) stay as they r · th day-b4 teaser Qs (`teasers.jsonl`) r still AI, some odd
 - **undo**: rm th file's use i `build.py`, rebuild
-- **ck**: `test_start_plan_intros_are_by_hand` · `test_hand_andachten_beat_llm_cache`
+- **ck**: `test_start_plan_intros_are_by_hand` · `test_start_plan_intros_arrive_whole` · `test_hand_andachten_beat_llm_cache` · by eye (tone, 1 min): DEV app ➡ Pläne ➡ Kapital in 30 Tagen ➡ intro o day 2, 3 + 18
 
 ### D-139 @270102 · 💬 Marx on screen 1 + what he means i plain words · Accepted (M8 #884 on 🦠's word "Goon nudge all", 🦠 can veto)
 - **ctx**: fresh start = 0 words o Marx b4 a scroll · quote o th day = random out o 271, many make no sense alone ("20 Ellen Leinwand = 2 Röcke") · a reader wo school Marx gets nothing fr most
