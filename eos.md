@@ -1,6 +1,12 @@
 # eos omm — resume log · newest on TOP
 _1 block per /eos · written by /eos § 3 · todo keeps 1 line: `▶ resume ➡ eos.md`_
 
+## 270102 ~15:00 · ❓ #900 (M8): 30 "Morgen: …?" questions by hand ➡ DEV 1.2.12
+- **at** · DEV 1.2.12 live 14:54 = #896 intros + questions (app suite 315 · update tst 36 / 36) · public = 1.1.0 · `next` pushed, worktree `~/.cache/omm/next0102` · y ➡ D-142 i `adr.md` on `next`
+- **▶ NEXT** · 🦠 ok's th tone ➡ merge `next` ➡ main, aftr `ship.sh 1.2.10` ran o is dropped · then todo 🔵 top: oth plans' AI texts · questions i 11 langs
+- **👤 🦠** · tone o intros + questions ❓ · ship 1.2.10 ❓ · 4 new pictures ❓
+- **⚠️** · 5 questions (day 2 · 7 · 9 · 16 · 26) reworded aftr th build ➡ only on `next`, no own build 4 them · deploy fr th worktree, nvr fr main til th merge · script tsts 90 s ➡ 58 s: classes split over 4 `unittest` runs fr `bin/`
+
 ## 270102 ~12:10 · 🧛 #896 (M8): download page opens w Marx (draft) + 30 intros read as a stranger
 - **at** · branch `next` = 97a20fc, pushed (worktree `~/.cache/omm/next0102`) · page tests 6 · ContentTest 12 + FirstDaysTest 3 green, full app suite not run (only text data changed) · y ➡ D-140 + D-141 i `adr.md` on `next`
 - **▶ NEXT** · 🦠 ok's th tone ➡ merge `next` ➡ main, aftr `ship.sh 1.2.10` ran o is dropped · then todo 🔵 top: th 30 teaser Qs by hand
