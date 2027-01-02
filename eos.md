@@ -2,8 +2,9 @@
 _1 block per /eos · written by /eos § 3 · todo keeps 1 line: `▶ resume ➡ eos.md`_
 
 ## 270102 ~16:40 · 🔍 #921 (M8): words on th web draft read as a stranger
-- **at** · [review_web_0102.md](review_web_0102.md) = 10 rows, old -> new, 9 alr public · big claims ckd against our own logs · web's repo + omm's app not touched
+- **at** · `priv/review_web_0102.md` (git-ignored, this repo is public) = 10 rows, old -> new · web's repo + omm's app not touched
 - **▶ NEXT** · M8 routes th rows 2 web · omm itself: same as th block below (waits on 🦠's tone ok)
+- **👤 🦠** · 1 ❓ on top o th priv/ file
 - **⚠️** · not read: th oth case stories + texts inside each art piece / game
 
 ## 270102 ~15:00 · ❓ #900 (M8): 30 "Morgen: …?" questions by hand ➡ DEV 1.2.12
