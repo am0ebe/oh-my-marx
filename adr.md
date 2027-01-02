@@ -26,7 +26,7 @@ _Template v2.1 since 20 Nov (converted via `pr/vibe++/adr_convert.md`). Field na
 - **y**: a teaser nobody can answer = a broken promise th next day
 - **limits**: th other plans keep th AI ones · 11 langs show th EN question, as b4 (`teaseOf`, `ui/PlanToday.kt`) · day 1's is nvr shown (no day b4 it)
 - **undo**: rm th file's use i `build.py`, rebuild
-- **ck**: `test_start_plan_questions_are_by_hand` (th ¶ is i th day · whether it answers = a human's call) · by eye (1 min): read `data/teasers_30tage.jsonl` · i th app: start plan, finish day 1 ➡ "Morgen: Wer knabbert an der Mittagspause der Arbeiter?" (DEV 1.2.12 still hs th older wording o day 2 · 7 · 9 · 16 · 26: they nearly repeated th intro's own question, new ones come w th nxt build) under "Tag geschafft" + on th plan card
+- **ck**: `test_start_plan_questions_are_by_hand` (th ¶ is i th day · whether it answers = a human's call) · by eye (1 min): read `data/teasers_30tage.jsonl` · i th app: start plan, finish day 1 ➡ "Morgen: Wer knabbert an der Mittagspause der Arbeiter?" (DEV 1.2.12 says "Was bringen einem Fabrikherrn zehn Minuten mehr am Tag?" there = ok, it still hs th older wording o day 2 · 7 · 9 · 16 · 26: they nearly repeated th intro's own question, new ones come w th nxt build) under "Tag geschafft" + on th plan card
 
 ### D-141 @270102 · 🧛 Download page opens w Marx, then th app · Accepted (M8 #896 on 🦠's word "full steam ahead", draft only)
 - **ctx**: page = install steps + facts, 0 sentences o Marx ➡ a stranger met th vampire only aftr th install
