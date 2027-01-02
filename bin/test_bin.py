@@ -209,6 +209,20 @@ class ShipGuard(unittest.TestCase):
         for lang in ("ur", "bn"):
             self.assertEqual(ids - set(hand[lang]), set(), lang)
 
+    def test_start_plan_intros_arrive_whole(self):
+        """D-140: a „word" i th source cut th model's answer (day 25: 3 words left i it · hi · ur) · hand intros + fixes = wh th app shows"""
+        root = ROOT / "android/app/src/main/assets/content"
+        days = next(p for p in json.loads((root / "plans.json").read_text(encoding="utf-8")) if p["id"] == "30tage")["days"]
+        hand = json.loads((ROOT / "data/i18n/hand_intro.json").read_text(encoding="utf-8"))
+        for lang in "it es pt fr ru id zh ar hi bn ur".split():
+            a = json.loads((root / f"i18n_{lang}.json").read_text(encoding="utf-8"))["a"]
+            r = [len(a[f"30tage:{i}"]) / len(d["ae"]) for i, d in enumerate(days)]
+            mid = sorted(r)[15]
+            self.assertEqual([i + 1 for i, x in enumerate(r) if x < mid * .6], [], f"{lang}: cut off")
+            for k, t in hand.get(lang, {}).items(): self.assertEqual(a[k], t)
+            for old, new in hand["_fix"].get(lang, []):
+                self.assertTrue(any(new in t for t in a.values()), f"{lang}: fix no longer hits: {old}")
+
     def test_hand_fix_and_dup_tail(self):
         tr = load("translate")
         fx = {"*": [["Atschaft: ", ""]], "ar": [["تrier", "ترير"]]}
@@ -544,6 +558,19 @@ class PlanContent(unittest.TestCase):
             d = next((d for d in self.P[a["plan"]]["days"] if d["v"] == a["v"]), None)
             self.assertIsNotNone(d, f"hand Andacht for {a['plan']} {a['v']} matches no day (re-cut?)")
             self.assertEqual(a["de"], d.get("ad"), f"{a['plan']} {a['v']}: LLM Andacht won over th hand one")
+
+    def test_start_plan_intros_are_by_hand(self):
+        """D-140: th AI one said 3 days a MONTH for free (8,15: a week) ➡ evy day o th start plan = a hand intro, short, ends w a question"""
+        rows = {a["from"]: a for a in map(json.loads, (BIN.parent / "data/intros_30tage.jsonl").read_text(encoding="utf-8").splitlines())}
+        days = self.P["30tage"]["days"]
+        self.assertEqual([d["v"][0] for d in days], list(rows))
+        for d in days:
+            a = rows[d["v"][0]]
+            self.assertEqual((a["de"], a["en"]), (d["ad"], d["ae"]))
+            self.assertLess(len(a["de"]), 420)
+            self.assertNotIn("lädt uns Marx ein", a["de"])
+        self.assertIn("Woche", rows["8,15"]["de"]); self.assertIn("week", rows["8,15"]["en"])
+        self.assertNotRegex(rows["8,15"]["de"] + rows["8,15"]["en"], "Monat|month")
 
 
 class AlignEn(unittest.TestCase):

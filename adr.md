@@ -20,14 +20,22 @@ _SDD: code says **wh** · th file says **y** · drift = a bug · fmt ➡ `pr/vib
 ## 🧾 decisions (newest on top)
 _Template v2.1 since 20 Nov (converted via `pr/vibe++/adr_convert.md`). Field names: Y = why · Ctx = what forced it · Scope = what it covers · Ck = how to check._
 
+### D-140 @270102 · ✍️ Th start plan's 30 intros = written by hand · Accepted (M8 #884 no. 2, 🦠 can veto th tone)
+- **ctx**: th local model wrote them: day 2 "drei Tage im Monat umsonst" (8,15 says 3 a **week**) · day 3 "nur noch ein bisschen weniger Kinder" · "Heute lädt uns Marx ein" over + over
+- **dc**: `data/intros_30tage.jsonl`, 1 row a day, DE + EN, keyed by th day's 1st ¶, each from its own ¶¶ only: wh u read today · 1 number o scene · 1 question ≤ 420 characters · wins over `andachten*.jsonl`, in th older cut o th plan too · 11 langs = local model fr th hand txt
+- **y**: intro = th 1st thing a reader sees evy day, a wrong fact there costs trust i all th rest
+- **limits**: th oth 63 AI intros (oth plans) stay as they r · th day-b4 teaser Qs (`teasers.jsonl`) r still AI, some odd
+- **undo**: rm th file's use i `build.py`, rebuild
+- **ck**: `test_start_plan_intros_are_by_hand` · `test_hand_andachten_beat_llm_cache`
+
 ### D-139 @270102 · 💬 Marx on screen 1 + what he means i plain words · Accepted (M8 #884 on 🦠's word "Goon nudge all", 🦠 can veto)
 - **ctx**: fresh start = 0 words o Marx b4 a scroll · quote o th day = random out o 271, many make no sense alone ("20 Ellen Leinwand = 2 Röcke") · a reader wo school Marx gets nothing fr most
-- **dc**: (1) `data/plain_hand.jsonl` = 101 quotes th stand alone, each w 1-2 plain sentences DE + EN by hand, ck'd against th ¶ around it (2) those 101 = th pool (3) shuffled deck, 1 a day, no repeat til all were shown (4) under th card, labelled "ours, not Marx's" (5) fresh install: th plan card shows today's part's 1st such quote (day 1 = vampire) + its plain words, gone aftr th 1st read day (6) 11 langs = local model fr th hand txt, missing = nothing shown
+- **dc**: (1) `data/plain_hand.jsonl` = 101 quotes th stand alone, each w 1-2 plain sentences DE + EN by hand, ck'd against th ¶ around it (2) those 101 = th pool (3) shuffled deck, 1 a day, no repeat til all were shown (4) under th card, labelled "ours, not Marx's" (5) fresh install: th plan card shows today's part's 1st such quote (day 1 = vampire) + its plain words, gone aftr th 1st read day (6) 11 langs = local model fr th hand txt, missing = nothing shown · ur + bn by hand (`data/i18n/hand_plain.json`), th model got too many wrong (7) "Had the app before? Bring it back" = 1 slim line **above** th plan card (was a 2-button card under it, D-134): th quote pushed it off screen 1, update tst red on Android 17 · th app can't see its old file aftr a re-install ➡ can't show it only 2 those who need it
 - **y**: th core = read th part ➡ th sentence is out o th part th btn opens, not a 2nd thing · by hand: th local model gets Marx wrong (andacht day 2)
 - **alt**: LLM txt 4 all 271 (wrong sometimes, nobody cks) · quote card above th plan (D-132 says plan 1st)
 - **limits**: past days i th card deck show oth quotes than they did · holiday quotes outside th 101 = no plain words yet · lives on branch `next` til 1.2.10 is shipped o dropped (main = wh `ship.sh 1.2.10` builds)
 - **undo**: don't merge `next` · aftr a merge: revert, no data touched
-- **ck**: `ContentTest.everyQuoteOfTheDayHasItsPlainSentence` · `verseOfDayChangesWithTheDay_notWithTheCall` · `FirstDaysTest` · `check_langs`
+- **ck**: `ContentTest.everyQuoteOfTheDayHasItsPlainSentence` · `verseOfDayChangesWithTheDay_notWithTheCall` · `FirstDaysTest` (+ `bringItBackAndTheQuoteFitOnAShortScreen`) · `check_langs` · `test_hand_plain_is_shipped` · by eye: fresh DEV install ➡ Heute = vampire sentence, plain words, "Zurückholen" wo scrolling
 
 ### D-138 @270101 · 📦 nxt stable = 1 cmd, tested on th oldest Android 2 · short changelog + page · Accepted (M8 #877 on 🦠's word "full steam ahead", 🦠 can veto · th ship itself = his yes)
 - **ctx**: stable 1.1.0, DEV 1.2.10 · th page sold a chat th nxt version drops, ~520 words + all old notes · th update tst nvr ran on Android 8, th oldest we promise · "⏳ = ship stops" i maintenance.md was wrong: `notes.py` looks 4 a quoted "⏳", th file says `PENDING` ➡ it wd hv shipped w "v1.2.10 · ⏳" on screen

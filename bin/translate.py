@@ -58,8 +58,8 @@ STYLE = {
     "p": "Each item says in plain words what a quotation from Marx' Kapital means, for a reader who never read Marx and left "
          "school early. Keep it exactly that plain: everyday words, short sentences, no jargon, no pathos, nothing added.",
     "a": "These are short tongue-in-cheek 'devotionals' from a playful app that presents Marx' Kapital like a Bible app. "
-         "Keep the dry, cheeky wink and the gentle Bible-app parody tone; keep the closing question. Adapt jokes so they "
-         "work for native readers; keep the length.",
+         "Keep the tone exactly as given: a plain one stays plain (everyday words, short sentences, numbers unchanged), a cheeky one "
+         "keeps its dry wink. Add nothing; keep the closing question. Adapt jokes so they work for native readers; keep the length.",
     "x": "These are short 'And today?' notes from a playful Marx-as-Bible app: each links a passage of Marx' Kapital to "
          "today (AI, automation, platform work). Plain, punchy modern prose, a dry wink, no pathos. Keep names and "
          "references (Aristotle, Hephaestus, Luddites …) in their established form in the target language; keep the length.",
@@ -223,13 +223,16 @@ def export(lang, cache):
     out = {"q": {}, "p": {}, "a": {}, "x": {}, "plan": {}, "chap": {}, "sec": {}, "ui": {}}
     f = CACHE / "hand_fix.json"
     fixes = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
-    f = CACHE / "hand_plain.json"   # D-139: plain words by hand win over th model's ({lang: {verse id: txt}})
-    plain = json.loads(f.read_text(encoding="utf-8")).get(lang, {}) if f.exists() else {}
+    # by hand, win over th model's: plain words (D-139, {lang: {verse id: txt}}) · intros (D-140, {lang: {"plan:day": txt}} + `_fix` = substrings)
+    hp, hi = (json.loads(f.read_text(encoding="utf-8")) if (f := CACHE / n).exists() else {} for n in ("hand_plain.json", "hand_intro.json"))
+    by_hand = {("p", k): t for k, t in hp.get(lang, {}).items()} | {("a", k): t for k, t in hi.get(lang, {}).items()}
+    intro_fix = {lang: hi.get("_fix", {}).get(lang, [])}
     live = {en for _, en, _, _ in ui_strings()}   # #568: ui = only strings still i th source (cache keeps old ones 4 reuse, assets don't ship them)
     for (kind, k), x in cache.items():
         if kind == "ui" and k not in live:
             continue
-        out[kind][k] = plain[k] if kind == "p" and k in plain else editor_words(lang, hand_fix(lang, x["t"], fixes))
+        t = hand_fix(lang, x["t"], intro_fix) if kind == "a" else x["t"]
+        out[kind][k] = by_hand.get((kind, k)) or editor_words(lang, hand_fix(lang, t, fixes))
     plans = {}
     for k, t in out["plan"].items():
         pid, part = k.rsplit(":", 1)

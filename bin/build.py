@@ -386,6 +386,10 @@ def main():
     T = [o for o in out if o["kind"] == "text"]
     P[0]["days"] = fill(P[0]["days"], T, begin=BEGIN)      # aftr versions(): th archive keeps th picks · old cuts grow too (whoever runs 1)
     P[0]["old"] = {k: fill(d, T, begin=BEGIN) for k, d in P[0].get("old", {}).items()}
+    # intros_30tage.jsonl = th start plan's 30 intros by hand (D-140), win over th LLM's · `from` = th day's 1st ¶ aftr fill() · old cuts too
+    intros = {a["from"]: {"ad": a["de"], "ae": a["en"]} for a in jl("intros_30tage.jsonl") if a["plan"] == P[0]["id"]}
+    for days in (P[0]["days"], *P[0]["old"].values()):
+        for d in days: d |= intros.get(d["v"][0], {})
     (DATA / "plans.json").write_text(json.dumps(P, ensure_ascii=False, indent=1), encoding="utf-8")
 
     first_page = {}
