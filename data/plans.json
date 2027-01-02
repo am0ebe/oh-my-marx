@@ -48,8 +48,8 @@
     ],
     "ad": "Marx rechnet mit 12 Stunden: 6 für den eigenen Lohn, 6 für den Chef. Gearbeitet wird sechs Tage die Woche, drei davon sind also umsonst. Ein Bauer, der auf dem Feld seines Herrn arbeiten muss, sieht das genau. In der Fabrik sieht man es nicht. Achte auf den Fabrikherrn, der nur zehn Minuten mehr am Tag will. Was hat er davon?",
     "ae": "Marx takes a 12-hour day: 6 hours for your own wage, 6 for the boss. People work six days a week, so three of them are for free. A peasant who has to work his lord's field sees it clearly. In a factory nobody sees it. Watch out for the factory owner who only wants ten more minutes a day. What does he get out of it?",
-    "qd": "Was bringen einem Fabrikherrn zehn Minuten mehr am Tag?",
-    "qe": "What does a factory owner get out of ten more minutes a day?",
+    "qd": "Wer knabbert an der Mittagspause der Arbeiter?",
+    "qe": "Who is nibbling at the workers' meal breaks?",
     "core": [
      "8,15",
      "8,35"
@@ -195,8 +195,8 @@
     ],
     "ad": "Woher kam das erste große Geld? Aus Kolonien, Staatsschulden, Steuern und Zöllen, sagt Marx, und aus roher Gewalt. Eine Provinz auf Java hatte 1750 über 80.000 Einwohner, 1811 noch 8.000. Damals nannte man das sanften Handel. Welches schöne Wort deckt heute etwas Hässliches zu?",
     "ae": "Where did the first big money come from? From colonies, public debt, taxes and tariffs, says Marx, and from raw force. A province of Java had more than 80,000 people in 1750 and 8,000 in 1811. Back then this was called gentle trade. Which nice word covers up something ugly today?",
-    "qd": "Woher hatten die ersten Fabrikherren ihr Geld?",
-    "qe": "Where did the first factory owners get their money?",
+    "qd": "Was blieb nach 60 Jahren Handel von einer Provinz auf Java?",
+    "qe": "What was left of a province on Java after 60 years of trade?",
     "core": [
      "24,82",
      "24,86"
@@ -238,8 +238,8 @@
     ],
     "ad": "Du schaffst in einer Stunde zehnmal so viel wie früher. Hast du jetzt früher Feierabend? Nein, sagt Marx: Du machst 12 Stunden weiter und lieferst 1.200 Stück statt 120. Die Technik spart Arbeitszeit, aber nicht für dich. Was hast du beim letzten neuen Programm in deiner Arbeit gewonnen?",
     "ae": "You get ten times as much done in an hour as before. Do you go home earlier now? No, says Marx: you carry on for 12 hours and deliver 1,200 pieces instead of 120. Technology saves working time, but not for you. What did you gain from the last new program at your job?",
-    "qd": "Die Arbeit geht jetzt zehnmal so schnell. Hast du früher frei?",
-    "qe": "The work now goes ten times as fast. Do you get off earlier?",
+    "qd": "Wer bekommt die Zeit, die schnellere Arbeit spart?",
+    "qe": "Who gets the time that faster work saves?",
     "core": [
      "10,13",
      "10,14"
@@ -401,8 +401,8 @@
     ],
     "ad": "Was wäre ein reicher Mann mit viel Land und Vieh, aber ohne Arbeiter? Selbst ein Arbeiter. Das schreibt nicht Marx, er zitiert es. Danach geht es um Firmen: Wer größer ist, kann billiger verkaufen, und die Kleinen geben auf. Welcher kleine Laden in deiner Straße ist weg?",
     "ae": "What would a rich man with plenty of land and cattle be without workers? A worker himself. Marx did not write that, he quotes it. Then it is about companies: the bigger one can sell cheaper, and the small ones give up. Which small shop in your street is gone?",
-    "qd": "Was wäre ein reicher Mann ohne seine Arbeiter?",
-    "qe": "What would a rich man be without his workers?",
+    "qd": "Womit schlägt eine große Firma die kleine?",
+    "qe": "How does a big company beat a small one?",
     "core": [
      "23,6",
      "23,26"
@@ -685,8 +685,8 @@
     ],
     "ad": "Auf dem Lohnzettel steht: so viele Stunden, so viel Geld. Sieht aus, als wäre jede Stunde bezahlt. Marx fragt nach: Wenn zwölf Stunden Arbeit genau so viel bringen, wie sie kosten, woher kommt dann der Gewinn? Der Lohn bezahlt nicht die Arbeit, sondern dass du arbeiten kannst. Was steht auf deinem Zettel nicht drauf?",
     "ae": "The payslip says: so many hours, so much money. It looks as if every hour were paid. Marx has a question: if twelve hours of work bring in exactly what they cost, where does the profit come from? The wage does not pay for the work, it pays for your being able to work. What does your payslip not say?",
-    "qd": "Wenn jede Stunde bezahlt ist, woher kommt dann der Gewinn?",
-    "qe": "If every hour is paid, where does the profit come from?",
+    "qd": "Warum sieht man dem Lohn die unbezahlte Arbeit nicht an?",
+    "qe": "Why can't you see the unpaid work in a wage?",
     "core": [
      "17,1",
      "17,4"
@@ -850,8 +850,8 @@
       "8,15",
       "8,35"
      ],
-     "qd": "Was bringen einem Fabrikherrn zehn Minuten mehr am Tag?",
-     "qe": "What does a factory owner get out of ten more minutes a day?"
+     "qd": "Wer knabbert an der Mittagspause der Arbeiter?",
+     "qe": "Who is nibbling at the workers' meal breaks?"
     },
     {
      "v": [
@@ -997,8 +997,8 @@
       "24,82",
       "24,86"
      ],
-     "qd": "Woher hatten die ersten Fabrikherren ihr Geld?",
-     "qe": "Where did the first factory owners get their money?"
+     "qd": "Was blieb nach 60 Jahren Handel von einer Provinz auf Java?",
+     "qe": "What was left of a province on Java after 60 years of trade?"
     },
     {
      "v": [
@@ -1105,8 +1105,8 @@
       "10,13",
       "10,14"
      ],
-     "qd": "Die Arbeit geht jetzt zehnmal so schnell. Hast du früher frei?",
-     "qe": "The work now goes ten times as fast. Do you get off earlier?"
+     "qd": "Wer bekommt die Zeit, die schnellere Arbeit spart?",
+     "qe": "Who gets the time that faster work saves?"
     },
     {
      "v": [
@@ -1176,8 +1176,8 @@
       "23,6",
       "23,26"
      ],
-     "qd": "Was wäre ein reicher Mann ohne seine Arbeiter?",
-     "qe": "What would a rich man be without his workers?"
+     "qd": "Womit schlägt eine große Firma die kleine?",
+     "qe": "How does a big company beat a small one?"
     },
     {
      "v": [
@@ -1487,8 +1487,8 @@
       "17,1",
       "17,4"
      ],
-     "qd": "Wenn jede Stunde bezahlt ist, woher kommt dann der Gewinn?",
-     "qe": "If every hour is paid, where does the profit come from?"
+     "qd": "Warum sieht man dem Lohn die unbezahlte Arbeit nicht an?",
+     "qe": "Why can't you see the unpaid work in a wage?"
     },
     {
      "v": [

@@ -543,12 +543,14 @@ class PlanContent(unittest.TestCase):
         rows = [json.loads(x) for x in (BIN.parent / "data/teasers_30tage.jsonl").read_text(encoding="utf-8").splitlines() if x.strip()]
         days = self.P["30tage"]["days"]
         self.assertEqual([d["v"][0] for d in days], [a["from"] for a in rows])
+        runs = lambda s: {tuple(w[i:i + 4]) for w in [re.findall(r"\w+", s.lower())] for i in range(len(w) - 3)}
         for d, a in zip(days, rows):
             self.assertEqual((a["de"], a["en"]), (d["qd"], d["qe"]))
+            for q, intro in ((a["de"], d["ad"]), (a["en"], d["ae"])):   # 4 words i a row = th intro asks it again
+                for s in re.findall(r"[^.!?]*\?", intro): self.assertFalse(runs(q) & runs(s), f"{q} ⬄ {s}")
             self.assertIn(a["a"], d["v"], f"{a['de']}: th answer isn't i that day's text")
             for q in (a["de"], a["en"]):
                 self.assertLessEqual(len(q), 75, q); self.assertEqual(q.count("?"), 1, q)
-                self.assertNotIn(q, d["ad"] + d["ae"], "same question again i th intro")
 
     def test_bibel_evy_day_hs_a_bible_ref(self):
         """v1 = 7/10 days w no Bible at all (score.py 'bib' flag)"""
