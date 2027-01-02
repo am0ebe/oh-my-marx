@@ -200,7 +200,8 @@ fun TodayScreen(vm: AppVm, askNotif: () -> Unit, openChapter: (String, String) -
         UpdateWorkedCard(vm, Modifier.padding(horizontal = 16.dp).padding(bottom = 10.dp))
         // ── 🔥 streak widget on top (@1112): chain + week + Stempelkarte = th 1st thing u see ──
         // Column, not Box: Hero emits th widget + its 4 HookNotes as siblings ➡ i a Box they stacked ON th hero (qa_1117 r3 🐛 "top hook occludes")
-        Column(Modifier.padding(horizontal = 16.dp).padding(bottom = 12.dp)) { Hero(days, feast, dt, s.testMode) }   // D-036 = A (🦠 @1116)
+        val fresh by vm.fresh.collectAsStateWithLifecycle()   // day 0: th "Bring it back" line brings its own air
+        Column(Modifier.padding(horizontal = 16.dp).padding(bottom = if (fresh) 0.dp else 12.dp)) { Hero(days, feast, dt, s.testMode) }   // D-036 = A (🦠 @1116)
         // ── 🎯 today's plan part = th core (D-132): streak + this 1st, th quote below + quiet ──
         Column(Modifier.padding(horizontal = 16.dp).padding(bottom = 28.dp)) {
             BringBackCard(vm)   // 💾 fresh install: saved data back? (D-128) · 1 line above th part: below = off screen 1 since th quote is there (D-139)
@@ -336,9 +337,12 @@ private fun Hero(days: List<DayLog>, feast: Feast?, dt: DayTime, hooked: Boolean
                     else -> tr("Fang heute an!", "Start today!")
                 }, color = white, fontSize = 24.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Serif, lineHeight = 28.sp,
                     modifier = Modifier.asHeading())
-                Gap(4)
-                Text(feast?.let { it.emoji + "  " + tr(it.greet) } ?: tr(dt.greetOn(today)), color = white,
-                    fontSize = 13.sp, lineHeight = 17.sp)
+                // day 0: no joke line, Marx's own sentence + th read btn need th room on screen 1 (D-139)
+                if (feast != null || days.isNotEmpty()) {
+                    Gap(4)
+                    Text(feast?.let { it.emoji + "  " + tr(it.greet) } ?: tr(dt.greetOn(today)), color = white,
+                        fontSize = 13.sp, lineHeight = 17.sp)
+                }
             }
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 de.strix.marxversion.ui.ds.StreakStar(st, g.tier, level = level, feast = feast)

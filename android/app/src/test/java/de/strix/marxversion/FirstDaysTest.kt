@@ -97,10 +97,10 @@ class FirstDaysTest {
         ActivityScenario.launch(MainActivity::class.java).use {
             wait("home") { has("Read today's part") }
             wait("quote") { rule.onAllNodesWithTag("firstQuote", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
-            val fold = (731 - 100) * 420 / 160f
+            val fold = (731 - 106) * 420 / 160f   // 82 tab bar + 24 status bar (Robolectric hs none), measured on th Android 17 emulator
             for (n in listOf(rule.onNodeWithText("Bring it back"), rule.onNodeWithText("draining the people", substring = true), rule.onNodeWithText("Read today's part"))) {
                 val s = n.fetchSemanticsNode()
-                assertTrue("off screen 1: ${s.config} ${s.positionInRoot.y} + ${s.size.height} > $fold", s.positionInRoot.y + s.size.height < fold)
+                assertTrue("off screen 1: ${s.positionInRoot.y} + ${s.size.height} > $fold", s.positionInRoot.y + s.size.height < fold)
             }
         }
     }
