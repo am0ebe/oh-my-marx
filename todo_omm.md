@@ -192,6 +192,12 @@ _✂️ rule (🦠 @1113): drop candidate ➡ flag `✂️` on its line, nvr rm 
 
 ## 🔵
 _maintenance @1206 (#544): 🔵 = bugs + infra only · rest moved ➡ `## 💭` (bottom)_
+- 🤖 **#884 no. 1: Marx on screen 1 + plain words = built, NOT on DEV** (@270102) · branch `next` (local only, `54ff632`), worktree `~/.cache/omm/next0102` · y + how ➡ D-139 i its `adr.md`
+  - ✔️ full app suite + lint · 131 script tsts · `check_langs` · update tst Android 15 = 18 / 18
+  - ❌ update tst Android 17 = 17 / 18 ➡ deploy stopped, nothing uploaded: aftr a reinstall "Bring it back" isn't on screen 1 · likely cause (not ckd): th 1st quote pushes it down (`ui/PlanToday.kt` PlanHome, `ui/SavedDataUi.kt`)
+  - ▶ nxt: btn back on screen 1 (e.g. above th plan card) + a tst 4 it ➡ `~/.cache/omm/gate0102.sh full` under flock ➡ fr th worktree `bash bin/deploy.sh` (wo flock, ~27 min; env = TMPDIR · JAVA_HOME · ANDROID_HOME as i gate0102.sh) ➡ deploylog ➡ 👀 box: fresh DEV install ➡ Heute = vampire sentence + plain words
+  - ⚠️ 🦊 said 🔄: 👀 recipe missing (= line above) · holiday quotes (own item below) · it saw no Kotlin (diff cut) ➡ re-run wo assets · screenshots = b4 th last text fixes
+  - plain words: DE + EN + UR + BN by hand (no native speaker read UR + BN) · oth 9 langs = local M, only sampled
 - 🤖 **#884 no. 2: plan intros by hand** ([better_0102.md](better_0102.md)) · 30tage 30 days DE + EN, each ck'd against its ¶ · 🐛 day 2 "drei Tage im Monat umsonst" = wrong (3 a week, `8,15`) · done = 30 rows i `data/andachten_hand.jsonl` + 11 langs + no "Heute lädt uns Marx ein" i th start plan · 🦠 reads 3, tone ok
 - 🤖 🤏 **#884 no. 3: download page opens w th vampire sentence + plain words** (`bin/lib.sh`) · done = 1st screen o th page shows it at 390 px + `Page.test_short_text` green · live w th nxt stable (🦠)
 - 🤏 🤖 holiday quotes outside th 101 hv no plain sentence (4,22 · 13,211 · 24,111 · 1,128 …) · done = evy `Feast.kt` verse hs a row i `data/plain_hand.jsonl`
