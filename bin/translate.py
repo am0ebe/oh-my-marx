@@ -223,11 +223,13 @@ def export(lang, cache):
     out = {"q": {}, "p": {}, "a": {}, "x": {}, "plan": {}, "chap": {}, "sec": {}, "ui": {}}
     f = CACHE / "hand_fix.json"
     fixes = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
+    f = CACHE / "hand_plain.json"   # D-139: plain words by hand win over th model's ({lang: {verse id: txt}})
+    plain = json.loads(f.read_text(encoding="utf-8")).get(lang, {}) if f.exists() else {}
     live = {en for _, en, _, _ in ui_strings()}   # #568: ui = only strings still i th source (cache keeps old ones 4 reuse, assets don't ship them)
     for (kind, k), x in cache.items():
         if kind == "ui" and k not in live:
             continue
-        out[kind][k] = editor_words(lang, hand_fix(lang, x["t"], fixes))
+        out[kind][k] = plain[k] if kind == "p" and k in plain else editor_words(lang, hand_fix(lang, x["t"], fixes))
     plans = {}
     for k, t in out["plan"].items():
         pid, part = k.rsplit(":", 1)

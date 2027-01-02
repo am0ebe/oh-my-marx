@@ -195,6 +195,20 @@ class ShipGuard(unittest.TestCase):
         self.assertTrue(all(v["hand"] for v in got.values()))
         self.assertEqual((cache | got)[("ui", "Play")]["t"], "Riproduci")
 
+    def test_hand_plain_is_shipped(self):
+        """D-139: plain words by hand = exactly wh th app shows · evy id hs a source sentence · ur + bn complete"""
+        rows = [json.loads(x) for x in (ROOT / "data/plain_hand.jsonl").read_text(encoding="utf-8").splitlines() if x.strip()]
+        ids = {r["id"] for r in rows}
+        hand = json.loads((ROOT / "data/i18n/hand_plain.json").read_text(encoding="utf-8"))
+        for lang, m in hand.items():
+            if lang == "_":
+                continue
+            self.assertEqual(set(m) - ids, set(), lang)
+            got = json.loads((ROOT / f"android/app/src/main/assets/content/i18n_{lang}.json").read_text(encoding="utf-8"))["p"]
+            self.assertEqual({k: got.get(k) for k in m}, m, lang)
+        for lang in ("ur", "bn"):
+            self.assertEqual(ids - set(hand[lang]), set(), lang)
+
     def test_hand_fix_and_dup_tail(self):
         tr = load("translate")
         fx = {"*": [["Atschaft: ", ""]], "ar": [["تrier", "ترير"]]}

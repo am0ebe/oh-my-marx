@@ -42,7 +42,11 @@ class FirstDaysTest {
     private fun wait(what: String, ok: () -> Boolean) = rule.waitUntil(what, 30_000) { pump(); ok() }
     private fun pos() = runBlocking { app.prefs.planPos() }
 
-    private fun clear() = runBlocking { app.db.logs().undoDay(day.toString()) }
+    /** a stranger hs nothing yet: marks + days oth test classes left behind = not `fresh` ➡ no 1st quote (full run red, alone green) */
+    private fun clear() = runBlocking {
+        app.db.logs().everyDay().forEach { app.db.logs().undoDay(it.date) }
+        app.db.marks().every().map { it.verseId }.chunked(500).forEach { app.db.marks().drop(it) }
+    }
     @Before fun b() { clear(); runBlocking {
         app.prefs.ordenShown(de.strix.marxversion.logic.Orden.entries.map { it.name }.toSet())
         app.prefs.setPlanPos(null); app.prefs.startPlan("30tage", day.toString(), 2) } }
