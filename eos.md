@@ -1,6 +1,11 @@
 # eos omm — resume log · newest on TOP
 _1 block per /eos · written by /eos § 3 · todo keeps 1 line: `▶ resume ➡ eos.md`_
 
+## 270102 ~18:30 · 🧱 #924 (M8): a walled agent's patch 4 `bin/notes.py` taken
+- **at** · short flags `-w` `-l`, unknown flag o no version = exit 2, flag may stand b4 th version · 133 / 133 script tsts · on `main`, `next` gets it wi th merge (patch applies there too)
+- **▶ NEXT** · same as th 2 blocks below (waits on 🦠)
+- **👤 🦠** · th ❓ on top o th priv/ file (#921) is still open
+
 ## 270102 ~16:40 · 🔍 #921 (M8): words on th web draft read as a stranger
 - **at** · `priv/review_web_0102.md` (git-ignored, this repo is public) = 10 rows, old -> new · web's repo + omm's app not touched
 - **▶ NEXT** · M8 routes th rows 2 web · omm itself: same as th block below (waits on 🦠's tone ok)

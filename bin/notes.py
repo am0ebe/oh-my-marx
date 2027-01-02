@@ -4,11 +4,14 @@
 y: in-app changelog · GitHub release · download page must say th same ➡ 1 source, this prints it per target
 
   bin/notes.py 0.7.0           # markdown bullets (EN) ➡ GitHub release body (bin/ship.sh)
-  bin/notes.py 0.7.0 --html    # <li> items ➡ "What's new" on the download page (bin/lib.sh)
-  bin/notes.py 0.7.0 -p, --plain   # w/o th leading emoji (page uses --html --plain)
+  bin/notes.py 0.7.0 --html --plain   # th download page's "What's new" (bin/lib.sh)
   bin/notes.py 0.7.0-dev.1105  # dev versions ➡ notes of their base version (0.7.0)
-  bin/notes.py --versions      # all versions in the changelog, newest first (page: "Older versions")
-Unknown version ➡ prints nothing (exit 0).
+
+  -w, --html      <li> items instead of markdown
+  -p, --plain     w/o th leading emoji
+  -l, --versions  all versions in the changelog, newest first (page: "Older versions")
+  -h, --help      this text
+Unknown version ➡ prints an empty line (exit 0). Unknown flag o no version ➡ 1 line on stderr + exit 2.
 """
 import html, pathlib, re, sys
 
@@ -33,14 +36,22 @@ def notes(version):
     return []
 
 if __name__ == "__main__":
-    if len(sys.argv) < 2 or sys.argv[1] in ("-h", "--help"):
+    args = sys.argv[1:]
+    if not args or args[0] in ("-h", "--help"):
         print(__doc__); sys.exit(0)
-    if sys.argv[1] == "--versions":
+    known = {"-h", "--help", "-w", "--html", "-l", "--versions", "-p", "--plain"}
+    for a in args:
+        if a.startswith("-") and a not in known:  # typo like --htlm must not silently print th wrong format
+            print(f"notes.py: unknown flag {a} ➡ notes.py --help", file=sys.stderr); sys.exit(2)
+    if args[0] in ("-l", "--versions"):
         print("\n".join(versions())); sys.exit(0)
-    items = notes(sys.argv[1])
-    if {"-p", "--plain"} & set(sys.argv[2:]):  # download page (strix @1106: "drop th icons, 2 much") ➡ cut leading emoji
+    version = next((a for a in args if not a.startswith("-")), None)  # flags may stand b4 it
+    if version is None:
+        print("notes.py: no version given ➡ notes.py --help", file=sys.stderr); sys.exit(2)
+    items = notes(version)
+    if {"-p", "--plain"} & set(args):  # download page (strix @1106: "drop th icons, 2 much") ➡ cut leading emoji
         items = [re.sub(r"^[^\w„“\"(]+", "", i) for i in items]
-    if "--html" in sys.argv:
+    if {"-w", "--html"} & set(args):
         print("".join(f"<li>{html.escape(i)}</li>" for i in items))
     else:
         print("\n".join(f"- {i}" for i in items))

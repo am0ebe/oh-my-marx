@@ -640,6 +640,45 @@ class Notes(unittest.TestCase):
             self.assertRegex(i, r"^[\w„“\"(&]", f"--plain left a leading emoji: {i!r}")
             self.assertNotRegex(i, r"<(?!/?\w)", "unescaped <")
 
+    def test_cli_short_flags_match_long(self):
+        v = self.notes.versions()[0]
+        a = subprocess.run([sys.executable, str(BIN / "notes.py"), v, "-w"], capture_output=True, text=True)
+        b = subprocess.run([sys.executable, str(BIN / "notes.py"), v, "--html"], capture_output=True, text=True)
+        self.assertEqual((a.returncode, a.stdout, a.stderr), (b.returncode, b.stdout, b.stderr), "-w ≠ --html")
+        self.assertTrue(a.stdout.strip())
+        a = subprocess.run([sys.executable, str(BIN / "notes.py"), "-l"], capture_output=True, text=True)
+        b = subprocess.run([sys.executable, str(BIN / "notes.py"), "--versions"], capture_output=True, text=True)
+        self.assertEqual((a.returncode, a.stdout, a.stderr), (b.returncode, b.stdout, b.stderr), "-l ≠ --versions")
+        self.assertEqual(b.stdout.splitlines(), self.notes.versions())
+        a = subprocess.run([sys.executable, str(BIN / "notes.py"), v, "-w", "-p"], capture_output=True, text=True)
+        b = subprocess.run([sys.executable, str(BIN / "notes.py"), v, "--html", "--plain"], capture_output=True, text=True)
+        self.assertEqual((a.returncode, a.stdout, a.stderr), (b.returncode, b.stdout, b.stderr), "-w -p ≠ --html --plain")
+        self.assertTrue(a.stdout.strip())
+
+    def test_cli_unknown_flag_is_an_error(self):
+        for flag in ("--htlm", "-x"):
+            r = subprocess.run([sys.executable, str(BIN / "notes.py"), flag], capture_output=True, text=True)
+            self.assertEqual(r.returncode, 2, f"{flag}: rc={r.returncode} out={r.stdout!r} err={r.stderr!r}")
+            self.assertEqual(r.stdout, "", f"{flag} wrote 2 stdout")
+            self.assertIn(flag, r.stderr)
+            self.assertIn("notes.py --help", r.stderr)
+            self.assertEqual(len(r.stderr.strip().splitlines()), 1, r.stderr)
+        v = self.notes.versions()[0]
+        r = subprocess.run([sys.executable, str(BIN / "notes.py"), v, "--htlm"], capture_output=True, text=True)
+        self.assertEqual((r.returncode, r.stdout), (2, ""))
+        self.assertIn("--htlm", r.stderr)
+
+    def test_cli_flag_order_and_missing_version(self):
+        """a flag b4 th version was read as th version ➡ empty "What's new", rc 0 (found on review o th #913 patch)"""
+        run = lambda *a: subprocess.run([sys.executable, str(BIN / "notes.py"), *a], capture_output=True, text=True)
+        v = self.notes.versions()[0]
+        self.assertTrue(run("--html", v).stdout.startswith("<li>"))
+        self.assertEqual(run("--html", "--plain", v).stdout, run(v, "--html", "--plain").stdout)
+        r = run("--html")
+        self.assertEqual((r.returncode, r.stdout), (2, ""), "no version ➡ error, not an empty list")
+        self.assertIn("notes.py --help", r.stderr)
+        self.assertEqual(run("0.0.0").returncode, 0, "unknown version stays rc 0")
+
 
 class ShipDate(unittest.TestCase):
     """bin/ship.sh: ⏳ entry ➡ today's date, pushed, then apptool · i a throw-away repo w a fake apptool (#877)"""
