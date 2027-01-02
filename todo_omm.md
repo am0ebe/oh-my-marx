@@ -60,11 +60,13 @@ _✂️ rule (🦠 @1113): drop candidate ➡ flag `✂️` on its line, nvr rm 
 
 ## 👀
 - _🦠 boxes below + [v1_checks](v1_checks.md) = optional, not a gate (maintenance @1206 · #544)_
-- 💬 **#884 Marx on screen 1 · th 30 intros by hand** (@270102 · D-139 + D-140 i `adr.md` on branch `next`) · DEV 1.2.11, public not touched
+- 💬 **#884 Marx on screen 1 · th 30 intros by hand** (@270102 · D-139 + D-140 i `adr.md` on branch `next`) · DEV 1.2.12, public not touched
   - [x] 🤖 315 app (16 skipped) + 133 script tsts · lint · `check_langs` · update tst 36 / 36 (Android 15 + 17, "Bring it back" ✔️) · screen 1 looked at on th emulator: EN · DE · AR · EN 1.5× font
   - [ ] 🦠 1 min, tone: DEV app ➡ Pläne ➡ Kapital in 30 Tagen ➡ intro o day 2, 3 + 18 = reads like u want it ❓ · + Heute: plain sentence under th quote card ok ❓
   - 1st-screen look = only on a fresh install: [screenshot](/home/strix/.cache/omm/walk_0101/n139_de_0.png)
-  - ✔️ **#896** (on `next`, D-140 + D-141, no DEV build): 30 intros read as a stranger ➡ 10 days clearer + 4 i EN, 13 langs · download page opens w th vampire + plain words, draft = `~/.cache/omm/draft896/omm/` ➡ web puts a copy on tow:8040 · live only w a stable ship fr `next`, NOT w 1.2.10
+  - ✔️ **#900** th 30 "Morgen: …?" questions by hand, each answered by its day (D-142 on `next`) · DEV 1.2.12 @270102 14:54 = intros + questions · 315 app tsts + update tst 36 / 36 · 5 reworded aftr it (day 2 · 7 · 9 · 16 · 26 nearly repeated th intro's question) ➡ nxt build
+    - [ ] 🦠 1 min, tone: read [th 30](/home/strix/.cache/omm/next0102/data/teasers_30tage.jsonl) = make u curious ❓
+  - ✔️ **#896** (on `next`, D-140 + D-141, i DEV 1.2.12): 30 intros read as a stranger ➡ 10 days clearer + 4 i EN, 13 langs · download page opens w th vampire + plain words, draft = `~/.cache/omm/draft896/omm/` ➡ web puts a copy on tow:8040 · live only w a stable ship fr `next`, NOT w 1.2.10
   - ok ➡ 🤖 merges `next` ➡ main, AFTER 1.2.10 is shipped o dropped (main = wh `ship.sh 1.2.10` builds) · not native-read: UR + BN by hand, oth 9 = local M + my fixes
 - 📦 **#877 stable 1.2.10 = ready, not out** (@270101 · [D-138](adr.md)) · ship = 🦠's yes · DEV is at 1.2.11 now: th 3 taps below work there 2
   - [x] 🤖 update tst 1.0.0 + 1.1.0 ➡ 1.2.10 (th release apk): Android 15 + 17 = 18 / 18 each · Android 8 = 16 + last 2 re-run aftr tool fixes · data · streak · place i th book stay · changelog 5 lines · page ~520 ➡ ~240 words · 🦊 ✔️
@@ -198,7 +200,8 @@ _✂️ rule (🦠 @1113): drop candidate ➡ flag `✂️` on its line, nvr rm 
 
 ## 🔵
 _maintenance @1206 (#544): 🔵 = bugs + infra only · rest moved ➡ `## 💭` (bottom)_
-- 🤖 th day-b4 teaser Qs o th start plan (`data/teasers.jsonl`) r still AI, some odd: day 17 "Warum ist der Lohn ein Vampir?" · day 30 "Wer zahlt die Mutter der Arbeit?" · done = 30 by hand, each answered by its day · + 63 AI intros i oth plans: keep, redo o out ➡ aftr 🦠 saw th tone (#884)
+- 🤖 oth plans: 63 AI intros + their AI "Morgen: …?" questions: keep, redo o out ➡ aftr 🦠 saw th tone (#884 · start plan ✔️ #900)
+- 🤏 🤖 11 langs show th "Morgen: …?" question i EN (`teaseOf`, `ui/PlanToday.kt`, always so) · done = 30 questions i 11 langs, ur + bn by hand ➡ aftr 🦠 saw th tone (#900)
 - 🤏 🤖 holiday quotes outside th 101 hv no plain sentence (4,22 · 13,211 · 24,111 · 1,128 …) · done = evy `Feast.kt` verse hs a row i `data/plain_hand.jsonl`
 - 🐛 🤏 🤖 update dialog: ck failed (offline · site unreachable) ➡ says "You have the newest version ✔️" ➡ shd say "couldn't check" (`ui/UpdateDialog.kt:101`, old, seen on #877's Android 8 run) · new string ➡ 11 langs
 - 🤏 👤 AR / UR show 1½ as ½1 (45 + 144 places, maybe right there ➡ needs a native reader, #866)
