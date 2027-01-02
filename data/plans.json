@@ -16,8 +16,8 @@
      "8,13",
      "8,14"
     ],
-    "ad": "Wie lang ist ein Arbeitstag? Der Käufer deiner Arbeitskraft sagt: so lang wie möglich. Dann meldet sich im Text ein Arbeiter und rechnet vor: Du bezahlst einen Tag und verbrauchst die Kraft von dreien. Wer von beiden hat recht?",
-    "ae": "How long is a working day? The one who buys your ability to work says: as long as possible. Then a worker speaks up in the text and does the sums: you pay for one day and use up the strength of three. Which of them is right?",
+    "ad": "Wie lang ist ein Arbeitstag? Der Käufer deiner Arbeitskraft sagt: so lang wie möglich. Dann meldet sich im Text ein Arbeiter und rechnet vor: Du bezahlst einen Tag und verbrauchst die Kraft von drei Tagen. Wer von beiden hat recht?",
+    "ae": "How long is a working day? The one who buys your ability to work says: as long as possible. Then a worker speaks up in the text and does the sums: you pay for one day and use up the strength of three days. Which of them is right?",
     "qd": "Wie viel Zeit stiehlt das Kapital täglich?",
     "qe": "How much time does capital steal daily?",
     "core": [
@@ -46,8 +46,8 @@
      "8,33",
      "8,35"
     ],
-    "ad": "Marx rechnet mit 12 Stunden: 6 für den eigenen Lohn, 6 für den Chef. Auf die Woche gerechnet sind das drei Tage umsonst. Ein Bauer, der auf dem Feld seines Herrn arbeiten muss, sieht das genau. In der Fabrik sieht man es nicht. Achte auf den Fabrikherrn, der nur zehn Minuten mehr am Tag will. Was hat er davon?",
-    "ae": "Marx takes a 12-hour day: 6 hours for your own wage, 6 for the boss. Over a week that makes three days for free. A peasant who has to work his lord's field sees it clearly. In a factory nobody sees it. Watch out for the factory owner who only wants ten more minutes a day. What does he get out of it?",
+    "ad": "Marx rechnet mit 12 Stunden: 6 für den eigenen Lohn, 6 für den Chef. Gearbeitet wird sechs Tage die Woche, drei davon sind also umsonst. Ein Bauer, der auf dem Feld seines Herrn arbeiten muss, sieht das genau. In der Fabrik sieht man es nicht. Achte auf den Fabrikherrn, der nur zehn Minuten mehr am Tag will. Was hat er davon?",
+    "ae": "Marx takes a 12-hour day: 6 hours for your own wage, 6 for the boss. People work six days a week, so three of them are for free. A peasant who has to work his lord's field sees it clearly. In a factory nobody sees it. Watch out for the factory owner who only wants ten more minutes a day. What does he get out of it?",
     "qd": "Wer verdient an deiner Überstunden-Maschine?",
     "qe": "Who profits from your overtime machine?",
     "core": [
@@ -80,8 +80,8 @@
      "8,58",
      "8,59"
     ],
-    "ad": "Heute sprechen Kinder. Wilhelm Wood ist neun und arbeitet, seit er sieben ist: von 6 Uhr früh bis etwa 9 Uhr abends. Ein Zehnjähriger erzählt, dass ihm zum Mittagessen oft nur eine halbe Stunde bleibt. Das sind Aussagen aus amtlichen Berichten, nichts davon ist erfunden. Wer hat hinterher gesagt, er habe es nicht gewusst?",
-    "ae": "Today children speak. William Wood is nine and has worked since he was seven: from 6 in the morning until about 9 at night. A ten-year-old says he often gets only half an hour for dinner. These are statements from official reports, nothing here is made up. Who said afterwards that they had not known?",
+    "ad": "Heute sprechen Kinder. Wilhelm Wood ist neun und arbeitet, seit er sieben ist: von 6 Uhr früh bis etwa 9 Uhr abends. Ein Zehnjähriger erzählt, dass ihm zum Mittagessen oft nur eine halbe Stunde bleibt. Das sind Aussagen aus amtlichen Berichten, nichts davon ist erfunden. Was hast du mit neun den ganzen Tag gemacht?",
+    "ae": "Today children speak. William Wood is nine and has worked since he was seven: from 6 in the morning until about 9 at night. A ten-year-old says he often gets only half an hour for dinner. These are statements from official reports, nothing here is made up. What did you do all day when you were nine?",
     "qd": "Wer zahlt für die 15 Stunden eines Kindes?",
     "qe": "Who pays for a child's 15-hour day?",
     "core": [
@@ -216,8 +216,8 @@
      "1,133",
      "1,134"
     ],
-    "ad": "Ein Tisch ist Holz. Steht ein Preis dran, fängt er an zu spinnen: Er scheint von sich aus etwas wert zu sein, wie durch Zauberei. Marx nennt das Fetisch. Er zeigt auch, wo der Zauber herkommt: aus der Art, wie wir arbeiten und tauschen. Schau dir heute ein Preisschild an. Was steht nicht drauf?",
-    "ae": "A table is wood. Put a price on it and it goes a little mad: it seems to be worth something all by itself, like magic. Marx calls this a fetish. He also shows where the magic comes from: the way we work and trade. Look at a price tag today. What does it not say?",
+    "ad": "Ein Tisch ist Holz. Steht ein Preis dran, fängt er an zu spinnen: Er scheint von sich aus etwas wert zu sein, wie durch Zauberei. Marx nennt das Fetisch, das alte Wort für ein Ding, dem man Zauberkraft zutraut. Er zeigt auch, wo der Zauber herkommt: aus der Art, wie wir arbeiten und tauschen. Schau dir heute ein Preisschild an. Was steht nicht drauf?",
+    "ae": "A table is wood. Put a price on it and it goes a little mad: it seems to be worth something all by itself, like magic. Marx calls this a fetish, the old word for a thing people think has magic in it. He also shows where the magic comes from: the way we work and trade. Look at a price tag today. What does it not say?",
     "qd": "Warum tanzt der Tisch auf dem Kopf?",
     "qe": "Why does the table dance on its head?",
     "core": [
@@ -263,7 +263,7 @@
      "11,29"
     ],
     "ad": "Eine Geige allein braucht niemanden, der den Takt angibt. Ein Orchester schon. So ist es auch, wenn viele zusammen arbeiten. Marx fragt dann weiter: Warum gehört der Taktstock dem, dem das Geld gehört? Kennst du eine Gruppe, in der es anders läuft?",
-    "ae": "A single violin needs nobody to keep time. An orchestra does. It is the same when many people work together. Then Marx asks on: why does the baton belong to the one who owns the money? Do you know a group where it works differently?",
+    "ae": "A single violin needs nobody to keep time. An orchestra does. It is the same when many people work together. Then Marx goes one step further: why does the baton belong to the one who owns the money? Do you know a group where it works differently?",
     "qd": "Wer dirigiert, wenn das Kapital regiert?",
     "qe": "Who’s really in charge when capital takes the baton?",
     "core": [
@@ -285,8 +285,8 @@
      "12,12",
      "12,45"
     ],
-    "ad": "Früher bauten viele Handwerker zusammen eine Kutsche, und jeder konnte sein ganzes Handwerk. Dann macht jeder nur noch einen Handgriff, den aber schneller. Nach und nach verlernt er den Rest. Am Ende steht ein Satz von Adam Smith darüber, was das mit dem Kopf macht. Er ist härter als alles von Marx. Was konntest du mal, was dein Job nicht mehr braucht?",
-    "ae": "Many craftsmen used to build a coach together, and each of them knew his whole trade. Then each one does a single step, only faster. Bit by bit he forgets the rest. At the end comes a sentence by Adam Smith on what this does to the mind. It is harsher than anything by Marx. What could you once do that your job no longer needs?",
+    "ad": "Früher bauten viele Handwerker zusammen eine Kutsche, und jeder konnte sein ganzes Handwerk. Dann macht jeder nur noch einen Handgriff, den aber schneller. Nach und nach verlernt er den Rest. Am Ende sagt Adam Smith, der Vordenker des freien Markts, was das mit dem Kopf macht. Das ist härter als alles von Marx. Was konntest du mal, was dein Job nicht mehr braucht?",
+    "ae": "Many craftsmen used to build a coach together, and each of them knew his whole trade. Then each one does a single step, only faster. Bit by bit he forgets the rest. At the end Adam Smith, the great thinker of the free market, says what this does to the mind. It is harsher than anything by Marx. What could you once do that your job no longer needs?",
     "qd": "Warum verlernt der Arbeiter, was er einmal konnte?",
     "qe": "Why does the worker forget his old craft?",
     "core": [
@@ -304,7 +304,7 @@
      "13,9",
      "13,55"
     ],
-    "ad": "Was ist eine Maschine, und was macht sie mit denen, die daneben stehen? Der Teil fängt trocken an und endet in einem Schulzimmer: 75 Kinder auf 15 mal 10 Fuß, kleiner als eine Garage. Sie bekommen eine Bescheinigung, aber keinen Unterricht. Wo zählt heute der Schein mehr als das, was drin ist?",
+    "ad": "Was ist eine Maschine, und was macht sie mit denen, die daneben stehen? Der Teil fängt trocken an und endet in einem Schulzimmer: 75 Kinder auf 14 Quadratmetern, kleiner als eine Garage. Sie bekommen eine Bescheinigung, aber keinen Unterricht. Wo zählt heute der Schein mehr als das, was drin ist?",
     "ae": "What is a machine, and what does it do to the people standing next to it? This part starts dry and ends in a schoolroom: 75 children in 15 by 10 feet, smaller than a garage. They get a certificate but no lessons. Where does the paper count more today than what is behind it?",
     "qd": "Warum spinnt der Esel statt der Frau?",
     "qe": "Why does the donkey spin instead of the woman?",
@@ -330,7 +330,7 @@
      "13,129"
     ],
     "ad": "Immer derselbe Handgriff, und nie ist man fertig. Marx zitiert einen Vergleich mit Sisyphus, dem der Stein jedes Mal wieder herunterrollt. Und weit weg, in Indien, verhungern die Weber, weil die Maschine in England billiger ist. Zwei Seiten derselben Maschine. Wer bezahlt für das, was bei dir billig ankommt?",
-    "ae": "Always the same step, and never done. Marx quotes a comparison with Sisyphus, whose rock rolls back down every time. And far away, in India, the weavers starve because the machine in England is cheaper. Two sides of the same machine. Who pays for the things that reach you cheaply?",
+    "ae": "Always the same movement, and the work is never done. Marx quotes a comparison with Sisyphus, whose rock rolls back down every time. And far away, in India, the weavers starve because the machine in England is cheaper. Two sides of the same machine. Who pays for the things that reach you cheaply?",
     "qd": "Wer denkt, dass Maschinen die Arbeit erleichtern? ?",
     "qe": "Who thinks machines make work easier?",
     "core": [
@@ -377,7 +377,7 @@
      "22,15",
      "22,16"
     ],
-    "ad": "Marx verfolgt Geld beim Wachsen. Aus 10.000 Pfund werden 2.000 Gewinn. Die arbeiten mit und bringen wieder 400. Den Scheinen sieht man nicht an, dass unbezahlte Arbeit drinsteckt. Lass dich von den Zahlen nicht bremsen, der Satz am Ende reicht: Wer viel hat, bekommt leichter mehr. Wo hast du das schon gesehen?",
+    "ad": "Marx verfolgt Geld beim Wachsen. 10.000 Pfund bringen 2.000 Gewinn. Die werden wieder eingesetzt und bringen noch einmal 400. Dem Geld sieht man nicht an, dass unbezahlte Arbeit drinsteckt. Lass dich von den Zahlen nicht bremsen, der Satz am Ende reicht: Wer viel hat, bekommt leichter mehr. Wo hast du das schon gesehen?",
     "ae": "Marx watches money grow. 10,000 pounds bring 2,000 in profit. Those are put to work too and bring another 400. You can't tell from the money that there is unpaid work in it. Don't let the numbers slow you down, the sentence at the end is enough: those who have a lot get more, and more easily. Where have you seen that?",
     "qd": "Warum wächst das Kapital wie ein Vampire?",
     "qe": "Why does capital grow like a vampire?",
@@ -432,8 +432,8 @@
      "23,99",
      "23,100"
     ],
-    "ad": "Ein Zitat zum Schlucken: In armen Ländern geht es den Leuten gut, in reichen sind sie meistens arm. Das sagt ein Anhänger der Reichen, und er meint es nicht als Kritik. Marx sammelt heute solche Sätze. Der Reichtum eines Landes und das Leben der Leute darin sind zwei verschiedene Zahlen. Welche davon hörst du in den Nachrichten?",
-    "ae": "A quote to swallow: in poor countries people are well off, in rich ones they are mostly poor. It comes from a friend of the rich, and he does not mean it as criticism. Today Marx collects sentences like that. The wealth of a country and the life of its people are two different numbers. Which one do you hear on the news?",
+    "ad": "Ein Satz, der im Hals stecken bleibt: In armen Ländern geht es den Leuten gut, in reichen sind sie meistens arm. Das sagt ein Anhänger der Reichen, und er meint es nicht als Kritik. Marx sammelt heute solche Sätze. Der Reichtum eines Landes und das Leben der Leute darin sind zwei verschiedene Dinge. Von welchem hörst du in den Nachrichten?",
+    "ae": "A sentence that sticks in your throat: in poor countries people are well off, in rich ones they are mostly poor. It comes from a friend of the rich, and he does not mean it as criticism. Today Marx collects sentences like that. The wealth of a country and the life of its people are two different things. Which one do you hear about on the news?",
     "qd": "Warum ist der Lohn ein Vampir?",
     "qe": "Why is the wage a vampire?",
     "core": [
@@ -494,8 +494,8 @@
      "4,17",
      "4,18"
     ],
-    "ad": "Zwei Wege, Geld zu benutzen. Der eine: Du verkaufst etwas, damit du etwas anderes kaufen kannst. Am Ende hast du Brot, und gut ist. Der andere: Du kaufst, damit du teurer verkaufen kannst. Am Ende hast du wieder Geld, und es geht von vorn los. Marx schreibt das kurz als W - G - W und G - W - G. Welcher Weg hört nie auf?",
-    "ae": "Two ways to use money. One: you sell something so that you can buy something else. In the end you have bread, and that's that. The other: you buy so that you can sell for more. In the end you have money again, and it starts over. Marx writes this in short as C - M - C and M - C - M. Which way never ends?",
+    "ad": "Zwei Wege, Geld zu benutzen. Der eine: Du verkaufst etwas, damit du etwas anderes kaufen kannst. Am Ende hast du Brot, und gut ist. Der andere: Du kaufst, damit du teurer verkaufen kannst. Am Ende hast du wieder Geld, und es geht von vorn los. Marx schreibt das kurz als W - G - W und G - W - G (W = Ware, G = Geld). Welcher Weg hört nie auf?",
+    "ae": "Two ways to use money. One: you sell something so that you can buy something else. In the end you have bread, and that's that. The other: you buy so that you can sell for more. In the end you have money again, and it starts over. Marx writes this in short as C - M - C and M - C - M (C = commodity, a thing for sale; M = money). Which way never ends?",
     "qd": "Warum verwandelt sich Geld in einen Vampir?",
     "qe": "Why does money turn into a vampire?",
     "core": [
@@ -607,8 +607,8 @@
      "7,34",
      "7,35"
     ],
-    "ad": "Heute bekommt der unbezahlte Teil des Tages seinen Namen: Mehrarbeit. Im Beispiel sieht der Gewinn klein aus, 18 Prozent. Marx rechnet anders, nur auf den Lohn, und kommt auf 100. Heißt: den halben Tag für dich, den halben für den Chef. Warum gibt man wohl lieber die 18 an?",
-    "ae": "Today the unpaid part of the day gets its name: surplus labour. In the example the profit looks small, 18 percent. Marx does the sum differently, on the wage alone, and gets 100. That means half the day for you, half for the boss. Why do you think people prefer to quote the 18?",
+    "ad": "Heute bekommt der unbezahlte Teil des Tages seinen Namen: Mehrarbeit. Im Beispiel sieht der Gewinn klein aus: 18 Prozent von allem, was der Chef ausgibt. Marx zählt nur, was er für Lohn ausgibt, und kommt auf 100. Heißt: den halben Tag für dich, den halben für den Chef. Warum gibt man wohl lieber die 18 an?",
+    "ae": "Today the unpaid part of the day gets its name: surplus labour. In the example the profit looks small: 18 percent of everything the boss spends. Marx counts only what he spends on wages and gets 100. That means half the day for you, half for the boss. Why do you think people prefer to quote the 18?",
     "qd": "Wie viel Zeit stiehlt der Boss aus deinem Tag?",
     "qe": "How much of your day does the boss steal?",
     "core": [
@@ -684,7 +684,7 @@
      "17,15"
     ],
     "ad": "Auf dem Lohnzettel steht: so viele Stunden, so viel Geld. Sieht aus, als wäre jede Stunde bezahlt. Marx fragt nach: Wenn zwölf Stunden Arbeit genau so viel bringen, wie sie kosten, woher kommt dann der Gewinn? Der Lohn bezahlt nicht die Arbeit, sondern dass du arbeiten kannst. Was steht auf deinem Zettel nicht drauf?",
-    "ae": "The payslip says: so many hours, so much money. It looks as if every hour were paid. Marx asks back: if twelve hours of work bring in exactly what they cost, where does the profit come from? The wage does not pay for the work, it pays for your being able to work. What does your payslip not say?",
+    "ae": "The payslip says: so many hours, so much money. It looks as if every hour were paid. Marx has a question: if twelve hours of work bring in exactly what they cost, where does the profit come from? The wage does not pay for the work, it pays for your being able to work. What does your payslip not say?",
     "qd": "Warum zahlt der Boss weniger als die Arbeit wert ist?",
     "qe": "Why does the boss pay less than work is worth?",
     "core": [
@@ -793,7 +793,7 @@
      "1,27"
     ],
     "ad": "Letzter Tag, und du liest den ersten Satz des Buchs. Viele fangen hier an und geben auf. Du kennst schon alles, worauf er hinausläuft. Marx nimmt eine einzelne Ware in die Hand und fragt, was drinsteckt: Arbeit und Natur. Die Arbeit ist der Vater, zitiert er, die Erde die Mutter. Was liest du als Nächstes?",
-    "ae": "Last day, and you read the first sentence of the book. Many people start here and give up. You already know everything it leads to. Marx picks up a single commodity and asks what is in it: work and nature. Labour is the father, he quotes, and the earth is the mother. What will you read next?",
+    "ae": "Last day, and you read the first sentence of the book. Many people start here and give up. You already know everything it leads to. Marx picks up a single thing that is for sale and asks what is in it: work and nature. Labour is the father, he quotes, and the earth is the mother. What will you read next?",
     "qd": "Wer zahlt die Mutter der Arbeit?",
     "qe": "Who pays the mother of labor?",
     "core": [
@@ -814,8 +814,8 @@
       "8,13",
       "8,14"
      ],
-     "ad": "Wie lang ist ein Arbeitstag? Der Käufer deiner Arbeitskraft sagt: so lang wie möglich. Dann meldet sich im Text ein Arbeiter und rechnet vor: Du bezahlst einen Tag und verbrauchst die Kraft von dreien. Wer von beiden hat recht?",
-     "ae": "How long is a working day? The one who buys your ability to work says: as long as possible. Then a worker speaks up in the text and does the sums: you pay for one day and use up the strength of three. Which of them is right?",
+     "ad": "Wie lang ist ein Arbeitstag? Der Käufer deiner Arbeitskraft sagt: so lang wie möglich. Dann meldet sich im Text ein Arbeiter und rechnet vor: Du bezahlst einen Tag und verbrauchst die Kraft von drei Tagen. Wer von beiden hat recht?",
+     "ae": "How long is a working day? The one who buys your ability to work says: as long as possible. Then a worker speaks up in the text and does the sums: you pay for one day and use up the strength of three days. Which of them is right?",
      "core": [
       "8,8",
       "8,9"
@@ -842,8 +842,8 @@
       "8,33",
       "8,35"
      ],
-     "ad": "Marx rechnet mit 12 Stunden: 6 für den eigenen Lohn, 6 für den Chef. Auf die Woche gerechnet sind das drei Tage umsonst. Ein Bauer, der auf dem Feld seines Herrn arbeiten muss, sieht das genau. In der Fabrik sieht man es nicht. Achte auf den Fabrikherrn, der nur zehn Minuten mehr am Tag will. Was hat er davon?",
-     "ae": "Marx takes a 12-hour day: 6 hours for your own wage, 6 for the boss. Over a week that makes three days for free. A peasant who has to work his lord's field sees it clearly. In a factory nobody sees it. Watch out for the factory owner who only wants ten more minutes a day. What does he get out of it?",
+     "ad": "Marx rechnet mit 12 Stunden: 6 für den eigenen Lohn, 6 für den Chef. Gearbeitet wird sechs Tage die Woche, drei davon sind also umsonst. Ein Bauer, der auf dem Feld seines Herrn arbeiten muss, sieht das genau. In der Fabrik sieht man es nicht. Achte auf den Fabrikherrn, der nur zehn Minuten mehr am Tag will. Was hat er davon?",
+     "ae": "Marx takes a 12-hour day: 6 hours for your own wage, 6 for the boss. People work six days a week, so three of them are for free. A peasant who has to work his lord's field sees it clearly. In a factory nobody sees it. Watch out for the factory owner who only wants ten more minutes a day. What does he get out of it?",
      "core": [
       "8,15",
       "8,35"
@@ -874,8 +874,8 @@
       "8,58",
       "8,59"
      ],
-     "ad": "Heute sprechen Kinder. Wilhelm Wood ist neun und arbeitet, seit er sieben ist: von 6 Uhr früh bis etwa 9 Uhr abends. Ein Zehnjähriger erzählt, dass ihm zum Mittagessen oft nur eine halbe Stunde bleibt. Das sind Aussagen aus amtlichen Berichten, nichts davon ist erfunden. Wer hat hinterher gesagt, er habe es nicht gewusst?",
-     "ae": "Today children speak. William Wood is nine and has worked since he was seven: from 6 in the morning until about 9 at night. A ten-year-old says he often gets only half an hour for dinner. These are statements from official reports, nothing here is made up. Who said afterwards that they had not known?",
+     "ad": "Heute sprechen Kinder. Wilhelm Wood ist neun und arbeitet, seit er sieben ist: von 6 Uhr früh bis etwa 9 Uhr abends. Ein Zehnjähriger erzählt, dass ihm zum Mittagessen oft nur eine halbe Stunde bleibt. Das sind Aussagen aus amtlichen Berichten, nichts davon ist erfunden. Was hast du mit neun den ganzen Tag gemacht?",
+     "ae": "Today children speak. William Wood is nine and has worked since he was seven: from 6 in the morning until about 9 at night. A ten-year-old says he often gets only half an hour for dinner. These are statements from official reports, nothing here is made up. What did you do all day when you were nine?",
      "core": [
       "8,41",
       "8,43"
@@ -1000,8 +1000,8 @@
       "1,133",
       "1,134"
      ],
-     "ad": "Ein Tisch ist Holz. Steht ein Preis dran, fängt er an zu spinnen: Er scheint von sich aus etwas wert zu sein, wie durch Zauberei. Marx nennt das Fetisch. Er zeigt auch, wo der Zauber herkommt: aus der Art, wie wir arbeiten und tauschen. Schau dir heute ein Preisschild an. Was steht nicht drauf?",
-     "ae": "A table is wood. Put a price on it and it goes a little mad: it seems to be worth something all by itself, like magic. Marx calls this a fetish. He also shows where the magic comes from: the way we work and trade. Look at a price tag today. What does it not say?",
+     "ad": "Ein Tisch ist Holz. Steht ein Preis dran, fängt er an zu spinnen: Er scheint von sich aus etwas wert zu sein, wie durch Zauberei. Marx nennt das Fetisch, das alte Wort für ein Ding, dem man Zauberkraft zutraut. Er zeigt auch, wo der Zauber herkommt: aus der Art, wie wir arbeiten und tauschen. Schau dir heute ein Preisschild an. Was steht nicht drauf?",
+     "ae": "A table is wood. Put a price on it and it goes a little mad: it seems to be worth something all by itself, like magic. Marx calls this a fetish, the old word for a thing people think has magic in it. He also shows where the magic comes from: the way we work and trade. Look at a price tag today. What does it not say?",
      "core": [
       "1,124",
       "1,134"
@@ -1017,7 +1017,7 @@
       "13,9",
       "13,55"
      ],
-     "ad": "Was ist eine Maschine, und was macht sie mit denen, die daneben stehen? Der Teil fängt trocken an und endet in einem Schulzimmer: 75 Kinder auf 15 mal 10 Fuß, kleiner als eine Garage. Sie bekommen eine Bescheinigung, aber keinen Unterricht. Wo zählt heute der Schein mehr als das, was drin ist?",
+     "ad": "Was ist eine Maschine, und was macht sie mit denen, die daneben stehen? Der Teil fängt trocken an und endet in einem Schulzimmer: 75 Kinder auf 14 Quadratmetern, kleiner als eine Garage. Sie bekommen eine Bescheinigung, aber keinen Unterricht. Wo zählt heute der Schein mehr als das, was drin ist?",
      "ae": "What is a machine, and what does it do to the people standing next to it? This part starts dry and ends in a schoolroom: 75 children in 15 by 10 feet, smaller than a garage. They get a certificate but no lessons. Where does the paper count more today than what is behind it?",
      "core": [
       "13,4",
@@ -1041,7 +1041,7 @@
       "13,129"
      ],
      "ad": "Immer derselbe Handgriff, und nie ist man fertig. Marx zitiert einen Vergleich mit Sisyphus, dem der Stein jedes Mal wieder herunterrollt. Und weit weg, in Indien, verhungern die Weber, weil die Maschine in England billiger ist. Zwei Seiten derselben Maschine. Wer bezahlt für das, was bei dir billig ankommt?",
-     "ae": "Always the same step, and never done. Marx quotes a comparison with Sisyphus, whose rock rolls back down every time. And far away, in India, the weavers starve because the machine in England is cheaper. Two sides of the same machine. Who pays for the things that reach you cheaply?",
+     "ae": "Always the same movement, and the work is never done. Marx quotes a comparison with Sisyphus, whose rock rolls back down every time. And far away, in India, the weavers starve because the machine in England is cheaper. Two sides of the same machine. Who pays for the things that reach you cheaply?",
      "core": [
       "13,117",
       "13,128"
@@ -1102,7 +1102,7 @@
       "11,29"
      ],
      "ad": "Eine Geige allein braucht niemanden, der den Takt angibt. Ein Orchester schon. So ist es auch, wenn viele zusammen arbeiten. Marx fragt dann weiter: Warum gehört der Taktstock dem, dem das Geld gehört? Kennst du eine Gruppe, in der es anders läuft?",
-     "ae": "A single violin needs nobody to keep time. An orchestra does. It is the same when many people work together. Then Marx asks on: why does the baton belong to the one who owns the money? Do you know a group where it works differently?",
+     "ae": "A single violin needs nobody to keep time. An orchestra does. It is the same when many people work together. Then Marx goes one step further: why does the baton belong to the one who owns the money? Do you know a group where it works differently?",
      "core": [
       "11,19",
       "11,25"
@@ -1122,8 +1122,8 @@
       "12,12",
       "12,45"
      ],
-     "ad": "Früher bauten viele Handwerker zusammen eine Kutsche, und jeder konnte sein ganzes Handwerk. Dann macht jeder nur noch einen Handgriff, den aber schneller. Nach und nach verlernt er den Rest. Am Ende steht ein Satz von Adam Smith darüber, was das mit dem Kopf macht. Er ist härter als alles von Marx. Was konntest du mal, was dein Job nicht mehr braucht?",
-     "ae": "Many craftsmen used to build a coach together, and each of them knew his whole trade. Then each one does a single step, only faster. Bit by bit he forgets the rest. At the end comes a sentence by Adam Smith on what this does to the mind. It is harsher than anything by Marx. What could you once do that your job no longer needs?",
+     "ad": "Früher bauten viele Handwerker zusammen eine Kutsche, und jeder konnte sein ganzes Handwerk. Dann macht jeder nur noch einen Handgriff, den aber schneller. Nach und nach verlernt er den Rest. Am Ende sagt Adam Smith, der Vordenker des freien Markts, was das mit dem Kopf macht. Das ist härter als alles von Marx. Was konntest du mal, was dein Job nicht mehr braucht?",
+     "ae": "Many craftsmen used to build a coach together, and each of them knew his whole trade. Then each one does a single step, only faster. Bit by bit he forgets the rest. At the end Adam Smith, the great thinker of the free market, says what this does to the mind. It is harsher than anything by Marx. What could you once do that your job no longer needs?",
      "core": [
       "12,3",
       "12,45"
@@ -1173,8 +1173,8 @@
       "23,99",
       "23,100"
      ],
-     "ad": "Ein Zitat zum Schlucken: In armen Ländern geht es den Leuten gut, in reichen sind sie meistens arm. Das sagt ein Anhänger der Reichen, und er meint es nicht als Kritik. Marx sammelt heute solche Sätze. Der Reichtum eines Landes und das Leben der Leute darin sind zwei verschiedene Zahlen. Welche davon hörst du in den Nachrichten?",
-     "ae": "A quote to swallow: in poor countries people are well off, in rich ones they are mostly poor. It comes from a friend of the rich, and he does not mean it as criticism. Today Marx collects sentences like that. The wealth of a country and the life of its people are two different numbers. Which one do you hear on the news?",
+     "ad": "Ein Satz, der im Hals stecken bleibt: In armen Ländern geht es den Leuten gut, in reichen sind sie meistens arm. Das sagt ein Anhänger der Reichen, und er meint es nicht als Kritik. Marx sammelt heute solche Sätze. Der Reichtum eines Landes und das Leben der Leute darin sind zwei verschiedene Dinge. Von welchem hörst du in den Nachrichten?",
+     "ae": "A sentence that sticks in your throat: in poor countries people are well off, in rich ones they are mostly poor. It comes from a friend of the rich, and he does not mean it as criticism. Today Marx collects sentences like that. The wealth of a country and the life of its people are two different things. Which one do you hear about on the news?",
      "core": [
       "23,76",
       "23,95"
@@ -1198,7 +1198,7 @@
       "22,15",
       "22,16"
      ],
-     "ad": "Marx verfolgt Geld beim Wachsen. Aus 10.000 Pfund werden 2.000 Gewinn. Die arbeiten mit und bringen wieder 400. Den Scheinen sieht man nicht an, dass unbezahlte Arbeit drinsteckt. Lass dich von den Zahlen nicht bremsen, der Satz am Ende reicht: Wer viel hat, bekommt leichter mehr. Wo hast du das schon gesehen?",
+     "ad": "Marx verfolgt Geld beim Wachsen. 10.000 Pfund bringen 2.000 Gewinn. Die werden wieder eingesetzt und bringen noch einmal 400. Dem Geld sieht man nicht an, dass unbezahlte Arbeit drinsteckt. Lass dich von den Zahlen nicht bremsen, der Satz am Ende reicht: Wer viel hat, bekommt leichter mehr. Wo hast du das schon gesehen?",
      "ae": "Marx watches money grow. 10,000 pounds bring 2,000 in profit. Those are put to work too and bring another 400. You can't tell from the money that there is unpaid work in it. Don't let the numbers slow you down, the sentence at the end is enough: those who have a lot get more, and more easily. Where have you seen that?",
      "core": [
       "22,2",
@@ -1256,8 +1256,8 @@
       "4,17",
       "4,18"
      ],
-     "ad": "Zwei Wege, Geld zu benutzen. Der eine: Du verkaufst etwas, damit du etwas anderes kaufen kannst. Am Ende hast du Brot, und gut ist. Der andere: Du kaufst, damit du teurer verkaufen kannst. Am Ende hast du wieder Geld, und es geht von vorn los. Marx schreibt das kurz als W - G - W und G - W - G. Welcher Weg hört nie auf?",
-     "ae": "Two ways to use money. One: you sell something so that you can buy something else. In the end you have bread, and that's that. The other: you buy so that you can sell for more. In the end you have money again, and it starts over. Marx writes this in short as C - M - C and M - C - M. Which way never ends?",
+     "ad": "Zwei Wege, Geld zu benutzen. Der eine: Du verkaufst etwas, damit du etwas anderes kaufen kannst. Am Ende hast du Brot, und gut ist. Der andere: Du kaufst, damit du teurer verkaufen kannst. Am Ende hast du wieder Geld, und es geht von vorn los. Marx schreibt das kurz als W - G - W und G - W - G (W = Ware, G = Geld). Welcher Weg hört nie auf?",
+     "ae": "Two ways to use money. One: you sell something so that you can buy something else. In the end you have bread, and that's that. The other: you buy so that you can sell for more. In the end you have money again, and it starts over. Marx writes this in short as C - M - C and M - C - M (C = commodity, a thing for sale; M = money). Which way never ends?",
      "core": [
       "4,3",
       "4,15"
@@ -1361,8 +1361,8 @@
       "7,34",
       "7,35"
      ],
-     "ad": "Heute bekommt der unbezahlte Teil des Tages seinen Namen: Mehrarbeit. Im Beispiel sieht der Gewinn klein aus, 18 Prozent. Marx rechnet anders, nur auf den Lohn, und kommt auf 100. Heißt: den halben Tag für dich, den halben für den Chef. Warum gibt man wohl lieber die 18 an?",
-     "ae": "Today the unpaid part of the day gets its name: surplus labour. In the example the profit looks small, 18 percent. Marx does the sum differently, on the wage alone, and gets 100. That means half the day for you, half for the boss. Why do you think people prefer to quote the 18?",
+     "ad": "Heute bekommt der unbezahlte Teil des Tages seinen Namen: Mehrarbeit. Im Beispiel sieht der Gewinn klein aus: 18 Prozent von allem, was der Chef ausgibt. Marx zählt nur, was er für Lohn ausgibt, und kommt auf 100. Heißt: den halben Tag für dich, den halben für den Chef. Warum gibt man wohl lieber die 18 an?",
+     "ae": "Today the unpaid part of the day gets its name: surplus labour. In the example the profit looks small: 18 percent of everything the boss spends. Marx counts only what he spends on wages and gets 100. That means half the day for you, half for the boss. Why do you think people prefer to quote the 18?",
      "core": [
       "7,11",
       "7,14"
@@ -1432,7 +1432,7 @@
       "17,15"
      ],
      "ad": "Auf dem Lohnzettel steht: so viele Stunden, so viel Geld. Sieht aus, als wäre jede Stunde bezahlt. Marx fragt nach: Wenn zwölf Stunden Arbeit genau so viel bringen, wie sie kosten, woher kommt dann der Gewinn? Der Lohn bezahlt nicht die Arbeit, sondern dass du arbeiten kannst. Was steht auf deinem Zettel nicht drauf?",
-     "ae": "The payslip says: so many hours, so much money. It looks as if every hour were paid. Marx asks back: if twelve hours of work bring in exactly what they cost, where does the profit come from? The wage does not pay for the work, it pays for your being able to work. What does your payslip not say?",
+     "ae": "The payslip says: so many hours, so much money. It looks as if every hour were paid. Marx has a question: if twelve hours of work bring in exactly what they cost, where does the profit come from? The wage does not pay for the work, it pays for your being able to work. What does your payslip not say?",
      "core": [
       "17,1",
       "17,4"
@@ -1533,7 +1533,7 @@
       "1,27"
      ],
      "ad": "Letzter Tag, und du liest den ersten Satz des Buchs. Viele fangen hier an und geben auf. Du kennst schon alles, worauf er hinausläuft. Marx nimmt eine einzelne Ware in die Hand und fragt, was drinsteckt: Arbeit und Natur. Die Arbeit ist der Vater, zitiert er, die Erde die Mutter. Was liest du als Nächstes?",
-     "ae": "Last day, and you read the first sentence of the book. Many people start here and give up. You already know everything it leads to. Marx picks up a single commodity and asks what is in it: work and nature. Labour is the father, he quotes, and the earth is the mother. What will you read next?",
+     "ae": "Last day, and you read the first sentence of the book. Many people start here and give up. You already know everything it leads to. Marx picks up a single thing that is for sale and asks what is in it: work and nature. Labour is the father, he quotes, and the earth is the mother. What will you read next?",
      "core": [
       "1,1",
       "1,27"

@@ -259,6 +259,7 @@ def main():
     def todo_of(kind, cache):
         return [(k, de, en) for kd, k, de, en in items if kd == kind
                 and not cache.get((kind, k), {}).get("hand")   # hand_ui.json: nvr re-asked
+                and not (kd == "a" and k.startswith("30tage:") and (kd, k) in cache)   # D-140: hand_intro.json's fixes sit on th cached answer
                 and cache.get((kind, k), {}).get("src") != de + "\x00" + en]
 
     global CPU
