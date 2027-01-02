@@ -6,6 +6,7 @@ why: the Stempeluhr pane (Day complete) ends with "Tomorrow: …?" — a questio
 what: for evy plan day asks local ollama for a short curious question about THAT day's reading;
       the app shows day N+1's question on day N · build.py merges qd/qe into plans.json by verse ids
       (no cut change ➡ no plan version bump, D-042) · skips th 1-year plan (pure reading)
+      start plan 30tage = by hand i data/teasers_30tage.jsonl, wins over this file's output (D-142)
 
 examples:
   bin/tease.py                       # all missing days, then: bin/build.py
