@@ -1,0 +1,14 @@
+{
+ "v": 1,
+ "images": {},
+ "not_generated": {
+  "android/app/src/main/res/*": "drawn, the icon after Marx' photo of 1875",
+  "bin/*": "drawn, the app icon and the share card",
+  "img/marx_portrait/*": "photo of 1875, John Mayall",
+  "img/shots/*": "screenshots",
+  "img/qa_*": "screenshots",
+  "img/eggs/*": "drawn in code",
+  "img/close_sheet.png": "screenshots",
+  "img/feast_sheet.png": "drawn in code"
+ }
+}
