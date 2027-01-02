@@ -1,6 +1,11 @@
 # eos omm — resume log · newest on TOP
 _1 block per /eos · written by /eos § 3 · todo keeps 1 line: `▶ resume ➡ eos.md`_
 
+## 270102 ~16:40 · 🔍 #921 (M8): words on th web draft read as a stranger
+- **at** · [review_web_0102.md](review_web_0102.md) = 10 rows, old -> new, 9 alr public · big claims ckd against our own logs · web's repo + omm's app not touched
+- **▶ NEXT** · M8 routes th rows 2 web · omm itself: same as th block below (waits on 🦠's tone ok)
+- **⚠️** · not read: th oth case stories + texts inside each art piece / game
+
 ## 270102 ~15:00 · ❓ #900 (M8): 30 "Morgen: …?" questions by hand ➡ DEV 1.2.12
 - **at** · DEV 1.2.12 live 14:54 = #896 intros + questions (app suite 315 · update tst 36 / 36) · public = 1.1.0 · `next` pushed, worktree `~/.cache/omm/next0102` · y ➡ D-142 i `adr.md` on `next`
 - **▶ NEXT** · 🦠 ok's th tone ➡ merge `next` ➡ main, aftr `ship.sh 1.2.10` ran o is dropped · then todo 🔵 top: oth plans' AI texts · questions i 11 langs
