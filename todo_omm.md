@@ -60,7 +60,12 @@ _✂️ rule (🦠 @1113): drop candidate ➡ flag `✂️` on its line, nvr rm 
 
 ## 👀
 - _🦠 boxes below + [v1_checks](v1_checks.md) = optional, not a gate (maintenance @1206 · #544)_
-- 📦 **#877 stable 1.2.10 = ready, not out** (@270101 · [D-138](adr.md)) · ship = 🦠's yes
+- 💬 **#884 Marx on screen 1 · th 30 intros by hand** (@270102 · D-139 + D-140 i `adr.md` on branch `next`) · DEV 1.2.11, public not touched
+  - [x] 🤖 315 app (16 skipped) + 133 script tsts · lint · `check_langs` · update tst 36 / 36 (Android 15 + 17, "Bring it back" ✔️) · screen 1 looked at on th emulator: EN · DE · AR · EN 1.5× font
+  - [ ] 🦠 1 min, tone: DEV app ➡ Pläne ➡ Kapital in 30 Tagen ➡ intro o day 2, 3 + 18 = reads like u want it ❓ · + Heute: plain sentence under th quote card ok ❓
+  - 1st-screen look = only on a fresh install: [screenshot](/home/strix/.cache/omm/walk_0101/n139_de_0.png)
+  - ok ➡ 🤖 merges `next` ➡ main, AFTER 1.2.10 is shipped o dropped (main = wh `ship.sh 1.2.10` builds) · not native-read: UR + BN by hand, oth 9 = local M + my fixes
+- 📦 **#877 stable 1.2.10 = ready, not out** (@270101 · [D-138](adr.md)) · ship = 🦠's yes · DEV is at 1.2.11 now: th 3 taps below work there 2
   - [x] 🤖 update tst 1.0.0 + 1.1.0 ➡ 1.2.10 (th release apk): Android 15 + 17 = 18 / 18 each · Android 8 = 16 + last 2 re-run aftr tool fixes · data · streak · place i th book stay · changelog 5 lines · page ~520 ➡ ~240 words · 🦊 ✔️
   - [ ] 🦠🧪 DEV 1.2.10 on ur fon, 3 taps: ① Heute ➡ **Heute lesen** = today's part opens ② Lesen ➡ **Weiterlesen** = ur place ③ **Mein Kapital** = notes + streak there ❓
   - [ ] 🦠 4 new page pictures i th public repo ok? (emulator, no private data · repo-guard blocks media · old ones show th dropped Circle tab) ❓
@@ -192,13 +197,7 @@ _✂️ rule (🦠 @1113): drop candidate ➡ flag `✂️` on its line, nvr rm 
 
 ## 🔵
 _maintenance @1206 (#544): 🔵 = bugs + infra only · rest moved ➡ `## 💭` (bottom)_
-- 🤖 **#884 no. 1: Marx on screen 1 + plain words = built, NOT on DEV** (@270102) · branch `next` (local only, `54ff632`), worktree `~/.cache/omm/next0102` · y + how ➡ D-139 i its `adr.md`
-  - ✔️ full app suite + lint · 131 script tsts · `check_langs` · update tst Android 15 = 18 / 18
-  - ❌ update tst Android 17 = 17 / 18 ➡ deploy stopped, nothing uploaded: aftr a reinstall "Bring it back" isn't on screen 1 · likely cause (not ckd): th 1st quote pushes it down (`ui/PlanToday.kt` PlanHome, `ui/SavedDataUi.kt`)
-  - ▶ nxt: btn back on screen 1 (e.g. above th plan card) + a tst 4 it ➡ `~/.cache/omm/gate0102.sh full` under flock ➡ fr th worktree `bash bin/deploy.sh` (wo flock, ~27 min; env = TMPDIR · JAVA_HOME · ANDROID_HOME as i gate0102.sh) ➡ deploylog ➡ 👀 box: fresh DEV install ➡ Heute = vampire sentence + plain words
-  - ⚠️ 🦊 said 🔄: 👀 recipe missing (= line above) · holiday quotes (own item below) · it saw no Kotlin (diff cut) ➡ re-run wo assets · screenshots = b4 th last text fixes
-  - plain words: DE + EN + UR + BN by hand (no native speaker read UR + BN) · oth 9 langs = local M, only sampled
-- 🤖 **#884 no. 2: plan intros by hand** ([better_0102.md](better_0102.md)) · 30tage 30 days DE + EN, each ck'd against its ¶ · 🐛 day 2 "drei Tage im Monat umsonst" = wrong (3 a week, `8,15`) · done = 30 rows i `data/andachten_hand.jsonl` + 11 langs + no "Heute lädt uns Marx ein" i th start plan · 🦠 reads 3, tone ok
+- 🤖 th day-b4 teaser Qs o th start plan (`data/teasers.jsonl`) r still AI, some odd: day 17 "Warum ist der Lohn ein Vampir?" · day 30 "Wer zahlt die Mutter der Arbeit?" · done = 30 by hand, each answered by its day · + 63 AI intros i oth plans: keep, redo o out ➡ aftr 🦠 saw th tone (#884)
 - 🤖 🤏 **#884 no. 3: download page opens w th vampire sentence + plain words** (`bin/lib.sh`) · done = 1st screen o th page shows it at 390 px + `Page.test_short_text` green · live w th nxt stable (🦠)
 - 🤏 🤖 holiday quotes outside th 101 hv no plain sentence (4,22 · 13,211 · 24,111 · 1,128 …) · done = evy `Feast.kt` verse hs a row i `data/plain_hand.jsonl`
 - 🐛 🤏 🤖 update dialog: ck failed (offline · site unreachable) ➡ says "You have the newest version ✔️" ➡ shd say "couldn't check" (`ui/UpdateDialog.kt:101`, old, seen on #877's Android 8 run) · new string ➡ 11 langs

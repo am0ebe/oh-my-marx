@@ -1,6 +1,12 @@
 # eos omm — resume log · newest on TOP
 _1 block per /eos · written by /eos § 3 · todo keeps 1 line: `▶ resume ➡ eos.md`_
 
+## 270102 ~05:50 · 💬 #884 (M8): Marx on screen 1 + 30 intros by hand ➡ DEV 1.2.11
+- **at** · DEV 1.2.11 live (update tst 36 / 36), built fr branch `next` (pushed, worktree `~/.cache/omm/next0102`) · public = 1.1.0 · main = still exactly 1.2.10 + docs
+- **▶ NEXT** · 🦠 ok's th tone ➡ merge `next` ➡ main, but only aftr `ship.sh 1.2.10` ran o is dropped · then todo 🔵: no. 3 (download page), holiday quotes (19, nxt day w one = 14 Feb), teaser Qs
+- **👤 🦠** · tone o th intros + plain words ❓ · still open fr #877: ship 1.2.10 ❓ · 4 pictures ❓
+- **⚠️** · `bin/deploy.sh` fr main wd push DEV back 2 th old texts (as 1.2.12) ➡ til th merge deploy fr th worktree · 1 heavy-line turn = `flock … bash ~/.cache/omm/look0102c.sh` (quick tst ➡ suite ➡ apk ➡ shots) · source txts w „quotes" cut th local M's answer (tst `test_start_plan_intros_arrive_whole` catches it i th start plan only)
+
 ## 270101 ~23:30 · 📦 #877 (M8): stable 1.2.10 ready, NOT published · update tst runs on Android 8 2
 - **at** · `bin/ship.sh 1.2.10` = date + bump + update tst (8 · 15 · 17) + upload + tag, never run 4 real yet (tsts i a throw-away repo + candidate apk tested) · appkit 0.8.4 · why + undo ➡ [D-138](adr.md)
 - **▶ NEXT** · 🦠's yes ➡ cmd i [todo](todo_omm.md) 👀 top · aftr: deploylog + tell web: new `img/shots/` 4 th case page + ops #834 (chat switch-off date)
