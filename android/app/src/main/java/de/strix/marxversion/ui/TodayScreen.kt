@@ -203,9 +203,9 @@ fun TodayScreen(vm: AppVm, askNotif: () -> Unit, openChapter: (String, String) -
         Column(Modifier.padding(horizontal = 16.dp).padding(bottom = 12.dp)) { Hero(days, feast, dt, s.testMode) }   // D-036 = A (🦠 @1116)
         // ── 🎯 today's plan part = th core (D-132): streak + this 1st, th quote below + quiet ──
         Column(Modifier.padding(horizontal = 16.dp).padding(bottom = 28.dp)) {
+            BringBackCard(vm)   // 💾 fresh install: saved data back? (D-128) · 1 line above th part: below = off screen 1 since th quote is there (D-139)
             PlanHome(vm, openPlans)
             HookNote(Hook.TINY, s.testMode)
-            BringBackCard(vm, Modifier.padding(top = 10.dp))   // 💾 fresh install: saved data back? (D-128) · under th reading, most r new (D-134)
         }
         // ── 🃏 th quote cards ──
         CardCarousel(vm, extras, vod?.let { CardItem(it, CardItem.Kind.TODAY, 0, feast) }, amenToday, speaker, jump, openChapter, amen)

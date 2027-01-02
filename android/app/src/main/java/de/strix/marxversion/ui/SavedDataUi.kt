@@ -16,6 +16,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -67,25 +68,23 @@ fun SavedDataSection(vm: AppVm) {
     }
 }
 
-/** Today, only on a fresh install wo own data: "had th app before?" · No = nvr again */
+/** Today, only on a fresh install wo own data: 1 slim line "had th app before? Bring it back" · gone aftr th 1st read day
+ *  th app can't see its old file aftr a re-install ➡ can't K who needs it ➡ on screen 1 4 all (D-139) */
 @Composable
 fun BringBackCard(vm: AppVm, modifier: Modifier = Modifier) {
     val fresh by vm.fresh.collectAsStateWithLifecycle()
     val asked by vm.freshSeen.collectAsStateWithLifecycle()
     var result by remember { mutableStateOf<(@Composable () -> String)?>(null) }
     val back = rememberBringBack(vm) { b -> result = { backText(b) }; if (b != null) vm.freshAsked() }
-    if ((!fresh || asked) && result == null) return
-    Card(colors = CardDefaults.cardColors(containerColor = Ds.paperHi), modifier = modifier.fillMaxWidth()) {
+    val said = result
+    if (said != null) Card(colors = CardDefaults.cardColors(containerColor = Ds.paperHi), modifier = modifier.fillMaxWidth()) {
         Column(Modifier.padding(Space.m)) {
-            Text(result?.invoke() ?: tr("Hattest du die App schon mal und deine Daten gesichert?", "Had the app before and saved your data?"),
-                style = MaterialTheme.typography.bodyMedium, color = Ds.ink)
-            if (fresh && !asked) {
-                FlowRow {   // 1 row i place o 2 (D-139) ➡ th quote below comes up
-                    TextBtn(tr("Zurückholen", "Bring it back"), back)
-                    TextBtn(tr("Nein, ich bin neu", "No, I'm new"), { vm.freshAsked(); result = null })
-                }
-            } else TextBtn(tr("Ok", "Ok"), { result = null })
+            Text(said(), style = MaterialTheme.typography.bodyMedium, color = Ds.ink)
+            TextBtn(tr("Ok", "Ok"), { result = null })
         }
+    } else if (fresh && !asked) FlowRow(modifier.fillMaxWidth(), itemVerticalAlignment = Alignment.CenterVertically) {
+        Text(tr("Hattest du die App schon?", "Had the app before?"), style = MaterialTheme.typography.bodyMedium, color = Ds.inkMuted)
+        TextBtn(tr("Zurückholen", "Bring it back"), back)
     }
 }
 

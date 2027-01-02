@@ -9,6 +9,7 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
@@ -87,6 +88,20 @@ class FirstDaysTest {
             assertTrue("not on top o th reward", !askedFor(sc))
             rule.onAllNodes(hasText("Clock out")).onFirst().performClick()
             wait("asked now") { askedFor(sc) }
+        }
+    }
+
+    /** #884: th quote pushed "Bring it back" off screen 1 (update tst red on Android 17) ➡ both fit, short screen, EN */
+    @Config(qualifiers = "w411dp-h731dp-420dpi")
+    @Test fun bringItBackAndTheQuoteFitOnAShortScreen() {
+        ActivityScenario.launch(MainActivity::class.java).use {
+            wait("home") { has("Read today's part") }
+            wait("quote") { rule.onAllNodesWithTag("firstQuote", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
+            val fold = (731 - 100) * 420 / 160f
+            for (n in listOf(rule.onNodeWithText("Bring it back"), rule.onNodeWithText("draining the people", substring = true), rule.onNodeWithText("Read today's part"))) {
+                val s = n.fetchSemanticsNode()
+                assertTrue("off screen 1: ${s.config} ${s.positionInRoot.y} + ${s.size.height} > $fold", s.positionInRoot.y + s.size.height < fold)
+            }
         }
     }
 

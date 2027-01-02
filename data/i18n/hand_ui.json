@@ -7,6 +7,7 @@
   "Start a circle": "Found a circle"
  },
  "it": {
+  "Had the app before?": "Avevi già l'app?",
   "Arabic and Urdu: book pages now turn from right to left": "Arabo e urdu: le pagine del libro ora si sfogliano da destra a sinistra",
   "Large text: long words are hyphenated properly": "Testo grande: le parole lunghe ora vanno a capo con il trattino",
   "Your objectified reading labour. Inalienable.": "Il tuo lavoro di lettura oggettivato. Inalienabile.",
@@ -38,6 +39,7 @@
   "Until a restart the app can't save anything. After it, the app brings back everything still readable.": "Fino al riavvio l'app non può salvare nulla. Poi recupera tutto ciò che è ancora leggibile."
  },
  "es": {
+  "Had the app before?": "¿Ya tenías la app?",
   "Arabic and Urdu: book pages now turn from right to left": "Árabe y urdu: las páginas del libro ahora se pasan de derecha a izquierda",
   "Large text: long words are hyphenated properly": "Texto grande: las palabras largas se dividen bien, con guion",
   "Your objectified reading labour. Inalienable.": "Tu trabajo de lectura objetivado. Inalienable.",
@@ -68,6 +70,7 @@
   "Until a restart the app can't save anything. After it, the app brings back everything still readable.": "Hasta que la reinicies, la app no puede guardar nada. Después recupera todo lo que aún se pueda leer."
  },
  "pt": {
+  "Had the app before?": "Você já tinha o app?",
   "Arabic and Urdu: book pages now turn from right to left": "Árabe e urdu: as páginas do livro agora viram da direita para a esquerda",
   "Large text: long words are hyphenated properly": "Texto grande: as palavras longas são separadas corretamente, com hífen",
   "Your objectified reading labour. Inalienable.": "Seu trabalho de leitura objetivado. Inalienável.",
@@ -98,6 +101,7 @@
   "Until a restart the app can't save anything. After it, the app brings back everything still readable.": "Até reiniciar, o app não consegue salvar nada. Depois, ele recupera tudo o que ainda der para ler."
  },
  "zh": {
+  "Had the app before?": "以前用过这个应用吗？",
   "Arabic and Urdu: book pages now turn from right to left": "阿拉伯语和乌尔都语：书页现在从右向左翻",
   "Large text: long words are hyphenated properly": "大字体：长单词现在会正确断字",
   "Your objectified reading labour. Inalienable.": "你的物化阅读成果。不可转让。",
@@ -128,6 +132,7 @@
   "Until a restart the app can't save anything. After it, the app brings back everything still readable.": "重启之前，应用无法保存任何内容。重启后，应用会恢复所有还能读取的内容。"
  },
  "ar": {
+  "Had the app before?": "هل كان التطبيق لديك من قبل؟",
   "Arabic and Urdu: book pages now turn from right to left": "العربية والأردية: صفحات الكتاب تُقلب الآن من اليمين إلى اليسار",
   "Large text: long words are hyphenated properly": "النص الكبير: تُقسَّم الكلمات الطويلة الآن بشكل صحيح",
   "Book: tap to turn (left = back, right = next) · hold a passage = menu": "الكتاب: اضغط للفتح (يمين = للخلف، يسار = للأمام) · امسك فقرة = قائمة",
@@ -162,6 +167,7 @@
   "Until a restart the app can't save anything. After it, the app brings back everything still readable.": "لا يستطيع التطبيق حفظ أي شيء حتى إعادة التشغيل. بعدها يستعيد كل ما يزال قابلًا للقراءة."
  },
  "fr": {
+  "Had the app before?": "Tu avais déjà l'appli ?",
   "Arabic and Urdu: book pages now turn from right to left": "Arabe et ourdou : les pages du livre se tournent maintenant de droite à gauche",
   "Large text: long words are hyphenated properly": "Grand texte : les mots longs sont coupés correctement, avec un trait d'union",
   "Your objectified reading labour. Inalienable.": "Ton travail de lecture matérialisé. Inaliénable.",
@@ -193,6 +199,7 @@
   "Until a restart the app can't save anything. After it, the app brings back everything still readable.": "Jusqu'au redémarrage, l'appli ne peut rien enregistrer. Ensuite, elle récupère tout ce qui est encore lisible."
  },
  "ru": {
+  "Had the app before?": "Приложение уже было у тебя?",
   "Arabic and Urdu: book pages now turn from right to left": "Арабский и урду: страницы книги теперь листаются справа налево",
   "Large text: long words are hyphenated properly": "Крупный шрифт: длинные слова теперь переносятся правильно",
   "Your objectified reading labour. Inalienable.": "Твоя овеществлённая работа по чтению. Неотчуждаема.",
@@ -224,6 +231,7 @@
   "Until a restart the app can't save anything. After it, the app brings back everything still readable.": "До перезапуска приложение ничего не может сохранить. После него оно вернёт всё, что ещё можно прочитать."
  },
  "hi": {
+  "Had the app before?": "क्या यह ऐप पहले था?",
   "Arabic and Urdu: book pages now turn from right to left": "अरबी और उर्दू: किताब के पन्ने अब दाएं से बाएं पलटते हैं",
   "Large text: long words are hyphenated properly": "बड़ा टेक्स्ट: लंबे शब्द अब सही जगह से टूटते हैं",
   "Your objectified reading labour. Inalienable.": "तुम्हारा मूर्त रूप लिया हुआ पठन-श्रम। अहस्तांतरणीय।",
@@ -256,6 +264,7 @@
   "Until a restart the app can't save anything. After it, the app brings back everything still readable.": "फिर से शुरू करने तक ऐप कुछ भी सेव नहीं कर सकता। उसके बाद ऐप वह सब वापस लाता है जो अब भी पढ़ा जा सकता है।"
  },
  "bn": {
+  "Had the app before?": "আগে অ্যাপটি ছিল?",
   "Arabic and Urdu: book pages now turn from right to left": "আরবি ও উর্দু: বইয়ের পাতা এখন ডান থেকে বামে ওল্টায়",
   "Large text: long words are hyphenated properly": "বড় লেখা: লম্বা শব্দ এখন ঠিক জায়গায় ভাঙে",
   "Your objectified reading labour. Inalienable.": "তোমার মূর্ত হয়ে ওঠা পাঠের শ্রম। অবিচ্ছেদ্য।",
@@ -287,6 +296,7 @@
   "Until a restart the app can't save anything. After it, the app brings back everything still readable.": "আবার চালু না করা পর্যন্ত অ্যাপ কিছুই সেভ করতে পারবে না। এরপর যা এখনও পড়া যায়, অ্যাপ তার সবই ফিরিয়ে আনবে।"
  },
  "ur": {
+  "Had the app before?": "کیا یہ ایپ پہلے تھی؟",
   "Arabic and Urdu: book pages now turn from right to left": "عربی اور اردو: کتاب کے صفحے اب دائیں سے بائیں پلٹتے ہیں",
   "Large text: long words are hyphenated properly": "بڑا متن: لمبے الفاظ اب صحیح جگہ سے ٹوٹتے ہیں",
   "Book: tap to turn (left = back, right = next) · hold a passage = menu": "کتاب: ٹیپ کریں = پیچھے/آگے (دائیں = پیچھے، بائیں = آگے) · آیت پر دبائیں = منو",
@@ -321,6 +331,7 @@
   "Until a restart the app can't save anything. After it, the app brings back everything still readable.": "دوبارہ چلانے تک ایپ کچھ محفوظ نہیں کر سکتی۔ اس کے بعد ایپ وہ سب واپس لاتی ہے جو اب بھی پڑھا جا سکتا ہے۔"
  },
  "id": {
+  "Had the app before?": "Pernah punya aplikasi ini?",
   "Arabic and Urdu: book pages now turn from right to left": "Bahasa Arab dan Urdu: halaman buku kini dibalik dari kanan ke kiri",
   "Large text: long words are hyphenated properly": "Teks besar: kata panjang dipenggal dengan benar",
   "Your objectified reading labour. Inalienable.": "Kerja membacamu yang telah menjadi benda. Tidak dapat dilepaskan.",

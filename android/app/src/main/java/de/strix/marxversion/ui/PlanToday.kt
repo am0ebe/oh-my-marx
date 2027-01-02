@@ -136,7 +136,7 @@ fun PlanHome(vm: AppVm, openPlans: () -> Unit) {
         val fresh by vm.fresh.collectAsStateWithLifecycle()
         if (fresh && idx != null && !read) cut[idx].verseIds.firstNotNullOfOrNull { id -> vm.content.verse(id)?.takeIf { it.plainDe.isNotBlank() } }?.let { v ->
             Gap(10)
-            Text(lang.quote(verseQuote(v)), style = MaterialTheme.typography.titleLarge, fontFamily = FontFamily.Serif,
+            Text(lang.quote(verseQuote(v)), style = MaterialTheme.typography.titleMedium,fontFamily = FontFamily.Serif,
                 color = de.strix.marxversion.ui.ds.Ds.ink, modifier = Modifier.testTag("firstQuote"))
             Text("— " + ref(v),style = MaterialTheme.typography.labelSmall, color = de.strix.marxversion.ui.ds.Ds.inkMuted,
                 modifier = Modifier.padding(top = 2.dp))
